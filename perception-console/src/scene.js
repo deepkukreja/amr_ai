@@ -6,8 +6,8 @@ const standard = (color, roughness = 0.73, metalness = 0.14) => new THREE.MeshSt
 const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
 const wheelGeometry = new THREE.CylinderGeometry(1, 1, 1, 24);
 const colors = { rack: '#466385', beam: '#b16a3d', steel: '#6b8090', pallet: '#8e7356', cyan: '#41dcf7', amber: '#ffad56' };
-const hasMap = frame => ['GAZEBO', 'NAV2_PLAN', 'ROS_STREAM'].includes(frame?.provenance);
-const hasNav2 = frame => ['NAV2_PLAN', 'ROS_STREAM'].includes(frame?.provenance);
+const hasMap = frame => ['GAZEBO', 'NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
+const hasRegisteredRoute = frame => ['NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
 
 function box(parent, x, y, z, width, height, depth, material) {
   const mesh = new THREE.Mesh(boxGeometry, material);
@@ -393,7 +393,10 @@ export function createScene(host, labels, environment, profiles) {
     } else if (mode === 'cloud' || mode === 'debug') {
       controls.target.copy(center).add(new THREE.Vector3(4.2, 0.42, -0.1));
       camera.position.copy(center).add(new THREE.Vector3(-6.4, 7.0, 5.4));
-    } else if (hasNav2(frame) && frame.nav.planned.length) {
+    } else if (frame?.provenance === 'GAZEBO_DOORWAY') {
+      controls.target.copy(center).add(new THREE.Vector3(2.0, 0.3, 0));
+      camera.position.copy(center).add(new THREE.Vector3(-3.85, 5.5, 2.5));
+    } else if (hasRegisteredRoute(frame) && frame.nav.planned.length) {
       const last = world(frame.nav.planned.at(-1));
       const bearing = last.clone().sub(center).setY(0).normalize();
       const side = new THREE.Vector3(-bearing.z, 0, bearing.x);
@@ -413,7 +416,7 @@ export function createScene(host, labels, environment, profiles) {
     const cosine = Math.cos(yaw);
     const sine = Math.sin(yaw);
     const scale = new THREE.Vector3(resolution * 0.97, 0.008, resolution * 0.97);
-    const palette = hasNav2(frame) ? planMapColors : occupancyColors;
+    const palette = hasRegisteredRoute(frame) ? planMapColors : occupancyColors;
     grid.count = Math.min(cells.length, 4096);
     for (let i = 0; i < grid.count; i++) {
       const x = (i % width + 0.5) * resolution;
@@ -457,7 +460,7 @@ export function createScene(host, labels, environment, profiles) {
     frame = snapshot;
     const { pose, steering } = frame.robot;
     const recorded = hasMap(frame);
-    const nav2 = hasNav2(frame);
+    const registeredRoute = hasRegisteredRoute(frame);
     const position = pose && world([pose.x, pose.y, 0]);
     if (currentSession !== frame.session || (position && !lastPose)) {
       currentSession = frame.session;
@@ -482,8 +485,8 @@ export function createScene(host, labels, environment, profiles) {
         robot.userData.steering.rotation.y = steering ?? 0;
       }
     }
-    updateRoute(planned, nav2 ? [] : frame.nav.planned, 0.042);
-    if (nav2) {
+    updateRoute(planned, registeredRoute ? [] : frame.nav.planned, 0.042);
+    if (registeredRoute) {
       updateRibbon(routeRibbon, frame.nav.planned);
       updateRoute(planCenter, frame.nav.planned, 0.059);
     } else {
@@ -496,6 +499,9 @@ export function createScene(host, labels, environment, profiles) {
     updateRoute(heading, pose && !recorded ? [
       [pose.x, pose.y, 0], [pose.x + Math.cos(pose.yaw) * 0.98, pose.y + Math.sin(pose.yaw) * 0.98, 0],
     ] : [], 0.045);
+    const replay = frame.provenance === 'GAZEBO_DOORWAY';
+    cloud.material.size = replay ? 0.095 : 0.065;
+    cloud.material.opacity = replay ? 0.91 : 0.65;
     setPoints(cloud, (frame.cloud?.points ?? []).map(world));
     if (frame.objects?.items.length) {
       setPoints(ranged, frame.objects.items.map(({ position: [x, y] }) => world([x, y, 0.08])));

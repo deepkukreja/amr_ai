@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <world name="rbw_doorway">
+    <physics name="replay" type="ignored"><max_step_size>0.004</max_step_size><real_time_factor>1</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <scene><ambient>0.6 0.63 0.68 1</ambient><background>0.66 0.76 0.84 1</background><shadows>false</shadows></scene>
+    <light name="daylight" type="directional">
+      <direction>-0.45 0.30 -0.83</direction><diffuse>0.85 0.82 0.75 1</diffuse><specular>0.1 0.1 0.1 1</specular>
+    </light>
+    <model name="site"><static>true</static><link name="structures">
+      <visual name="floor"><pose>0 0 -0.09 0 0 0</pose><geometry><box><size>20 12 0.18</size></box></geometry>
+        <material><ambient>0.43 0.47 0.50 1</ambient><diffuse>0.43 0.47 0.50 1</diffuse></material></visual>
+      <visual name="interior_floor"><pose>-4 0 0.003 0 0 0</pose><geometry><box><size>8 8 0.005</size></box></geometry>
+        <material><ambient>0.24 0.30 0.36 1</ambient><diffuse>0.24 0.30 0.36 1</diffuse></material></visual>
+      <visual name="roof"><pose>-4 0 3.42 0 0 0</pose><geometry><box><size>8 8 0.24</size></box></geometry>
+        <material><ambient>0.26 0.34 0.40 1</ambient><diffuse>0.26 0.34 0.40 1</diffuse></material></visual>
+      <visual name="wall_left"><pose>-4 4 1.65 0 0 0</pose><geometry><box><size>8 0.22 3.3</size></box></geometry>
+        <material><ambient>0.52 0.60 0.64 1</ambient><diffuse>0.52 0.60 0.64 1</diffuse></material></visual>
+      <visual name="wall_right"><pose>-4 -4 1.65 0 0 0</pose><geometry><box><size>8 0.22 3.3</size></box></geometry>
+        <material><ambient>0.52 0.60 0.64 1</ambient><diffuse>0.52 0.60 0.64 1</diffuse></material></visual>
+      <visual name="wall_back"><pose>-8 0 1.65 0 0 0</pose><geometry><box><size>0.22 8 3.3</size></box></geometry>
+        <material><ambient>0.48 0.55 0.62 1</ambient><diffuse>0.48 0.55 0.62 1</diffuse></material></visual>
+      <visual name="wall_portal_left"><pose>0 2.85 1.65 0 0 0</pose><geometry><box><size>0.3 2.3 3.3</size></box></geometry>
+        <material><ambient>0.60 0.67 0.70 1</ambient><diffuse>0.60 0.67 0.70 1</diffuse></material></visual>
+      <visual name="wall_portal_right"><pose>0 -2.85 1.65 0 0 0</pose><geometry><box><size>0.3 2.3 3.3</size></box></geometry>
+        <material><ambient>0.60 0.67 0.70 1</ambient><diffuse>0.60 0.67 0.70 1</diffuse></material></visual>
+      <visual name="lintel"><pose>0 0 2.92 0 0 0</pose><geometry><box><size>0.31 3.4 0.76</size></box></geometry>
+        <material><ambient>0.36 0.45 0.51 1</ambient><diffuse>0.36 0.45 0.51 1</diffuse></material></visual>
+      <visual name="lane_left"><pose>-0.5 0.9 0.009 0 0 0</pose><geometry><box><size>11 0.06 0.01</size></box></geometry>
+        <material><ambient>0.89 0.64 0.14 1</ambient><diffuse>0.89 0.64 0.14 1</diffuse></material></visual>
+      <visual name="lane_right"><pose>-0.5 -0.9 0.009 0 0 0</pose><geometry><box><size>11 0.06 0.01</size></box></geometry>
+        <material><ambient>0.89 0.64 0.14 1</ambient><diffuse>0.89 0.64 0.14 1</diffuse></material></visual>
+      <visual name="obstacle_bin"><pose>-2.1 -2.15 0.68 0 0 0</pose><geometry><box><size>1.35 0.85 1.36</size></box></geometry>
+        <material><ambient>0.32 0.54 0.61 1</ambient><diffuse>0.32 0.54 0.61 1</diffuse></material></visual>
+      <visual name="obstacle_yard"><pose>5.8 3.2 1.15 0 0 0</pose><geometry><box><size>4.4 1.1 2.3</size></box></geometry>
+        <material><ambient>0.35 0.57 0.65 1</ambient><diffuse>0.35 0.57 0.65 1</diffuse></material></visual>
+      <visual name="obstacle_dock"><pose>7.3 -2.2 0.58 0 0 0</pose><geometry><box><size>1.15 1.2 1.16</size></box></geometry>
+        <material><ambient>0.63 0.43 0.24 1</ambient><diffuse>0.63 0.43 0.24 1</diffuse></material></visual>
+    </link></model>
+    <model name="rbw_rig"><pose>-4.4 0 0 0 0 0</pose><link name="body"><gravity>false</gravity>
+      <sensor name="front" type="camera"><pose>0.25 0 0.92 0 0 0</pose><topic>/rbw/doorway/front</topic><update_rate>5</update_rate>
+        <always_on>true</always_on><camera><camera_info_topic>/rbw/doorway/info</camera_info_topic>
+          <horizontal_fov>1.45</horizontal_fov><image><width>480</width><height>288</height><format>R8G8B8</format></image>
+          <clip><near>0.08</near><far>20</far></clip>
+        </camera></sensor>
+      <sensor name="lidar" type="gpu_lidar"><pose>0.1 0 0.92 0 0 0</pose><topic>/rbw/doorway/lidar</topic>
+        <always_on>true</always_on><update_rate>5</update_rate>
+        <lidar><scan>
+          <horizontal><samples>360</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+          <vertical><samples>5</samples><resolution>1</resolution><min_angle>-0.22</min_angle><max_angle>0.10</max_angle></vertical>
+        </scan><range><min>0.12</min><max>14</max><resolution>0.02</resolution></range></lidar>
+      </sensor>
+    </link></model>
+    <model name="rbw_crossing"><pose>2.55 2.5 0 0 0 0</pose><link name="body"><gravity>false</gravity>
+      <visual name="jacket"><pose>0 0 1.19 0 0 0</pose><geometry><box><size>0.32 0.44 0.60</size></box></geometry>
+        <material><ambient>0.94 0.43 0.10 1</ambient><diffuse>0.94 0.43 0.10 1</diffuse></material></visual>
+      <visual name="head"><pose>0 0 1.61 0 0 0</pose><geometry><sphere><radius>0.14</radius></sphere></geometry>
+        <material><ambient>0.60 0.43 0.33 1</ambient><diffuse>0.60 0.43 0.33 1</diffuse></material></visual>
+      <visual name="leg_a"><pose>0 0.11 0.44 0 0 0</pose><geometry><box><size>0.16 0.15 0.88</size></box></geometry>
+        <material><ambient>0.16 0.21 0.28 1</ambient><diffuse>0.16 0.21 0.28 1</diffuse></material></visual>
+      <visual name="leg_b"><pose>0 -0.11 0.44 0 0 0</pose><geometry><box><size>0.16 0.15 0.88</size></box></geometry>
+        <material><ambient>0.16 0.21 0.28 1</ambient><diffuse>0.16 0.21 0.28 1</diffuse></material></visual>
+    </link></model>
+  </world>
+</sdf>

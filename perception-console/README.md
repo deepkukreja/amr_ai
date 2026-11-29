@@ -21,6 +21,8 @@ The server listens on IPv4 loopback. Set `RBW_PORT` to use another port. There a
 
 The route replay entry appears only when the local route evidence is present. The bridge reads the existing Windows delivery in `../outputs/route_validation` when available. To use it from a different checkout, set `RBW_ROUTE_EVIDENCE` to the local `route_validation` directory before starting. It expects `evidence/nominal_91` and `reference_configuration/map` under that directory. The recorded source remains Gazebo simulation. Its reference map is downsampled conservatively for viewing.
 
+The [synchronized doorway replay](docs/doorway-replay.md) displays recorded Gazebo camera frames beside the time-aligned LiDAR, fixture map and rig pose. Point `RBW_DOORWAY_CAPTURE` at the validated `replay.json` before starting the bridge.
+
 ## Engineering notes
 
 - [System architecture and project inventory](docs/system-architecture.md)

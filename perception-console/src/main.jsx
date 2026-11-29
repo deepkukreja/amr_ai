@@ -8,6 +8,7 @@ import {
 import { createScene } from './scene.js';
 import { CameraPreview } from './CameraPreview.jsx';
 import { DepthPreview } from './DepthPreview.jsx';
+import { replayFrameAt } from './replay-frame.js';
 import wordmark from './wordmark.webp';
 import '../../design/robot-buildworks-theme.css';
 import './style.css';
@@ -21,7 +22,7 @@ const CameraTrial = lazy(() => import('./CameraTrial.jsx'));
 const CameraStudy = lazy(() => import('./CameraStudy.jsx'));
 const CameraTransport = lazy(() => import('./CameraTransport.jsx'));
 const radToDeg = radians => radians * 180 / Math.PI;
-const hasCapturedMap = frame => ['GAZEBO', 'NAV2_PLAN'].includes(frame?.provenance);
+const hasCapturedMap = frame => ['GAZEBO', 'NAV2_PLAN', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
 const clock = (milliseconds = 0) => {
   const seconds = milliseconds / 1000;
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
@@ -89,7 +90,7 @@ function IconButton({ icon: Icon, label, onClick, disabled }) {
   </button>;
 }
 
-function WorldView({ profiles, environment, snapshot, view, setView, selected, transport, streamOnly }) {
+function WorldView({ profiles, environment, snapshot, view, setView, selected, transport, streamOnly, synchronized }) {
   const canvas = useRef(null);
   const labels = useRef(null);
   const surface = useRef(null);
@@ -122,12 +123,13 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
   const stream = snapshot?.provenance === 'ROS_STREAM';
   const nav2 = snapshot?.provenance === 'NAV2_PLAN' || stream;
   const pose = snapshot?.robot.pose;
-  return <section className="panel world-panel" aria-label="World view" data-plan={nav2}>
+  return <section className="panel world-panel" aria-label="World view" data-plan={nav2 || synchronized}
+    data-source-stamp={synchronized ? snapshot?.sourceStampMs : undefined} data-cloud-count={synchronized ? snapshot?.cloud?.points.length : undefined}>
     <div className="panel-header world-header">
       <h2>World view</h2>
       <label className="view-control"><span>View</span>
         <select aria-label="Visualization mode" value={view} onChange={event => setView(event.target.value)}>
-          {views.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          {views.filter(([id]) => !synchronized || id !== 'camera').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           {streamOnly && <option value="depth">Front depth</option>}
         </select>
       </label>
@@ -146,15 +148,16 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
       </div>}
       {depthView
         ? snapshot && transport !== 'offline' && <DepthPreview depth={snapshot.depth} />
-        : <CameraPreview camera={snapshot?.camera} expanded={view === 'camera'} open={() => setView('camera')} />}
+        : !synchronized && <CameraPreview camera={snapshot?.camera} expanded={view === 'camera'} open={() => setView('camera')} />}
       {obstacle && <div className="viewport-warning"><TriangleAlert size={15} aria-hidden="true" /> {obstacle.label}</div>}
       <div className="legend">
         {view === 'occupancy' || captured || stream ? <>
-          <span><i className="legend-square free" /> Observed free</span>
+          <span><i className="legend-square free" /> {synchronized ? 'Fixture floor' : 'Observed free'}</span>
           <span><i className="legend-square occupied" /> Occupied</span>
           <span><i className="legend-square unknown" /> Unknown</span>
           {nav2 && snapshot?.nav.planned.length > 0 && <span><i className="plan-ribbon" /> Nav2 planned path</span>}
-          {stream && snapshot.cloud && (view === 'follow' || showCloud) && <span><i className="lidar-returns" /> LiDAR returns</span>}
+          {synchronized && snapshot?.nav.planned.length > 0 && <span><i className="plan-ribbon" /> Scripted route</span>}
+          {(stream || synchronized) && snapshot?.cloud && (view === 'follow' || showCloud) && <span><i className="lidar-returns" /> LiDAR returns</span>}
           {stream && snapshot.objects?.items.length > 0 && view !== 'cloud' && <span><i className="ranged-return" /> Ranged detection</span>}
           {snapshot?.provenance === 'GAZEBO' && <span><i className="history" /> Gazebo truth history</span>}
         </> : <>
@@ -176,12 +179,28 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
     </div>
     <div className="viewport-footer mono">
       <span><span className={transport === 'ready' ? 'small-dot' : 'small-dot stale'} />{
-        transport === 'ready' ? stream ? 'ROS stream ready' : nav2 ? 'Nav2 plan loaded' : captured ? 'Gazebo capture loaded' : 'World stream ready'
+        transport === 'ready' ? synchronized ? 'Synchronized replay' : stream ? 'ROS stream ready' : nav2 ? 'Nav2 plan loaded' : captured ? 'Gazebo capture loaded' : 'World stream ready'
           : transport === 'offline' ? 'Bridge disconnected' : 'Connecting'
       }</span>
       <span>{snapshot?.frame ?? 'Frame unavailable'}{snapshot ? `  /  #${String(snapshot.sequence).padStart(3, '0')}` : ''}</span>
       {!imageView && <span>Drag to orbit · Scroll to zoom</span>}
     </div>
+  </section>;
+}
+
+function DoorwayCamera({ snapshot }) {
+  const camera = snapshot?.camera;
+  return <section className="panel doorway-camera" aria-label="Recorded camera" data-camera-stamp={camera?.stampMs}>
+    {camera
+      ? <CameraPreview key={camera.stampMs} camera={camera} expanded label="Recorded front camera" pathLabel="Calibrated route overlay" />
+      : <>
+        <div className="camera-preview-title">Recorded front camera</div>
+        <div className="doorway-camera-gap" role="status">{snapshot ? 'Front camera unavailable' : 'Waiting for recording'}</div>
+      </>}
+    {snapshot && <div className="doorway-camera-meta mono">
+      <span>Frame #{String(snapshot.sequence).padStart(3, '0')}</span>
+      <span>{camera ? `Camera / LiDAR skew ${snapshot.sourceStampMs - camera.stampMs} ms` : 'Camera frame missing'}</span>
+    </div>}
   </section>;
 }
 
@@ -305,9 +324,10 @@ function Inspector({ frame, selected, setSelected, transport }) {
 function Timeline({ recording, snapshot, replay, ready, playing, setPlaying, cursor, setCursor, speed, setSpeed }) {
   const duration = recording?.durationMs ?? snapshot?.durationMs ?? 20000;
   const time = replay ? cursor : snapshot?.stampMs ?? 0;
+  const synchronized = recording?.sourceMode === 'GAZEBO_DOORWAY';
   return <section className="panel timeline" aria-label="Scenario timeline">
     <div className="timeline-head"><h2>{replay ? 'Recording playback' : 'Scenario timeline'}</h2>
-      <span className="mono caption">{replay ? recording?.sourceMode === 'GAZEBO' ? 'RECORDED GAZEBO' : 'RECORDED SIMULATION' : playing ? 'SIMULATION RUNNING' : 'VIEW PAUSED'}</span></div>
+      <span className="mono caption">{replay ? synchronized || recording?.sourceMode === 'GAZEBO' ? 'RECORDED GAZEBO' : 'RECORDED SIMULATION' : playing ? 'SIMULATION RUNNING' : 'VIEW PAUSED'}</span></div>
     <div className="timeline-controls">
       <IconButton icon={playing ? Pause : Play}
         label={replay ? playing ? 'Pause playback' : 'Play playback' : playing ? 'Freeze view' : 'Resume view'}
@@ -318,12 +338,13 @@ function Timeline({ recording, snapshot, replay, ready, playing, setPlaying, cur
       </select>}
       <span className="mono time-value">{clock(time)} <span>/ {clock(duration)}</span></span>
       <div className="timeline-track">
-        {replay ? <input type="range" min="0" max={duration} step="100" value={time} aria-label="Seek recording"
+        {replay ? <input type="range" min="0" max={duration} step={synchronized ? 1 : 100} value={time} aria-label="Seek recording"
           disabled={!recording} onChange={event => { setPlaying(false); setCursor(Number(event.target.value)); }} />
           : <progress max={duration} value={time} aria-label="Scenario progress" />}
         {recording?.events.map(event => <button key={event.code} type="button" className="event-marker"
           aria-label={`Seek to ${event.label}`} title={event.label} style={{ left: `${event.stampMs / duration * 100}%` }}
-          onClick={() => { setPlaying(false); setCursor(Math.min(duration, Math.ceil(event.stampMs / recording.intervalMs) * recording.intervalMs)); }} />)}
+          onClick={() => { setPlaying(false); setCursor(synchronized ? event.stampMs : Math.min(duration,
+            Math.ceil(event.stampMs / recording.intervalMs) * recording.intervalMs)); }} />)}
       </div>
     </div>
   </section>;
@@ -341,10 +362,12 @@ function App() {
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState('');
   const { live, recording, state } = useScenario(config, scenario, replay);
-  const replayFrame = recording?.scenario === scenario && recording.frames[Math.min(recording.frames.length - 1, Math.floor(cursor / recording.intervalMs))];
+  const replayFrame = recording?.scenario === scenario && (recording.sourceMode === 'GAZEBO_DOORWAY'
+    ? replayFrameAt(recording, cursor) : recording.frames[Math.min(recording.frames.length - 1, Math.floor(cursor / recording.intervalMs))]);
   const active = playing ? live : frozen ?? live;
   const option = config?.scenarios.find(item => item.id === scenario);
   const captured = option?.replayOnly;
+  const synchronized = option?.synchronized;
   const snapshotOnly = option?.snapshotOnly;
   const streamOnly = option?.streamOnly;
   const world = replay ? replayFrame || null : active?.scenario === scenario ? active : null;
@@ -366,7 +389,7 @@ function App() {
         setScenario(initial.id);
         setReplay(Boolean(initial.replayOnly));
         setPlaying(!initial.replayOnly);
-        setView(initial.replayOnly && !initial.snapshotOnly ? 'occupancy' : 'follow');
+        setView(initial.replayOnly && !initial.snapshotOnly && !initial.synchronized ? 'occupancy' : 'follow');
       }
       setConfig(settings);
     }).catch(error => {
@@ -413,9 +436,9 @@ function App() {
     </div></header>
     <main>
       <div className="page-head">
-        <div><div className="environment-title"><h1>Environment</h1><a className="survey-link" href="/cameras">Camera trial</a></div>
+        <div><div className="environment-title"><h1>{synchronized ? 'Doorway replay' : 'Environment'}</h1><a className="survey-link" href="/cameras">Camera trial</a></div>
           <p className="mono"><span>{streamOnly ? snapshot?.site ?? 'Waiting for ROS' : captured ? option.siteName ?? 'Small warehouse' : environment?.name ?? 'Waiting for source'}</span>
-            <b>/</b>{streamOnly ? 'ROS observation' : snapshotOnly ? 'Nav2 plan capture' : captured ? 'Gazebo route capture' : environment?.zone ?? 'Perception workspace'}</p>
+            <b>/</b>{synchronized ? 'Synchronized sensor replay' : streamOnly ? 'ROS observation' : snapshotOnly ? 'Nav2 plan capture' : captured ? 'Gazebo route capture' : environment?.zone ?? 'Perception workspace'}</p>
         </div>
         <div className="source-controls">
           <label className="scenario-label" htmlFor="scenario">Source</label>
@@ -424,7 +447,8 @@ function App() {
             const mode = !next.streamOnly && (next.replayOnly || replay);
             setScenario(next.id);
             setReplay(mode);
-            if (next.streamOnly || next.replayOnly || view === 'depth') setView(next.replayOnly && !next.snapshotOnly ? 'occupancy' : 'follow');
+            if (next.streamOnly || next.replayOnly || view === 'depth') setView(next.replayOnly && !next.snapshotOnly
+              && !next.synchronized ? 'occupancy' : 'follow');
             resetTimeline(mode);
           }}>
             {!config && <option>Loading…</option>}
@@ -445,15 +469,17 @@ function App() {
         </div>
       </div>
       {setupError && <p className="setup-error" role="alert">Configuration unavailable. {setupError}. Reload after starting the bridge.</p>}
-      <div className="workspace">
+      <div className="workspace" data-synchronized={synchronized}>
         <WorldView profiles={config?.robotProfiles} environment={environment} snapshot={snapshot}
-          view={view} setView={setView} selected={selected} transport={transport} streamOnly={streamOnly} />
-        <Inspector frame={snapshot} selected={selected} setSelected={setSelected} transport={transport} />
+          view={view} setView={setView} selected={selected} transport={transport} streamOnly={streamOnly} synchronized={synchronized} />
+        {synchronized ? <DoorwayCamera snapshot={snapshot} />
+          : <Inspector frame={snapshot} selected={selected} setSelected={setSelected} transport={transport} />}
       </div>
       {!snapshotOnly && !streamOnly && <Timeline recording={recording} snapshot={snapshot} replay={replay} ready={ready} playing={playing}
         setPlaying={togglePlay} cursor={cursor} setCursor={setCursor} speed={speed} setSpeed={setSpeed} />}
       <footer className="footer mono"><span>World contract v1</span><span>Source · {
-        streamOnly ? snapshot?.source === 'ROS_SENSOR_FIXTURE' ? 'ROS sensor fixture' : 'ROS read-only stream'
+        synchronized ? 'Gazebo RGB, LiDAR and rig pose · Fixture map'
+          : streamOnly ? snapshot?.source === 'ROS_SENSOR_FIXTURE' ? 'ROS sensor fixture' : 'ROS read-only stream'
           : snapshotOnly ? snapshot?.source === 'ROS_CAPTURE' ? 'Recorded ROS map, pose and path' : 'Nav2 planner-only fixture'
           : captured ? 'Gazebo truth and wheel odometry' : replay ? 'recorded scenario' : 'scenario simulation'
       }</span></footer>

@@ -1,0 +1,27 @@
+# Synchronized doorway replay
+
+The **Doorway crossing** source puts the front camera beside a 3D follow view. Both panels use the same recorded frame. The vehicle is a D3 design profile positioned by the simulated sensor rig. The map comes from the authored Gazebo scene and the route is scripted. LiDAR returns and camera pixels come from Gazebo sensors, including the moving crossing model. Actor truth is kept in the verification data.
+
+The capture uses ROS simulation time. A LiDAR stamp anchors each scene frame, and the existing observer transforms its returns into map coordinates. The recorder resolves the rig pose at the same stamp and pairs the most recent camera image within 100 ms. CameraInfo and stamped TF support the projected route overlay. The replay preserves the map revision, the original acquisition stamps, and unknown cells. It looks up recorded frame times when seeking. During the injected camera gap, the camera panel clears while geometry continues advancing. [Gazebo Harmonic sensors](https://gazebosim.org/docs/harmonic/sensors/) · [ROS–Gazebo bridge](https://github.com/gazebosim/ros_gz/blob/jazzy/ros_gz_bridge/README.md)
+
+## Capture and playback
+
+Run the following in an environment with Gazebo Harmonic, ROS 2 Jazzy, the Gazebo transport Python bindings, ROS bridge and MCAP storage, NumPy and OpenCV. Use a fresh capture directory and an unused local ROS domain. The runner starts its own headless simulator and recording processes. Pose requests go only to the isolated Gazebo fixture.
+
+```sh
+cd perception-console
+ROS_DOMAIN_ID=131 bash ros/run_doorway.sh /absolute/path/to/doorway-capture
+python3 ros/verify_doorway.py /absolute/path/to/doorway-capture
+npm run build
+RBW_PORT=4191 RBW_DOORWAY_CAPTURE=/absolute/path/to/doorway-capture/replay.json npm start
+```
+
+Open `http://127.0.0.1:4191/?source=doorway-replay` or select the recording from **Source**. Use playback or scrub to the crossing. The two timeline markers mark camera loss and recovery. The input is discovered only when the configured capture validates.
+
+The capture directory contains the raw ROS bag, the compact browser replay, and the separate model-pose reference used by the verifier. The raw recording retains RGB and CameraInfo, LiDAR, TF, the fixture map and route, and the Gazebo clock. The verification script checks acquisition skew, the visible crossing model's color region against its expected projection, returns close to the model in map coordinates, and camera loss. The comparison to the nearest Gazebo model sample checks pose timing, with both estimates sourced from Gazebo. The fixture demonstrates replay alignment. SLAM, a Nav2-produced route for this scene, and model-based semantic detections require separate verification.
+
+## Verification
+
+The final Gazebo run recorded 120 display frames over 23.8 seconds. All 114 paired camera and LiDAR frames had the same simulator timestamp. The other six frames are the injected 1.2-second camera gap. Twenty frames in the crossing window contained multiple LiDAR returns within the model's reference bounds. The visible jacket's projected centre differed from its measured image region by a median of 3.2 pixels across nine eligible frames. These measurements apply to the simulated rig and scene.
+
+Desktop and mobile Edge checks exercised the real recording through the browser. Backward seeking restored the same image, both views advanced on the shared playhead, and the picture cleared independently during the gap. The production build and all 38 console tests passed.
