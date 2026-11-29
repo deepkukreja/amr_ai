@@ -1,0 +1,50 @@
+.rgbd { max-width: 1480px; padding: 0 clamp(12px, 2vw, 29px) 24px; }
+.rgbd-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  padding: 25px 0 19px;
+}
+.rgbd-heading p { color: var(--muted); margin: 6px 0 0; }
+.rgbd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rgbd .panel-header span, .rgbd-caption { color: var(--muted); font-size: 12px; }
+.rgbd-camera, .rgbd-scene { position: relative; aspect-ratio: 16 / 9; background: #182127; }
+.rgbd-camera img, .rgbd-camera svg, .rgbd-viewport { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rgbd-viewport canvas { display: block; width: 100%; height: 100%; }
+.rgbd-scene p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--paper); }
+.rgbd-box { fill: none; stroke: var(--orange); stroke-width: 3px; }
+.rgbd-box-label { fill: var(--orange); }
+.rgbd-camera text { fill: #231407; font-size: 17px; font-weight: 670; }
+.rgbd-caption { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; min-height: 37px; padding: 8px 13px; }
+.rgbd-caption .mono { color: var(--ink); margin-left: auto; }
+.rgbd-depth-key { width: 7px; height: 7px; background: #b45c21; }
+.rgbd-controls {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 9px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+.rgbd-controls button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 83px;
+  min-height: 34px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rgbd-controls input { width: 100%; min-width: 0; accent-color: var(--accent); }
+.rgbd-controls .mono { font-size: 12px; }
+@media (max-width: 780px) { .rgbd-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .rgbd-controls { grid-template-columns: auto minmax(0, 1fr); }
+  .rgbd-controls select { justify-self: end; }
+}

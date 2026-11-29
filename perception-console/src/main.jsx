@@ -21,6 +21,7 @@ const SurveyPilot = lazy(() => import('./SurveyPilot.jsx'));
 const CameraTrial = lazy(() => import('./CameraTrial.jsx'));
 const CameraStudy = lazy(() => import('./CameraStudy.jsx'));
 const CameraTransport = lazy(() => import('./CameraTransport.jsx'));
+const RgbdReplay = lazy(() => import('./RgbdReplay.jsx'));
 const radToDeg = radians => radians * 180 / Math.PI;
 const hasCapturedMap = frame => ['GAZEBO', 'NAV2_PLAN', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
 const clock = (milliseconds = 0) => {
@@ -487,7 +488,10 @@ function App() {
   </>;
 }
 
-const pages = { '/survey': SurveyPilot, '/cameras': CameraTrial, '/cameras/study': CameraStudy, '/cameras/transport': CameraTransport };
+const pages = {
+  '/survey': SurveyPilot, '/rgbd': RgbdReplay, '/cameras': CameraTrial,
+  '/cameras/study': CameraStudy, '/cameras/transport': CameraTransport,
+};
 const Page = pages[window.location.pathname] ?? App;
 createRoot(document.getElementById('root')).render(
   <Suspense fallback={<main><p role="status">Loading console…</p></main>}><Page /></Suspense>,

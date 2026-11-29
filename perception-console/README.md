@@ -23,6 +23,8 @@ The route replay entry appears only when the local route evidence is present. Th
 
 The [synchronized doorway replay](docs/doorway-replay.md) displays recorded Gazebo camera frames beside the time-aligned LiDAR, fixture map and rig pose. Point `RBW_DOORWAY_CAPTURE` at the validated `replay.json` before starting the bridge.
 
+The [RGB-D detection replay](docs/rgbd-detection-replay.md) shows person detections and sampled camera-relative depth from a real indoor recording. Set `RBW_RGBD_CAPTURE` and open `/rgbd` to use that pilot.
+
 ## Engineering notes
 
 - [System architecture and project inventory](docs/system-architecture.md)

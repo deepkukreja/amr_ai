@@ -4,13 +4,14 @@ import { stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { scenarios, createSimulation, buildRecording, intervalMs } from './simulation.mjs';
 import { environments, robotProfiles } from './environments.mjs';
 import { loadRouteRecording, recordedRoute } from './route-replay.mjs';
 import { loadNav2Plan, nav2Plan } from './nav2-plan.mjs';
 import { rosSnapshotReader, rosWorld } from './ros-stream.mjs';
 import { doorwayReplay, loadDoorwayRecording } from './doorway-replay.mjs';
+import { loadRgbdReplay } from './rgbd-replay.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -23,7 +24,11 @@ function json(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
-export function createBridge({ rosFile = process.env.RBW_ROS_WORLD_FILE, doorwayFile = process.env.RBW_DOORWAY_CAPTURE } = {}) {
+export function createBridge({
+  rosFile = process.env.RBW_ROS_WORLD_FILE,
+  doorwayFile = process.env.RBW_DOORWAY_CAPTURE,
+  rgbdFile = process.env.RBW_RGBD_CAPTURE,
+} = {}) {
   let clients = 0;
   const capturedRoute = loadRouteRecording().catch(error => {
     if (error.code !== 'ENOENT') console.warn('Recorded route unavailable:', error.message);
@@ -37,6 +42,12 @@ export function createBridge({ rosFile = process.env.RBW_ROS_WORLD_FILE, doorway
     if (error.code !== 'ENOENT') console.warn('Doorway capture unavailable:', error.message);
     return null;
   });
+  const capturedRgbd = loadRgbdReplay(rgbdFile)
+    .then(recording => recording && gzipSync(JSON.stringify(recording)))
+    .catch(error => {
+      console.warn('RGB-D recording unavailable:', error.message);
+      return null;
+    });
   return createServer(async (request, response) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     if (!/^(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(request.headers.host ?? '')) {
@@ -44,6 +55,16 @@ export function createBridge({ rosFile = process.env.RBW_ROS_WORLD_FILE, doorway
     }
     if (request.method !== 'GET') return json(response, 405, { error: 'Read-only bridge' });
     const uri = new URL(request.url, 'http://127.0.0.1');
+    if (uri.pathname === '/api/v1/rgbd') {
+      const recording = await capturedRgbd;
+      if (!recording) return json(response, 404, { error: 'RGB-D recording unavailable' });
+      if (request.headers['accept-encoding']?.includes('gzip')) {
+        response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', 'Cache-Control': 'no-store' });
+        return response.end(recording);
+      }
+      response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      return response.end(gunzipSync(recording));
+    }
     if (uri.pathname === '/api/v1/config') {
       const [playback, plan, doorway] = await Promise.all([capturedRoute, capturedPlan, capturedDoorway]);
       const available = [...scenarios];
@@ -103,7 +124,7 @@ export function createBridge({ rosFile = process.env.RBW_ROS_WORLD_FILE, doorway
       response.on('close', () => { closed = true; clearInterval(timer); clients--; });
       return;
     }
-    const isPage = ['/', '/survey', '/cameras', '/cameras/study', '/cameras/transport'].includes(uri.pathname);
+    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/study', '/cameras/transport'].includes(uri.pathname);
     const asset = isPage ? 'index.html' : /^\/assets\/[\w.-]+$/.test(uri.pathname) ? uri.pathname.slice(1) : null;
     if (asset) {
       const path = join(files, asset);
