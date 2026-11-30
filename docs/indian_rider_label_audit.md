@@ -75,3 +75,23 @@ Export from the complete local review files with:
 ```
 
 Manifest SHA-256 `651992af33edd88ace9a943854bfffc457f38578871f20077a51b1d1d83b8f33`.
+
+## Low-light training and fresh evaluation clips
+
+The next training review prioritized night and dusk. Four of ten visually checked frames had complete coverage of pedestrians, riders, bicycles and motorcycles. All four additions are night frames, with seven riders and six motorcycles. Heavy occlusion or glare kept the other six out of the training export. The expanded set has 18 images across distinct clips, with 11 daytime, six night and one dusk. Ultralytics loaded all 18 images with two verified empty frames and zero corrupt files. A separate check against 113 previously indexed evaluation clips found zero overlap.
+
+To reproduce the training export, add `--batch datasets/indian_rider_label_wave3_lowlight` to the command above and use `--output datasets/indian_rider_four_class_train_v2`. Its manifest SHA-256 is `1b7984b24031c96ad8c54788ef55753a4cf1d108726115bb500f5e01d55b2224`. It contains six pedestrian, 20 rider, nine bicycle and 13 motorcycle boxes. The matched training comparison is pending a larger reviewed pool.
+
+The initial 20 cached source shards accounted for 264 previously indexed clips. Four additional public shards, 21, 22, 24 and 25 at revision `f9e0a43dcb47c92afd1209de5a35cd5af19438f4`, supplied 54 further clips with no clip ID shared with the old pool or the training export. The staging command picked the middle frame in numeric order from each clip before any detector output or annotation was examined. All 54 JPEGs decoded successfully and their hashes matched the manifest. None matched the bytes of any of the 20,000 JPEGs in the older source shards. The publisher's metadata gives 33 daytime, 14 night, five dusk and two dawn frames. The reserve provides clip-level separation. The recordings have no verified route-level split. Keep the four source shards out of training and threshold tuning. [Third Eye Labs Indian Road Dataset](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset/tree/f9e0a43dcb47c92afd1209de5a35cd5af19438f4)
+
+Run the staging command with the four cached TAR paths, their pinned `annotations/scene_attributes.json`, and the local historical CSVs with a `clip_id` column. The local overlap check also covered the previous audit selections, both reviewed training exports and all clips from shards 0–19.
+
+```bash
+.venv/bin/python -m scripts.data.stage_indian_road_reserve \
+  --archive "${reserve_archives[@]}" \
+  --scene-attributes "$scene_attributes" \
+  --exclude-manifest "${historical_clip_csvs[@]}" \
+  --output datasets/indian_road_eval_reserve_v1
+```
+
+Reserve manifest SHA-256 `608ba907788364e9937638c4bb5697f3d5ce26337643f06105cbab3865287248`. A first visual pass covered 13 reserve frames without detector proposals or source boxes. Draft positives include four pedestrians, 19 riders, two bicycles and 19 motorcycles. One scene has a printed motorcycle beside a real motorcycle and rider, which provides a useful false-positive check. Every reviewed frame still had incomplete overall coverage. The drafts support further annotation. Define and review explicit ignore regions for distant, dark or occluded targets before scoring false positives and misses. The publisher's separate benchmark annotations still return HTTP 403. [Third Eye Labs benchmark](https://huggingface.co/datasets/thirdeyelabs/indian-road-benchmark)
