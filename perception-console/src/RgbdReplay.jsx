@@ -1,12 +1,30 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Maximize2, Pause, Play, RotateCcw, X } from 'lucide-react';
-import wordmark from './wordmark.webp';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Box, Camera as CameraIcon, Columns2, Maximize2, Pause, Play, RotateCcw, StepBack, StepForward, X } from 'lucide-react';
+import { ConsoleHeader } from './ConsoleHeader.jsx';
 import { createRgbdViewport } from './rgbd-renderer.js';
 import { worldPoint, worldTrack } from './rgbd-geometry.js';
 import './rgbd-replay.css';
 
+const layouts = [
+  ['split', 'Split', Columns2],
+  ['camera', 'Camera', CameraIcon],
+  ['depth', 'Depth', Box],
+];
+const narrowScreen = window.matchMedia('(max-width: 860px)');
+function subscribeToScreenSize(callback) {
+  narrowScreen.addEventListener('change', callback);
+  return () => narrowScreen.removeEventListener('change', callback);
+}
+const isNarrowScreen = () => narrowScreen.matches;
+
+function replayTime(milliseconds) {
+  const tenths = Math.round(milliseconds / 100);
+  const seconds = Math.floor(tenths / 10);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}.${tenths % 10}`;
+}
+
 function CameraImage({ frame, width, height }) {
-  return <div className="rgbd-camera">
+  return <div className="rgbd-camera" style={{ aspectRatio: width / height }}>
       <img src={frame.image} alt="Recorded indoor scene from the moving camera" />
       <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         {frame.boxes.map(({ xyxy: [x0, y0, x1, y1], score }, index) => {
@@ -138,8 +156,11 @@ function Player({ recording }) {
   const [displayed, setDisplayed] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [view, setView] = useState(worldFrames ? 'follow' : 'perspective');
+  const [preferredLayout, setLayout] = useState(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const narrow = useSyncExternalStore(subscribeToScreenSize, isNarrowScreen);
+  const layout = preferredLayout ?? (narrow ? 'camera' : 'split');
 
   useEffect(() => {
     let active = true;
@@ -171,31 +192,47 @@ function Player({ recording }) {
   }, [playing, frames, displayed, request, last]);
 
   const frame = displayed === null ? null : frames[displayed];
+  function seek(position) {
+    setPlaying(false);
+    setRequest(position);
+  }
+
   return <>
-    <div className="rgbd-controls">
-      <button type="button" disabled={!last} onClick={() => {
-        if (!playing && request === last) setRequest(0);
-        setPlaying(!playing);
-      }}>{playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-        {playing ? 'Pause' : 'Play'}
-      </button>
-      <input type="range" aria-label="Replay position" min="0" max={last} value={request}
-        aria-valuetext={`Dataset frame ${frames[request].index}`} onChange={event => {
-          setPlaying(false);
-          setRequest(Number(event.target.value));
-        }} />
-      <span className="rgbd-time" data-replay-position="">
-        <strong>{((frame?.stampMs ?? 0) / 1000).toFixed(1)} / {(frames[last].stampMs / 1000).toFixed(1)} s</strong>
-        <small>Frame {frame?.index ?? '—'} / {frames[last].index}</small>
-      </span>
+    <div className="rgbd-toolbar">
+      <span className="rgbd-toolbar-label" aria-hidden="true">Layout</span>
+      <div className="rgbd-layouts" role="group" aria-label="Replay layout">
+        {layouts.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={layout === id}
+          onClick={() => setLayout(id)}><Icon size={16} aria-hidden="true" />{label}</button>)}
+      </div>
     </div>
-    {frame ? <div className="rgbd-grid" data-world={Boolean(worldFrames)}>
-      <DepthScene frame={frame} view={view} setView={setView} worldFrames={worldFrames} />
-      <Camera frame={frame} width={width} height={height} />
+    {frame ? <div className="rgbd-grid" data-layout={layout}>
+      {layout !== 'camera' && <DepthScene frame={frame} view={view} setView={setView} worldFrames={worldFrames} />}
+      {layout !== 'depth' && <Camera frame={frame} width={width} height={height} />}
     </div> : <div className="rgbd-placeholder">
       <p role={error ? 'alert' : 'status'}>{error ? 'Camera frame unavailable. Choose another frame or retry.' : 'Loading camera frame…'}</p>
       {error && <button className="rgbd-action" type="button" onClick={() => setRetry(retry + 1)}>Retry frame</button>}
     </div>}
+    <section className="rgbd-controls" aria-label="Playback">
+      <div className="rgbd-transport">
+        <button type="button" aria-label="Previous frame" title="Previous frame" disabled={request === 0}
+          onClick={() => seek(request - 1)}><StepBack size={17} aria-hidden="true" /></button>
+        <button className="rgbd-play" type="button" disabled={!last} onClick={() => {
+          if (!playing && request === last) setRequest(0);
+          setPlaying(!playing);
+        }}>{playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+          {playing ? 'Pause' : 'Play'}
+        </button>
+        <button type="button" aria-label="Next frame" title="Next frame" disabled={request === last}
+          onClick={() => seek(request + 1)}><StepForward size={17} aria-hidden="true" /></button>
+      </div>
+      <input type="range" aria-label="Replay position" min="0" max={last} value={request} disabled={!last}
+        aria-valuetext={`${replayTime(frames[request].stampMs)}, frame ${frames[request].index}`}
+        onChange={event => seek(Number(event.target.value))} />
+      <span className="rgbd-time" data-replay-position="">
+        <strong>{frame ? replayTime(frame.stampMs) : '—'} <span>/ {replayTime(frames[last].stampMs)}</span></strong>
+        <small>Frame {frame?.index ?? '—'} / {frames[last].index}</small>
+      </span>
+    </section>
   </>;
 }
 
@@ -215,16 +252,10 @@ export default function RgbdReplay() {
   }, [attempt]);
   const world = recording?.space === 'DATASET_WORLD';
   return <>
-    <header className="topbar">
-      <div className="brand">
-        <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-        <span className="brand-context">Perception console</span>
-      </div>
-      <a className="survey-link" href="/?source=pedestrian"><ArrowLeft size={15} aria-hidden="true" /> Simulator</a>
-    </header>
+    <ConsoleHeader page="replay" />
     <main className="rgbd">
       <div className="rgbd-heading">
-        <div><h1>{world ? 'RGB-D world replay' : 'RGB-D detection replay'}</h1><p>THUD++ Store Capture 2</p></div>
+        <div><h1>RGB-D replay</h1><p>THUD++ Store Capture 2</p></div>
         <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Recorded</span>
       </div>
       {recording ? <Player recording={recording} /> : <div className="rgbd-placeholder">
@@ -233,10 +264,9 @@ export default function RgbdReplay() {
           <RotateCcw size={15} aria-hidden="true" /> Retry recording
         </button>}
       </div>}
-      <footer className="footer mono">
-        <span>{world ? 'Dataset-world geometry · Recorded camera path' : 'Camera-relative geometry'}</span>
-        <span>Dataset frame index · Replay timing</span>
-      </footer>
+      {recording && <footer className="rgbd-source-note">
+        {world ? 'Dataset world coordinates and recorded camera poses' : 'Camera-relative depth coordinates'}
+      </footer>}
     </main>
   </>;
 }

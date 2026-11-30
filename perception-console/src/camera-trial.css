@@ -1,6 +1,7 @@
 .camera-trial { max-width: 1340px; padding: 0 clamp(10px, 2vw, 26px) 24px; }
 .trial-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 22px 0 15px; }
 .trial-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.trial-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
 .trial-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
 .trial-layout-switch { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--rule); background: var(--paper); }
 .trial-layout-switch button { background: transparent; border: 1px solid transparent; padding: 5px clamp(6px, 1vw, 13px); font-size: 12px; }
@@ -45,6 +46,5 @@
   .trial-map { width: min(100%, 230px); }
 }
 @media (max-width: 480px) {
-  .trial-topbar { height: auto; min-height: 47px; flex-wrap: wrap; gap: 2px 8px; padding-block: 5px; }
   .trial-views[data-layout="focus"] .trial-card:not([data-primary="true"]) .trial-rate { display: none; }
 }

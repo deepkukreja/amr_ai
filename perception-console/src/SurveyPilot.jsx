@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import wordmark from './wordmark.webp';
+import { ConsoleHeader } from './ConsoleHeader.jsx';
 import { captureEntrance, surveyViews } from './survey-data.js';
 import { createSurveyViewport } from './survey-renderer.js';
 import './survey.css';
@@ -63,13 +62,7 @@ export default function SurveyPilot() {
   const { samples, measurements, frame } = survey;
 
   return <>
-    <header className="topbar">
-      <div className="brand">
-        <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-        <span className="brand-context">Perception console</span>
-      </div>
-      <a className="survey-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> Console</a>
-    </header>
+    <ConsoleHeader page="survey" />
     <main className="survey">
       <div className="survey-heading">
         <div>

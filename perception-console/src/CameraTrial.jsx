@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Pause, Play, RotateCcw } from 'lucide-react';
-import wordmark from './wordmark.webp';
+import { Pause, Play, RotateCcw } from 'lucide-react';
+import { ConsoleHeader } from './ConsoleHeader.jsx';
 import { cameraRig, clipLengthMs, clips } from './camera-trial.js';
 import { ReplayFeeds, ReplayMap, useReplayViews } from './ReplayViews.jsx';
 
@@ -65,21 +65,17 @@ export default function CameraTrial() {
   }
 
   return <>
-    <header className="topbar trial-topbar">
-      <div className="brand">
-        <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-        <span className="brand-context">Perception console</span>
-      </div>
-      <nav className="topbar-actions" aria-label="Camera trial navigation">
-        <a className="survey-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> Console</a>
-        <a className="survey-link" href="/cameras/study">Operator comparison</a>
-        <a className="survey-link" href="/cameras/transport">Transport benchmark</a>
-      </nav>
-    </header>
+    <ConsoleHeader page="cameras" />
     <main className="camera-trial">
       <div className="trial-heading">
         <div><h1>Camera trial</h1><p className="mono">{selectedClip.site}</p></div>
-        <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
+        <div className="trial-heading-actions">
+          <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
+          <nav className="topbar-actions" aria-label="Camera trial tools">
+            <a className="survey-link" href="/cameras/study">Operator comparison</a>
+            <a className="survey-link" href="/cameras/transport">Transport benchmark</a>
+          </nav>
+        </div>
       </div>
       <div className="trial-toolbar">
         <div className="trial-layout-switch" role="group" aria-label="Camera layout">

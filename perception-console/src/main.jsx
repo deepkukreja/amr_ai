@@ -9,7 +9,7 @@ import { createScene } from './scene.js';
 import { CameraPreview } from './CameraPreview.jsx';
 import { DepthPreview } from './DepthPreview.jsx';
 import { replayFrameAt } from './replay-frame.js';
-import wordmark from './wordmark.webp';
+import { ConsoleHeader } from './ConsoleHeader.jsx';
 import '../../design/robot-buildworks-theme.css';
 import './style.css';
 
@@ -76,13 +76,6 @@ function useScenario(config, scenario, replayMode) {
     return () => { stream.close(); clearInterval(watchdog); };
   }, [config, scenario, replayMode]);
   return { live, recording, state };
-}
-
-function Logo() {
-  return <div className="brand">
-    <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-    <span className="brand-context">Perception console</span>
-  </div>;
 }
 
 function IconButton({ icon: Icon, label, onClick, disabled }) {
@@ -432,18 +425,17 @@ function App() {
     setPlaying(!nextMode);
   }
 
-  const mode = streamOnly ? (state === 'offline' ? 'STALE' : snapshot?.mode ?? 'CONNECTING') : replay ? 'REPLAY' : 'SIMULATION';
+  const mode = streamOnly ? (state === 'offline' ? 'stale' : snapshot?.mode?.toLowerCase() ?? 'connecting')
+    : replay ? 'replay' : 'simulation';
+  const modeLabel = { stale: 'Stale', live: 'Live ROS', connecting: 'Connecting', replay: 'Recorded', simulation: 'Simulation' };
   return <>
-    <header className="topbar"><Logo /><div className="topbar-actions">
-      {config?.rgbdReplay && <a className="survey-link" href="/rgbd">RGB-D replay</a>}
-      <a className="survey-link" href="/survey">Site survey</a>
-      <div className="mode-badge" data-mode={mode.toLowerCase()}>
-        <span className="small-dot" />{mode}
-      </div>
-    </div></header>
+    <ConsoleHeader page="robot" replayAvailable={Boolean(config?.rgbdReplay)} />
     <main>
       <div className="page-head">
-        <div><div className="environment-title"><h1>{synchronized ? 'Doorway replay' : 'Environment'}</h1><a className="survey-link" href="/cameras">Camera trial</a></div>
+        <div><div className="environment-title">
+          <h1>{synchronized ? 'Doorway replay' : 'Robot view'}</h1>
+          <span className="mode-badge" data-mode={mode}><span className="small-dot" />{modeLabel[mode]}</span>
+        </div>
           <p className="mono"><span>{streamOnly ? snapshot?.site ?? 'Waiting for ROS' : captured ? option.siteName ?? 'Small warehouse' : environment?.name ?? 'Waiting for source'}</span>
             <b>/</b>{synchronized ? 'Synchronized sensor replay' : streamOnly ? 'ROS observation' : snapshotOnly ? 'Nav2 plan capture' : captured ? 'Gazebo route capture' : environment?.zone ?? 'Perception workspace'}</p>
         </div>
@@ -451,25 +443,28 @@ function App() {
           <label className="scenario-label" htmlFor="scenario">Source</label>
           <select id="scenario" value={scenario} disabled={!config} onChange={event => {
             const next = config.scenarios.find(item => item.id === event.target.value);
-            const mode = !next.streamOnly && (next.replayOnly || replay);
+            const nextReplay = Boolean(next.replayOnly || (!next.streamOnly && !captured && replay));
+            const url = new URL(location.href);
+            url.searchParams.set('source', next.id);
+            history.replaceState(null, '', url);
             setScenario(next.id);
-            setReplay(mode);
+            setReplay(nextReplay);
             if (next.streamOnly || next.replayOnly || view === 'depth') setView(next.replayOnly && !next.snapshotOnly
               && !next.synchronized ? 'occupancy' : 'follow');
-            resetTimeline(mode);
+            resetTimeline(nextReplay);
           }}>
             {!config && <option>Loading…</option>}
-            {config && ['ROS', 'Indoor', 'Outdoor', 'Recording'].map(group => {
+            {config && [['ROS', 'ROS stream'], ['Indoor', 'Indoor simulations'],
+              ['Outdoor', 'Outdoor simulations'], ['Recording', 'Recordings']].map(([group, label]) => {
               const options = config.scenarios.filter(item =>
                 (item.streamOnly ? 'ROS' : item.replayOnly ? 'Recording' : config.environments[item.site]?.setting) === group);
-              return options.length > 0 && <optgroup key={group} label={group}>
+              return options.length > 0 && <optgroup key={group} label={label}>
                 {options.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
               </optgroup>;
             })}
           </select>
-          {!streamOnly && <label className="switch-label"><span>Replay</span><input type="checkbox" role="switch" checked={replay} onChange={event => {
+          {config && !streamOnly && !captured && <label className="switch-label"><span>Replay simulation</span><input type="checkbox" role="switch" checked={replay} onChange={event => {
             const enabled = event.target.checked;
-            if (!enabled && captured) { setScenario('pedestrian'); setView('follow'); }
             setReplay(enabled);
             resetTimeline(enabled);
           }} /><span className="switch-track" aria-hidden="true" /></label>}

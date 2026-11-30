@@ -1,6 +1,8 @@
 # RGB-D world replay
 
-The read-only `/rgbd` view can load all 449 source frames from THUD++ Store Capture 2. One timeline advances the decoded RGB frame, person boxes, current depth cloud, camera pose, and mask-based person markers. Follow is the default view. The overhead and perspective options show more of the site, and a 2D overhead rendering is available when WebGL is unavailable. The line traces the recorded camera path. Its gaps preserve unavailable poses. Select **Enlarge** to inspect the camera in a dialog. [THUD++ paper](https://arxiv.org/html/2412.08096)
+The read-only `/rgbd` view can load all 449 source frames from THUD++ Store Capture 2. **Split**, **Camera**, and **Depth** use one timeline for the decoded RGB frame, person boxes, current depth cloud, camera pose, and mask-based person markers. The desktop layout opens in Split and narrow screens open in Camera. Use the timeline or the previous and next frame buttons to inspect a moment, then switch layouts to see the same frame. Select **Enlarge** to inspect the camera in a dialog. [THUD++ paper](https://arxiv.org/html/2412.08096)
+
+**Follow** is the default depth viewpoint. **Overhead** and **Perspective** show more of the site. A 2D overhead rendering is available when WebGL is unavailable. The line traces the recorded camera path. Its gaps preserve unavailable poses.
 
 ## Frame and depth contract
 
@@ -24,7 +26,7 @@ npm run build
 RBW_RGBD_CAPTURE="$out/replay.json" npm start
 ```
 
-Open the address printed by the bridge. A loaded dataset-world recording opens at `/rgbd` from the home address. The **Simulator** link returns to the scenario console and **RGB-D replay** opens the recording again. Explicit scenario links continue to select their requested scenario. The optional `--inject-dropouts` flag adds clearly labelled depth loss at frame 56 and pose loss at frame 216. Generated captures and checkpoint files stay local. The bridge also accepts the earlier camera-relative replay.
+Open the address printed by the bridge. A loaded dataset-world recording opens at `/rgbd` from the home address. Use **Robot view** to open the scenario console and **Replay** to return to the recording. The **Source** selector groups simulations, recordings and the ROS stream when available. Selecting a source updates the address so it can be reopened directly. The optional `--inject-dropouts` flag adds clearly labelled depth loss at frame 56 and pose loss at frame 216. Generated captures and checkpoint files stay local. The bridge also accepts the earlier camera-relative replay.
 
 ## Verification
 
