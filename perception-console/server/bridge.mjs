@@ -43,7 +43,17 @@ export function createBridge({
     return null;
   });
   const capturedRgbd = loadRgbdReplay(rgbdFile)
-    .then(recording => recording && gzipSync(JSON.stringify(recording)))
+    .then(recording => {
+      if (!recording) return null;
+      const images = new Map();
+      if (recording.space === 'DATASET_WORLD') {
+        for (const frame of recording.frames) {
+          images.set(frame.index, Buffer.from(frame.image.split(',')[1], 'base64'));
+          frame.image = `/api/v1/rgbd/frames/${frame.index}.jpg`;
+        }
+      }
+      return { metadata: gzipSync(JSON.stringify(recording)), images };
+    })
     .catch(error => {
       console.warn('RGB-D recording unavailable:', error.message);
       return null;
@@ -55,15 +65,25 @@ export function createBridge({
     }
     if (request.method !== 'GET') return json(response, 405, { error: 'Read-only bridge' });
     const uri = new URL(request.url, 'http://127.0.0.1');
+    const imageRequest = /^\/api\/v1\/rgbd\/frames\/(\d+)\.jpg$/.exec(uri.pathname);
+    if (imageRequest) {
+      const recording = await capturedRgbd;
+      const image = recording?.images.get(Number(imageRequest[1]));
+      if (!image) return json(response, 404, { error: 'RGB-D image unavailable' });
+      response.writeHead(200, {
+        'Content-Type': 'image/jpeg', 'Content-Length': image.length, 'Cache-Control': 'private, max-age=3600',
+      });
+      return response.end(image);
+    }
     if (uri.pathname === '/api/v1/rgbd') {
       const recording = await capturedRgbd;
       if (!recording) return json(response, 404, { error: 'RGB-D recording unavailable' });
       if (request.headers['accept-encoding']?.includes('gzip')) {
         response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', 'Cache-Control': 'no-store' });
-        return response.end(recording);
+        return response.end(recording.metadata);
       }
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      return response.end(gunzipSync(recording));
+      return response.end(gunzipSync(recording.metadata));
     }
     if (uri.pathname === '/api/v1/config') {
       const [playback, plan, doorway] = await Promise.all([capturedRoute, capturedPlan, capturedDoorway]);

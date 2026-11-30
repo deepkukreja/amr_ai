@@ -24,13 +24,13 @@ function Camera({ frame, width, height }) {
   </section>;
 }
 
-function DepthScene({ frame, view }) {
+function DepthScene({ frame, view, worldFrames }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [failed, setFailed] = useState(false);
   useLayoutEffect(() => {
     try {
-      viewport.current = createRgbdViewport(host.current, () => setFailed(true));
+      viewport.current = createRgbdViewport(host.current, () => setFailed(true), worldFrames);
     } catch {
       setFailed(true);
     }
@@ -38,33 +38,43 @@ function DepthScene({ frame, view }) {
       viewport.current?.dispose();
       viewport.current = null;
     };
-  }, []);
+  }, [worldFrames]);
   useLayoutEffect(() => {
     if (!failed) viewport.current?.show(frame, view);
   }, [frame, view, failed]);
-  return <section className="panel" aria-label="Camera-relative 3D" data-frame={frame.index}
-    data-depth-state={frame.depth ? 'available' : 'unavailable'} data-range-count={frame.ranges.length}>
+  const missingPose = worldFrames && !frame.pose;
+  const ranges = missingPose ? [] : frame.ranges;
+  const message = missingPose ? 'Camera pose unavailable' : !frame.depth ? 'No depth samples for this frame' : '';
+  return <section className="panel" aria-label={worldFrames ? 'Dataset-world 3D' : 'Camera-relative 3D'} data-frame={frame.index}
+    data-depth-state={frame.depth ? 'available' : 'unavailable'}
+    data-pose-state={worldFrames ? missingPose ? 'unavailable' : 'available' : undefined} data-range-count={ranges.length}>
     <div className="panel-header">
-      <h2>3D depth</h2><span>{frame.depth ? `${frame.depth.length.toLocaleString()} samples` : 'Depth unavailable'}</span>
+      <h2>{worldFrames ? 'Recorded world' : '3D depth'}</h2>
+      <span>{missingPose ? 'Pose unavailable' : frame.depth ? `${frame.depth.length.toLocaleString()} samples` : 'Depth unavailable'}</span>
     </div>
     <div className="rgbd-scene">
       <div ref={host} className="rgbd-viewport" hidden={failed} aria-hidden="true" />
-      {(failed || !frame.depth) && <p>{failed ? '3D renderer unavailable' : 'No depth samples for this frame'}</p>}
+      {(failed || message) && <p>{failed ? '3D renderer unavailable' : frame.fault ? `Test dropout · ${message}` : message}</p>}
     </div>
     <div className="rgbd-caption">
-      <span className="rgbd-depth-key" /> Depth at box centre
-      <span className="mono">{frame.ranges.length ? frame.ranges.map(point => `${point[2].toFixed(2)} m`).join(' · ') : '—'}</span>
+      <span className="rgbd-depth-key" /> {worldFrames ? 'Person mask depth' : 'Depth at box centre'}
+      <span className="mono">
+        {ranges.length ? ranges.map(point => `${point[2].toFixed(2)} m`).join(' · ')
+          : worldFrames && frame.boxes.length ? 'Unavailable' : '—'}
+      </span>
     </div>
   </section>;
 }
 
 function Player({ recording }) {
   const { frames, width, height } = recording;
+  const worldFrames = recording.space === 'DATASET_WORLD' ? frames : null;
   const last = frames.length - 1;
-  const [request, setRequest] = useState(() => Math.max(0, frames.findIndex(frame => frame.ranges.length)));
+  const [request, setRequest] = useState(() => Math.max(0, frames.findIndex(frame =>
+    frame.ranges.length && (!worldFrames || frame.pose))));
   const [displayed, setDisplayed] = useState(null);
   const [playing, setPlaying] = useState(false);
-  const [view, setView] = useState('perspective');
+  const [view, setView] = useState(worldFrames ? 'overhead' : 'perspective');
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -118,7 +128,7 @@ function Player({ recording }) {
     </div>
     {frame ? <div className="rgbd-grid">
       <Camera frame={frame} width={width} height={height} />
-      <DepthScene frame={frame} view={view} />
+      <DepthScene frame={frame} view={view} worldFrames={worldFrames} />
     </div> : <p role={error ? 'alert' : 'status'}>{error ? 'Camera frame unavailable. Choose another frame.' : 'Loading camera frame…'}</p>}
   </>;
 }
@@ -136,6 +146,7 @@ export default function RgbdReplay() {
     });
     return () => controller.abort();
   }, []);
+  const world = recording?.space === 'DATASET_WORLD';
   return <>
     <header className="topbar">
       <div className="brand">
@@ -146,12 +157,15 @@ export default function RgbdReplay() {
     </header>
     <main className="rgbd">
       <div className="rgbd-heading">
-        <div><h1>RGB-D detection replay</h1><p>THUD++ · Store, Capture 2</p></div>
+        <div><h1>{world ? 'RGB-D world replay' : 'RGB-D detection replay'}</h1><p>THUD++ · Store, Capture 2</p></div>
         <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Recorded</span>
       </div>
       {recording ? <Player recording={recording} /> :
         <p role={error ? 'alert' : 'status'}>{error ? 'RGB-D recording unavailable on this bridge.' : 'Loading RGB-D recording…'}</p>}
-      <footer className="footer mono"><span>Camera-relative geometry</span><span>Dataset frame index · Replay timing</span></footer>
+      <footer className="footer mono">
+        <span>{world ? 'Dataset-world geometry · Recorded camera path' : 'Camera-relative geometry'}</span>
+        <span>Dataset frame index · Replay timing</span>
+      </footer>
     </main>
   </>;
 }

@@ -36,27 +36,36 @@ def reprojection(source, target, transform, intrinsics):
     )
 
 
-def verify(archive):
+def read_intrinsics(archive):
     k = np.loadtxt(BytesIO(archive.read(f"{CAPTURE}/Camera_intrinsics/camera-intrinsics.txt")))
     if (k.shape != (3, 3) or not np.all(np.isfinite(k))
             or min(k[0, 0], k[1, 1]) <= 0 or not np.allclose(k[2], [0, 0, 1])):
         raise ValueError("Invalid camera intrinsics")
+    return k
+
+
+def read_pose(archive, index):
+    pose = np.loadtxt(BytesIO(member(archive, index, "Label/Pose", "pose.txt")))
+    if (pose.shape != (4, 4) or not np.all(np.isfinite(pose))
+            or not np.allclose(pose[3], [0, 0, 0, 1])):
+        raise ValueError(f"Invalid homogeneous pose at frame {index}")
+    rotation = pose[:3, :3]
+    if not np.allclose(rotation.T @ rotation, np.eye(3), atol=1e-6) or np.linalg.det(rotation) <= 0:
+        raise ValueError(f"Invalid rotation at frame {index}")
+    return pose
+
+
+def verify(archive):
+    k = read_intrinsics(archive)
 
     @lru_cache(maxsize=12)
     def read(index):
         depth = decode(member(archive, index, "Depth", "depth.png"), cv2.IMREAD_UNCHANGED)
         semantic = decode(member(archive, index, "Label/Semantic", "png"), cv2.IMREAD_COLOR)
-        pose = np.loadtxt(BytesIO(member(archive, index, "Label/Pose", "pose.txt")))
         if depth.shape != (HEIGHT, WIDTH) or depth.dtype != np.uint16 or semantic.shape != (HEIGHT, WIDTH, 3):
             raise ValueError(f"Incompatible depth or mask at frame {index}")
-        if (pose.shape != (4, 4) or not np.all(np.isfinite(pose))
-                or not np.allclose(pose[3], [0, 0, 0, 1])):
-            raise ValueError(f"Invalid homogeneous pose at frame {index}")
-        rotation = pose[:3, :3]
-        if not np.allclose(rotation.T @ rotation, np.eye(3), atol=1e-6) or np.linalg.det(rotation) <= 0:
-            raise ValueError(f"Invalid rotation at frame {index}")
         depth[np.all(semantic == PERSON_BGR, axis=2)] = 0
-        return depth * DEPTH_SCALE, pose
+        return depth * DEPTH_SCALE, read_pose(archive, index)
 
     report = {"capture": "THUDPP_CAPTURE_2", "clock": "FRAME_INDEX", "stride": {}}
     for stride in (1, 8):

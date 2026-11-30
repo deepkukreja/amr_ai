@@ -3,11 +3,23 @@ import { readFile } from 'node:fs/promises';
 const point = value => Array.isArray(value) && value.length === 3 &&
   value.every(Number.isFinite) && value[2] > 0;
 
+function validPose(pose, index) {
+  if (pose === null) return true;
+  if (pose?.index !== index || !Array.isArray(pose.matrix) || pose.matrix.length !== 12 ||
+    !pose.matrix.every(Number.isFinite)) return false;
+  const [a, b, c, , d, e, f, , g, h, i] = pose.matrix;
+  const near = (value, expected) => Math.abs(value - expected) < 1e-5;
+  return near(a*a + b*b + c*c, 1) && near(d*d + e*e + f*f, 1) && near(g*g + h*h + i*i, 1) &&
+    near(a*d + b*e + c*f, 0) && near(a*g + b*h + c*i, 0) && near(d*g + e*h + f*i, 0) &&
+    near(a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g), 1);
+}
+
 export async function loadRgbdReplay(path) {
   if (!path) return null;
   const recording = JSON.parse(await readFile(path, 'utf8'));
-  const { source, clock, frames, width, height } = recording;
+  const { source, clock, frames, width, height, space = 'OPTICAL' } = recording;
   if (source !== 'THUDPP_CAPTURE_2' || clock !== 'FRAME_INDEX' ||
+    !['OPTICAL', 'DATASET_WORLD'].includes(space) ||
     width !== 960 || height !== 540 || !Array.isArray(frames) || !frames.length) {
     throw new Error('Incompatible RGB-D replay');
   }
@@ -29,8 +41,17 @@ export async function loadRgbdReplay(path) {
       (depth === null && ranges.length)) {
       throw new Error(`Invalid RGB-D frame ${index}`);
     }
+    if (space === 'DATASET_WORLD' && !validPose(frame.pose, index)) {
+      throw new Error(`Invalid or mismatched camera pose at RGB-D frame ${index}`);
+    }
+    if (frame.fault !== undefined && !(
+      (frame.fault === 'DEPTH' && frame.depth === null) ||
+      (frame.fault === 'POSE' && frame.pose === null)
+    )) {
+      throw new Error(`Inconsistent RGB-D dropout at frame ${index}`);
+    }
     previousIndex = index;
     previousTime = stampMs;
   }
-  return { source, clock, width, height, frames, durationMs: previousTime };
+  return { source, clock, space, width, height, frames, durationMs: previousTime };
 }

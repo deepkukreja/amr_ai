@@ -45,3 +45,5 @@ Open `/rgbd` on the port printed by the bridge. The loader validates frame order
 The checkpoint SHA-256 was `646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b`. Ultralytics 8.4.156 and PyTorch 2.11.0+cu128 ran inference on CPU. The fusion source came from `f95604ba28e0ee44c191ffd29bf4f0e5a4e9375f`. Publisher point coordinates map to optical coordinates as `(x, -z, y)`. The comparison uses the original depth at frame 56. Its result checks units and axes against the dataset export.
 
 Each marker shows optical-axis depth from a valid 7 × 7 patch at the box centre. The patch can sample background, and missing depth can leave a valid box without a marker. Reprojection checks coordinate consistency. The [person depth and pose evaluation](foreground-depth-evaluation.md) compares three estimators on the same capture and checks the dataset pose direction before map-relative display.
+
+The [dense world replay](rgbd-world-replay.md) uses all 449 source frames and applies the recorded camera poses to mask-based depth markers.

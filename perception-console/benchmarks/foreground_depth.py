@@ -61,16 +61,21 @@ def cluster_depth(depth, box):
     return float(np.median(values[start:stops[start]]) * DEPTH_SCALE)
 
 
-def mask_depth(depth, mask, *, erode=False):
+def mask_support(depth, mask, *, erode=False):
     if depth.shape != mask.shape:
         raise ValueError("Depth and mask geometry differ")
     if erode:
         mask = cv2.erode(mask.astype(np.uint8), np.ones((3, 3), np.uint8),
                          borderType=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
-    values = depth[mask & (depth > MIN_VALID_MM)]
-    if values.size < max(MIN_SAMPLES, 0.10 * int(mask.sum())):
+    valid = mask & (depth > MIN_VALID_MM)
+    if valid.sum() < max(MIN_SAMPLES, 0.10 * int(mask.sum())):
         return None
-    return float(np.median(values) * DEPTH_SCALE)
+    return valid
+
+
+def mask_depth(depth, mask, *, erode=False):
+    valid = mask_support(depth, mask, erode=erode)
+    return float(np.median(depth[valid]) * DEPTH_SCALE) if valid is not None else None
 
 
 def scores(cases, method):

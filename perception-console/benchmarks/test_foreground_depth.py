@@ -4,6 +4,7 @@ import numpy as np
 
 from foreground_depth import cluster_depth, mask_depth, match_boxes
 from rgbd_pose_registration import reprojection
+from record_rgbd_world import mask_anchor
 
 
 class ForegroundDepthTest(unittest.TestCase):
@@ -44,6 +45,19 @@ class ForegroundDepthTest(unittest.TestCase):
         self.assertGreater(reprojection(source, target, transform, k)[2], 0)
         self.assertEqual(reprojection(source, target, np.linalg.inv(transform), k)[2], 0)
         self.assertEqual(reprojection(source, np.zeros_like(target), transform, k)[1], 0)
+
+    def test_mask_anchor_uses_nearby_observed_foreground_and_clears_when_depth_is_lost(self):
+        k = np.array([[50.0, 0, 20], [0, 50.0, 20], [0, 0, 1.0]])
+        depth = np.full((40, 40), 2800, dtype=np.uint16)
+        mask = np.zeros_like(depth, dtype=bool)
+        mask[10:25, 12:25] = True
+        depth[mask] = 1400
+        x, y, z = mask_anchor(depth, mask, (5, 5, 35, 35), k)
+        u, v = round(x / z * 50 + 20), round(y / z * 50 + 20)
+        self.assertAlmostEqual(z, 1.4)
+        self.assertTrue(mask[v, u])
+        depth[mask] = 0
+        self.assertIsNone(mask_anchor(depth, mask, (5, 5, 35, 35), k))
 
 
 if __name__ == "__main__":
