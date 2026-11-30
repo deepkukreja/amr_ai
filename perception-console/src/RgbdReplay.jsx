@@ -1,13 +1,12 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, Pause, Play } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Maximize2, Pause, Play, RotateCcw, X } from 'lucide-react';
 import wordmark from './wordmark.webp';
 import { createRgbdViewport } from './rgbd-renderer.js';
+import { worldPoint, worldTrack } from './rgbd-geometry.js';
 import './rgbd-replay.css';
 
-function Camera({ frame, width, height }) {
-  return <section className="panel" aria-label="Recorded RGB" data-frame={frame.index}>
-    <div className="panel-header"><h2>Camera</h2><span>{frame.boxes.length} person {frame.boxes.length === 1 ? 'box' : 'boxes'}</span></div>
-    <div className="rgbd-camera">
+function CameraImage({ frame, width, height }) {
+  return <div className="rgbd-camera">
       <img src={frame.image} alt="Recorded indoor scene from the moving camera" />
       <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         {frame.boxes.map(({ xyxy: [x0, y0, x1, y1], score }, index) => {
@@ -19,12 +18,66 @@ function Camera({ frame, width, height }) {
           </g>;
         })}
       </svg>
+  </div>;
+}
+
+function Camera(props) {
+  const { frame } = props;
+  const dialog = useRef(null);
+  const [enlarged, setEnlarged] = useState(false);
+  useLayoutEffect(() => { if (enlarged) dialog.current.showModal(); }, [enlarged]);
+  return <section className="panel rgbd-camera-panel" aria-label="Recorded RGB" data-frame={frame.index}>
+    <div className="panel-header">
+      <h2>Front camera</h2>
+      <button className="rgbd-action" type="button" onClick={() => setEnlarged(true)}>
+        <Maximize2 size={15} aria-hidden="true" /> Enlarge
+      </button>
     </div>
-    <div className="rgbd-caption">YOLO26s · COCO person</div>
+    <CameraImage {...props} />
+    <div className="rgbd-caption">
+      <span>{frame.boxes.length} {frame.boxes.length === 1 ? 'person detected' : 'people detected'}</span>
+      <span className="rgbd-caption-detail">YOLO26s</span>
+    </div>
+    {enlarged && <dialog ref={dialog} className="rgbd-camera-dialog" aria-label="Enlarged front camera" onClose={() => setEnlarged(false)}>
+      <div className="panel-header">
+        <h2>Front camera</h2>
+        <button className="rgbd-action" type="button" onClick={() => dialog.current.close()}>
+          <X size={16} aria-hidden="true" /> Close
+        </button>
+      </div>
+      <CameraImage {...props} />
+    </dialog>}
   </section>;
 }
 
-function DepthScene({ frame, view, worldFrames }) {
+function DepthOverview({ frame, worldFrames }) {
+  const track = useMemo(() => worldFrames ? worldTrack(worldFrames) : [], [worldFrames]);
+  const x = track.map(point => point[0]);
+  const z = track.map(point => point[2]);
+  const centreX = x.length ? (Math.min(...x) + Math.max(...x)) / 2 : 0;
+  const centreZ = z.length ? (Math.min(...z) + Math.max(...z)) / 2 : 3;
+  const extent = x.length ? Math.max(Math.max(...x) - Math.min(...x), Math.max(...z) - Math.min(...z)) + 4 : 9;
+  const plot = ([px, , pz]) => [300 + (px - centreX) * 360 / extent, 210 - (pz - centreZ) * 360 / extent];
+  const pointPath = points => points.map((point, i) => `${i % 2 ? 'L' : 'M'}${plot(point).join(',')}`).join('');
+  const place = points => worldFrames ? frame.pose ? points.map(point => worldPoint(point, frame.pose)) : [] : points;
+  return <svg className="rgbd-viewport" viewBox="0 0 600 420" role="img" aria-label="2D overhead depth view">
+    <path d={pointPath(track)} stroke="#67aecf" strokeWidth="2" fill="none" />
+    <g fill="#b3cfd9">{place(frame.depth ?? []).map((point, index) => {
+      const [cx, cy] = plot(point);
+      return <circle key={index} cx={cx} cy={cy} r="1.6" />;
+    })}</g>
+    <g fill="#ffad60">{place(frame.ranges).map((point, index) => {
+      const [cx, cy] = plot(point);
+      return <circle key={index} cx={cx} cy={cy} r="5" />;
+    })}</g>
+    {place([[0, 0, 0]]).map(point => {
+      const [cx, cy] = plot(point);
+      return <circle key="camera" cx={cx} cy={cy} r="4" fill="#e9f2f8" />;
+    })}
+  </svg>;
+}
+
+function DepthScene({ frame, view, setView, worldFrames }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [failed, setFailed] = useState(false);
@@ -45,20 +98,30 @@ function DepthScene({ frame, view, worldFrames }) {
   const missingPose = worldFrames && !frame.pose;
   const ranges = missingPose ? [] : frame.ranges;
   const message = missingPose ? 'Camera pose unavailable' : !frame.depth ? 'No depth samples for this frame' : '';
-  return <section className="panel" aria-label={worldFrames ? 'Dataset-world 3D' : 'Camera-relative 3D'} data-frame={frame.index}
+  const viewpoints = worldFrames
+    ? [['follow', 'Follow'], ['overhead', 'Overhead'], ['perspective', 'Perspective']]
+    : [['perspective', 'Perspective'], ['overhead', 'Overhead']];
+  return <section className="panel rgbd-world-panel" aria-label={worldFrames ? 'Dataset-world 3D' : 'Camera-relative 3D'} data-frame={frame.index}
     data-depth-state={frame.depth ? 'available' : 'unavailable'}
     data-pose-state={worldFrames ? missingPose ? 'unavailable' : 'available' : undefined} data-range-count={ranges.length}>
     <div className="panel-header">
-      <h2>{worldFrames ? 'Recorded world' : '3D depth'}</h2>
-      <span>{missingPose ? 'Pose unavailable' : frame.depth ? `${frame.depth.length.toLocaleString()} samples` : 'Depth unavailable'}</span>
+      <h2>{worldFrames ? '3D world' : '3D depth'}</h2>
+      {failed ? <span className="rgbd-view-fallback">2D overhead</span> : <div className="rgbd-viewpoints" role="group" aria-label="3D viewpoint">
+        {viewpoints.map(([id, name]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{name}</button>)}
+      </div>}
     </div>
     <div className="rgbd-scene">
       <div ref={host} className="rgbd-viewport" hidden={failed} aria-hidden="true" />
-      {(failed || message) && <p>{failed ? '3D renderer unavailable' : frame.fault ? `Test dropout · ${message}` : message}</p>}
+      {failed && <DepthOverview frame={frame} worldFrames={worldFrames} />}
+      {message && <p>{frame.fault ? `Test dropout · ${message}` : message}</p>}
     </div>
     <div className="rgbd-caption">
-      <span className="rgbd-depth-key" /> {worldFrames ? 'Person mask depth' : 'Depth at box centre'}
-      <span className="mono">
+      <div className="rgbd-legend">
+        <span><i className="rgbd-sample-key" /> Depth points</span>
+        {worldFrames && <span><i className="rgbd-path-key" /> Camera path</span>}
+      </div>
+      <span className="rgbd-caption-detail">
+        <i className="rgbd-depth-key" /> {worldFrames ? 'Person depth' : 'Depth at box centre'}{' '}
         {ranges.length ? ranges.map(point => `${point[2].toFixed(2)} m`).join(' · ')
           : worldFrames && frame.boxes.length ? 'Unavailable' : '—'}
       </span>
@@ -74,8 +137,9 @@ function Player({ recording }) {
     frame.ranges.length && (!worldFrames || frame.pose))));
   const [displayed, setDisplayed] = useState(null);
   const [playing, setPlaying] = useState(false);
-  const [view, setView] = useState(worldFrames ? 'overhead' : 'perspective');
+  const [view, setView] = useState(worldFrames ? 'follow' : 'perspective');
   const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -94,7 +158,7 @@ function Player({ recording }) {
       }
     });
     return () => { active = false; };
-  }, [frames, request]);
+  }, [frames, request, retry]);
 
   useEffect(() => {
     if (!playing || displayed !== request) return;
@@ -120,22 +184,25 @@ function Player({ recording }) {
           setPlaying(false);
           setRequest(Number(event.target.value));
         }} />
-      <span className="mono" data-replay-position="">Frame {frame?.index ?? '—'} / {frames[last].index}</span>
-      <select aria-label="3D viewpoint" value={view} onChange={event => setView(event.target.value)}>
-        <option value="perspective">Perspective</option>
-        <option value="overhead">Overhead</option>
-      </select>
+      <span className="rgbd-time" data-replay-position="">
+        <strong>{((frame?.stampMs ?? 0) / 1000).toFixed(1)} / {(frames[last].stampMs / 1000).toFixed(1)} s</strong>
+        <small>Frame {frame?.index ?? '—'} / {frames[last].index}</small>
+      </span>
     </div>
-    {frame ? <div className="rgbd-grid">
+    {frame ? <div className="rgbd-grid" data-world={Boolean(worldFrames)}>
+      <DepthScene frame={frame} view={view} setView={setView} worldFrames={worldFrames} />
       <Camera frame={frame} width={width} height={height} />
-      <DepthScene frame={frame} view={view} worldFrames={worldFrames} />
-    </div> : <p role={error ? 'alert' : 'status'}>{error ? 'Camera frame unavailable. Choose another frame.' : 'Loading camera frame…'}</p>}
+    </div> : <div className="rgbd-placeholder">
+      <p role={error ? 'alert' : 'status'}>{error ? 'Camera frame unavailable. Choose another frame or retry.' : 'Loading camera frame…'}</p>
+      {error && <button className="rgbd-action" type="button" onClick={() => setRetry(retry + 1)}>Retry frame</button>}
+    </div>}
   </>;
 }
 
 export default function RgbdReplay() {
   const [recording, setRecording] = useState(null);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/v1/rgbd', { signal: controller.signal }).then(response => {
@@ -145,7 +212,7 @@ export default function RgbdReplay() {
       if (!controller.signal.aborted) setError(true);
     });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
   const world = recording?.space === 'DATASET_WORLD';
   return <>
     <header className="topbar">
@@ -153,15 +220,19 @@ export default function RgbdReplay() {
         <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
         <span className="brand-context">Perception console</span>
       </div>
-      <a className="survey-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> Console</a>
+      <a className="survey-link" href="/?source=pedestrian"><ArrowLeft size={15} aria-hidden="true" /> Simulator</a>
     </header>
     <main className="rgbd">
       <div className="rgbd-heading">
-        <div><h1>{world ? 'RGB-D world replay' : 'RGB-D detection replay'}</h1><p>THUD++ · Store, Capture 2</p></div>
+        <div><h1>{world ? 'RGB-D world replay' : 'RGB-D detection replay'}</h1><p>THUD++ Store Capture 2</p></div>
         <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Recorded</span>
       </div>
-      {recording ? <Player recording={recording} /> :
-        <p role={error ? 'alert' : 'status'}>{error ? 'RGB-D recording unavailable on this bridge.' : 'Loading RGB-D recording…'}</p>}
+      {recording ? <Player recording={recording} /> : <div className="rgbd-placeholder">
+        <p role={error ? 'alert' : 'status'}>{error ? 'This bridge could not load an RGB-D recording.' : 'Loading RGB-D recording…'}</p>
+        {error && <button className="rgbd-action" type="button" onClick={() => { setError(false); setAttempt(attempt + 1); }}>
+          <RotateCcw size={15} aria-hidden="true" /> Retry recording
+        </button>}
+      </div>}
       <footer className="footer mono">
         <span>{world ? 'Dataset-world geometry · Recorded camera path' : 'Camera-relative geometry'}</span>
         <span>Dataset frame index · Replay timing</span>

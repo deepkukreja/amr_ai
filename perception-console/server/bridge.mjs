@@ -52,7 +52,7 @@ export function createBridge({
           frame.image = `/api/v1/rgbd/frames/${frame.index}.jpg`;
         }
       }
-      return { metadata: gzipSync(JSON.stringify(recording)), images };
+      return { space: recording.space, metadata: gzipSync(JSON.stringify(recording)), images };
     })
     .catch(error => {
       console.warn('RGB-D recording unavailable:', error.message);
@@ -65,6 +65,10 @@ export function createBridge({
     }
     if (request.method !== 'GET') return json(response, 405, { error: 'Read-only bridge' });
     const uri = new URL(request.url, 'http://127.0.0.1');
+    if (uri.pathname === '/' && !uri.search && (await capturedRgbd)?.space === 'DATASET_WORLD') {
+      response.writeHead(302, { Location: '/rgbd', 'Cache-Control': 'no-store' });
+      return response.end();
+    }
     const imageRequest = /^\/api\/v1\/rgbd\/frames\/(\d+)\.jpg$/.exec(uri.pathname);
     if (imageRequest) {
       const recording = await capturedRgbd;
@@ -86,14 +90,14 @@ export function createBridge({
       return response.end(gunzipSync(recording.metadata));
     }
     if (uri.pathname === '/api/v1/config') {
-      const [playback, plan, doorway] = await Promise.all([capturedRoute, capturedPlan, capturedDoorway]);
+      const [playback, plan, doorway, rgbd] = await Promise.all([capturedRoute, capturedPlan, capturedDoorway, capturedRgbd]);
       const available = [...scenarios];
       if (playback) available.push(recordedRoute);
       if (plan) available.push({ ...nav2Plan, siteName: plan.frames[0].site });
       if (doorway) available.push({ ...doorwayReplay, siteName: doorway.frames[0].site });
       if (rosFile) available.push(rosWorld);
       return json(response, 200, {
-        version: 1, scenarios: available, environments, robotProfiles, intervalMs,
+        version: 1, scenarios: available, environments, robotProfiles, intervalMs, rgbdReplay: Boolean(rgbd),
       });
     }
     if (uri.pathname === '/api/v1/replay' || uri.pathname === '/api/v1/world') {

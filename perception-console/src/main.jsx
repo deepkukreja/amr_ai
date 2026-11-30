@@ -435,6 +435,7 @@ function App() {
   const mode = streamOnly ? (state === 'offline' ? 'STALE' : snapshot?.mode ?? 'CONNECTING') : replay ? 'REPLAY' : 'SIMULATION';
   return <>
     <header className="topbar"><Logo /><div className="topbar-actions">
+      {config?.rgbdReplay && <a className="survey-link" href="/rgbd">RGB-D replay</a>}
       <a className="survey-link" href="/survey">Site survey</a>
       <div className="mode-badge" data-mode={mode.toLowerCase()}>
         <span className="small-dot" />{mode}

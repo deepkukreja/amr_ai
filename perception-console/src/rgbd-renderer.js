@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, Color, GridHelper, LineBasicMaterial, LineSegments, OrthographicCamera,
-  PerspectiveCamera, Points, PointsMaterial, Scene, WebGLRenderer,
+  PerspectiveCamera, Points, PointsMaterial, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { worldPoint, worldTrack } from './rgbd-geometry.js';
 
@@ -12,17 +12,19 @@ export function createRgbdViewport(host, onLost, worldFrames) {
   host.appendChild(canvas);
 
   const scene = new Scene();
-  scene.background = new Color(0x182127);
+  scene.background = new Color(0x182731);
   const perspective = new PerspectiveCamera(44, 1, 0.1, 60);
+  const follow = new PerspectiveCamera(54, 1, 0.1, 60);
   perspective.position.set(6.0, 5.8, 4.9);
   perspective.lookAt(0, -0.4, -3.5);
   const overhead = new OrthographicCamera(-5, 5, 5, -5, 0.1, 45);
   overhead.up.set(0, 0, -1);
   overhead.position.set(0, 18, -4.8);
   overhead.lookAt(0, 0, -4.8);
-  const grid = new GridHelper(10, 10, 0x4a6272, 0x2c3a43);
+  const grid = new GridHelper(10, 10, 0x647e8c, 0x3a505e);
   grid.position.set(0, -1.5, -4.9);
-  const cloud = new Points(new BufferGeometry(), new PointsMaterial({ color: 0x98b9c8, size: 0.09 }));
+  const cloud = new Points(new BufferGeometry(),
+    new PointsMaterial({ color: 0xb3cfd9, size: 3, sizeAttenuation: false }));
   const ranges = new Points(new BufferGeometry(),
     new PointsMaterial({ color: 0xffad60, size: 10, sizeAttenuation: false, depthTest: false }));
   ranges.renderOrder = 2;
@@ -42,7 +44,7 @@ export function createRgbdViewport(host, onLost, worldFrames) {
   let heading;
   if (worldFrames) {
     const path = worldTrack(worldFrames);
-    const track = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: 0x52788e }));
+    const track = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: 0x67aecf }));
     heading = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: 0xe9f2f8 }));
     setPoints(track, path);
     scene.add(track, heading);
@@ -71,6 +73,8 @@ export function createRgbdViewport(host, onLost, worldFrames) {
     const aspect = width / height;
     perspective.aspect = aspect;
     perspective.updateProjectionMatrix();
+    follow.aspect = aspect;
+    follow.updateProjectionMatrix();
     const halfHeight = worldFrames ? Math.max(overheadHalfHeight, overheadHalfWidth / aspect) : overheadHalfHeight;
     overhead.left = -halfHeight * aspect;
     overhead.right = halfHeight * aspect;
@@ -97,6 +101,21 @@ export function createRgbdViewport(host, onLost, worldFrames) {
         grid.visible = origin.visible = frame.depth !== null;
       }
       camera = view === 'overhead' ? overhead : perspective;
+      if (view === 'follow' && frame.pose) {
+        const [x, y, z] = worldPoint([0, 0, 0], frame.pose);
+        const [aheadX, , aheadZ] = worldPoint([0, 0, 1], frame.pose);
+        const direction = new Vector3(aheadX - x, 0, z - aheadZ);
+        if (direction.lengthSq() > 1e-6) {
+          direction.normalize();
+          const offset = new Vector3(-direction.z, 0, direction.x);
+          follow.position.set(x, -y + 2.5, -z).addScaledVector(direction, -3.1).addScaledVector(offset, 1.2);
+          const target = new Vector3(x, -y - 0.3, -z).addScaledVector(direction, 2.15);
+          follow.lookAt(target);
+          camera = follow;
+        }
+      } else if (view === 'follow') {
+        camera = overhead;
+      }
       render();
     },
     dispose() {

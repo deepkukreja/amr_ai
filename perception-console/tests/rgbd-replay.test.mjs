@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { loadRgbdReplay } from '../server/rgbd-replay.mjs';
+import { createBridge } from '../server/bridge.mjs';
 import { worldPoint, worldTrack } from '../src/rgbd-geometry.js';
 
 const jpeg = 'data:image/jpeg;base64,/9j/2Q==';
@@ -11,12 +12,16 @@ const box = { xyxy: [1, 2, 10, 20], score: 0.8 };
 const frame = { index: 8, stampMs: 0, image: jpeg, boxes: [box], depth: [[0, 0, 2]], ranges: [[0, 0, 2]] };
 const replay = { source: 'THUDPP_CAPTURE_2', clock: 'FRAME_INDEX', width: 960, height: 540, frames: [frame] };
 
-async function load(t, frames, space) {
+async function writeReplay(t, frames, space) {
   const directory = await mkdtemp(join(tmpdir(), 'rbw-rgbd-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const path = join(directory, 'replay.json');
   await writeFile(path, JSON.stringify({ ...replay, space, frames }));
-  return loadRgbdReplay(path);
+  return path;
+}
+
+async function load(t, frames, space) {
+  return loadRgbdReplay(await writeReplay(t, frames, space));
 }
 
 test('RGB-D replay preserves boxes and clears ranges during the depth fault', async t => {
@@ -28,6 +33,20 @@ test('RGB-D replay preserves boxes and clears ranges during the depth fault', as
 });
 
 const worldFrame = { ...frame, pose: { index: 8, matrix: [0, 0, 1, 3, 0, 1, 0, 0, -1, 0, 0, 6] } };
+
+test('the world replay opens at the home address and explicit console sources still work', async t => {
+  const server = createBridge({ rgbdFile: await writeReplay(t, [worldFrame], 'DATASET_WORLD') });
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const home = await fetch(base, { redirect: 'manual' });
+  assert.equal(home.status, 302);
+  assert.equal(home.headers.get('location'), '/rgbd');
+  const scenario = await fetch(base + '/?source=pedestrian', { redirect: 'manual' });
+  assert.notEqual(scenario.status, 302);
+  const config = await (await fetch(base + '/api/v1/config')).json();
+  assert.equal(config.rgbdReplay, true);
+});
 
 test('dataset-world replay pairs a rigid transform by index and preserves an absent pose', async t => {
   const missing = { ...worldFrame, index: 9, stampMs: 67, pose: null, fault: 'POSE' };
