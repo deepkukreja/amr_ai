@@ -125,7 +125,9 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
   const nav2 = snapshot?.provenance === 'NAV2_PLAN' || stream;
   const pose = snapshot?.robot.pose;
   return <section className="panel world-panel" aria-label="World view" data-plan={nav2 || synchronized}
-    data-source-stamp={synchronized ? snapshot?.sourceStampMs : undefined} data-cloud-count={synchronized ? snapshot?.cloud?.points.length : undefined}>
+    data-source-stamp={synchronized ? snapshot?.sourceStampMs : undefined}
+    data-cloud-count={synchronized || stream ? snapshot?.cloud?.points.length : undefined}
+    data-map-depth-count={stream ? snapshot?.mapDepth?.points.length ?? 0 : undefined}>
     <div className="panel-header world-header">
       <h2>World view</h2>
       <label className="view-control"><span>View</span>
@@ -144,6 +146,8 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
       </div>}
       {!rendererError && showCloud && snapshot && <div className="scene-info mono">
         {snapshot.cloud ? `${snapshot.cloud.points.length} LiDAR points` : 'LiDAR cloud unavailable'}
+        {snapshot.mapDepth && <><br />{snapshot.mapDepth.points.length} map depth points · {
+          Math.abs(snapshot.mapDepth.stampMs - snapshot.mapDepth.lidarStampMs)} ms skew</>}
         {view === 'debug' && <><br />{snapshot.frame} · #{snapshot.sequence}<br />
           {pose ? `X ${pose.x.toFixed(2)} · Y ${pose.y.toFixed(2)} · Yaw ${radToDeg(pose.yaw).toFixed(1)}°` : 'Pose unavailable'}</>}
       </div>}
@@ -159,6 +163,7 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
           {nav2 && snapshot?.nav.planned.length > 0 && <span><i className="plan-ribbon" /> Nav2 planned path</span>}
           {synchronized && snapshot?.nav.planned.length > 0 && <span><i className="plan-ribbon" /> Scripted route</span>}
           {(stream || synchronized) && snapshot?.cloud && (view === 'follow' || showCloud) && <span><i className="lidar-returns" /> LiDAR returns</span>}
+          {stream && snapshot?.mapDepth && (view === 'follow' || showCloud) && <span><i className="depth-returns" /> RGB-D depth</span>}
           {stream && snapshot.objects?.items.length > 0 && view !== 'cloud' && <span><i className="ranged-return" /> Ranged detection</span>}
           {snapshot?.provenance === 'GAZEBO' && <span><i className="history" /> Gazebo truth history</span>}
         </> : <>
@@ -373,7 +378,7 @@ function App() {
   const streamOnly = option?.streamOnly;
   const world = replay ? replayFrame || null : active?.scenario === scenario ? active : null;
   const snapshot = streamOnly && state === 'offline' && world ? {
-    ...world, cloud: null, camera: null, depth: null, objects: null,
+    ...world, cloud: null, camera: null, depth: null, mapDepth: null, objects: null,
     robot: { ...world.robot, pose: null, localization: { status: 'unavailable' } },
     nav: { ...world.nav, state: 'Plan unavailable', planned: [] },
   } : world;

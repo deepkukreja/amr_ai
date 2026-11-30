@@ -20,6 +20,24 @@ const snapshot = {
 };
 
 const depth = { frame: 'depth_optical', stampMs: 995, width: 2, height: 1, mm16: '6AMAAA==' };
+const pairedDepth = { ...depth, stampMs: 990 };
+const mapDepth = { ...snapshot.cloud, sourceFrame: pairedDepth.frame, stampMs: 990, lidarStampMs: 970 };
+
+test('map depth requires matched RGB, optical depth and near-time LiDAR in the same map', () => {
+  const setup = { ...snapshot, depth: pairedDepth, mapDepth };
+  assert.deepEqual(acceptWorld(setup).mapDepth, mapDepth);
+  for (const change of [
+    { depth: null },
+    { camera: { ...snapshot.camera, stampMs: 989 } },
+    { cloud: { ...snapshot.cloud, stampMs: 970 + 1 } },
+    { cloud: { ...snapshot.cloud, stampMs: 880 }, mapDepth: { ...mapDepth, lidarStampMs: 880 } },
+    { mapDepth: { ...mapDepth, frame: 'odom' } },
+  ]) {
+    const result = acceptWorld({ ...setup, ...change });
+    assert.equal(result.mapDepth, null);
+    assert.ok(result.cloud && result.camera);
+  }
+});
 const objects = { frame: 'map', stampMs: 985, items: [
   { classId: 'person', score: 0.95, rangeM: 2.433, position: [1.4, 0.9, 0.58] },
 ] };

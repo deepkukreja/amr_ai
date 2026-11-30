@@ -20,6 +20,7 @@ from sensor_msgs_py import point_cloud2
 from tf2_ros import TransformException
 
 from depth_preview import depth_preview
+from depth_registration import MAX_LIDAR_SKEW_MS, optical_points
 from read_nav2 import WorldReader, milliseconds, yaw_of
 
 
@@ -89,6 +90,7 @@ class StreamReader(WorldReader):
         super().__init__(args.map_topic, args.plan_topic, args.base_frame)
         self.args = args
         self.depth_topic = getattr(args, "depth_topic", None)
+        self.register_depth = getattr(args, "register_depth", False)
         self.objects_topic = getattr(args, "objects_topic", None)
         self.session = uuid.uuid4().hex
         self.sequence = 0
@@ -99,7 +101,7 @@ class StreamReader(WorldReader):
         self.plans = deque(maxlen=8)
         self.clouds = deque(maxlen=4)
         self.images = deque(maxlen=4)
-        self.calibrations = deque(maxlen=4)
+        self.calibrations = deque(maxlen=12)
         self.depth_images = deque(maxlen=4)
         self.detections = deque(maxlen=4)
         self.create_subscription(PointCloud2, args.lidar_topic, self.cache(self.clouds), qos_profile_sensor_data)
@@ -173,8 +175,10 @@ class StreamReader(WorldReader):
                 continue
         return None
 
-    def camera(self, frame, now):
+    def camera(self, frame, now, exact_stamp=None):
         for message in self.recent(self.images, now, 1000):
+            if exact_stamp is not None and message.header.stamp != exact_stamp:
+                continue
             encoding = message.encoding
             channels = {"rgb8": 3, "bgr8": 3, "mono8": 1}.get(encoding)
             if channels is None or not message.width or not message.height or message.width * message.height > 9_000_000:
@@ -213,12 +217,47 @@ class StreamReader(WorldReader):
             return output
         return None
 
-    def depth(self, now):
+    def depth(self, now, exact_stamp=None):
         for message in self.recent(self.depth_images, now, 1000):
+            if exact_stamp is not None and message.header.stamp != exact_stamp:
+                continue
             preview = depth_preview(message)
             if preview and message.header.frame_id:
                 return {**preview, "frame": message.header.frame_id,
                         "stampMs": milliseconds(message.header.stamp)}
+        return None
+
+    def map_depth(self, frame, now, cloud):
+        if cloud is None or not cloud["points"]:
+            return None
+        candidates = sorted(self.recent(self.depth_images, now, 1000), key=lambda message:
+                            abs(milliseconds(message.header.stamp) - cloud["stampMs"]))
+        images = list(self.recent(self.images, now, 1000))
+        calibrations = list(self.recent(self.calibrations, now, 1000))
+        for message in candidates:
+            header = message.header
+            stamp_ms = milliseconds(header.stamp)
+            if abs(stamp_ms - cloud["stampMs"]) > MAX_LIDAR_SKEW_MS:
+                continue
+            if not any(image.header.stamp == header.stamp for image in images):
+                continue
+            info = next((value for value in calibrations
+                         if value.header.stamp == header.stamp and value.header.frame_id == header.frame_id), None)
+            if info is None:
+                continue
+            tf = self.get_tf(frame, header.frame_id, Time.from_msg(header.stamp))
+            if tf is None:
+                continue
+            values = optical_points(message, info)
+            if values is None:
+                continue
+            try:
+                points = transform_points(values, tf.transform)
+            except ValueError:
+                continue
+            if np.isfinite(points).all():
+                return {"frame": frame, "sourceFrame": header.frame_id, "stampMs": stamp_ms,
+                        "lidarStampMs": cloud["stampMs"], "points": points.round(3).tolist()}, header.stamp
         return None
 
     def objects(self, frame, now):
@@ -284,8 +323,14 @@ class StreamReader(WorldReader):
                     pass
         plan = self.route(frame, now)
         cloud = self.cloud(frame, now)
-        camera = self.camera(frame, now) if self.args.camera_topic else None
-        depth = self.depth(now) if self.depth_topic else None
+        paired = self.map_depth(frame, now, cloud) if self.register_depth else None
+        map_depth, exact_stamp = paired if paired else (None, None)
+        camera = self.camera(frame, now, exact_stamp) if self.args.camera_topic else None
+        depth = self.depth(now, exact_stamp) if self.depth_topic else None
+        if paired and (not camera or not depth):
+            map_depth = None
+            camera = self.camera(frame, now)
+            depth = self.depth(now)
         objects = self.objects(frame, now) if self.objects_topic else None
 
         def health(sensor_id, name, sample, queue=None, age=1000):
@@ -301,6 +346,8 @@ class StreamReader(WorldReader):
                    health("lidar", "LiDAR", cloud, self.clouds), health("rgbd", "Front camera", camera, self.images)]
         if self.depth_topic:
             sensors.append(health("depth", "Depth camera", depth, self.depth_images))
+        if self.register_depth:
+            sensors.append(health("map-depth", "Map-registered depth", map_depth, self.depth_images))
         if self.objects_topic:
             sensors.append(health("objects", "Ranged detections", objects, self.detections))
         self.sequence += 1
@@ -309,7 +356,7 @@ class StreamReader(WorldReader):
             "stampMs": now, "frame": frame, "source": "ROS_SENSOR_FIXTURE" if self.args.fixture else "ROS_MONITOR",
             "clock": "ROS_SIM" if self.get_parameter("use_sim_time").value else "ROS_SYSTEM",
             "mode": self.args.mode.upper(), "robotModel": self.args.robot_model, "occupancy": self.map_data,
-            "pose": pose, "plan": plan, "cloud": cloud, "camera": camera, "depth": depth,
+            "pose": pose, "plan": plan, "cloud": cloud, "camera": camera, "depth": depth, "mapDepth": map_depth,
             "objects": objects, "sensors": sensors,
         }
 
@@ -345,11 +392,15 @@ def main():
     parser.add_argument("--camera-topic")
     parser.add_argument("--camera-info")
     parser.add_argument("--depth-topic", help="Optional REP-118 depth image in its source optical frame")
+    parser.add_argument("--register-depth", action="store_true",
+                        help="Publish a map depth cloud when RGB, depth calibration, TF and LiDAR agree")
     parser.add_argument("--objects-topic", help="Optional calibrated Detection3DArray input")
     parser.add_argument("--robot-model", choices=("d3-prototype",))
     args, ros_args = parser.parse_known_args()
     if bool(args.camera_topic) != bool(args.camera_info):
         parser.error("Camera requires both --camera-topic and --camera-info")
+    if args.register_depth and not (args.depth_topic and args.camera_topic):
+        parser.error("Depth registration requires RGB, depth and CameraInfo topics")
     if args.fixture and args.mode != "simulation":
         parser.error("The fixture must be marked simulation")
     rclpy.init(args=ros_args)

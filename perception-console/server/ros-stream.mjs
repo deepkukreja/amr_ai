@@ -72,10 +72,17 @@ export function acceptWorld(input) {
     camera = { ...image, overlay: drawable ? 'registered' : 'unavailable', segments: drawable ? image.segments : [] };
   }
 
+  const projected = input.mapDepth;
+  const mapDepth = cloud?.points.length > 0 && depth && camera && registered(projected, 1000, 1024)
+    && projected.points.length > 0 && projected.sourceFrame === depth.frame
+    && projected.stampMs === depth.stampMs && projected.stampMs === camera.stampMs
+    && projected.lidarStampMs === cloud.stampMs && Math.abs(projected.stampMs - cloud.stampMs) <= 100
+    ? projected : null;
   const rejected = new Set();
   if (input.cloud && !cloud) rejected.add('lidar');
   if (input.camera && !camera) rejected.add('rgbd');
   if (input.depth && !depth) rejected.add('depth');
+  if (input.mapDepth && !mapDepth) rejected.add('map-depth');
   if (input.objects && !objects) rejected.add('objects');
   if (input.pose && !pose) rejected.add('localization');
   if (input.plan && !plan) rejected.add('plan');
@@ -84,7 +91,7 @@ export function acceptWorld(input) {
     .map(sensor => ({ ...sensor, ...(rejected.has(sensor.id) ? { status: 'unregistered', ageMs: null } : {}) }));
   const d3 = input.robotModel === 'd3-prototype' || input.source === 'ROS_SENSOR_FIXTURE';
   return {
-    ...input, pose, plan, cloud, camera, depth, objects, sensors, version: 1, provenance: 'ROS_STREAM', scenario: rosWorld.id,
+    ...input, pose, plan, cloud, camera, depth, mapDepth, objects, sensors, version: 1, provenance: 'ROS_STREAM', scenario: rosWorld.id,
     robot: {
       name: d3 ? 'D3 · Design profile' : 'ROS robot', modelId: d3 ? 'd3-prototype' : null, pose,
       speed: null, steering: null, battery: null, localization: { status: pose ? 'transform available' : 'unavailable', varianceM2: null },
