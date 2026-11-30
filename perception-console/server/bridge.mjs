@@ -12,6 +12,7 @@ import { loadNav2Plan, nav2Plan } from './nav2-plan.mjs';
 import { rosSnapshotReader, rosWorld } from './ros-stream.mjs';
 import { doorwayReplay, loadDoorwayRecording } from './doorway-replay.mjs';
 import { loadRgbdReplay } from './rgbd-replay.mjs';
+import { loadSlamRecording, movingSlam } from './slam-replay.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -28,6 +29,7 @@ export function createBridge({
   rosFile = process.env.RBW_ROS_WORLD_FILE,
   doorwayFile = process.env.RBW_DOORWAY_CAPTURE,
   rgbdFile = process.env.RBW_RGBD_CAPTURE,
+  slamFile = process.env.RBW_SLAM_CAPTURE,
 } = {}) {
   let clients = 0;
   const capturedRoute = loadRouteRecording().catch(error => {
@@ -40,6 +42,10 @@ export function createBridge({
   });
   const capturedDoorway = loadDoorwayRecording(doorwayFile).catch(error => {
     if (error.code !== 'ENOENT') console.warn('Doorway capture unavailable:', error.message);
+    return null;
+  });
+  const capturedSlam = loadSlamRecording(slamFile).catch(error => {
+    if (error.code !== 'ENOENT') console.warn('Moving SLAM capture unavailable:', error.message);
     return null;
   });
   const capturedRgbd = loadRgbdReplay(rgbdFile)
@@ -90,11 +96,14 @@ export function createBridge({
       return response.end(gunzipSync(recording.metadata));
     }
     if (uri.pathname === '/api/v1/config') {
-      const [playback, plan, doorway, rgbd] = await Promise.all([capturedRoute, capturedPlan, capturedDoorway, capturedRgbd]);
+      const [playback, plan, doorway, rgbd, slam] = await Promise.all([
+        capturedRoute, capturedPlan, capturedDoorway, capturedRgbd, capturedSlam,
+      ]);
       const available = [...scenarios];
       if (playback) available.push(recordedRoute);
       if (plan) available.push({ ...nav2Plan, siteName: plan.frames[0].site });
       if (doorway) available.push({ ...doorwayReplay, siteName: doorway.frames[0].site });
+      if (slam) available.push({ ...movingSlam, siteName: slam.frames[0].site });
       if (rosFile) available.push(rosWorld);
       return json(response, 200, {
         version: 1, scenarios: available, environments, robotProfiles, intervalMs, rgbdReplay: Boolean(rgbd),
@@ -106,10 +115,12 @@ export function createBridge({
       const isRecorded = replay && scenario === recordedRoute.id;
       const isPlan = replay && scenario === nav2Plan.id;
       const isDoorway = replay && scenario === doorwayReplay.id;
+      const isSlam = replay && scenario === movingSlam.id;
       const isRos = !replay && scenario === rosWorld.id && Boolean(rosFile);
-      if (!isRecorded && !isPlan && !isDoorway && !isRos && !scenarios.some(item => item.id === scenario)) return json(response, 400, { error: 'Unknown scenario' });
+      if (!isRecorded && !isPlan && !isDoorway && !isSlam && !isRos && !scenarios.some(item => item.id === scenario)) return json(response, 400, { error: 'Unknown scenario' });
       if (replay) {
-        const recording = isDoorway ? await capturedDoorway : isPlan ? await capturedPlan : isRecorded ? await capturedRoute : buildRecording(scenario);
+        const recording = isSlam ? await capturedSlam : isDoorway ? await capturedDoorway
+          : isPlan ? await capturedPlan : isRecorded ? await capturedRoute : buildRecording(scenario);
         if (!recording) return json(response, 404, { error: 'Recording unavailable' });
         if (request.headers['accept-encoding']?.includes('gzip')) {
           response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', 'Cache-Control': 'no-store' });

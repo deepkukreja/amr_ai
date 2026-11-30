@@ -6,7 +6,7 @@ const standard = (color, roughness = 0.73, metalness = 0.14) => new THREE.MeshSt
 const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
 const wheelGeometry = new THREE.CylinderGeometry(1, 1, 1, 24);
 const colors = { rack: '#466385', beam: '#b16a3d', steel: '#6b8090', pallet: '#8e7356', cyan: '#41dcf7', amber: '#ffad56' };
-const hasMap = frame => ['GAZEBO', 'NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
+const hasMap = frame => ['GAZEBO', 'NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(frame?.provenance);
 const hasRegisteredRoute = frame => ['NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
 
 function box(parent, x, y, z, width, height, depth, material) {
@@ -397,7 +397,7 @@ export function createScene(host, labels, environment, profiles) {
     } else if (mode === 'cloud' || mode === 'debug') {
       controls.target.copy(center).add(new THREE.Vector3(4.2, 0.42, -0.1));
       camera.position.copy(center).add(new THREE.Vector3(-6.4, 7.0, 5.4));
-    } else if (frame?.provenance === 'GAZEBO_DOORWAY') {
+    } else if (['GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(frame?.provenance)) {
       controls.target.copy(center).add(new THREE.Vector3(2.0, 0.3, 0));
       camera.position.copy(center).add(new THREE.Vector3(-3.85, 5.5, 2.5));
     } else if (hasRegisteredRoute(frame) && frame.nav.planned.length) {
@@ -420,7 +420,7 @@ export function createScene(host, labels, environment, profiles) {
     const cosine = Math.cos(yaw);
     const sine = Math.sin(yaw);
     const scale = new THREE.Vector3(resolution * 0.97, 0.008, resolution * 0.97);
-    const palette = hasRegisteredRoute(frame) ? planMapColors : occupancyColors;
+    const palette = hasRegisteredRoute(frame) || frame?.provenance === 'GAZEBO_SLAM' ? planMapColors : occupancyColors;
     grid.count = Math.min(cells.length, 4096);
     for (let i = 0; i < grid.count; i++) {
       const x = (i % width + 0.5) * resolution;
@@ -504,7 +504,7 @@ export function createScene(host, labels, environment, profiles) {
     updateRoute(heading, pose && !recorded ? [
       [pose.x, pose.y, 0], [pose.x + Math.cos(pose.yaw) * 0.98, pose.y + Math.sin(pose.yaw) * 0.98, 0],
     ] : [], 0.045);
-    const replay = frame.provenance === 'GAZEBO_DOORWAY';
+    const replay = ['GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(frame.provenance);
     cloud.material.size = replay ? 0.095 : 0.065;
     cloud.material.opacity = replay ? 0.91 : 0.65;
     setPoints(cloud, (frame.cloud?.points ?? []).map(world));

@@ -21,6 +21,24 @@ After the goal finished, briefly pausing the isolated odometry relay cleared bot
 
 The local MCAP contains 1,439 exact RGB, depth and depth-frame CameraInfo triplets, three distinct occupancy grids and 2,375 Gazebo ground-truth odometry samples. Across the full recording, the ground-truth displacement was 1.20 m and the heading change was 0.242 rad. The final recorded linear speed and turn rate were zero. Eight Python depth tests and 42 console tests passed.
 
+## Operator replay
+
+**Robot view → Source → Moving SLAM replay** displays the SLAM Toolbox occupancy grid, LiDAR returns, RGB-D depth in map coordinates and front camera together. The launcher exposes the source only when the configured recording validates. The timeline uses the original intervals between acquisitions, measured from the first displayed frame. Use **View → Occupancy** for an overhead map or **Front depth** for the raw optical depth preview.
+
+The offline exporter reads the MCAP without starting a ROS graph. Each camera image, optical depth and depth calibration share an exact acquisition timestamp. The exporter uses the most recent grid at or before the camera and evaluates TF at each measurement's timestamp. LiDAR is independently registered using a return no more than 100 ms before the camera. Interpolation through an odometry gap longer than 150 ms is rejected. A missing LiDAR match clears registered depth while leaving the camera, raw depth and last observed map available.
+
+The 7.92-second clip exported from the verified run has 41 camera and optical depth samples, three map revisions and 40 RGB-D/LiDAR pairs. The browser shows one missing alignment at 6.930 s and recovery at 7.128 s. These replay counts describe the exported clip. The audit results above used a separate sampling rule.
+
+```sh
+source /opt/ros/jazzy/setup.bash
+python3 -B ros/export_slam_replay.py "$bag" "$out/moving-replay.json" \
+  --start-ms 78400 --end-ms 86400 --step-ms 170
+npm run build
+RBW_SLAM_CAPTURE="$out/moving-replay.json" npm start
+```
+
+Open `http://127.0.0.1:4180/?source=moving-slam`. Use the ROS clock bounds from your own capture when exporting another bag.
+
 ## Reproduce
 
 Use ROS 2 Jazzy with the installed guarded warehouse fixture at `d6af692`, depth and 3D LiDAR enabled, its validated map and a private localhost ROS domain. Start the existing supervisor and supervised navigation launch. In separate terminals with the same ROS environment, relay base odometry and start a second transform tree for mapping.

@@ -56,6 +56,46 @@ def transform_points(values, transform):
     return values @ matrix.T + [p.x, p.y, p.z]
 
 
+def registered_cloud(message, transform, frame):
+    if len(message.data) > 32_000_000:
+        return None
+    try:
+        values = point_cloud2.read_points_numpy(message, field_names=("x", "y", "z"), skip_nans=True)
+        values = values[np.isfinite(values).all(axis=1) & ((values * values).sum(axis=1) <= 900)]
+        step = max(1, math.ceil(len(values) / 800))
+        xyz = transform_points(values[::step], transform)
+        if np.isfinite(xyz).all():
+            return {"frame": frame, "stampMs": milliseconds(message.header.stamp), "points": xyz.round(3).tolist()}
+    except (AssertionError, ValueError, TypeError):
+        pass
+    return None
+
+
+def camera_preview(message):
+    encoding = message.encoding
+    channels = {"rgb8": 3, "bgr8": 3, "mono8": 1}.get(encoding)
+    width, height, step = message.width, message.height, message.step
+    if channels is None or not width or not height or width * height > 9_000_000:
+        return None
+    row_bytes = width * channels
+    if step < row_bytes or len(message.data) != height * step:
+        return None
+    raw = np.frombuffer(message.data, dtype=np.uint8).reshape(height, step)[:, :row_bytes]
+    image = raw.reshape(height, width, channels)
+    if encoding == "rgb8":
+        image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    scale = min(1.0, 480 / max(width, height))
+    new_width, new_height = max(1, round(width * scale)), max(1, round(height * scale))
+    if scale < 1:
+        image = cv2.resize(image, (new_width, new_height), interpolation=cv2.INTER_AREA)
+    ok, buffer = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 70])
+    if not ok:
+        return None
+    return {"stampMs": milliseconds(message.header.stamp), "frame": message.header.frame_id,
+            "width": new_width, "height": new_height, "jpeg": base64.b64encode(buffer).decode("ascii"),
+            "segments": [], "overlay": "unavailable"}
+
+
 def project_path(points, transform, info):
     if info.binning_x > 1 or info.binning_y > 1 or info.roi.width or info.roi.height:
         return None
@@ -162,48 +202,23 @@ class StreamReader(WorldReader):
     def cloud(self, frame, now):
         for message in self.recent(self.clouds, now, 1000):
             tf = self.get_tf(frame, message.header.frame_id, Time.from_msg(message.header.stamp))
-            if tf is None or len(message.data) > 32_000_000:
-                continue
-            try:
-                values = point_cloud2.read_points_numpy(message, field_names=("x", "y", "z"), skip_nans=True)
-                values = values[np.isfinite(values).all(axis=1) & ((values * values).sum(axis=1) <= 900)]
-                step = max(1, math.ceil(len(values) / 800))
-                xyz = transform_points(values[::step], tf.transform)
-                if np.isfinite(xyz).all():
-                    return {"frame": frame, "stampMs": milliseconds(message.header.stamp), "points": xyz.round(3).tolist()}
-            except (AssertionError, ValueError, TypeError):
-                continue
+            if tf is not None:
+                cloud = registered_cloud(message, tf.transform, frame)
+                if cloud is not None:
+                    return cloud
         return None
 
     def camera(self, frame, now, exact_stamp=None):
         for message in self.recent(self.images, now, 1000):
             if exact_stamp is not None and message.header.stamp != exact_stamp:
                 continue
-            encoding = message.encoding
-            channels = {"rgb8": 3, "bgr8": 3, "mono8": 1}.get(encoding)
-            if channels is None or not message.width or not message.height or message.width * message.height > 9_000_000:
+            output = camera_preview(message)
+            if output is None:
                 continue
-            width, height, step = message.width, message.height, message.step
-            row_bytes = width * channels
-            if step < row_bytes or len(message.data) != height * step:
-                continue
-            raw = np.frombuffer(message.data, dtype=np.uint8).reshape(height, step)[:, :row_bytes]
-            image = raw.reshape(height, width, channels)
-            if encoding == "rgb8":
-                image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-            scale = min(1.0, 480 / max(width, height))
-            new_width, new_height = max(1, round(width * scale)), max(1, round(height * scale))
-            if scale < 1:
-                image = cv2.resize(image, (new_width, new_height), interpolation=cv2.INTER_AREA)
-            ok, buffer = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 70])
-            if not ok:
-                continue
-            stamp_ms = milliseconds(message.header.stamp)
-            output = {"stampMs": stamp_ms, "frame": message.header.frame_id, "width": new_width, "height": new_height,
-                      "jpeg": base64.b64encode(buffer).decode("ascii"), "segments": [], "overlay": "unavailable"}
+            stamp_ms = output["stampMs"]
             path = self.route(frame, now, cutoff=stamp_ms)
             info = next((item for item in self.recent(self.calibrations, now, 1000)
-                         if (item.width, item.height, item.header.frame_id) == (width, height, message.header.frame_id)
+                         if (item.width, item.height, item.header.frame_id) == (message.width, message.height, message.header.frame_id)
                          and abs(milliseconds(item.header.stamp) - stamp_ms) <= 100), None)
             if info and path:
                 tf = self.get_tf(info.header.frame_id, frame, Time.from_msg(message.header.stamp))

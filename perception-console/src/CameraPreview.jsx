@@ -28,7 +28,7 @@ export function CameraPreview({ camera, expanded, open, label = 'Front camera', 
   return <div className={expanded ? 'camera-preview camera-expanded' : 'camera-preview camera-inset'}>
     <div className="camera-preview-title">
       {expanded ? <span>{label}</span> : <button type="button" onClick={open}>Open front camera</button>}
-      <span className="camera-registration">{camera.segments.length ? pathLabel : 'Path overlay unavailable'}</span>
+      {pathLabel && <span className="camera-registration">{camera.segments.length ? pathLabel : 'Path overlay unavailable'}</span>}
     </div>
     <div className="camera-picture" style={{ aspectRatio: `${camera.width} / ${camera.height}` }}>
       <img alt="Front camera frame" src={`data:image/jpeg;base64,${camera.jpeg}`} />
