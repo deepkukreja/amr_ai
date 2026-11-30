@@ -95,3 +95,34 @@ Run the staging command with the four cached TAR paths, their pinned `annotation
 ```
 
 Reserve manifest SHA-256 `608ba907788364e9937638c4bb5697f3d5ce26337643f06105cbab3865287248`. A first visual pass covered 13 reserve frames without detector proposals or source boxes. Draft positives include four pedestrians, 19 riders, two bicycles and 19 motorcycles. One scene has a printed motorcycle beside a real motorcycle and rider, which provides a useful false-positive check. Every reviewed frame still had incomplete overall coverage. The drafts support further annotation. Define and review explicit ignore regions for distant, dark or occluded targets before scoring false positives and misses. The publisher's separate benchmark annotations still return HTTP 403. [Third Eye Labs benchmark](https://huggingface.co/datasets/thirdeyelabs/indian-road-benchmark)
+
+## Ignore-region scoring pilot
+
+A second visual pass marked 21 local ignore regions on the 13 pilot frames before running either model. Coverage now means that the named class was checked outside its ignore regions. Keep a class out of coverage if an image cannot be reviewed reliably for that class. Twelve frames qualified for all four classes under this protocol. One glare-obscured night frame had no scorable classes. The other 41 reserve clips are outside the pilot and were left unscored.
+
+The scorer uses one-to-one matches at IoU 0.50 within each class. After matching, it ignores an unmatched prediction if at least half of its own area intersects one ignore region for that class. A confirmed box still contributes a match or a miss when it overlaps an ignore region. The report gives per-class support, unmatched predictions per scorable frame, and counts by lighting. This is fixed-threshold diagnostic scoring. The publisher benchmark separately specifies its own COCO-style AP protocol. [Third Eye Labs benchmark](https://huggingface.co/datasets/thirdeyelabs/indian-road-benchmark)
+
+The pinned Indian-road and BDD100K checkpoints ran locally with Ultralytics 8.4.156 at 960 px, confidence 0.25 and NMS IoU 0.70. The Indian-road checkpoint has pedestrian and rider classes. Both models evaluated the same class-supported frames for those two labels.
+
+| Class | Indian-road matched / reviewed | Indian-road unmatched | BDD100K matched / reviewed | BDD100K unmatched |
+|---|---:|---:|---:|---:|
+| Pedestrian | 2 / 4 | 3 | 2 / 4 | 1 |
+| Rider | 11 / 19 | 2 | 12 / 19 | 3 |
+| Bicycle | — | — | 2 / 2 | 1 |
+| Motorcycle | — | — | 5 / 19 | 0 |
+
+With the same predictions and coverage, the ignore regions removed 13 unmatched Indian-road predictions and 21 unmatched BDD100K predictions. All matches and misses stayed the same. Only three reviewed night riders were available, with two matches for the Indian-road candidate and one for the BDD100K pilot. The sample, single review process and unresolved regions limit the result to an annotation and scoring diagnostic. Keep these 13 frames outside training and threshold tuning. Continue blind annotation on the other 41 reserve clips and prioritize motorcycles and night riders in further checks.
+
+To reproduce a score from the fixed local prediction file, run:
+
+```bash
+.venv/bin/python -m scripts.evaluation.score_indian_road_reserve \
+  --manifest datasets/indian_road_eval_reserve_v1/pilot_manifest.json \
+  --reviews datasets/indian_road_eval_reserve_v1/pilot_masked_reviews.json \
+  --predictions results/local/indian_road_masked_pilot_v1/bdd100k_predictions.json \
+  --output results/local/indian_road_masked_pilot_v1/bdd100k_rescore.json
+```
+
+Reviews and prediction `frames` are keyed by image SHA-256. A review declares `reviewed`, `image_sha256`, `coverage`, `boxes` and `ignore_regions`. Each region has normalized XYXY `box` coordinates and a `labels` list. A prediction file declares supported `classes`, a `protocol` object with the checkpoint and inference settings, and `frames` of normalized detection boxes. The CLI verifies every image hash and the exact set of frame keys.
+
+Pilot manifest SHA-256 `b4a3077591175665a68dfe2b300291e3a72c8594ed8f2dbca378468f7943432b`. Frozen masked reviews SHA-256 `4595c7b9dac51ea6d8ac839979e70ea8935d880c9fe9e163aef184e622f525e3`.
