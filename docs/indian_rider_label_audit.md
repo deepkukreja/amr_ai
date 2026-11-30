@@ -45,3 +45,33 @@ With the project's local Indian-road source data and pinned candidate installed,
 The first command stages pending review files and grid previews. The second reads completed local reviews. Set `reviewed` after visually inspecting the frame, keep its supplied image hash, declare complete per-class `coverage`, and record visible positives in `boxes` with normalized XYXY coordinates. The `rider_pairs` list links zero-based `legacy_index` and `review_index` values for the same visible rider. Images, individual boxes and the full review records stay local.
 
 Selection SHA-256 `b27b1978e0e7e42b2e11072adaeb3e04a9cbed1f44aa4a0cbf92f58eaa694166`. Pinned scorer checkpoint SHA-256 `2f160e4b51e918d99cd009940bcc6c99e2fc394ff86dc29ebbb60a27359ec7f1`.
+
+## Training-label expansion on 30 November 2026
+
+Scanned 229 eligible local images in 65 clips using the pinned COCO and Indian-road models. These clips exclude the first audit, the existing tuning clips and the existing Indian-road development clips. The scan used the previously reviewed training images and the pending image-only collection. COCO proposals at 1280 px helped locate bicycles and motorcycles. The road candidate at 960 px and the old reviewed human boxes helped find rider scenes. Model outputs served as visual review candidates.
+
+Visually reviewed 27 candidate images from 27 different clips. Twenty-six were daytime and one was night. The priority was identifiable bicycles, powered two-wheelers, and nearby pedestrians around parked bikes. The review corrected bicycle suggestions on powered bikes, rejected a large three-wheeler proposal, and found riders in scenes suggested as rider negatives. Glare, shadows, and overlapping riders or vehicles left incomplete coverage in 17 frames. Ten new frames had complete four-class coverage. The visual decisions and any unaccepted suggestions are kept in local review files.
+
+The first local training export combines the four complete training-clip reviews from the initial audit with these ten. The exporter skips incomplete reviews, verifies image hashes, records review hashes, checks that source clips belong to the previous training partition, and keeps one image per clip. The 16 label-bridge frames retain their development role. A separate check confirmed zero clip overlap with the known development and independent-test indices. The Ultralytics loader scanned all 14 images, found two verified empty frames, and reported zero corrupt files.
+
+| Sealed training-only set | Count |
+|---|---:|
+| Frames and distinct clips | 14 |
+| Pedestrians | 6 |
+| Riders | 13 |
+| Bicycles | 9 |
+| Motorcycles | 7 |
+| Verified empty frames | 2 |
+
+There are 11 daytime, two night and one dusk frames. This is a small reviewed seed for expansion. More diverse examples, especially night/dusk riders and pedestrian hard negatives alongside parked two-wheelers, are needed for the two matched training runs. The configured Hugging Face session returned 403 for both the pinned and current benchmark revisions. Independent evaluation remains pending access and a clip-overlap audit. [Third Eye Labs benchmark](https://huggingface.co/datasets/thirdeyelabs/indian-road-benchmark)
+
+Export from the complete local review files with:
+
+```bash
+.venv/bin/python -m scripts.data.seal_indian_rider_training \
+  --batch datasets/indian_rider_label_audit_v1 \
+  --batch datasets/indian_rider_label_wave2 \
+  --output datasets/indian_rider_four_class_train_v1
+```
+
+Manifest SHA-256 `651992af33edd88ace9a943854bfffc457f38578871f20077a51b1d1d83b8f33`.
