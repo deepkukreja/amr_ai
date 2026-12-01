@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="rbw_slam_crossing">
+    <link name="body">
+      <gravity>false</gravity>
+      <visual name="jacket">
+        <pose>0 0 1.19 0 0 0</pose>
+        <geometry><box><size>0.32 0.44 0.60</size></box></geometry>
+        <material><ambient>0.94 0.40 0.08 1</ambient><diffuse>0.94 0.40 0.08 1</diffuse></material>
+      </visual>
+      <visual name="head">
+        <pose>0 0 1.61 0 0 0</pose>
+        <geometry><sphere><radius>0.14</radius></sphere></geometry>
+        <material><ambient>0.59 0.46 0.39 1</ambient><diffuse>0.59 0.46 0.39 1</diffuse></material>
+      </visual>
+      <visual name="leg_left">
+        <pose>0 0.11 0.44 0 0 0</pose>
+        <geometry><box><size>0.16 0.15 0.88</size></box></geometry>
+        <material><ambient>0.17 0.22 0.28 1</ambient><diffuse>0.17 0.22 0.28 1</diffuse></material>
+      </visual>
+      <visual name="leg_right">
+        <pose>0 -0.11 0.44 0 0 0</pose>
+        <geometry><box><size>0.16 0.15 0.88</size></box></geometry>
+        <material><ambient>0.17 0.22 0.28 1</ambient><diffuse>0.17 0.22 0.28 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

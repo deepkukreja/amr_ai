@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { once } from 'node:events';
 import test from 'node:test';
 import { createBridge } from '../server/bridge.mjs';
-import { slamRecording } from '../server/slam-replay.mjs';
+import { crossingSlam, slamRecording } from '../server/slam-replay.mjs';
 import { replayFrameAt } from '../src/replay-frame.js';
 
 const frame = 'perception_map';
@@ -50,6 +50,23 @@ test('moving SLAM replay rejects mixed frames and removes misaligned observation
   const badAnchor = structuredClone(capture);
   badAnchor.frames[0].camera.stampMs -= 1;
   assert.equal(slamRecording(badAnchor).frames[0].camera, null);
+});
+
+test('crossing evidence keeps a visible mask while stale or unregistered anchors clear', () => {
+  const trial = structuredClone(capture);
+  trial.crossingMask = 'GAZEBO_JACKET';
+  for (const frame of trial.frames) {
+    frame.crossing = { stampMs: frame.stampMs, box: [0.2, 0.25, 0.4, 0.6], anchor: {
+      frame: frame.frame, stampMs: frame.stampMs, sourceFrame: frame.depth.frame, position: [2, 1, 1.2], rangeM: 2,
+    } };
+  }
+  trial.frames[2].crossing.anchor.stampMs--;
+  const [valid, noTransform, stale] = slamRecording(trial, crossingSlam).frames;
+  assert.deepEqual(valid.crossing.anchor.position, [2, 1, 1.2]);
+  assert.deepEqual(noTransform.crossing.box, valid.crossing.box);
+  assert.equal(noTransform.crossing.anchor, null);
+  assert.equal(stale.crossing.anchor, null);
+  assert.equal(slamRecording(trial).frames[0].crossing, null);
 });
 
 test('bridge discovers only valid configured recordings and serves them read-only', async () => {

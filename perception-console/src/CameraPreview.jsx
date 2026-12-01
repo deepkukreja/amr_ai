@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-export function CameraPreview({ camera, expanded, open, label = 'Front camera', pathLabel = 'Calibrated path' }) {
+export function CameraPreview({ camera, expanded, open, label = 'Front camera', pathLabel = 'Calibrated path', targetBox }) {
   const canvas = useRef(null);
   useEffect(() => {
     if (!camera) return;
@@ -33,6 +33,10 @@ export function CameraPreview({ camera, expanded, open, label = 'Front camera', 
     <div className="camera-picture" style={{ aspectRatio: `${camera.width} / ${camera.height}` }}>
       <img alt="Front camera frame" src={`data:image/jpeg;base64,${camera.jpeg}`} />
       <canvas ref={canvas} width={camera.width} height={camera.height} aria-hidden="true" />
+      {targetBox && <svg className="crossing-box" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"
+        data-crossing-box="">
+        <rect x={targetBox[0]} y={targetBox[1]} width={targetBox[2] - targetBox[0]} height={targetBox[3] - targetBox[1]} />
+      </svg>}
     </div>
   </div>;
 }

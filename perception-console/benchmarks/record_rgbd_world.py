@@ -10,7 +10,8 @@ from zipfile import ZipFile
 import cv2
 import numpy as np
 
-from foreground_depth import SEGMENTATION_SHA, decode, mask_support, match_boxes, member, region
+from foreground_depth import SEGMENTATION_SHA, decode, match_boxes, member, region
+from mask_geometry import measured_mask_point
 from rgbd_pose_registration import read_intrinsics, read_pose
 from replay_rgbd import DEPTH_SCALE, HEIGHT, WEIGHT_SHA, WIDTH, write_json
 
@@ -21,15 +22,7 @@ FRAME_COUNT = 449
 def mask_anchor(depth, mask, box, intrinsics):
     """Return a measured optical point near the supported mask's median depth."""
     crop = region(box, depth.shape)
-    valid = mask_support(depth[crop], mask[crop], erode=True)
-    if valid is None:
-        return None
-    v, u = np.nonzero(valid)
-    samples = depth[crop][v, u]
-    pixel_distance = (v - np.median(v)) ** 2 + (u - np.median(u)) ** 2
-    chosen = np.lexsort((pixel_distance, np.abs(samples - np.median(samples))))[0]
-    ray = np.array([u[chosen] + crop[1].start, v[chosen] + crop[0].start, 1])
-    return np.linalg.solve(intrinsics, ray) * (float(samples[chosen]) * DEPTH_SCALE)
+    return measured_mask_point(depth[crop], mask[crop], intrinsics, (crop[1].start, crop[0].start))
 
 
 def cloud_samples(depth, intrinsics):

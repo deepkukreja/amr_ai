@@ -71,7 +71,7 @@ def registered_cloud(message, transform, frame):
     return None
 
 
-def camera_preview(message):
+def camera_pixels(message):
     encoding = message.encoding
     channels = {"rgb8": 3, "bgr8": 3, "mono8": 1}.get(encoding)
     width, height, step = message.width, message.height, message.step
@@ -84,6 +84,15 @@ def camera_preview(message):
     image = raw.reshape(height, width, channels)
     if encoding == "rgb8":
         image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    return image
+
+
+def camera_preview(message, image=None):
+    if image is None:
+        image = camera_pixels(message)
+    if image is None:
+        return None
+    height, width = image.shape[:2]
     scale = min(1.0, 480 / max(width, height))
     new_width, new_height = max(1, round(width * scale)), max(1, round(height * scale))
     if scale < 1:

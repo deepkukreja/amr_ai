@@ -14,10 +14,11 @@ from rclpy.time import Time
 from rosidl_runtime_py.utilities import get_message
 from tf2_ros import Buffer, TransformException
 
+from crossing_anchor import anchor_from_mask, jacket_mask, registered_pixels
 from depth_preview import depth_preview
 from depth_registration import MAX_LIDAR_SKEW_MS, optical_points
 from read_nav2 import yaw_of
-from stream_ros import camera_preview, compact_map, registered_cloud, transform_points
+from stream_ros import camera_pixels, camera_preview, compact_map, registered_cloud, transform_points
 
 
 NS_PER_MS = 1_000_000
@@ -63,7 +64,7 @@ def lookup(buffer, odometry, target, source, at):
 
 def read_geometry(args, start, end):
     buffer = Buffer(cache_time=Duration(seconds=120))
-    maps, calibrations, odometry = {}, {}, set()
+    maps, calibrations, rgb_infos, odometry = {}, {}, {}, set()
     preceding_map = None
     padding = 5_000 * NS_PER_MS
     topics = [args.map_topic, args.tf_topic, "/tf_static", args.info_topic]
@@ -83,10 +84,13 @@ def read_geometry(args, start, end):
                 preceding_map = (at, message)
             elif start <= at <= end:
                 maps[at] = message
-        elif topic == args.info_topic and message.header.frame_id == args.depth_frame:
+        elif topic == args.info_topic:
             at = time_ns(message)
             if start <= at <= end:
-                calibrations[at] = message
+                if message.header.frame_id == args.depth_frame:
+                    calibrations[at] = message
+                if args.crossing_mask:
+                    rgb_infos[at, message.header.frame_id] = message
     if preceding_map is not None:
         maps[preceding_map[0]] = preceding_map[1]
     grids = {}
@@ -94,7 +98,7 @@ def read_geometry(args, start, end):
         grid = compact_map(message)
         if grid is not None:
             grids[at] = grid
-    return buffer, sorted(odometry), grids, calibrations
+    return buffer, sorted(odometry), grids, calibrations, rgb_infos
 
 
 def select_frames(calibrations, map_stamps, period_ns):
@@ -111,7 +115,7 @@ def select_frames(calibrations, map_stamps, period_ns):
 
 def read_sensors(args, chosen, buffer, odometry):
     selected = set(chosen)
-    camera, depth, clouds = {}, {}, {}
+    camera, depth, clouds, masks = {}, {}, {}, {}
     topics = [args.rgb_topic, args.depth_topic, args.lidar_topic]
     for topic, message in messages(args.bag, topics):
         at = time_ns(message)
@@ -128,19 +132,25 @@ def read_sensors(args, chosen, buffer, odometry):
                         clouds[sample] = (at, cloud)
         elif at in selected:
             if topic == args.rgb_topic:
-                camera[at] = camera_preview(message)
+                pixels = camera_pixels(message)
+                if pixels is not None:
+                    camera[at] = camera_preview(message, pixels)
+                    if args.crossing_mask and pixels.ndim == 3 and pixels.shape[2] == 3:
+                        mask = jacket_mask(pixels[..., ::-1])
+                        if mask is not None:
+                            masks[at] = mask
             elif message.header.frame_id == args.depth_frame:
                 depth[at] = message
-    return camera, depth, {sample: cloud for sample, (_, cloud) in clouds.items()}
+    return camera, depth, {sample: cloud for sample, (_, cloud) in clouds.items()}, masks
 
 
 def build_capture(args):
     start = args.start_ms * NS_PER_MS
     end = args.end_ms * NS_PER_MS
-    buffer, odometry, grids, calibrations = read_geometry(args, start, end)
+    buffer, odometry, grids, calibrations, rgb_infos = read_geometry(args, start, end)
     map_stamps = sorted(grids)
     chosen = select_frames(calibrations, map_stamps, args.step_ms * NS_PER_MS)
-    camera, depth, clouds = read_sensors(args, chosen, buffer, odometry)
+    camera, depth, clouds, masks = read_sensors(args, chosen, buffer, odometry)
     frames = []
     for sequence, at in enumerate(chosen, start=1):
         stamp = at // NS_PER_MS
@@ -154,8 +164,8 @@ def build_capture(args):
         if base and all(map(math.isfinite, (base.translation.x, base.translation.y))):
             pose = {"x": base.translation.x, "y": base.translation.y, "yaw": yaw_of(base.rotation), "stampMs": stamp}
         projected = None
+        extrinsic = lookup(buffer, odometry, args.map_frame, args.depth_frame, at) if raw_depth else None
         if cloud and rgb and raw_depth:
-            extrinsic = lookup(buffer, odometry, args.map_frame, args.depth_frame, at)
             points = optical_points(image, calibrations[at]) if extrinsic else None
             if points is not None:
                 xyz = transform_points(points, extrinsic)
@@ -168,9 +178,18 @@ def build_capture(args):
             "site": args.site, "occupancy": grids[map_stamps[bisect_right(map_stamps, at) - 1]],
             "pose": pose, "camera": rgb, "depth": raw_depth, "cloud": cloud, "mapDepth": projected,
         })
+        if args.crossing_mask:
+            mask = masks.get(at)
+            crossing = None
+            if mask is not None and rgb is not None:
+                aligned = pose and registered_pixels(
+                    buffer, at, rgb_infos.get((at, rgb["frame"])), calibrations[at], mask.shape)
+                crossing = anchor_from_mask(mask, image, calibrations[at], extrinsic if aligned else None,
+                                            args.map_frame, stamp)
+            frames[-1]["crossing"] = crossing
     if sum(frame["mapDepth"] is not None for frame in frames) < 2:
         raise ValueError("The capture has fewer than two aligned LiDAR and RGB-D samples")
-    return {"version": 1, "frames": frames}
+    return {"version": 1, "frames": frames, **({"crossingMask": "GAZEBO_JACKET"} if args.crossing_mask else {})}
 
 
 def main():
@@ -191,6 +210,7 @@ def main():
     parser.add_argument("--depth-frame", default="depth_camera_depth_optical_frame")
     parser.add_argument("--base-frame", default="base_footprint")
     parser.add_argument("--odom-frame", default="odom")
+    parser.add_argument("--crossing-mask", action="store_true", help="Measure the orange Gazebo crossing jacket")
     args = parser.parse_args()
     if not 0 <= args.start_ms < args.end_ms <= args.start_ms + 90_000 or args.step_ms < 1:
         parser.error("Use a positive step and a recording window of up to 90 seconds")

@@ -441,7 +441,7 @@ export function createScene(host, labels, environment, profiles) {
     grid.visible = mode === 'occupancy' || recorded;
     cloud.visible = Boolean(frame?.cloud) && ['follow', 'cloud', 'debug'].includes(mode);
     mapDepth.visible = Boolean(frame?.mapDepth) && ['follow', 'cloud', 'debug'].includes(mode);
-    ranged.visible = Boolean(frame?.objects?.items.length) && mode !== 'cloud';
+    ranged.visible = Boolean(frame?.crossing?.anchor || (frame?.objects?.items.length && mode !== 'cloud'));
     for (const { mesh } of tracks.values()) {
       mesh.visible = mode !== 'cloud';
       mesh.userData.model.visible = !['occupancy', 'debug', 'semantic'].includes(mode);
@@ -509,9 +509,10 @@ export function createScene(host, labels, environment, profiles) {
     cloud.material.opacity = replay ? 0.91 : 0.65;
     setPoints(cloud, (frame.cloud?.points ?? []).map(world));
     setPoints(mapDepth, (frame.mapDepth?.points ?? []).map(world));
-    if (frame.objects?.items.length) {
-      setPoints(ranged, frame.objects.items.map(({ position: [x, y] }) => world([x, y, 0.08])));
-    }
+    const target = frame.crossing?.anchor;
+    ranged.material.size = target ? 16 : 11;
+    setPoints(ranged, target ? [world(target.position)]
+      : (frame.objects?.items ?? []).map(({ position: [x, y] }) => world([x, y, 0.08])));
     const seen = new Set();
     for (const track of frame.tracks) {
       seen.add(track.id);

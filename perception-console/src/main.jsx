@@ -120,6 +120,7 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
   const pose = snapshot?.robot.pose;
   return <section className="panel world-panel" aria-label="World view" data-plan={nav2 || synchronized}
     data-source-stamp={synchronized ? snapshot?.sourceStampMs : undefined}
+    data-crossing-anchor={snapshot?.crossing?.anchor ? 'visible' : undefined}
     data-cloud-count={synchronized || stream ? snapshot?.cloud?.points.length : undefined}
     data-map-depth-count={mappedDepth ? snapshot?.mapDepth?.points.length ?? 0 : undefined}>
     <div className="panel-header world-header">
@@ -158,6 +159,7 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
           {synchronized && !slam && snapshot?.nav.planned.length > 0 && <span><i className="plan-ribbon" /> Scripted route</span>}
           {(stream || synchronized) && snapshot?.cloud && (view === 'follow' || showCloud) && <span><i className="lidar-returns" /> LiDAR returns</span>}
           {mappedDepth && snapshot?.mapDepth && (view === 'follow' || showCloud) && <span><i className="depth-returns" /> RGB-D depth</span>}
+          {snapshot?.crossing?.anchor && <span><i className="ranged-return" /> Crossing target</span>}
           {stream && snapshot.objects?.items.length > 0 && view !== 'cloud' && <span><i className="ranged-return" /> Ranged detection</span>}
           {snapshot?.provenance === 'GAZEBO' && <span><i className="history" /> Gazebo truth history</span>}
         </> : <>
@@ -188,17 +190,23 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
   </section>;
 }
 
-function RecordedCamera({ snapshot, slam }) {
+function RecordedCamera({ snapshot, slam, crossing }) {
   const camera = snapshot?.camera;
+  const target = snapshot?.crossing;
   const skew = camera && snapshot.cloud ? Math.abs(camera.stampMs - snapshot.cloud.stampMs) : null;
   return <section className="panel doorway-camera" aria-label="Recorded camera" data-camera-stamp={camera?.stampMs}>
     {camera
       ? <CameraPreview key={camera.stampMs} camera={camera} expanded label="Recorded front camera"
-        pathLabel={slam ? null : 'Calibrated route overlay'} />
+        pathLabel={slam ? null : 'Calibrated route overlay'} targetBox={target?.box} />
       : <>
         <div className="camera-preview-title">Recorded front camera</div>
         <div className="doorway-camera-gap" role="status">{snapshot ? 'Front camera unavailable' : 'Waiting for recording'}</div>
       </>}
+    {crossing && snapshot && <div className="crossing-observation">
+      <div><strong>Crossing target</strong><small>Simulated jacket mask</small></div>
+      <span>{!camera ? 'Camera unavailable' : target?.anchor ? `${target.anchor.rangeM.toFixed(2)} m depth`
+        : target ? 'Map anchor unavailable' : 'Mask absent'}</span>
+    </div>}
     {snapshot && (slam ? <dl className="slam-sensors">
       <div><dt>SLAM map</dt><dd>Revision {snapshot.mapRevision}</dd></div>
       <div><dt>RGB-D in map</dt><dd data-unavailable={!snapshot.mapDepth}>
@@ -377,7 +385,8 @@ function App() {
   const option = config?.scenarios.find(item => item.id === scenario);
   const captured = option?.replayOnly;
   const synchronized = option?.synchronized;
-  const slam = option?.id === 'moving-slam';
+  const crossing = Boolean(option?.crossing);
+  const slam = crossing || option?.id === 'moving-slam';
   const snapshotOnly = option?.snapshotOnly;
   const streamOnly = option?.streamOnly;
   const world = replay ? replayFrame || null : active?.scenario === scenario ? active : null;
@@ -447,7 +456,7 @@ function App() {
     <main>
       <div className="page-head">
         <div><div className="environment-title">
-          <h1>{slam ? 'Moving SLAM replay' : synchronized ? 'Doorway replay' : 'Robot view'}</h1>
+          <h1>{slam ? option.label : synchronized ? 'Doorway replay' : 'Robot view'}</h1>
           <span className="mode-badge" data-mode={mode}><span className="small-dot" />{modeLabel[mode]}</span>
         </div>
           <p className="mono"><span>{streamOnly ? snapshot?.site ?? 'Waiting for ROS' : captured ? option.siteName ?? 'Small warehouse' : environment?.name ?? 'Waiting for source'}</span>
@@ -489,7 +498,7 @@ function App() {
       <div className="workspace" data-synchronized={synchronized} data-slam={slam || undefined}>
         <WorldView key={scenario} profiles={config?.robotProfiles} environment={environment} snapshot={snapshot}
           view={view} setView={setView} selected={selected} transport={transport} streamOnly={streamOnly} synchronized={synchronized} slam={slam} />
-        {synchronized ? <RecordedCamera snapshot={snapshot} slam={slam} />
+        {synchronized ? <RecordedCamera snapshot={snapshot} slam={slam} crossing={crossing} />
           : <Inspector frame={snapshot} selected={selected} setSelected={setSelected} transport={transport} />}
       </div>
       {!slam && timeline}

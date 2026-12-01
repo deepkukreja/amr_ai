@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ros"))
 from replay_rgbd import DEPTH_SCALE, HEIGHT, WEIGHT_SHA, WIDTH, decode, iou, member
+from mask_geometry import mask_support
 
 
 SEGMENTATION_SHA = "361fbfabab285c3237700b6bb91d7ecfa602cd945fffda8dbe1242829b71e73f"
@@ -59,18 +60,6 @@ def cluster_depth(depth, box):
         return None
     start = starts[0]
     return float(np.median(values[start:stops[start]]) * DEPTH_SCALE)
-
-
-def mask_support(depth, mask, *, erode=False):
-    if depth.shape != mask.shape:
-        raise ValueError("Depth and mask geometry differ")
-    if erode:
-        mask = cv2.erode(mask.astype(np.uint8), np.ones((3, 3), np.uint8),
-                         borderType=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
-    valid = mask & (depth > MIN_VALID_MM)
-    if valid.sum() < max(MIN_SAMPLES, 0.10 * int(mask.sum())):
-        return None
-    return valid
 
 
 def mask_depth(depth, mask, *, erode=False):
