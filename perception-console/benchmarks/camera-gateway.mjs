@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { launch, publish, readiness } from './camera-gateway-tools.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.RBW_PLAYWRIGHT_MODULE || 'playwright');
@@ -12,43 +12,6 @@ const player = 'http://127.0.0.1:18889/front-fixture/';
 const consolePlayer = 'http://127.0.0.1:4197/cameras/live';
 const dual = process.argv.includes('--dual');
 const inConsole = dual || process.argv.includes('--console');
-
-function launch(binary, args, env = process.env) {
-  const child = spawn(binary, args, { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-  let output = '';
-  let ended;
-  const collect = chunk => { output = (output + String(chunk)).slice(-12_000); };
-  child.stdout.on('data', collect);
-  child.stderr.on('data', collect);
-  const done = new Promise(resolve => {
-    child.once('error', error => resolve(ended = error.message));
-    child.once('close', (code, signal) => resolve(ended = `exit ${code ?? signal}`));
-  });
-  return {
-    diagnostics: () => `${binary}: ${ended ?? 'running'}\n${output}`,
-    hasOutput: pattern => pattern.test(output) && !ended,
-    async stop() {
-      if (!ended) child.kill();
-      await done;
-    },
-  };
-}
-
-function publish(id, [width, height]) {
-  return launch(process.env.RBW_FFMPEG || 'ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'warning',
-    '-re', '-f', 'lavfi', '-i', `testsrc2=size=${width}x${height}:rate=15`, '-an', '-c:v', 'libx264',
-    '-threads:v', '1', '-preset', 'ultrafast', '-tune', 'zerolatency', '-profile:v', 'baseline',
-    '-pix_fmt', 'yuv420p', '-g', '15', '-bf', '0', '-f', 'rtsp', '-rtsp_transport', 'tcp', '-pkt_size', '1200',
-    `rtsp://127.0.0.1:18554/${id}-fixture`]);
-}
-
-async function readiness(listener, pattern) {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    if (listener.hasOutput(pattern)) return;
-    await delay(100);
-  }
-  throw new Error(`Timed out waiting for gateway event ${pattern}`);
-}
 
 function cameraPanel(page, id) {
   return inConsole ? page.locator(`[data-camera="${id}"]`) : page;

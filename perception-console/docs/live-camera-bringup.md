@@ -66,4 +66,6 @@ The console returned to **Receiving video** in the same page. Test timings depen
 
 With front and rear connected, desktop and 390 px tests switched the focused view without replacing either stream. Across four individual outages, the affected image cleared 840–967 ms after its sender stopped. The healthy camera presented 22–23 new frames during each 1.5 s quiet window, retaining its original connection. Five new frames arrived from the restarted camera at its new resolution in 927–981 ms. These are host-local measurements with independent generated sources.
 
+The [shared link test](camera-shared-link.md) measures both feeds under one bandwidth limit and compares changing the encoder budgets in each focus direction.
+
 This checks the standalone encoder, media gateway and browser together. A host-local run can characterize recovery in this fixture. Physical camera drivers, glass-to-glass latency, synchronized overlays, performance with navigation active, and remote link behavior need their own measurements.
