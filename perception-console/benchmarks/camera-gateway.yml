@@ -1,0 +1,37 @@
+# Loopback fixture for the live camera transport check. Uses MediaMTX v1.21.3.
+logDestinations: [stdout]
+authInternalUsers:
+  - user: any
+    ips: ['127.0.0.1']
+    permissions:
+      - action: publish
+        path: front-fixture
+      - action: read
+        path: front-fixture
+
+api: false
+metrics: false
+pprof: false
+playback: false
+rtmp: false
+hls: false
+srt: false
+moq: false
+
+rtsp: true
+rtspAddress: 127.0.0.1:18554
+rtspTransports: [tcp]
+webrtc: true
+webrtcAddress: 127.0.0.1:18889
+webrtcLocalUDPAddress: 127.0.0.1:18189
+webrtcLocalTCPAddress: ''
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts: ['127.0.0.1']
+webrtcICEServers2: []
+webrtcAllowOrigins: ['http://127.0.0.1:18889']
+
+paths:
+  front-fixture:
+    source: publisher
+    overridePublisher: false
+    record: false

@@ -35,5 +35,6 @@ The [RGB-D detection replay](docs/rgbd-detection-replay.md) shows person detecti
 - [Continuous ROS stream, Gaussian splatting research and integration plan](docs/ros-stream-plan.md)
 - [Camera perception roadmap and verified front depth view](docs/camera-perception-roadmap.md)
 - [Four-camera replay trial and teleoperator evaluation](docs/teleoperator-camera-layout.md#replay-trial)
+- [Live camera bring-up and WebRTC gateway check](docs/live-camera-bringup.md)
 
 Simulation provides generated sensor observations and scripted scenario events. The console also supports replay and an opt-in read-only ROS stream for maps, navigation paths, LiDAR, RGB and metric depth previews. Physical sensor and controller validation are tracked in the integration plan.
