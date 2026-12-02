@@ -8,10 +8,10 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.RBW_PLAYWRIGHT_MODULE || 'playwright');
 const channel = process.env.RBW_CHROMIUM_CHANNEL || 'msedge';
 const config = fileURLToPath(new URL('./camera-gateway.yml', import.meta.url));
-const ingest = 'rtsp://127.0.0.1:18554/front-fixture';
 const player = 'http://127.0.0.1:18889/front-fixture/';
 const consolePlayer = 'http://127.0.0.1:4197/cameras/live';
-const inConsole = process.argv.includes('--console');
+const dual = process.argv.includes('--dual');
+const inConsole = dual || process.argv.includes('--console');
 
 function launch(binary, args, env = process.env) {
   const child = spawn(binary, args, { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
@@ -34,11 +34,12 @@ function launch(binary, args, env = process.env) {
   };
 }
 
-function publish(size) {
+function publish(id, [width, height]) {
   return launch(process.env.RBW_FFMPEG || 'ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'warning',
-    '-re', '-f', 'lavfi', '-i', `testsrc2=size=${size}:rate=15`, '-an', '-c:v', 'libx264',
+    '-re', '-f', 'lavfi', '-i', `testsrc2=size=${width}x${height}:rate=15`, '-an', '-c:v', 'libx264',
     '-threads:v', '1', '-preset', 'ultrafast', '-tune', 'zerolatency', '-profile:v', 'baseline',
-    '-pix_fmt', 'yuv420p', '-g', '15', '-bf', '0', '-f', 'rtsp', '-rtsp_transport', 'tcp', '-pkt_size', '1200', ingest]);
+    '-pix_fmt', 'yuv420p', '-g', '15', '-bf', '0', '-f', 'rtsp', '-rtsp_transport', 'tcp', '-pkt_size', '1200',
+    `rtsp://127.0.0.1:18554/${id}-fixture`]);
 }
 
 async function readiness(listener, pattern) {
@@ -49,10 +50,76 @@ async function readiness(listener, pattern) {
   throw new Error(`Timed out waiting for gateway event ${pattern}`);
 }
 
+function cameraPanel(page, id) {
+  return inConsole ? page.locator(`[data-camera="${id}"]`) : page;
+}
+
+async function monitor(page, id) {
+  const panel = cameraPanel(page, id);
+  const selector = inConsole ? `[data-camera="${id}"] video` : 'video';
+  const video = page.locator(selector);
+  await video.evaluate(element => {
+    const frames = { total: 0, width: 0, height: 0, run: 0 };
+    element.fixtureFrames = frames;
+    function count(_now, { width, height }) {
+      frames.run = frames.width === width && frames.height === height ? frames.run + 1 : 1;
+      Object.assign(frames, { total: frames.total + 1, width, height });
+      element.requestVideoFrameCallback(count);
+    }
+    element.requestVideoFrameCallback(count);
+  });
+  return {
+    id, panel, video,
+    frames: () => video.evaluate(element => element.fixtureFrames),
+    streamId: () => video.evaluate(element => element.srcObject instanceof MediaStream ? element.srcObject.id : null),
+    async expectFrames([width, height], timeout = 8000) {
+      await page.waitForFunction(({ selector, width, height }) => {
+        const frames = document.querySelector(selector)?.fixtureFrames;
+        return frames?.width === width && frames.height === height && frames.run >= 5;
+      }, { selector, width, height }, { timeout });
+      assert.ok(await this.streamId());
+      if (inConsole) await panel.getByText('Receiving video', { exact: true }).waitFor();
+    },
+  };
+}
+
+async function checkOutage(feed, size, other) {
+  const initial = await feed.frames();
+  const otherId = await other?.streamId();
+  await publishers[feed.id].stop();
+  const interruptedAt = performance.now();
+  let detectionMs = null;
+  if (inConsole) {
+    await feed.panel.getByText('Feed interrupted', { exact: true }).waitFor({ timeout: 2250 });
+    detectionMs = Math.round(performance.now() - interruptedAt);
+    assert.equal(await feed.video.evaluate(element => element.srcObject), null);
+    assert.ok(await feed.panel.getByText('Reconnecting…', { exact: true }).isVisible());
+  } else await delay(1000);
+  const quietFrom = (await feed.frames()).total;
+  const otherBefore = (await other?.frames())?.total;
+  await delay(1500);
+  assert.equal((await feed.frames()).total - quietFrom, 0, 'Video advanced with the sender stopped.');
+  const unaffectedFrames = other ? (await other.frames()).total - otherBefore : null;
+  if (other) {
+    assert.ok(unaffectedFrames >= 8, 'The unaffected feed must continue presenting video.');
+    assert.equal(await other.panel.getAttribute('data-state'), 'receiving');
+    assert.equal(await other.streamId(), otherId, 'The unaffected feed must keep its stream during an outage.');
+  }
+
+  const start = performance.now();
+  publishers[feed.id] = publish(feed.id, size);
+  await feed.expectFrames(size, inConsole ? 8000 : 35_000);
+  const recovery = await feed.frames();
+  assert.ok(recovery.total >= quietFrom + 5);
+  if (other) assert.equal(await other.streamId(), otherId, 'Recovery must only affect the interrupted feed.');
+  return { id: feed.id, initial, detectionMs, quietWindowMs: 1500, presentedDuringQuietWindow: 0,
+    unaffectedFrames, recovery, processStartToFiveNewFramesMs: Math.round(performance.now() - start) };
+}
+
 const mediaEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^MTX_/i.test(name)));
 const gateway = launch(process.env.RBW_MEDIAMTX || 'mediamtx', [config], mediaEnv);
+const publishers = {};
 let browser;
-let publisher;
 try {
   await readiness(gateway, /\[WebRTC\] started with listeners on 127\.0\.0\.1:18889/);
   browser = await chromium.launch({ channel });
@@ -60,64 +127,45 @@ try {
     ? { width: 390, height: 844 } : { width: 1440, height: 900 } });
   if (inConsole) {
     assert.ok((await page.goto(consolePlayer))?.ok(), 'Start the built console on port 4197 with the fixture feed configured.');
-    await page.getByText('Waiting for video', { exact: true }).waitFor({ timeout: 7500 });
+    for (const id of dual ? ['front', 'rear'] : ['front']) {
+      await cameraPanel(page, id).getByText('Waiting for video', { exact: true }).waitFor({ timeout: 7500 });
+    }
     await page.getByText('Test footage streamed in real time').waitFor();
   }
-  publisher = publish('640x360');
+  const frontSize = [640, 360];
+  const rearSize = [512, 288];
+  publishers.front = publish('front', frontSize);
+  if (dual) publishers.rear = publish('rear', rearSize);
   await readiness(gateway, /\[path front-fixture\] stream is available and online, 1 track \(H264\)/);
   if (!inConsole) await page.goto(player);
-  const video = page.locator('video');
-  await video.evaluate(element => {
-    window.fixtureFrames = { total: 0, width: 0, height: 0, run: 0 };
-    function count(_now, { width, height }) {
-      const frames = window.fixtureFrames;
-      frames.run = frames.width === width && frames.height === height ? frames.run + 1 : 1;
-      Object.assign(frames, { total: frames.total + 1, width, height });
-      element.requestVideoFrameCallback(count);
-    }
-    element.requestVideoFrameCallback(count);
-  });
-  const readFrames = () => page.evaluate(() => window.fixtureFrames);
-  const expectFrames = (width, height, timeout) => page.waitForFunction(({ width, height }) => {
-    const frames = window.fixtureFrames;
-    return frames.width === width && frames.height === height && frames.run >= 5;
-  }, { width, height }, { timeout });
-
-  await expectFrames(640, 360, 15_000);
-  const initial = await readFrames();
-  assert.equal(await video.evaluate(element => element.srcObject instanceof MediaStream), true);
-  if (inConsole) {
-    await page.getByText('Receiving video', { exact: true }).waitFor();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const front = await monitor(page, 'front');
+  const rear = dual ? await monitor(page, 'rear') : null;
+  await front.expectFrames(frontSize, 15_000);
+  if (rear) {
+    await rear.expectFrames(rearSize);
+    const frontId = await front.streamId();
+    const rearId = await rear.streamId();
+    assert.notEqual(frontId, rearId);
+    const focus = page.getByRole('group', { name: 'Focus camera' });
+    assert.equal(await focus.getByRole('button', { name: 'Front camera' }).getAttribute('aria-pressed'), 'true');
+    await focus.getByRole('button', { name: 'Rear camera' }).click();
+    assert.equal(await rear.panel.getAttribute('data-focused'), 'true');
+    assert.equal(await front.panel.getAttribute('data-focused'), 'false');
+    await Promise.all([front.expectFrames(frontSize), rear.expectFrames(rearSize)]);
+    assert.equal(await front.streamId(), frontId);
+    assert.equal(await rear.streamId(), rearId);
   }
-  await publisher.stop();
-  const interruptedAt = performance.now();
-  let detectionMs = null;
-  if (inConsole) {
-    await page.getByText('Feed interrupted', { exact: true }).waitFor({ timeout: 2250 });
-    detectionMs = Math.round(performance.now() - interruptedAt);
-    assert.equal(await video.evaluate(element => element.srcObject), null);
-    assert.ok(await page.getByText('Reconnecting…', { exact: true }).isVisible());
-  } else await delay(1000);
-  const quietFrom = (await readFrames()).total;
-  await delay(1500);
-  assert.equal((await readFrames()).total - quietFrom, 0, 'Video advanced with the sender stopped.');
-
-  const start = performance.now();
-  publisher = publish('480x270');
-  await expectFrames(480, 270, inConsole ? 8000 : 35_000);
-  const recovery = await readFrames();
-  assert.ok(recovery.total >= quietFrom + 5);
-  assert.equal(await video.evaluate(element => element.srcObject instanceof MediaStream), true);
-  if (inConsole) await page.getByText('Receiving video', { exact: true }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const frontOutage = await checkOutage(front, [480, 270], rear);
+  const result = rear
+    ? { focusSwitchPreservedStreams: true, outages: [frontOutage, await checkOutage(rear, [320, 180], front)] }
+    : frontOutage;
   console.log(JSON.stringify({ source: 'ffmpeg-testsrc2', link: 'RTSP/TCP → MediaMTX → WebRTC, loopback',
-    browserView: inConsole ? 'camera-bench' : 'gateway-stock-player', viewport: page.viewportSize(), detectionMs,
-    initial, quietWindowMs: 1500, presentedDuringQuietWindow: 0,
-    recovery, processStartToFiveNewFramesMs: Math.round(performance.now() - start) }, null, 2));
+    browserView: inConsole ? 'camera-bench' : 'gateway-stock-player', viewport: page.viewportSize(), ...result }, null, 2));
 } catch (error) {
   console.error(gateway.diagnostics());
-  if (publisher) console.error(publisher.diagnostics());
+  for (const publisher of Object.values(publishers)) console.error(publisher.diagnostics());
   throw error;
 } finally {
-  await Promise.allSettled([browser?.close(), publisher?.stop(), gateway.stop()]);
+  await Promise.allSettled([browser?.close(), ...Object.values(publishers).map(publisher => publisher.stop()), gateway.stop()]);
 }

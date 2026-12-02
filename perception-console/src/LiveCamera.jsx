@@ -11,14 +11,18 @@ const statuses = {
   unsupported: 'Video unavailable in this browser',
 };
 
-function CameraFeed({ camera }) {
+function CameraFeed({ camera, focused, showSource }) {
   const video = useRef(null);
   const [state, setState] = useState('waiting');
   useEffect(() => watchLiveCamera(video.current, camera.whep, setState), [camera.whep]);
 
-  return <section className="live-camera-panel panel" aria-label={camera.label} data-camera={camera.id} data-state={state}>
+  return <section className="live-camera-panel panel" aria-label={camera.label} data-camera={camera.id}
+    data-state={state} data-focused={focused}>
     <header className="panel-header">
-      <h2>{camera.label}</h2>
+      <div>
+        <h2>{camera.label}</h2>
+        {showSource && <small>{camera.source === 'fixture' ? 'Test footage' : 'Local feed'}</small>}
+      </div>
       <span className="live-camera-status" role="status">{statuses[state]}</span>
     </header>
     <div className="live-camera-stage">
@@ -32,6 +36,7 @@ function CameraFeed({ camera }) {
 
 export default function LiveCamera() {
   const [result, setResult] = useState({ loading: true });
+  const [focused, setFocused] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/v1/config', { signal: controller.signal })
@@ -39,26 +44,36 @@ export default function LiveCamera() {
         if (!response.ok) throw new Error('Config unavailable');
         const config = await response.json();
         if (config.version !== 1) throw new Error('Config unavailable');
-        setResult({ camera: config.liveCamera });
+        setResult({ cameras: config.liveCameras ?? (config.liveCamera ? [config.liveCamera] : []) });
       })
       .catch(() => { if (!controller.signal.aborted) setResult({ error: true }); });
     return () => controller.abort();
   }, []);
 
-  const { camera, loading, error } = result;
+  const { cameras = [], loading, error } = result;
+  const active = focused ?? cameras[0]?.id;
+  const multiCamera = cameras.length > 1;
+  const testOnly = cameras.every(camera => camera.source === 'fixture');
+  const mixedSources = multiCamera && cameras[0].source !== cameras[1].source;
   return <>
     <ConsoleHeader page="cameras" />
     <main className="console-page live-camera">
       <div className="live-camera-heading">
         <div>
           <h1>Camera bench</h1>
-          {camera && <p>{camera.source === 'fixture' ? 'Test footage streamed in real time' : 'Local camera feed'}</p>}
+          {cameras.length > 0 && <p>{testOnly ? 'Test footage streamed in real time' : 'Local camera feeds'}</p>}
         </div>
         <a className="survey-link" href="/cameras"><ArrowLeft size={15} aria-hidden="true" /> Camera trial</a>
       </div>
-      {camera ? <CameraFeed camera={camera} /> : <p className="panel live-camera-empty" role="status">{
+      {multiCamera && <div className="live-camera-selector" role="group" aria-label="Focus camera">
+        {cameras.map(camera => <button key={camera.id} type="button" aria-pressed={camera.id === active}
+          onClick={() => setFocused(camera.id)}>{camera.label}</button>)}
+      </div>}
+      {cameras.length ? <div className="live-camera-feeds" data-multiple={multiCamera}>
+        {cameras.map(camera => <CameraFeed key={camera.id} camera={camera} focused={camera.id === active} showSource={mixedSources} />)}
+      </div> : <p className="panel live-camera-empty" role="status">{
         loading ? 'Checking camera setup…' : error ? 'Camera setup could not be loaded. Reload the page to retry.'
-          : 'No camera feed configured. Start the console with a local camera source to open the front feed.'
+          : 'No camera feed configured. Start the console with a local camera source.'
       }</p>}
     </main>
   </>;

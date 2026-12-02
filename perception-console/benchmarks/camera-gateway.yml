@@ -8,6 +8,10 @@ authInternalUsers:
         path: front-fixture
       - action: read
         path: front-fixture
+      - action: publish
+        path: rear-fixture
+      - action: read
+        path: rear-fixture
 
 api: false
 metrics: false
@@ -32,6 +36,10 @@ webrtcAllowOrigins: ['http://127.0.0.1:18889', 'http://127.0.0.1:4197']
 
 paths:
   front-fixture:
+    source: publisher
+    overridePublisher: false
+    record: false
+  rear-fixture:
     source: publisher
     overridePublisher: false
     record: false

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { liveCameraConfig } from '../server/live-camera.mjs';
+import { liveCameraConfig, liveCameraSlots } from '../server/live-camera.mjs';
 import { whepSession } from '../src/live-camera.js';
 
 const localWhep = 'http://127.0.0.1:18889/front-fixture/whep';
+const rearWhep = localWhep.replace('front-fixture', 'rear-fixture');
 
 test('the camera slot is opt-in, loopback-only and explicitly labelled', () => {
   assert.equal(liveCameraConfig(undefined, 'fixture'), null);
@@ -17,6 +18,18 @@ test('the camera slot is opt-in, loopback-only and explicitly labelled', () => {
     localWhep.replace('/whep', '/publish'), localWhep.replace('http:', 'ftp:')]) {
     assert.equal(liveCameraConfig(url, 'bench'), null);
   }
+});
+
+test('the front and rear slots can be configured and validated independently', () => {
+  const front = { whep: localWhep, source: 'bench' };
+  const rear = { whep: rearWhep, source: 'fixture' };
+  assert.deepEqual(liveCameraSlots({ front, rear }), [
+    { id: 'front', label: 'Front camera', ...front },
+    { id: 'rear', label: 'Rear camera', ...rear },
+  ]);
+  assert.deepEqual(liveCameraSlots({ front: { whep: '/front/whep' }, rear }), [{ id: 'rear', label: 'Rear camera', ...rear }]);
+  assert.deepEqual(liveCameraSlots({ front, rear: { ...rear, whep: localWhep } }), [{ id: 'front', label: 'Front camera', ...front }]);
+  assert.deepEqual(liveCameraSlots({}), []);
 });
 
 test('WHEP teardown is confined to the negotiated session path at the configured endpoint', () => {
