@@ -12,11 +12,11 @@ const box = { xyxy: [1, 2, 10, 20], score: 0.8 };
 const frame = { index: 8, stampMs: 0, image: jpeg, boxes: [box], depth: [[0, 0, 2]], ranges: [[0, 0, 2]] };
 const replay = { source: 'THUDPP_CAPTURE_2', clock: 'FRAME_INDEX', width: 960, height: 540, frames: [frame] };
 
-async function writeReplay(t, frames, space) {
+async function writeReplay(t, frames, space, siteContext) {
   const directory = await mkdtemp(join(tmpdir(), 'rbw-rgbd-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const path = join(directory, 'replay.json');
-  await writeFile(path, JSON.stringify({ ...replay, space, frames }));
+  await writeFile(path, JSON.stringify({ ...replay, space, frames, siteContext }));
   return path;
 }
 
@@ -65,4 +65,18 @@ test('dataset-world replay pairs a rigid transform by index and preserves an abs
 test('RGB-D replay rejects reused frame indexes and ranges without valid depth', async t => {
   await assert.rejects(load(t, [frame, { ...frame, stampMs: 200 }]), /frame/);
   await assert.rejects(load(t, [{ ...frame, depth: null }]), /frame/);
+});
+
+test('recorded site context is optional and only carries bounded RGB samples in the recording world', async t => {
+  const frames = [worldFrame, ...[9, 10].map(index => ({ ...worldFrame, index, stampMs: 400 * (index - 8),
+    pose: { ...worldFrame.pose, index } }))];
+  const siteContext = { method: 'REPEATED_RGBD', voxelM: 0.08, sampledFrames: 3, points: [[-2, 0, -1, 13, 64, 255]] };
+  const withContext = await loadRgbdReplay(await writeReplay(t, frames, 'DATASET_WORLD', siteContext));
+  assert.deepEqual(withContext.siteContext, siteContext);
+  const optical = await loadRgbdReplay(await writeReplay(t, frames, 'OPTICAL', siteContext));
+  assert.equal(optical.siteContext, null);
+  const bad = await loadRgbdReplay(await writeReplay(t, frames, 'DATASET_WORLD',
+    { ...siteContext, points: [[-2, 0, -1, 13, 64, 256]] }));
+  assert.equal(bad.siteContext, null);
+  assert.equal(bad.frames.length, 3);
 });

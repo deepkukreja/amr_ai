@@ -14,6 +14,17 @@ function validPose(pose, index) {
     near(a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g), 1);
 }
 
+function siteContext(value, space, frameCount) {
+  if (space !== 'DATASET_WORLD' || value?.method !== 'REPEATED_RGBD' ||
+    !Number.isFinite(value.voxelM) || value.voxelM <= 0 || value.voxelM > 0.5 ||
+    !Number.isInteger(value.sampledFrames) || value.sampledFrames < 3 || value.sampledFrames > frameCount ||
+    !Array.isArray(value.points) || !value.points.length || value.points.length > 24000 ||
+    !value.points.every(point => Array.isArray(point) && point.length === 6 &&
+      point.slice(0, 3).every(coordinate => Number.isFinite(coordinate) && Math.abs(coordinate) <= 1000) &&
+      point.slice(3).every(channel => Number.isInteger(channel) && channel >= 0 && channel <= 255))) return null;
+  return { method: value.method, voxelM: value.voxelM, sampledFrames: value.sampledFrames, points: value.points };
+}
+
 export async function loadRgbdReplay(path) {
   if (!path) return null;
   const recording = JSON.parse(await readFile(path, 'utf8'));
@@ -53,5 +64,6 @@ export async function loadRgbdReplay(path) {
     previousIndex = index;
     previousTime = stampMs;
   }
-  return { source, clock, space, width, height, frames, durationMs: previousTime };
+  return { source, clock, space, width, height, frames, durationMs: previousTime,
+    siteContext: siteContext(recording.siteContext, space, frames.length) };
 }

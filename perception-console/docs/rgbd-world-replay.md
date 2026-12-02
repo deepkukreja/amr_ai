@@ -4,6 +4,8 @@ The read-only `/rgbd` view can load all 449 source frames from THUD++ Store Capt
 
 **Follow** is the default depth viewpoint. **Overhead** and **Perspective** show more of the site. A 2D overhead rendering is available when WebGL is unavailable. The line traces the recorded camera path. Its gaps preserve unavailable poses.
 
+When the recording includes a **Recorded site** layer, it adds stable context from repeatedly observed RGB-D samples in the same coordinates. Switch it off to inspect the selected frame’s depth alone. The layer uses viewpoints across the full recording and can remain visible during a frame’s depth or pose gap. It provides replay context. The current frame supplies the person markers and current depth.
+
 ## Frame and depth contract
 
 The importer pairs RGB, millimetre depth, and a camera-to-dataset-world pose by their archive frame index. Playback assigns 67 ms per index. The export supplies poses by frame number and the replay clock records those indices. Each retained pose has a matching index and a proper rigid transform. [Pose direction check](foreground-depth-evaluation.md#camera-to-world-pose-check)
@@ -27,6 +29,15 @@ RBW_RGBD_CAPTURE="$out/replay.json" npm start
 ```
 
 Open the address printed by the bridge. A loaded dataset-world recording opens at `/rgbd` from the home address. Use **Robot view** to open the scenario console and **Replay** to return to the recording. The **Source** selector groups simulations, recordings and the ROS stream when available. Selecting a source updates the address so it can be reopened directly. The optional `--inject-dropouts` flag adds clearly labelled depth loss at frame 56 and pose loss at frame 216. Generated captures and checkpoint files stay local. The bridge also accepts the earlier camera-relative replay.
+
+To add the site layer, run the following from the checkout and point `RBW_RGBD_CAPTURE` to `replay-with-site.json`.
+
+```bash
+OPENBLAS_NUM_THREADS=1 .venv/bin/python -B perception-console/benchmarks/record_rgbd_site.py \
+  "$archive" "$out/replay.json" "$out/replay-with-site.json"
+```
+
+The exporter samples every fourth frame with usable depth and a matching pose. It excludes pixels inside padded person boxes and retains up to 24,000 colour samples. Each retained 8 cm voxel needs depth observations from at least three distinct frames spanning 500 ms or more. Its RGB and XYZ values come from the same observed pixel. The Store Capture 2 replay produced 4,935 retained samples from 111 sampled viewpoints. Occlusions and missing observations can leave gaps, and residual moving objects can remain after filtering.
 
 ## Verification
 

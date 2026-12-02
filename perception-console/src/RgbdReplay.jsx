@@ -68,7 +68,7 @@ function Camera(props) {
   </section>;
 }
 
-function DepthOverview({ frame, worldFrames }) {
+function DepthOverview({ frame, worldFrames, sitePoints }) {
   const track = useMemo(() => worldFrames ? worldTrack(worldFrames) : [], [worldFrames]);
   const x = track.map(point => point[0]);
   const z = track.map(point => point[2]);
@@ -78,7 +78,14 @@ function DepthOverview({ frame, worldFrames }) {
   const plot = ([px, , pz]) => [300 + (px - centreX) * 360 / extent, 210 - (pz - centreZ) * 360 / extent];
   const pointPath = points => points.map((point, i) => `${i % 2 ? 'L' : 'M'}${plot(point).join(',')}`).join('');
   const place = points => worldFrames ? frame.pose ? points.map(point => worldPoint(point, frame.pose)) : [] : points;
+  const step = sitePoints ? Math.ceil(sitePoints.length / 2400) : 1;
+  const sitePath = useMemo(() => {
+    if (!sitePoints) return '';
+    return sitePoints.filter((_, index) => index % step === 0).map(([px, , pz]) =>
+      `M${(300 + (px - centreX) * 360 / extent).toFixed(1)},${(210 - (pz - centreZ) * 360 / extent).toFixed(1)}h.01`).join('');
+  }, [sitePoints, step, centreX, centreZ, extent]);
   return <svg className="rgbd-viewport" viewBox="0 0 600 420" role="img" aria-label="2D overhead depth view">
+    {sitePath && <path d={sitePath} stroke="#698080" strokeWidth="1.7" strokeLinecap="round" fill="none" data-site-overview="" />}
     <path d={pointPath(track)} stroke="#67aecf" strokeWidth="2" fill="none" />
     <g fill="#b3cfd9">{place(frame.depth ?? []).map((point, index) => {
       const [cx, cy] = plot(point);
@@ -95,13 +102,13 @@ function DepthOverview({ frame, worldFrames }) {
   </svg>;
 }
 
-function DepthScene({ frame, view, setView, worldFrames }) {
+function DepthScene({ frame, view, setView, worldFrames, siteContext, showSite, setShowSite }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [failed, setFailed] = useState(false);
   useLayoutEffect(() => {
     try {
-      viewport.current = createRgbdViewport(host.current, () => setFailed(true), worldFrames);
+      viewport.current = createRgbdViewport(host.current, () => setFailed(true), worldFrames, siteContext?.points);
     } catch {
       setFailed(true);
     }
@@ -109,10 +116,10 @@ function DepthScene({ frame, view, setView, worldFrames }) {
       viewport.current?.dispose();
       viewport.current = null;
     };
-  }, [worldFrames]);
+  }, [worldFrames, siteContext]);
   useLayoutEffect(() => {
-    if (!failed) viewport.current?.show(frame, view);
-  }, [frame, view, failed]);
+    if (!failed) viewport.current?.show(frame, view, showSite);
+  }, [frame, view, failed, showSite]);
   const missingPose = worldFrames && !frame.pose;
   const ranges = missingPose ? [] : frame.ranges;
   const message = missingPose ? 'Camera pose unavailable' : !frame.depth ? 'No depth samples for this frame' : '';
@@ -121,6 +128,7 @@ function DepthScene({ frame, view, setView, worldFrames }) {
     : [['perspective', 'Perspective'], ['overhead', 'Overhead']];
   return <section className="panel rgbd-world-panel" aria-label={worldFrames ? 'Dataset-world 3D' : 'Camera-relative 3D'} data-frame={frame.index}
     data-depth-state={frame.depth ? 'available' : 'unavailable'}
+    data-site-visible={siteContext != null && showSite}
     data-pose-state={worldFrames ? missingPose ? 'unavailable' : 'available' : undefined} data-range-count={ranges.length}>
     <div className="panel-header">
       <h2>{worldFrames ? '3D world' : '3D depth'}</h2>
@@ -130,12 +138,12 @@ function DepthScene({ frame, view, setView, worldFrames }) {
     </div>
     <div className="rgbd-scene">
       <div ref={host} className="rgbd-viewport" hidden={failed} aria-hidden="true" />
-      {failed && <DepthOverview frame={frame} worldFrames={worldFrames} />}
+      {failed && <DepthOverview frame={frame} worldFrames={worldFrames} sitePoints={showSite ? siteContext?.points : undefined} />}
       {message && <p>{frame.fault ? `Test dropout · ${message}` : message}</p>}
     </div>
     <div className="rgbd-caption">
       <div className="rgbd-legend">
-        <span><i className="rgbd-sample-key" /> Depth points</span>
+        <span><i className="rgbd-sample-key" /> Current depth</span>
         {worldFrames && <span><i className="rgbd-path-key" /> Camera path</span>}
       </div>
       <span className="rgbd-caption-detail">
@@ -144,6 +152,12 @@ function DepthScene({ frame, view, setView, worldFrames }) {
           : worldFrames && frame.boxes.length ? 'Unavailable' : '—'}
       </span>
     </div>
+    {siteContext && <div className="rgbd-site-control">
+      <button type="button" className="rgbd-action" aria-pressed={showSite} onClick={() => setShowSite(!showSite)}>
+        <i className="rgbd-site-key" aria-hidden="true" /> Recorded site
+      </button>
+      <small>{siteContext.sampledFrames} recorded viewpoints</small>
+    </div>}
   </section>;
 }
 
@@ -156,6 +170,7 @@ function Player({ recording }) {
   const [displayed, setDisplayed] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [view, setView] = useState(worldFrames ? 'follow' : 'perspective');
+  const [showSite, setShowSite] = useState(Boolean(recording.siteContext));
   const [preferredLayout, setLayout] = useState(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -206,7 +221,8 @@ function Player({ recording }) {
       </div>
     </div>
     {frame ? <div className="rgbd-grid" data-layout={layout}>
-      {layout !== 'camera' && <DepthScene frame={frame} view={view} setView={setView} worldFrames={worldFrames} />}
+      {layout !== 'camera' && <DepthScene frame={frame} view={view} setView={setView} worldFrames={worldFrames}
+        siteContext={recording.siteContext} showSite={showSite} setShowSite={setShowSite} />}
       {layout !== 'depth' && <Camera frame={frame} width={width} height={height} />}
     </div> : <div className="rgbd-placeholder">
       <p role={error ? 'alert' : 'status'}>{error ? 'Camera frame unavailable. Choose another frame or retry.' : 'Loading camera frame…'}</p>
@@ -265,7 +281,8 @@ export default function RgbdReplay() {
         </button>}
       </div>}
       {recording && <footer className="rgbd-source-note">
-        {world ? 'Dataset world coordinates and recorded camera poses' : 'Camera-relative depth coordinates'}
+        {recording.siteContext ? 'Recorded site combines multiple viewpoints. Current depth and person markers follow the selected frame.'
+          : world ? 'Dataset world coordinates and recorded camera poses' : 'Camera-relative depth coordinates'}
       </footer>}
     </main>
   </>;

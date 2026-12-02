@@ -118,6 +118,19 @@
 .rgbd-depth-key { width: 8px; height: 8px; background: #a9581d; }
 .rgbd-sample-key { width: 8px; height: 8px; border-radius: 50%; background: #547481; }
 .rgbd-caption .rgbd-path-key { width: 12px; height: 2px; background: #407994; vertical-align: 3px; }
+.rgbd-site-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+}
+.rgbd-site-control .rgbd-action { border-radius: 5px; min-height: 36px; }
+.rgbd-site-control .rgbd-action[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: #aebfc8; }
+.rgbd-site-key { width: 9px; height: 9px; border: 1px solid #526d65; border-radius: 50%; }
+.rgbd-site-control .rgbd-action[aria-pressed="true"] .rgbd-site-key { background: #526d65; }
 
 .rgbd-controls {
   display: grid;
@@ -188,6 +201,9 @@
   .rgbd-layouts button { min-height: 40px; padding-inline: 5px; }
   .rgbd-grid[data-layout="camera"] .rgbd-camera-panel { width: 100%; }
   .rgbd-scene, .rgbd-grid[data-layout="depth"] .rgbd-scene { min-height: clamp(260px, 50dvh, 420px); }
+  .rgbd-grid[data-layout="depth"] .rgbd-world-panel:has(.rgbd-site-control) .rgbd-scene {
+    min-height: clamp(220px, 37dvh, 350px);
+  }
   .rgbd-controls {
     grid-template-columns: auto 1fr;
     gap: 0 12px;
@@ -196,6 +212,7 @@
   }
   .rgbd-controls input { grid-column: 1 / -1; grid-row: 2; }
   .rgbd-transport button, .rgbd-action { min-height: 44px; min-width: 44px; }
+  .rgbd-site-control .rgbd-action { min-height: 44px; }
   .rgbd-time { justify-self: end; min-width: 0; }
   .rgbd-time strong { font-size: 13px; }
   .rgbd-grid .panel-header, .rgbd-caption { padding-inline: 10px; }
@@ -203,6 +220,9 @@
 @media (max-width: 380px) {
   .rgbd-viewpoints { width: 100%; }
   .rgbd-viewpoints button { flex: 1; min-height: 34px; }
+  .rgbd-grid[data-layout="depth"] .rgbd-world-panel:has(.rgbd-site-control) .rgbd-scene {
+    min-height: clamp(190px, 28dvh, 260px);
+  }
   .rgbd-controls { gap: 0 8px; }
   .rgbd-transport .rgbd-play { min-width: 78px; }
 }

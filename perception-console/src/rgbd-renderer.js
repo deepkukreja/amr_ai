@@ -1,10 +1,10 @@
 import {
   BufferAttribute, BufferGeometry, Color, GridHelper, LineBasicMaterial, LineSegments, OrthographicCamera,
-  PerspectiveCamera, Points, PointsMaterial, Scene, Vector3, WebGLRenderer,
+  PerspectiveCamera, Points, PointsMaterial, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { worldPoint, worldTrack } from './rgbd-geometry.js';
 
-export function createRgbdViewport(host, onLost, worldFrames) {
+export function createRgbdViewport(host, onLost, worldFrames, sitePoints) {
   const renderer = new WebGLRenderer({ antialias: true });
   const canvas = renderer.domElement;
   canvas.addEventListener('webglcontextlost', onLost);
@@ -12,7 +12,7 @@ export function createRgbdViewport(host, onLost, worldFrames) {
   host.appendChild(canvas);
 
   const scene = new Scene();
-  scene.background = new Color(0x182731);
+  scene.background = new Color(0x151d26);
   const perspective = new PerspectiveCamera(44, 1, 0.1, 60);
   const follow = new PerspectiveCamera(54, 1, 0.1, 60);
   perspective.position.set(6.0, 5.8, 4.9);
@@ -26,7 +26,8 @@ export function createRgbdViewport(host, onLost, worldFrames) {
   const cloud = new Points(new BufferGeometry(),
     new PointsMaterial({ color: 0xb3cfd9, size: 3, sizeAttenuation: false }));
   const ranges = new Points(new BufferGeometry(),
-    new PointsMaterial({ color: 0xffad60, size: 10, sizeAttenuation: false, depthTest: false }));
+    new PointsMaterial({ color: 0xffad60, size: 10, sizeAttenuation: false, depthTest: false,
+      depthWrite: false, transparent: true }));
   ranges.renderOrder = 2;
   const origin = new Points(new BufferGeometry(),
     new PointsMaterial({ color: 0xe9f2f8, size: 6, sizeAttenuation: false }));
@@ -38,6 +39,22 @@ export function createRgbdViewport(host, onLost, worldFrames) {
     const values = new Float32Array(xyz.length * 3);
     xyz.forEach(([x, y, z], index) => values.set([x, -y, -z], index * 3));
     layer.geometry.setAttribute('position', new BufferAttribute(values, 3));
+  }
+  let site;
+  if (sitePoints) {
+    site = new Points(new BufferGeometry(), new PointsMaterial({
+      vertexColors: true, size: 0.11, opacity: 0.84, transparent: true, depthWrite: false, toneMapped: false,
+    }));
+    setPoints(site, sitePoints);
+    const colors = new Float32Array(sitePoints.length * 3);
+    const color = new Color();
+    sitePoints.forEach(([, , , red, green, blue], index) => {
+      color.setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
+      colors.set([color.r, color.g, color.b], index * 3);
+    });
+    site.geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    site.visible = false;
+    scene.add(site);
   }
   let overheadHalfHeight = 5.2;
   let overheadHalfWidth = 5.2;
@@ -88,7 +105,8 @@ export function createRgbdViewport(host, onLost, worldFrames) {
   observer.observe(host);
 
   return {
-    show(frame, view) {
+    show(frame, view, showSite) {
+      if (site) site.visible = showSite;
       const place = points => worldFrames
         ? frame.pose ? points.map(point => worldPoint(point, frame.pose)) : []
         : points;
