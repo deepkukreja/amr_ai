@@ -30,7 +30,7 @@ export function CameraPreview({ camera, expanded, open, label = 'Front camera', 
       {expanded ? <span>{label}</span> : <button type="button" onClick={open}>Open front camera</button>}
       {pathLabel && <span className="camera-registration">{camera.segments.length ? pathLabel : 'Path overlay unavailable'}</span>}
     </div>
-    <div className="camera-picture" style={{ aspectRatio: `${camera.width} / ${camera.height}` }}>
+    <div className="camera-picture" style={{ aspectRatio: camera.width / camera.height, '--camera-ratio': camera.width / camera.height }}>
       <img alt="Front camera frame" src={`data:image/jpeg;base64,${camera.jpeg}`} />
       <canvas ref={canvas} width={camera.width} height={camera.height} aria-hidden="true" />
       {targetBox && <svg className="crossing-box" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"

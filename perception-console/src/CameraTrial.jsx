@@ -66,11 +66,10 @@ export default function CameraTrial() {
 
   return <>
     <ConsoleHeader page="cameras" />
-    <main className="camera-trial">
+    <main className="camera-trial console-page">
       <div className="trial-heading">
-        <div><h1>Camera trial</h1><p className="mono">{selectedClip.site}</p></div>
+        <div><h1>Camera trial</h1><p>{selectedClip.site} · Simulated replay</p></div>
         <div className="trial-heading-actions">
-          <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
           <nav className="topbar-actions" aria-label="Camera trial tools">
             <a className="survey-link" href="/cameras/study">Operator comparison</a>
             <a className="survey-link" href="/cameras/transport">Transport benchmark</a>

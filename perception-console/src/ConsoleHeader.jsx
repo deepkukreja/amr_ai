@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Camera, ScanLine, Video } from 'lucide-react';
 import wordmark from './wordmark.webp';
 
 const destinations = [
-  ['replay', 'Replay', '/rgbd', Video],
-  ['robot', 'Robot view', '/?source=pedestrian', Box],
-  ['cameras', 'Cameras', '/cameras', Camera],
-  ['survey', 'Site survey', '/survey', ScanLine],
+  ['replay', 'Replay', '/rgbd'],
+  ['robot', 'Robot view', '/?source=pedestrian'],
+  ['cameras', 'Cameras', '/cameras'],
+  ['survey', 'Site survey', '/survey'],
 ];
 
 export function ConsoleHeader({ page, replayAvailable }) {
@@ -25,13 +24,10 @@ export function ConsoleHeader({ page, replayAvailable }) {
     <div className="console-header-inner">
       <div className="brand">
         <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-        <span className="brand-context">Perception console</span>
       </div>
       <nav className="console-nav" aria-label="Perception workspace">
-        {destinations.filter(([id]) => id !== 'replay' || hasReplay).map(([id, label, href, Icon]) =>
-          <a key={id} href={href} aria-current={page === id ? 'page' : undefined}>
-            <Icon size={16} aria-hidden="true" />{label}
-          </a>)}
+        {destinations.filter(([id]) => id !== 'replay' || hasReplay).map(([id, label, href]) =>
+          <a key={id} href={href} aria-current={page === id ? 'page' : undefined}>{label}</a>)}
       </nav>
     </div>
   </header>;

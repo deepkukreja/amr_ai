@@ -63,13 +63,12 @@ export default function SurveyPilot() {
 
   return <>
     <ConsoleHeader page="survey" />
-    <main className="survey">
+    <main className="survey console-page">
       <div className="survey-heading">
         <div>
           <h1>Site survey</h1>
-          <p>Warehouse entrance and loading yard</p>
+          <p>Warehouse entrance and loading yard · Simulated survey</p>
         </div>
-        <span className="mode-badge"><span className="small-dot" /> SIMULATED SURVEY</span>
       </div>
       <div className="survey-toolbar">
         <div className="survey-controls" role="group" aria-label="Survey viewpoint">

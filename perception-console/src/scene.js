@@ -300,7 +300,7 @@ export function createScene(host, labels, environment, profiles) {
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D environment');
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
-  const background = environment?.setting === 'Outdoor' ? '#344f68' : '#0c1523';
+  const background = environment?.setting === 'Outdoor' ? '#344f68' : '#151d26';
   scene.background = new THREE.Color(background);
   scene.fog = new THREE.Fog(background, 17, 42);
   scene.add(new THREE.HemisphereLight('#c9e8ff', '#253750', 2.15));
@@ -312,8 +312,15 @@ export function createScene(host, labels, environment, profiles) {
   const { racks, walls } = makeEnvironment(backdrop, environment);
   const chassis = new Map();
   const poseMarker = new THREE.Group();
-  const marker = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.55, 3), new THREE.MeshBasicMaterial({ color: '#ffaa5d' }));
-  marker.rotation.z = -Math.PI / 2;
+  const headingShape = new THREE.Shape();
+  headingShape.moveTo(0.36, 0);
+  headingShape.lineTo(-0.26, 0.24);
+  headingShape.lineTo(-0.12, 0);
+  headingShape.lineTo(-0.26, -0.24);
+  headingShape.closePath();
+  const marker = new THREE.Mesh(new THREE.ShapeGeometry(headingShape),
+    new THREE.MeshBasicMaterial({ color: '#f5f8fb', toneMapped: false }));
+  marker.rotation.x = -Math.PI / 2;
   poseMarker.add(marker);
   scene.add(poseMarker);
   poseMarker.visible = false;
@@ -349,7 +356,7 @@ export function createScene(host, labels, environment, profiles) {
   const prediction = route('#e7f0fa', true);
   const heading = route('#e7f0fa', false);
   const cloud = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
-    color: '#5be8ff', map: dot, alphaTest: 0.4, size: 0.065, transparent: true, opacity: 0.65,
+    color: '#5be8ff', map: dot, alphaTest: 0.4, size: 0.065, transparent: true, opacity: 0.65, toneMapped: false,
   }));
   const mapDepth = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
     color: '#ffc287', map: dot, alphaTest: 0.4, size: 3.5, sizeAttenuation: false,
@@ -377,7 +384,7 @@ export function createScene(host, labels, environment, profiles) {
   let renderedOccupancy;
   const tracks = new Map();
   const occupancyColors = { '-1': new THREE.Color('#202d45'), 0: new THREE.Color('#286b78'), 100: new THREE.Color('#c47842') };
-  const planMapColors = { '-1': new THREE.Color('#202933'), 0: new THREE.Color('#465563'), 100: new THREE.Color('#8b7c6d') };
+  const planMapColors = { '-1': new THREE.Color('#151d26'), 0: new THREE.Color('#3b4856'), 100: new THREE.Color('#73818f') };
   const matrix = new THREE.Matrix4();
 
   function reset() {
@@ -419,8 +426,10 @@ export function createScene(host, labels, environment, profiles) {
     const { cells, width, resolution, origin, yaw = 0 } = occupancy;
     const cosine = Math.cos(yaw);
     const sine = Math.sin(yaw);
-    const scale = new THREE.Vector3(resolution * 0.97, 0.008, resolution * 0.97);
-    const palette = hasRegisteredRoute(frame) || frame?.provenance === 'GAZEBO_SLAM' ? planMapColors : occupancyColors;
+    const recorded = hasRegisteredRoute(frame) || frame?.provenance === 'GAZEBO_SLAM';
+    const cellWidth = resolution * (recorded ? 1 : 0.97);
+    const scale = new THREE.Vector3(cellWidth, 0.008, cellWidth);
+    const palette = recorded ? planMapColors : occupancyColors;
     grid.count = Math.min(cells.length, 4096);
     for (let i = 0; i < grid.count; i++) {
       const x = (i % width + 0.5) * resolution;

@@ -225,7 +225,8 @@ function Player({ recording }) {
         <button type="button" aria-label="Next frame" title="Next frame" disabled={request === last}
           onClick={() => seek(request + 1)}><StepForward size={17} aria-hidden="true" /></button>
       </div>
-      <input type="range" aria-label="Replay position" min="0" max={last} value={request} disabled={!last}
+      <input type="range" className="console-range" aria-label="Replay position" min="0" max={last} value={request} disabled={!last}
+        style={{ '--progress': `${last ? 100 * request / last : 0}%` }}
         aria-valuetext={`${replayTime(frames[request].stampMs)}, frame ${frames[request].index}`}
         onChange={event => seek(Number(event.target.value))} />
       <span className="rgbd-time" data-replay-position="">
@@ -253,10 +254,9 @@ export default function RgbdReplay() {
   const world = recording?.space === 'DATASET_WORLD';
   return <>
     <ConsoleHeader page="replay" />
-    <main className="rgbd">
+    <main className="rgbd console-page">
       <div className="rgbd-heading">
-        <div><h1>RGB-D replay</h1><p>THUD++ Store Capture 2</p></div>
-        <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Recorded</span>
+        <div><h1>RGB-D replay</h1><p>THUD++ Store Capture 2 · Recorded</p></div>
       </div>
       {recording ? <Player recording={recording} /> : <div className="rgbd-placeholder">
         <p role={error ? 'alert' : 'status'}>{error ? 'This bridge could not load an RGB-D recording.' : 'Loading RGB-D recording…'}</p>
