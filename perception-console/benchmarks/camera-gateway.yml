@@ -28,7 +28,7 @@ webrtcLocalTCPAddress: ''
 webrtcIPsFromInterfaces: false
 webrtcAdditionalHosts: ['127.0.0.1']
 webrtcICEServers2: []
-webrtcAllowOrigins: ['http://127.0.0.1:18889']
+webrtcAllowOrigins: ['http://127.0.0.1:18889', 'http://127.0.0.1:4197']
 
 paths:
   front-fixture:

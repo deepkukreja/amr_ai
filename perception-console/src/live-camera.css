@@ -1,0 +1,45 @@
+.live-camera {
+  max-width: 1280px;
+  padding: 0 clamp(14px, 3vw, 40px) 28px;
+  margin-inline: auto;
+}
+.live-camera-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: clamp(20px, 3vw, 38px) 20px;
+}
+.live-camera-heading h1 { font-size: clamp(29px, 3vw, 40px); }
+.live-camera-heading p { color: var(--muted); margin: 5px 0 0; }
+.live-camera-panel { overflow: hidden; border-radius: var(--console-radius); }
+.live-camera-panel .panel-header {
+  padding: 11px 16px;
+  min-height: 49px;
+  gap: 10px;
+  color: var(--console-ivory);
+  background: var(--console-bar);
+}
+.live-camera-status { color: var(--console-ivory); font-size: 13px; }
+.live-camera-panel[data-state="interrupted"] .live-camera-status { color: #ffc490; }
+.live-camera-panel[data-state="receiving"] .live-camera-status { color: #a9e3cb; }
+.live-camera-stage { position: relative; background: var(--console-stage); }
+.live-camera-stage video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: max(300px, calc(100dvh - 270px));
+  object-fit: contain;
+}
+.live-camera-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 18px;
+  text-align: center;
+  color: var(--console-ivory);
+  background: var(--console-stage);
+}
+.live-camera-empty { padding: 16px; color: var(--muted); }

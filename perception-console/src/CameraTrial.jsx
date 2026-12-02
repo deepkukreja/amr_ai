@@ -71,6 +71,7 @@ export default function CameraTrial() {
         <div><h1>Camera trial</h1><p>{selectedClip.site} · Simulated replay</p></div>
         <div className="trial-heading-actions">
           <nav className="topbar-actions" aria-label="Camera trial tools">
+            <a className="survey-link" href="/cameras/live">Camera bench</a>
             <a className="survey-link" href="/cameras/study">Operator comparison</a>
             <a className="survey-link" href="/cameras/transport">Transport benchmark</a>
           </nav>

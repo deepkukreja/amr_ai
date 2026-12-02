@@ -13,6 +13,7 @@ import { rosSnapshotReader, rosWorld } from './ros-stream.mjs';
 import { doorwayReplay, loadDoorwayRecording } from './doorway-replay.mjs';
 import { loadRgbdReplay } from './rgbd-replay.mjs';
 import { crossingSlam, loadSlamRecording, movingSlam } from './slam-replay.mjs';
+import { liveCameraConfig } from './live-camera.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -31,8 +32,11 @@ export function createBridge({
   rgbdFile = process.env.RBW_RGBD_CAPTURE,
   slamFile = process.env.RBW_SLAM_CAPTURE,
   crossingFile = process.env.RBW_CROSSING_CAPTURE,
+  cameraWhep = process.env.RBW_CAMERA_WHEP,
+  cameraSource = process.env.RBW_CAMERA_SOURCE,
 } = {}) {
   let clients = 0;
+  const liveCamera = liveCameraConfig(cameraWhep, cameraSource);
   const capturedRoute = loadRouteRecording().catch(error => {
     if (error.code !== 'ENOENT') console.warn('Recorded route unavailable:', error.message);
     return null;
@@ -112,7 +116,7 @@ export function createBridge({
       if (crossing) available.push({ ...crossingSlam, siteName: crossing.frames[0].site });
       if (rosFile) available.push(rosWorld);
       return json(response, 200, {
-        version: 1, scenarios: available, environments, robotProfiles, intervalMs, rgbdReplay: Boolean(rgbd),
+        version: 1, scenarios: available, environments, robotProfiles, intervalMs, rgbdReplay: Boolean(rgbd), liveCamera,
       });
     }
     if (uri.pathname === '/api/v1/replay' || uri.pathname === '/api/v1/world') {
@@ -166,7 +170,7 @@ export function createBridge({
       response.on('close', () => { closed = true; clearInterval(timer); clients--; });
       return;
     }
-    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/study', '/cameras/transport'].includes(uri.pathname);
+    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/study', '/cameras/transport', '/cameras/live'].includes(uri.pathname);
     const asset = isPage ? 'index.html' : /^\/assets\/[\w.-]+$/.test(uri.pathname) ? uri.pathname.slice(1) : null;
     if (asset) {
       const path = join(files, asset);
