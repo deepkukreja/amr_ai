@@ -35,6 +35,14 @@ def training_groups():
     return allowed - excluded
 
 
+def reserve_clips(holdout):
+    reserved = {row["clip_id"] for row in holdout["frames"]}
+    related = holdout.get("related_training_clips", [])
+    if any(row["reserve_clip_id"] not in reserved for row in related):
+        raise ValueError("Unknown linked reserve clip")
+    return reserved | {row["clip_id"] for row in related}
+
+
 def acquisition_frames(acquisition, reserve, previously_indexed):
     """Allow only named, local images from new source clips outside the evaluation reserve."""
     intake = json.loads(acquisition.read_bytes())
@@ -43,7 +51,7 @@ def acquisition_frames(acquisition, reserve, previously_indexed):
         raise ValueError("Expected a training acquisition manifest")
     if holdout["scope"] != "evaluation reserve" or not holdout["frames"]:
         raise ValueError("Expected a nonempty evaluation reserve manifest")
-    protected_clips = previously_indexed | {row["clip_id"] for row in holdout["frames"]}
+    protected_clips = previously_indexed | reserve_clips(holdout)
     protected_images = {row["image_sha256"] for row in holdout["frames"]}
     source = acquisition.parent.resolve()
     permitted = {}
@@ -76,9 +84,9 @@ def seal(batches, out, *, acquisition=None, reserve=None):
             with path.open(encoding="utf-8-sig", newline="") as handle:
                 indexed.update(row["clip_id"] for row in csv.DictReader(handle) if row.get("clip_id"))
         fresh = acquisition_frames(acquisition, reserve, indexed)
-        reserve_frames = json.loads(reserve.read_bytes())["frames"]
-        allowed.difference_update(row["clip_id"] for row in reserve_frames)
-        reserve_hashes = {row["image_sha256"] for row in reserve_frames}
+        holdout = json.loads(reserve.read_bytes())
+        allowed.difference_update(reserve_clips(holdout))
+        reserve_hashes = {row["image_sha256"] for row in holdout["frames"]}
         provenance = {"acquisition_sha256": digest(acquisition), "reserve_sha256": digest(reserve)}
     groups = set()
     images = set()

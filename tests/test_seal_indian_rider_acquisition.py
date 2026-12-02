@@ -75,3 +75,20 @@ def test_reserve_protection_applies_to_existing_training_images(tmp_path, monkey
     with pytest.raises(ValueError, match="Invalid, excluded, or repeated training clip"):
         sealing.seal([batch], data / "output", acquisition=acquisition, reserve=reserve)
     assert not (data / "output").exists()
+
+def test_related_site_clip_is_protected_even_with_distinct_bytes(tmp_path):
+    acquisition, reserve = manifests(tmp_path)
+    manifest = json.loads(reserve.read_text())
+    manifest["related_training_clips"] = [{"clip_id": "fresh", "reserve_clip_id": "reserved"}]
+    reserve.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Protected training input"):
+        acquisition_frames(acquisition, reserve, set())
+
+
+def test_site_exclusion_requires_a_real_reserve_clip(tmp_path):
+    acquisition, reserve = manifests(tmp_path)
+    manifest = json.loads(reserve.read_text())
+    manifest["related_training_clips"] = [{"clip_id": "somewhere", "reserve_clip_id": "missing"}]
+    reserve.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Unknown linked reserve clip"):
+        acquisition_frames(acquisition, reserve, set())

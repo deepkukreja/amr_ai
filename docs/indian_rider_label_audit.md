@@ -162,3 +162,23 @@ The v4 training export has 23 images and distinct clips, with 14 daytime, eight 
 Six more holdout clips received a visual review without detector suggestions. Four frames are scorable, with four riders and four motorcycles across the batch. The two unscorable night frames had extensive glare. The new batch uses nine localized ignore regions. The reserve now has 25 reviewed clips, 21 scorable frames across the three batches, and 29 clips awaiting review. The original 13-image diagnostic remains the only batch with detector outputs. New wave manifest SHA-256 `1ff3a54673935ad779773e02c17d198ec131dda99af9169caeb768bd0979ff47`. Reviews SHA-256 `11ee17019a154e5aefebdde13dca3f32044beba18cd4628d9fc1614a4b92e429`.
 
 The fresh intake improves coverage of parked motorcycles at night. The largest gaps remain mounted riders at dusk and bicycles under low light. Continue targeting those scenes as the rest of the source archives become available.
+
+## Completed archive intake and site overlap correction
+
+Both pinned source archives finished downloading. Their byte counts and SHA-256 matched the publisher's cache identifiers. Screening both complete shards found 32 additional eligible clips beyond the prefix intake, including seven night and four dusk clips. Publisher proposals helped rank 36 images from 26 clips for visual review.
+
+A separate visual pass found the same driveway, fixed structures and parked vehicles in a v4 night training frame and a reserve frame under a different clip ID. It also linked two distinct reserve clips showing the same bridge and nearby traffic. Both links were missed by the image hashes and by a preliminary feature-matching shortlist. Visual inspection of the 11 software-flagged pairs found no further confirmed links. This checks specific overlaps. Recording routes remain unavailable for full route separation.
+
+The site-screened reserve manifest records both links. The training exporter now rejects a training clip linked to a known reserve clip. The driveway training frame is excluded from v5. The second bridge frame stays in the reserve with no scoring coverage so the same traffic sequence contributes once. Keep the older manifests for provenance and use the site-screened versions for future exports.
+
+Four lossless crops add four mounted riders, three motorcycles and the first reviewed low-light bicycle to the training pool. Two crops are night and two are dusk. Pixel comparison verified each crop against its hashed parent image. The resulting training export has 26 images across 26 clips, with eight pedestrians, 29 riders, 12 bicycles, 19 motorcycles and three verified empty images. The v5 manifest SHA-256 is `b4c41d35ad4e5207916317f36dcb8b8e5a578c80a4febe71fa49797d0d38e9f6`.
+
+To reproduce v5, use the v3 review batches, add `--batch datasets/indian_rider_label_wave6`, and supply:
+
+```bash
+--acquisition datasets/indian_road_training_acquisition_0080_0144/site_screened_manifest.json \
+--reserve datasets/indian_road_eval_reserve_v1/site_screened_manifest.json \
+--output datasets/indian_rider_four_class_train_v5
+```
+
+The new six-frame blind review yielded five scorable frames, with two pedestrians, two riders and six motorcycles. One frame was held out from scoring because of the bridge match. The reserve now has 31 reviewed clips, 26 scorable frames and 23 clips awaiting first review. The original 13-frame pilot remains the only batch with model predictions. Review manifest SHA-256 `9289e98d538f4830bac80fca3833ba2eb8299527c5da3ce390992348687c2e01`. Reviews SHA-256 `f79a2381e89830c636626dc55394f1c9128f00c372a422efe6263a674f3e89b1`.
