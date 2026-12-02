@@ -13,7 +13,8 @@ from scripts.evaluation.compare_human_detection import _box
 
 
 def yolo_labels(review):
-    if review["reviewed"] is not True or set(review["coverage"]) != set(CLASSES):
+    if (review["reviewed"] is not True or set(review["coverage"]) != set(CLASSES)
+            or review.get("ignore_regions")):
         return None
     lines = []
     for item in review["boxes"]:
@@ -34,8 +35,51 @@ def training_groups():
     return allowed - excluded
 
 
-def seal(batches, out):
+def acquisition_frames(acquisition, reserve, previously_indexed):
+    """Allow only named, local images from new source clips outside the evaluation reserve."""
+    intake = json.loads(acquisition.read_bytes())
+    holdout = json.loads(reserve.read_bytes())
+    if intake["role"] != "training candidates pending visual review":
+        raise ValueError("Expected a training acquisition manifest")
+    if holdout["scope"] != "evaluation reserve" or not holdout["frames"]:
+        raise ValueError("Expected a nonempty evaluation reserve manifest")
+    protected_clips = previously_indexed | {row["clip_id"] for row in holdout["frames"]}
+    protected_images = {row["image_sha256"] for row in holdout["frames"]}
+    source = acquisition.parent.resolve()
+    permitted = {}
+    digests = set()
+    for row in intake["frames"]:
+        image = (source / row["image"]).resolve()
+        clip = row["clip_id"]
+        image_hash = row["image_sha256"]
+        if clip in protected_clips or image_hash in protected_images:
+            raise ValueError(f"Protected training input: {image.name}")
+        if not image.is_relative_to(source) or not image.name.startswith(clip + "_"):
+            raise ValueError(f"Invalid acquisition image: {image.name}")
+        if (image, clip) in permitted or image_hash in digests:
+            raise ValueError(f"Repeated acquisition image: {image.name}")
+        permitted[image, clip] = image_hash
+        digests.add(image_hash)
+    return permitted
+
+
+def seal(batches, out, *, acquisition=None, reserve=None):
+    if (acquisition is None) != (reserve is None):
+        raise ValueError("Supply both acquisition and reserve manifests")
     allowed = training_groups()
+    fresh = {}
+    provenance = {}
+    reserve_hashes = set()
+    if acquisition is not None:
+        indexed = allowed.copy()
+        for path in (ROOT / "datasets").glob("indian*/*manifest*.csv"):
+            with path.open(encoding="utf-8-sig", newline="") as handle:
+                indexed.update(row["clip_id"] for row in csv.DictReader(handle) if row.get("clip_id"))
+        fresh = acquisition_frames(acquisition, reserve, indexed)
+        reserve_frames = json.loads(reserve.read_bytes())["frames"]
+        allowed.difference_update(row["clip_id"] for row in reserve_frames)
+        reserve_hashes = {row["image_sha256"] for row in reserve_frames}
+        provenance = {"acquisition_sha256": digest(acquisition), "reserve_sha256": digest(reserve)}
     groups = set()
     images = set()
     exported = []
@@ -56,11 +100,15 @@ def seal(batches, out):
                 continue
             image = ROOT / row["image"]
             group = row.get("clip_id", row.get("group"))
-            if (group not in allowed or group in groups or not image.name.startswith(group + "_")
+            acquired_hash = fresh.get((image.resolve(), group))
+            if ((group not in allowed and acquired_hash is None)
+                    or group in groups or not image.name.startswith(group + "_")
                     or not image.resolve().is_relative_to(ROOT / "datasets")):
                 raise ValueError(f"Invalid, excluded, or repeated training clip: {image.name}")
             image_hash = digest(image)
-            if image_hash in images or image_hash != row["image_sha256"] or image_hash != review["image_sha256"]:
+            if (image_hash in images or image_hash in reserve_hashes or image_hash != row["image_sha256"]
+                    or image_hash != review["image_sha256"]
+                    or (acquired_hash is not None and image_hash != acquired_hash)):
                 raise ValueError(f"Invalid or repeated training image: {image.name}")
             groups.add(group)
             images.add(image_hash)
@@ -85,7 +133,7 @@ def seal(batches, out):
                        "yolo_label_sha256": hashlib.sha256(text.encode()).hexdigest()})
     manifest = out / "manifest.json"
     manifest.write_text(json.dumps({"scope": "training only", "names": CLASSES,
-                                    "frames": frames}, indent=2) + "\n")
+                                    "frames": frames, **provenance}, indent=2) + "\n")
     print(json.dumps({"images": len(frames), "counts": counts,
                       "manifest_sha256": digest(manifest)}, indent=2))
 
@@ -94,12 +142,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batch", type=Path, action="append", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--acquisition", type=Path, help="Manifest of new training review candidates")
+    parser.add_argument("--reserve", type=Path, help="Full evaluation reserve manifest")
     args = parser.parse_args()
     batches = [batch.resolve() for batch in args.batch]
     output = args.output.resolve()
-    if any(not path.is_relative_to(ROOT / "datasets") for path in (*batches, output)):
+    acquisition = args.acquisition.resolve() if args.acquisition else None
+    reserve = args.reserve.resolve() if args.reserve else None
+    paths = (*batches, output, acquisition, reserve)
+    if any(path is not None and not path.is_relative_to(ROOT / "datasets") for path in paths):
         raise ValueError("Use local input and output directories under datasets")
-    seal(batches, output)
+    seal(batches, output, acquisition=acquisition, reserve=reserve)
 
 
 if __name__ == "__main__":

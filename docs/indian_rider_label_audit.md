@@ -142,3 +142,23 @@ A separate blind review covered six more reserve clips selected in manifest orde
 The night subset contains eight riders, seven motorcycles and zero bicycles. The single dusk image is a verified empty frame. The next training acquisition targets visible night and dusk riders and two-wheelers in fresh clips from the pinned source release. A check across eight cached shards showed that clip position in the publisher's scene metadata does not predict shard position. Screen downloaded shard members using the scene tags and exclude all prior reserve clips, including repeats across shard boundaries. Review representative frames for the four classes before admission, and retain the reserve for a fixed comparison after annotation. Continue the two-initialization training plan once the reviewed pool and evaluation support are large enough to judge a change.
 
 Acquisition started with source shards 80 and 144. The first intact archive members yielded nine JPEGs across three fresh low-light clips, two night and one dusk. The clip IDs were checked against 318 previously indexed clips, and the selected bytes were checked against the existing training export and reserve. The first preview includes a night scene with parked motorcycles and nearby pedestrians. All nine images remain training review candidates. The acquisition manifest records the source revision and archive state, and has SHA-256 `cfa51d6fb6d3400c616a3e0acc7a7bd1bce3360363326efaa6988b7ed0943edb`.
+
+## First reviewed example from the fresh acquisition
+
+Visual review covered nine candidate frames from three new source clips. One night frame had complete four-class coverage. It contains three parked motorcycles and two pedestrians, including a motorcycle seen behind a gate. Glare, overlap and reflections prevented a complete review for the other two clips.
+
+The exporter now accepts an explicit acquisition manifest paired with the full evaluation reserve. A fresh image must match an entry by source path, clip ID and SHA-256. Historical clip indices, reserve clips and reserve image bytes are excluded. The output records the acquisition and reserve manifest hashes. A review with ignore regions stays outside ordinary YOLO training. Running the old command without the acquisition flags reproduced the previous v3 manifest byte for byte.
+
+Add `--batch datasets/indian_rider_label_wave5_fresh` to the v3 export and supply:
+
+```bash
+--acquisition datasets/indian_road_training_acquisition_0080_0144/manifest.json \
+--reserve datasets/indian_road_eval_reserve_v1/manifest.json \
+--output datasets/indian_rider_four_class_train_v4
+```
+
+The v4 training export has 23 images and distinct clips, with 14 daytime, eight night and one dusk. It contains 10 pedestrians, 25 riders, 11 bicycles and 19 motorcycles. The full YOLO loader found three empty images and zero corrupt files. An independent check found no group overlap with the 167 known evaluation clips and no image hash overlap with the full reserve. Manifest SHA-256 `1014f5e8e4c052d9aec9c4287440c66284037e0c341ade05d3b0f210d176aaef`.
+
+Six more holdout clips received a visual review without detector suggestions. Four frames are scorable, with four riders and four motorcycles across the batch. The two unscorable night frames had extensive glare. The new batch uses nine localized ignore regions. The reserve now has 25 reviewed clips, 21 scorable frames across the three batches, and 29 clips awaiting review. The original 13-image diagnostic remains the only batch with detector outputs. New wave manifest SHA-256 `1ff3a54673935ad779773e02c17d198ec131dda99af9169caeb768bd0979ff47`. Reviews SHA-256 `11ee17019a154e5aefebdde13dca3f32044beba18cd4628d9fc1614a4b92e429`.
+
+The fresh intake improves coverage of parked motorcycles at night. The largest gaps remain mounted riders at dusk and bicycles under low light. Continue targeting those scenes as the rest of the source archives become available.
