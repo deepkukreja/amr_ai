@@ -3,16 +3,21 @@ import { once } from 'node:events';
 
 const host = '127.0.0.1';
 
-export function sharedPacketQueue({ rateKbps, maxQueueMs = 150, delayMs = 0 }) {
+export function sharedPacketQueue(initialShape) {
+  let shape = initialShape;
   let availableAt = 0;
-  return (now, payloadBytes) => {
-    const wireBytes = payloadBytes + 28;
-    const start = Math.max(now, availableAt);
-    const waitMs = start - now;
-    const duration = rateKbps ? wireBytes * 8 / rateKbps : 0;
-    if (waitMs + duration > maxQueueMs) return null;
-    availableAt = start + duration;
-    return { wireBytes, waitMs, sendAt: availableAt + delayMs };
+  return {
+    setShape(nextShape) { shape = nextShape; },
+    reserve(now, payloadBytes) {
+      const { rateKbps, maxQueueMs = 150, delayMs = 0 } = shape;
+      const wireBytes = payloadBytes + 28;
+      const start = Math.max(now, availableAt);
+      const waitMs = start - now;
+      const duration = rateKbps == null ? 0 : wireBytes * 8 / rateKbps;
+      if (waitMs + duration > maxQueueMs) return null;
+      availableAt = start + duration;
+      return { wireBytes, waitMs, sendAt: availableAt + delayMs };
+    },
   };
 }
 
@@ -21,8 +26,9 @@ export async function openCameraUdpLink(gatewayPort) {
   const peers = new Map();
   const timers = new Set();
   let delayMs = 0;
-  let reserve = sharedPacketQueue({});
-  const counters = { offeredPackets: 0, offeredBytes: 0, forwardedBytes: 0, droppedPackets: 0, reversePackets: 0, errors: 0 };
+  const queue = sharedPacketQueue({});
+  const counters = { offeredPackets: 0, offeredBytes: 0, forwardedBytes: 0, pendingBytes: 0,
+    droppedPackets: 0, reversePackets: 0, errors: 0 };
   let waits = [];
 
   function schedule(at, send) {
@@ -43,13 +49,15 @@ export async function openCameraUdpLink(gatewayPort) {
         const now = performance.now();
         counters.offeredPackets++;
         counters.offeredBytes += media.length + 28;
-        const delivery = reserve(now, media.length);
+        const delivery = queue.reserve(now, media.length);
         if (!delivery) {
           counters.droppedPackets++;
           return;
         }
         waits.push(delivery.waitMs);
+        counters.pendingBytes += delivery.wireBytes;
         schedule(delivery.sendAt, () => {
+          counters.pendingBytes -= delivery.wireBytes;
           counters.forwardedBytes += delivery.wireBytes;
           clientSocket.send(media, client.port, host);
         });
@@ -69,7 +77,7 @@ export async function openCameraUdpLink(gatewayPort) {
     port: clientSocket.address().port,
     apply(profile) {
       delayMs = profile.delayMs ?? 0;
-      reserve = sharedPacketQueue(profile);
+      queue.setShape(profile);
     },
     read() {
       const snapshot = { ...counters, waits };

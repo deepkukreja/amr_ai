@@ -28,6 +28,8 @@ Both full-rate feeds showed interruptions in both passes. The shared queue dropp
 
 Use a smaller auxiliary feed and reserve bandwidth for packet bursts and other robot traffic. Step encoder quality down before repeated stalls, then test how quickly it can step up without another interruption. The current experiment measures presentation under a fixed queue and delay with short generated clips. It leaves automatic switching, capture-to-display latency, visibility of hazards, competing telemetry and live network performance to separate checks.
 
+The [variable-link benchmark](camera-adaptive-link.md) tests automatic auxiliary encoder changes and records what the focused and secondary feeds display during the switch.
+
 ## Reproduce
 
 Use the same FFmpeg, MediaMTX and Playwright setup as the [camera gateway check](live-camera-bringup.md#run-the-loopback-transport-check). From `perception-console`, run `node benchmarks/camera-shared-link.mjs`. The runner starts its own loopback console on TCP 4198, gateway on TCP 19554 and 19889 and UDP 19189, and creates ephemeral UDP relay sockets. It prints one JSON result and closes its processes and sockets. The regular preview can stay open.
