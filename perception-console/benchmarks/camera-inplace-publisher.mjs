@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { launch, readiness } from './camera-gateway-tools.mjs';
 
-export function publishInPlace(id, bitrate, port, { previewProfile = false } = {}) {
+export function publishInPlace(id, bitrate, port, { previewProfile = false, rawI420 } = {}) {
   const command = process.env.RBW_GST_FIXTURE_COMMAND
     ? JSON.parse(process.env.RBW_GST_FIXTURE_COMMAND)
     : ['python3', fileURLToPath(new URL('./camera-gstreamer.py', import.meta.url))];
   assert.ok(Array.isArray(command) && command.length && command.every(part => typeof part === 'string' && part));
   const [binary, ...args] = command;
-  const source = launch(binary, [...args, '--bitrate', String(bitrate), ...(previewProfile ? ['--preview-profile'] : [])],
+  const source = launch(binary, [...args, '--bitrate', String(bitrate), ...(previewProfile ? ['--preview-profile'] : []),
+    ...(rawI420 ? ['--raw-i420', rawI420] : [])],
     process.env, { stdin: 'pipe', captureStdout: false });
   const mux = launch(process.env.RBW_FFMPEG || 'ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'warning',
     '-fflags', '+genpts', '-probesize', '32768', '-analyzeduration', '100000', '-r', '15', '-f', 'h264',

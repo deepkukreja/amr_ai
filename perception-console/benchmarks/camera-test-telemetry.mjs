@@ -4,6 +4,7 @@ import { once } from 'node:events';
 const host = '127.0.0.1';
 const payloadBytes = 600;
 const intervalMs = 50;
+const paddingBytes = 688;
 
 export async function openTestTelemetry(relay, { videoProbes = false } = {}) {
   const sender = createSocket('udp4');
@@ -12,6 +13,7 @@ export async function openTestTelemetry(relay, { videoProbes = false } = {}) {
   let acknowledgements = [];
   let errors = 0;
   let closed = false;
+  let padding = false;
   await Promise.all([sender, reader].map(async socket => {
     socket.bind(0, host);
     await once(socket, 'listening');
@@ -33,22 +35,23 @@ export async function openTestTelemetry(relay, { videoProbes = false } = {}) {
     const row = rows[packet.readUInt32BE(0)];
     if (!row || row.ackedAt !== undefined) return;
     row.ackedAt = performance.now();
-    if (!videoProbes || row.traffic === 'video') {
-      acknowledgements.push({ at: row.ackedAt, rttMs: row.ackedAt - row.sentAt });
-    }
+    if (row.traffic === 'padding') acknowledgements.push({ at: row.ackedAt, padding: true });
+    else if (!videoProbes || row.traffic === 'video') acknowledgements.push({ at: row.ackedAt, rttMs: row.ackedAt - row.sentAt });
   });
   function send(traffic, size) {
     const packet = Buffer.alloc(size);
     packet.writeUInt32BE(rows.length, 0);
     rows.push({ sentAt: performance.now(), traffic, size });
-    relay.downlink(packet, () => { if (!closed) sender.send(packet, readerPort, host); }, traffic);
+    relay.downlink(packet, () => { if (!closed) sender.send(packet, readerPort, host); }, traffic === 'padding' ? 'video' : traffic);
   }
   const timer = setInterval(() => {
     send('telemetry', payloadBytes);
     if (videoProbes) send('video', 84);
+    if (padding) send('padding', paddingBytes);
   }, intervalMs);
 
   return {
+    setPadding(active) { padding = active; },
     acknowledgements() {
       const samples = acknowledgements;
       acknowledgements = [];

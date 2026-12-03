@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generated H.264 fixture. Stdout carries video, stdin accepts numbered bitrate changes."""
+"""H.264 fixture. Stdout carries video, stdin accepts numbered bitrate changes."""
 
 import argparse
 import os
@@ -18,6 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bitrate", type=int, required=True)
     parser.add_argument("--preview-profile", action="store_true")
+    parser.add_argument("--raw-i420", help="Loop packed 640x360 I420 frames at 15 fps")
     args = parser.parse_args()
     if not 1 <= args.bitrate <= 2000:
         parser.error("Choose a bitrate between 1 and 2000 kb/s")
@@ -28,6 +29,12 @@ def main():
         Gst.Plugin.load_file(plugin)
     full_caps = "video/x-raw,format=I420,width=640,height=360,framerate=15/1"
     source = f"videotestsrc is-live=true pattern=smpte ! {full_caps} ! "
+    frame_bytes = 640 * 360 * 3 // 2
+    if args.raw_i420:
+        size = os.path.getsize(args.raw_i420)
+        if not size or size % frame_bytes:
+            parser.error("The raw I420 file must contain complete frames")
+        source = f"appsrc name=recording is-live=true block=true format=time max-bytes={frame_bytes} ! {full_caps} ! identity sync=true ! "
     if args.preview_profile:
         branch = "queue max-size-buffers=3 max-size-time=0 max-size-bytes=0 leaky=downstream"
         source += (
@@ -51,6 +58,23 @@ def main():
         raise RuntimeError("The installed encoder cannot change bitrate in PLAYING")
     loop = GLib.MainLoop()
     failed = False
+    recording = open(args.raw_i420, "rb") if args.raw_i420 else None
+    index = 0
+
+    def push_recorded_frame(appsrc, _size):
+        nonlocal index
+        pixels = recording.read(frame_bytes)
+        if not pixels:
+            recording.seek(0)
+            pixels = recording.read(frame_bytes)
+        buffer = Gst.Buffer.new_wrapped(pixels)
+        buffer.pts = Gst.util_uint64_scale(index, Gst.SECOND, 15)
+        index += 1
+        buffer.duration = Gst.util_uint64_scale(index, Gst.SECOND, 15) - buffer.pts
+        appsrc.emit("push-buffer", buffer)
+
+    if recording is not None:
+        pipeline.get_by_name("recording").connect("need-data", push_recorded_frame)
 
     def pick_profile(kbps):
         if selector is not None:
@@ -113,6 +137,8 @@ def main():
     finally:
         pipeline.set_state(Gst.State.NULL)
         bus.remove_signal_watch()
+        if recording is not None:
+            recording.close()
     return int(failed)
 
 

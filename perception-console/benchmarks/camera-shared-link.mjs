@@ -13,6 +13,8 @@ import { createReceiverFeedback } from './camera-receiver-feedback.mjs';
 import { openTestTelemetry } from './camera-test-telemetry.mjs';
 import { loadRecording, publishRecording } from './camera-recorded-input.mjs';
 import { observedSourceFrames } from './camera-recorded-link.mjs';
+import { createCapacityPolicy } from './camera-capacity-policy.mjs';
+import { percentile } from '../src/camera-transport-metrics.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.RBW_PLAYWRIGHT_MODULE || 'playwright');
@@ -58,6 +60,13 @@ const recordedPhases = [
   { id: 'outage', totalKbps: 0, durationMs: 3000 },
   { id: 'recovery', totalKbps: 820, durationMs: 7500 },
 ];
+const capacityPhases = [
+  { id: 'warm', totalKbps: 540, durationMs: 8000 },
+  { id: 'weak', totalKbps: 420, durationMs: 6500 },
+  { id: 'brief-recovery', totalKbps: 540, durationMs: 1500 },
+  { id: 'weak-again', totalKbps: 420, durationMs: 5000 },
+  { id: 'stable-recovery', totalKbps: 540, durationMs: 10500 },
+];
 const mediaEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^MTX_/i.test(name)));
 const fixtures = Object.fromEntries(slots.map(id => [id, { source: 'fixture', whep: `${gatewayHost}/${id}-fixture/whep` }]));
 const liveCameras = liveCameraSlots(fixtures);
@@ -78,7 +87,7 @@ async function openConsole() {
   return server;
 }
 
-async function routeThroughLink(page, linkPort, recordPictures) {
+async function routeThroughLink(page, relay, recordPictures, focus) {
   await page.addInitScript(recordPictures => {
     const NativePeer = window.RTCPeerConnection;
     window.cameraBenchPeers = [];
@@ -114,10 +123,18 @@ async function routeThroughLink(page, linkPort, recordPictures) {
     const response = await route.fetch({ postData: offer });
     if (response.status() !== 201) return route.fulfill({ response });
     const answer = await response.text();
+    const focusedPath = new URL(request.url()).pathname === `/${focus}-fixture/whep`;
+    const linkPort = focusedPath && relay.focusedPort ? relay.focusedPort : relay.port;
     const proxied = answer.replace(/^(a=candidate:[^\r\n]+? 127\.0\.0\.1 )19189(?= )/gm, (_match, prefix) => `${prefix}${linkPort}`);
     assert.notEqual(proxied, answer, 'No matching gateway ICE candidate to route through the relay.');
     await route.fulfill({ response, body: proxied });
   });
+}
+
+function assertRelayed(routes, relay) {
+  const expected = [relay.port, relay.focusedPort ?? relay.port].sort();
+  assert.deepEqual(routes.map(route => route.port).sort(), expected, 'Both feeds must use their assigned UDP relay.');
+  assert.ok(routes.every(route => route.protocol === 'udp'));
 }
 
 function observePresentation(page, recordPictures) {
@@ -225,6 +242,79 @@ async function measureRecorded(page, relay, profile) {
       return [id, { input: name, variant, actualKbps }];
     }));
     return { focused: profile.focus, auxiliaryVariant: profile.auxiliaryVariant, footage, quietTail, firstRestoredMs, phases };
+  } finally {
+    telemetry.close();
+  }
+}
+
+async function measureRecordedCapacity(page, relay, profile, senders) {
+  const auxiliary = slots.find(id => id !== profile.focus);
+  const encoder = senders[slots.indexOf(auxiliary)];
+  const choose = createCapacityPolicy();
+  const telemetry = await openTestTelemetry(relay, { videoProbes: true });
+  let bitrate = 60;
+  let probing = false;
+  let observedDrops = relay.read().droppedPackets;
+  const changes = [];
+  const loadChanges = [];
+  const windows = [];
+  try {
+    for (const phase of capacityPhases) {
+      const from = await page.evaluate(() => performance.now());
+      const before = relay.read();
+      const bytesBefore = encoder.bytes();
+      const start = performance.now();
+      relay.apply({ rateKbps: phase.totalKbps, delayMs: 65 });
+      const roundTrips = [];
+      const queueWaits = [];
+      const decisions = {};
+      while (performance.now() - start < phase.durationMs) {
+        const samples = telemetry.acknowledgements();
+        for (const { rttMs } of samples) if (Number.isFinite(rttMs)) roundTrips.push(rttMs);
+        const queues = relay.read();
+        const wait = percentile(queues.waits, 0.75);
+        if (wait !== null) queueWaits.push(wait);
+        const decision = choose(performance.now(), samples, queues.droppedPackets - observedDrops);
+        observedDrops = queues.droppedPackets;
+        decisions[decision.reason] = (decisions[decision.reason] ?? 0) + 1;
+        if (decision.probing !== probing) {
+          probing = decision.probing;
+          telemetry.setPadding(probing);
+          loadChanges.push({ phase: phase.id, probing, reason: decision.reason, offsetMs: Math.round(performance.now() - start) });
+        }
+        if (decision.kbps !== bitrate) {
+          const encoderPid = await encoder.setBitrate(decision.kbps);
+          changes.push({ phase: phase.id, ...decision, appliedMs: Math.round(performance.now() - start), encoderPid });
+          bitrate = decision.kbps;
+        }
+        const left = phase.durationMs - (performance.now() - start);
+        if (left > 0) await delay(Math.min(40, left));
+      }
+      const until = await page.evaluate(() => performance.now());
+      const end = performance.now();
+      const after = relay.read();
+      assert.equal(after.errors, 0);
+      const forwarded = after.forwardedBytes - before.forwardedBytes;
+      assert.ok(Math.max(0, forwarded - before.pendingBytes) * 8 / (end - start) <= phase.totalKbps * 1.05);
+      windows.push({ id: phase.id, totalKbps: phase.totalKbps, from, until, start, end,
+        probeRttMs: { min: roundTrips.length ? Math.min(...roundTrips) : null, p95: percentile(roundTrips, 0.95) }, decisions,
+        p95EgressWaitMs: percentile(queueWaits, 0.95),
+        forwardedKbps: Math.round(forwarded * 8 / (end - start)), droppedPackets: after.droppedPackets - before.droppedPackets,
+        auxEncodedKbps: Math.round((encoder.bytes() - bytesBefore) * 8 / (end - start)),
+        auxTargetAtEnd: bitrate, sampledProfile: encoder.previewStats()?.mode });
+    }
+    telemetry.stop();
+    await delay(350);
+    const video = await page.evaluate(() => window.cameraBenchPresentations);
+    const streamCounts = Object.fromEntries(slots.map(id => [id, new Set(video[id].sources.map(sample => sample.stream)).size]));
+    assert.ok(new Set(changes.map(change => change.encoderPid)).size <= 1, 'The auxiliary encoder restarted.');
+    assert.ok(loadChanges.some(change => change.probing), 'The controller did not offer a test load.');
+    assert.ok(video[auxiliary].sources.length && video[auxiliary].sources.every(sample => sample.width === full.width && sample.height === full.height));
+    return { focused: profile.focus, auxiliary, streamCounts, changes, loadChanges,
+      phases: windows.map(({ from, until, start, end, ...window }) => ({ ...window,
+        telemetry: telemetry.summarize(start, end), videoProbe: telemetry.summarize(start, end, 'video'),
+        padding: telemetry.summarize(start, end, 'padding'),
+        feeds: Object.fromEntries(slots.map(id => [id, summarizeVideo(video[id], from, until)])) })) };
   } finally {
     telemetry.close();
   }
@@ -393,9 +483,12 @@ async function measure(browser, profile) {
   const senders = [];
   const publishedBefore = { ...publicationCounts };
   try {
-    await routeThroughLink(page, relay.port, Boolean(profile.recorded));
+    const recordPictures = Boolean(profile.recorded && !profile.rawI420);
+    await routeThroughLink(page, relay, recordPictures, profile.focus);
     for (const [index, id] of slots.entries()) {
-      if (profile.recorded) senders.push(publishRecording(id, profile.recorded[id].file, rtspPort));
+      if (profile.rawI420 && id !== profile.focus) {
+        senders.push(publishInPlace(id, 60, rtspPort, { previewProfile: true, rawI420: profile.rawI420[index] }));
+      } else if (profile.recorded) senders.push(publishRecording(id, profile.recorded[id].file, rtspPort));
       else if (profile.inPlace && id !== profile.focus) {
         senders.push(publishInPlace(id, adaptivePreview.kbps, rtspPort, { previewProfile: Boolean(profile.discipline) }));
       } else senders.push(startSender(id, profile.encoders[index]));
@@ -406,18 +499,18 @@ async function measure(browser, profile) {
     }
     if (profile.focus) await page.getByRole('button', { name: `${profile.focus} camera` }).click();
     const routes = await selectedRoutes(page);
-    assert.equal(routes.length, 2);
-    assert.ok(routes.every(route => route.protocol === 'udp' && route.port === relay.port), 'Both feeds must use the UDP relay.');
-    await observePresentation(page, Boolean(profile.recorded));
+    assertRelayed(routes, relay);
+    await observePresentation(page, recordPictures);
     if (profile.recorded || Object.hasOwn(profile, 'adaptive')) {
-      const result = profile.recorded ? await measureRecorded(page, relay, profile)
+      const result = profile.rawI420 ? await measureRecordedCapacity(page, relay, profile, senders)
+        : profile.recorded ? await measureRecorded(page, relay, profile)
         : profile.feedback ? await measureReceiverFeedback(page, relay, profile, senders)
           : await measureChangingBudget(page, relay, profile, senders);
       const routesAfter = await selectedRoutes(page);
-      assert.ok(routesAfter.every(route => route.protocol === 'udp' && route.port === relay.port));
+      assert.ok(routesAfter.every(route => route.protocol === 'udp' && [relay.port, relay.focusedPort].includes(route.port)));
       const publications = Object.fromEntries(slots.map(id => [id, publicationCounts[id] - publishedBefore[id]]));
       if (profile.inPlace || profile.recorded) {
-        assert.equal(routesAfter.length, 2);
+        assertRelayed(routesAfter, relay);
         assert.deepEqual(publications, { front: 1, rear: 1 }, 'The RTSP publishers must remain connected.');
       }
       return { id: profile.id, ...result, publications, routesAfter };
@@ -459,14 +552,19 @@ let server;
 let browser;
 const args = process.argv.slice(2);
 const replay = args[0] === '--recorded-link';
+const capacity = args[0] === '--recorded-capacity';
 let recordedProfiles;
-if (replay) {
-  assert.equal(args.length, 3, 'Usage: --recorded-link FRONT_RESULTS REAR_RESULTS');
-  const recordings = args.slice(1).map(loadRecording);
-  recordedProfiles = slots.flatMap(focus => ['preview-60', 'full-150'].map(auxiliaryVariant => ({
-    focus, auxiliaryVariant, id: `${focus}-${auxiliaryVariant}`, discipline: 'priority',
+if (replay || capacity) {
+  assert.equal(args.length, capacity ? 5 : 3, capacity
+    ? 'Usage: --recorded-capacity FRONT_RESULTS REAR_RESULTS FRONT_I420 REAR_I420'
+    : 'Usage: --recorded-link FRONT_RESULTS REAR_RESULTS');
+  const recordings = args.slice(1, 3).map(loadRecording);
+  const variants = capacity ? ['auto'] : ['preview-60', 'full-150'];
+  recordedProfiles = slots.flatMap(focus => variants.map(auxiliaryVariant => ({
+    focus, auxiliaryVariant, id: `${focus}-${auxiliaryVariant}`, discipline: capacity ? 'focus' : 'priority',
+    ...(capacity ? { rawI420: args.slice(3) } : {}),
     recorded: Object.fromEntries(slots.map((id, index) => {
-      const variant = id === focus ? 'full-260' : auxiliaryVariant;
+      const variant = id === focus ? 'full-260' : capacity ? 'preview-60' : auxiliaryVariant;
       const { name, media } = recordings[index];
       return [id, { name, variant, ...media[variant] }];
     })),
@@ -490,17 +588,19 @@ try {
   const feedback = previewPriority || process.argv.includes('--feedback');
   const inPlace = feedback || process.argv.includes('--in-place');
   const adaptive = inPlace || process.argv.includes('--adaptive');
-  const requestedProfiles = replay ? recordedProfiles : previewPriority ? previewPriorityProfiles : feedback ? feedbackProfiles
+  const requestedProfiles = replay || capacity ? recordedProfiles : previewPriority ? previewPriorityProfiles : feedback ? feedbackProfiles
     : inPlace ? inPlaceProfiles : adaptive ? adaptiveProfiles : profiles;
   for (const profile of requestedProfiles) {
     console.error(`Measuring ${profile.id}`);
     results.push(await measure(browser, profile));
   }
-  if (!adaptive && !replay) assert.ok(Object.values(results[0].feeds).every(feed => feed.fps >= 12), 'Unshaped baseline did not present both streams.');
-  console.log(JSON.stringify({ source: replay ? 'recorded-h264-replay' : inPlace ? 'generated-ffmpeg-and-gstreamer' : 'ffmpeg-testsrc2',
-    mode: replay ? 'recorded-link' : previewPriority ? 'preview-priority' : feedback ? 'receiver-feedback' : inPlace ? 'in-place-bitrate'
+  if (!adaptive && !replay && !capacity) assert.ok(Object.values(results[0].feeds).every(feed => feed.fps >= 12), 'Unshaped baseline did not present both streams.');
+  console.log(JSON.stringify({ source: capacity ? 'recorded-h264-and-i420' : replay ? 'recorded-h264-replay'
+    : inPlace ? 'generated-ffmpeg-and-gstreamer' : 'ffmpeg-testsrc2',
+    mode: capacity ? 'recorded-capacity' : replay ? 'recorded-link' : previewPriority ? 'preview-priority' : feedback ? 'receiver-feedback' : inPlace ? 'in-place-bitrate'
       : adaptive ? 'changing-budget' : 'fixed-budget',
-    ...(replay ? { recordedPhases } : adaptive ? { budgetPhases } : { sampleMs }), browser: browser.version(), results }, null, 2));
+    ...(capacity ? { capacityPhases } : replay ? { recordedPhases } : adaptive ? { budgetPhases } : { sampleMs }),
+    browser: browser.version(), results }, null, 2));
 } catch (error) {
   console.error(gateway.diagnostics());
   throw error;

@@ -22,27 +22,28 @@ export function sharedPacketQueue(initialShape) {
 }
 
 export function waitingTraffic(discipline) {
-  const regular = [];
-  const priority = [];
+  const groups = discipline === 'focus'
+    ? [['telemetry', 16], ['focused', 80], ['video', 32]]
+    : discipline === 'priority' ? [['telemetry', 16], ['video', 112]] : [['video', 128]];
+  const queues = groups.map(([traffic, capacity]) => ({ traffic, capacity, packets: [] }));
   return {
     push(packet) {
-      const high = discipline === 'priority' && packet.traffic === 'telemetry';
-      const queue = high ? priority : regular;
-      const capacity = high ? 16 : discipline === 'priority' ? 112 : 128;
-      if (queue.length >= capacity) return false;
-      queue.push(packet);
+      const { packets, capacity } = queues.find(queue => queue.traffic === packet.traffic) ?? queues.at(-1);
+      if (packets.length >= capacity) return false;
+      packets.push(packet);
       return true;
     },
     pop(availableAt) {
-      const high = priority[0];
-      const nextRegularAt = regular[0]?.at ?? Infinity;
-      return high && high.at <= Math.max(availableAt, nextRegularAt) ? priority.shift() : regular.shift();
+      const nextArrival = Math.min(...queues.map(queue => queue.packets[0]?.at ?? Infinity));
+      const serviceAt = Math.max(availableAt, nextArrival);
+      return queues.find(({ packets }) => packets[0]?.at <= serviceAt)?.packets.shift();
     },
   };
 }
 
 export async function openCameraUdpLink(gatewayPort, { discipline } = {}) {
-  const clientSocket = createSocket('udp4');
+  const trafficClasses = discipline === 'focus' ? ['video', 'focused'] : ['video'];
+  const sockets = trafficClasses.map(traffic => ({ traffic, socket: createSocket('udp4') }));
   const peers = new Map();
   const timers = new Set();
   let delayMs = 0;
@@ -106,29 +107,33 @@ export async function openCameraUdpLink(gatewayPort, { discipline } = {}) {
 
   const uplink = send => schedule(performance.now() + delayMs, send);
 
-  clientSocket.on('message', (packet, client) => {
-    if (client.address !== host) return;
-    if (!peers.has(client.port)) {
-      if (peers.size >= 64) return;
-      const upstream = createSocket('udp4');
-      upstream.on('error', () => counters.errors++);
-      upstream.on('message', (media, address) => {
-        if (address.address !== host || address.port !== gatewayPort) return;
-        downlink(media, () => clientSocket.send(media, client.port, host));
-      });
-      upstream.bind(0, host);
-      peers.set(client.port, upstream);
-    }
-    counters.reversePackets++;
-    const upstream = peers.get(client.port);
-    uplink(() => upstream.send(packet, gatewayPort, host));
-  });
-  clientSocket.bind(0, host);
-  await once(clientSocket, 'listening');
-  clientSocket.on('error', () => counters.errors++);
+  for (const { traffic, socket } of sockets) {
+    socket.on('message', (packet, client) => {
+      if (client.address !== host) return;
+      const id = `${traffic}:${client.port}`;
+      if (!peers.has(id)) {
+        if (peers.size >= 64) return;
+        const upstream = createSocket('udp4');
+        upstream.on('error', () => counters.errors++);
+        upstream.on('message', (media, address) => {
+          if (address.address !== host || address.port !== gatewayPort) return;
+          downlink(media, () => socket.send(media, client.port, host), traffic);
+        });
+        upstream.bind(0, host);
+        peers.set(id, upstream);
+      }
+      counters.reversePackets++;
+      const upstream = peers.get(id);
+      uplink(() => upstream.send(packet, gatewayPort, host));
+    });
+    socket.bind(0, host);
+    await once(socket, 'listening');
+    socket.on('error', () => counters.errors++);
+  }
 
   return {
-    port: clientSocket.address().port,
+    port: sockets[0].socket.address().port,
+    focusedPort: sockets[1]?.socket.address().port,
     downlink,
     uplink,
     apply(profile) {
@@ -143,7 +148,7 @@ export async function openCameraUdpLink(gatewayPort, { discipline } = {}) {
     close() {
       for (const timer of timers) clearTimeout(timer);
       for (const upstream of peers.values()) upstream.close();
-      clientSocket.close();
+      for (const { socket } of sockets) socket.close();
     },
   };
 }

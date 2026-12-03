@@ -71,3 +71,14 @@ test('a packet arriving after the service boundary cannot displace video already
   assert.equal(queue.pop(150), video);
   assert.equal(queue.pop(175), telemetry);
 });
+
+test('the focused queue serves telemetry before focused video and focused video before auxiliary traffic', () => {
+  const queue = waitingTraffic('focus');
+  const auxiliary = { at: 10, traffic: 'video' };
+  const focused = { at: 12, traffic: 'focused' };
+  const telemetry = { at: 14, traffic: 'telemetry' };
+  for (const packet of [auxiliary, focused, telemetry]) queue.push(packet);
+  assert.equal(queue.pop(20), telemetry);
+  assert.equal(queue.pop(20), focused);
+  assert.equal(queue.pop(20), auxiliary);
+});

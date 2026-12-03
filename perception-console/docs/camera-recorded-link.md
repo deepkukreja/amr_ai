@@ -25,6 +25,8 @@ Both feeds presented zero frames in the final second of the deliberate outage in
 
 Keep the 150 kb/s auxiliary preset available when the link has enough measured headroom. The 420 kb/s trial supports reducing or dropping auxiliary traffic promptly to protect the focused feed. Treat the 60 kb/s preset as an overview candidate because the recorded image comparison found cases where people were difficult to distinguish. An operator recognition trial and live-link validation are needed to set deployment thresholds.
 
+The [automatic quality benchmark](camera-capacity-link.md) exercises in-place fallback and admission on these recordings using the managed egress queue.
+
 ## Reproduce
 
 Run the [recorded preview diagnostic](camera-recorded-preview.md#reproduce) for each input, then pass the two result directories to the [shared-link bench](camera-shared-link.md#reproduce).
