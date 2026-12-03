@@ -27,6 +27,8 @@ The half-cadence path used exactly one source sample per two display slots. It s
 
 In spot checks at 1.40 s in the indoor aisle and 3.00 s in outdoor 0004, strong compression obscured the outlines of people visible in the source. The 150 kb/s encode preserved more of the outlines and scene detail, with visible artifacts indoors. Use 60 kb/s as a bench-only candidate for an auxiliary overview. Keep the active operator view at full cadence and use 150 kb/s as the next candidate to test under a shared link. The acceptance check is correct recognition of a person or obstacle under motion and link loss. Four recorded clips and visual spot checks do not establish an operating threshold or an operator recognition rate.
 
+The [recorded shared-link test](camera-recorded-link.md) replays these files through the actual WebRTC panel and verifies cadence, held source samples and recovery under bandwidth drops.
+
 ## Reproduce
 
 Use Node and FFmpeg with `libx264`, FFV1 and `-stats_enc_pre` support. The local run used FFmpeg 8.1.2. For the indoor inputs, extract the numbered `RGB/frame-*.color.png` files under `RGB-D/Real_Scenes/store/dynamic/Capture_2/` and encode each group into a lossless 15 fps file. Substitute `178` for `30` to prepare the turn. [FFmpeg encoding statistics options](https://ffmpeg.org/ffmpeg.html#vstats-file-format)
