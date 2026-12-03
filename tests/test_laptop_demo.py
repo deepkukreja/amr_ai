@@ -30,6 +30,20 @@ def test_general_people_profile_selects_person_from_coco_without_inventing_rider
         demo().validate_model_names(profile,{0:'fork_truck',1:'bicycle'})
 
 
+def test_vehicle_animal_profile_enables_coco_classes_without_changing_default(tmp_path):
+    profiles = demo().make_profiles(tmp_path)
+    profile = profiles["traffic_animals"]
+    assert profile.checkpoint == profiles["general"].checkpoint
+    assert profile.fingerprint == profiles["general"].fingerprint
+    assert profile.names == {
+        1: "bicycle", 2: "car", 3: "motorcycle", 5: "bus", 7: "truck",
+        15: "cat", 16: "dog", 19: "cow",
+    }
+    assert profile.select_classes is True
+    assert next(iter(profiles)) == "general"
+    assert profiles["general"].names == {0: "person"}
+
+
 def test_specialized_profiles_reject_extra_classes(tmp_path):
     profile = demo().make_profiles(tmp_path)['reference']
     with pytest.raises(ValueError,match='class names'):

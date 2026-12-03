@@ -31,7 +31,8 @@ RIDER_VEHICLE = {"pedestrian": ("human", "pedestrian"), "rider": ("human", "ride
 
 
 def benchmark_profiles(root, checkpoint):
-    profiles = make_profiles(root)
+    available = make_profiles(root)
+    profiles = {key: available[key] for key in MAPPINGS}
     mappings = dict(MAPPINGS)
     if checkpoint is not None:
         path = checkpoint.resolve()

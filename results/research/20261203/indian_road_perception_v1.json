@@ -1,0 +1,1319 @@
+{
+  "reserve": {
+    "inputs_sha256": {
+      "reviewed_reserve_manifest.json": "d87ea9a0237140634ab6cba34784eb464aa3ec864298837784313f6b87fa6f08",
+      "reviewed_reserve_annotations.json": "282769f4a02056b41e75674a5d2a155b7bb03ba9706e404982f0476a2747276a",
+      "pilot_manifest.json": "b4a3077591175665a68dfe2b300291e3a72c8594ed8f2dbca378468f7943432b"
+    },
+    "scope": "first model scores on the 41 reserve frames outside the original pilot",
+    "prediction_settings": {
+      "imgsz": 960,
+      "conf": 0.25,
+      "iou": 0.7,
+      "nms": true,
+      "max_det": 300,
+      "augment": false,
+      "batch": 1
+    },
+    "available_coverage": 36,
+    "environment": {
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.156",
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+    },
+    "models": {
+      "general": {
+        "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+        "strict": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "bicycle": {
+              "frames": 36,
+              "tp": 0,
+              "fp": 6,
+              "fn": 1,
+              "ignored": 4,
+              "truth": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "unmatched_per_frame": 0.16666666666666666
+            },
+            "motorcycle": {
+              "frames": 36,
+              "tp": 28,
+              "fp": 11,
+              "fn": 15,
+              "ignored": 2,
+              "truth": 43,
+              "precision": 0.717948717948718,
+              "recall": 0.6511627906976745,
+              "unmatched_per_frame": 0.3055555555555556
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "bicycle": {
+                "frames": 27,
+                "tp": 0,
+                "fp": 6,
+                "fn": 1,
+                "ignored": 4,
+                "truth": 1,
+                "precision": 0.0,
+                "recall": 0.0,
+                "unmatched_per_frame": 0.2222222222222222
+              },
+              "motorcycle": {
+                "frames": 27,
+                "tp": 25,
+                "fp": 10,
+                "fn": 13,
+                "ignored": 2,
+                "truth": 38,
+                "precision": 0.7142857142857143,
+                "recall": 0.6578947368421053,
+                "unmatched_per_frame": 0.37037037037037035
+              }
+            },
+            "dusk": {
+              "bicycle": {
+                "frames": 3,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 0,
+                "precision": null,
+                "recall": null,
+                "unmatched_per_frame": 0.0
+              },
+              "motorcycle": {
+                "frames": 3,
+                "tp": 2,
+                "fp": 1,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 2,
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "unmatched_per_frame": 0.3333333333333333
+              }
+            },
+            "night": {
+              "bicycle": {
+                "frames": 6,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 0,
+                "precision": null,
+                "recall": null,
+                "unmatched_per_frame": 0.0
+              },
+              "motorcycle": {
+                "frames": 6,
+                "tp": 1,
+                "fp": 0,
+                "fn": 2,
+                "ignored": 0,
+                "truth": 3,
+                "precision": 1.0,
+                "recall": 0.3333333333333333,
+                "unmatched_per_frame": 0.0
+              }
+            }
+          }
+        },
+        "human": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "human": {
+              "frames": 36,
+              "tp": 40,
+              "fp": 18,
+              "fn": 14,
+              "ignored": 13,
+              "truth": 54,
+              "precision": 0.6896551724137931,
+              "recall": 0.7407407407407407,
+              "unmatched_per_frame": 0.5
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "human": {
+                "frames": 27,
+                "tp": 35,
+                "fp": 11,
+                "fn": 11,
+                "ignored": 12,
+                "truth": 46,
+                "precision": 0.7608695652173914,
+                "recall": 0.7608695652173914,
+                "unmatched_per_frame": 0.4074074074074074
+              }
+            },
+            "dusk": {
+              "human": {
+                "frames": 3,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 1,
+                "precision": null,
+                "recall": 0.0,
+                "unmatched_per_frame": 0.0
+              }
+            },
+            "night": {
+              "human": {
+                "frames": 6,
+                "tp": 5,
+                "fp": 7,
+                "fn": 2,
+                "ignored": 1,
+                "truth": 7,
+                "precision": 0.4166666666666667,
+                "recall": 0.7142857142857143,
+                "unmatched_per_frame": 1.1666666666666667
+              }
+            }
+          }
+        }
+      },
+      "reference": {
+        "checkpoint_sha256": "6372ac75302d49ee3df87e8b65ce6f71ca5b2d8bef6281da811299ac67b53e0c",
+        "strict": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "pedestrian": {
+              "frames": 36,
+              "tp": 11,
+              "fp": 6,
+              "fn": 11,
+              "ignored": 1,
+              "truth": 22,
+              "precision": 0.6470588235294118,
+              "recall": 0.5,
+              "unmatched_per_frame": 0.16666666666666666
+            },
+            "rider": {
+              "frames": 36,
+              "tp": 20,
+              "fp": 13,
+              "fn": 12,
+              "ignored": 5,
+              "truth": 32,
+              "precision": 0.6060606060606061,
+              "recall": 0.625,
+              "unmatched_per_frame": 0.3611111111111111
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "pedestrian": {
+                "frames": 27,
+                "tp": 7,
+                "fp": 4,
+                "fn": 10,
+                "ignored": 1,
+                "truth": 17,
+                "precision": 0.6363636363636364,
+                "recall": 0.4117647058823529,
+                "unmatched_per_frame": 0.14814814814814814
+              },
+              "rider": {
+                "frames": 27,
+                "tp": 18,
+                "fp": 12,
+                "fn": 11,
+                "ignored": 5,
+                "truth": 29,
+                "precision": 0.6,
+                "recall": 0.6206896551724138,
+                "unmatched_per_frame": 0.4444444444444444
+              }
+            },
+            "dusk": {
+              "pedestrian": {
+                "frames": 3,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 0,
+                "precision": null,
+                "recall": null,
+                "unmatched_per_frame": 0.0
+              },
+              "rider": {
+                "frames": 3,
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "unmatched_per_frame": 0.0
+              }
+            },
+            "night": {
+              "pedestrian": {
+                "frames": 6,
+                "tp": 4,
+                "fp": 2,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 5,
+                "precision": 0.6666666666666666,
+                "recall": 0.8,
+                "unmatched_per_frame": 0.3333333333333333
+              },
+              "rider": {
+                "frames": 6,
+                "tp": 1,
+                "fp": 1,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 2,
+                "precision": 0.5,
+                "recall": 0.5,
+                "unmatched_per_frame": 0.16666666666666666
+              }
+            }
+          }
+        },
+        "human": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "human": {
+              "frames": 36,
+              "tp": 33,
+              "fp": 17,
+              "fn": 21,
+              "ignored": 6,
+              "truth": 54,
+              "precision": 0.66,
+              "recall": 0.6111111111111112,
+              "unmatched_per_frame": 0.4722222222222222
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "human": {
+                "frames": 27,
+                "tp": 27,
+                "fp": 14,
+                "fn": 19,
+                "ignored": 6,
+                "truth": 46,
+                "precision": 0.6585365853658537,
+                "recall": 0.5869565217391305,
+                "unmatched_per_frame": 0.5185185185185185
+              }
+            },
+            "dusk": {
+              "human": {
+                "frames": 3,
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "unmatched_per_frame": 0.0
+              }
+            },
+            "night": {
+              "human": {
+                "frames": 6,
+                "tp": 5,
+                "fp": 3,
+                "fn": 2,
+                "ignored": 0,
+                "truth": 7,
+                "precision": 0.625,
+                "recall": 0.7142857142857143,
+                "unmatched_per_frame": 0.5
+              }
+            }
+          }
+        }
+      },
+      "candidate": {
+        "checkpoint_sha256": "2f160e4b51e918d99cd009940bcc6c99e2fc394ff86dc29ebbb60a27359ec7f1",
+        "strict": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "pedestrian": {
+              "frames": 36,
+              "tp": 13,
+              "fp": 11,
+              "fn": 9,
+              "ignored": 7,
+              "truth": 22,
+              "precision": 0.5416666666666666,
+              "recall": 0.5909090909090909,
+              "unmatched_per_frame": 0.3055555555555556
+            },
+            "rider": {
+              "frames": 36,
+              "tp": 20,
+              "fp": 17,
+              "fn": 12,
+              "ignored": 11,
+              "truth": 32,
+              "precision": 0.5405405405405406,
+              "recall": 0.625,
+              "unmatched_per_frame": 0.4722222222222222
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "pedestrian": {
+                "frames": 27,
+                "tp": 9,
+                "fp": 6,
+                "fn": 8,
+                "ignored": 7,
+                "truth": 17,
+                "precision": 0.6,
+                "recall": 0.5294117647058824,
+                "unmatched_per_frame": 0.2222222222222222
+              },
+              "rider": {
+                "frames": 27,
+                "tp": 18,
+                "fp": 15,
+                "fn": 11,
+                "ignored": 11,
+                "truth": 29,
+                "precision": 0.5454545454545454,
+                "recall": 0.6206896551724138,
+                "unmatched_per_frame": 0.5555555555555556
+              }
+            },
+            "dusk": {
+              "pedestrian": {
+                "frames": 3,
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 0,
+                "precision": 0.0,
+                "recall": null,
+                "unmatched_per_frame": 0.3333333333333333
+              },
+              "rider": {
+                "frames": 3,
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "unmatched_per_frame": 0.0
+              }
+            },
+            "night": {
+              "pedestrian": {
+                "frames": 6,
+                "tp": 4,
+                "fp": 4,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 5,
+                "precision": 0.5,
+                "recall": 0.8,
+                "unmatched_per_frame": 0.6666666666666666
+              },
+              "rider": {
+                "frames": 6,
+                "tp": 1,
+                "fp": 2,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 2,
+                "precision": 0.3333333333333333,
+                "recall": 0.5,
+                "unmatched_per_frame": 0.3333333333333333
+              }
+            }
+          }
+        },
+        "human": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "human": {
+              "frames": 36,
+              "tp": 35,
+              "fp": 26,
+              "fn": 19,
+              "ignored": 18,
+              "truth": 54,
+              "precision": 0.5737704918032787,
+              "recall": 0.6481481481481481,
+              "unmatched_per_frame": 0.7222222222222222
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "human": {
+                "frames": 27,
+                "tp": 29,
+                "fp": 19,
+                "fn": 17,
+                "ignored": 18,
+                "truth": 46,
+                "precision": 0.6041666666666666,
+                "recall": 0.6304347826086957,
+                "unmatched_per_frame": 0.7037037037037037
+              }
+            },
+            "dusk": {
+              "human": {
+                "frames": 3,
+                "tp": 1,
+                "fp": 1,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 1,
+                "precision": 0.5,
+                "recall": 1.0,
+                "unmatched_per_frame": 0.3333333333333333
+              }
+            },
+            "night": {
+              "human": {
+                "frames": 6,
+                "tp": 5,
+                "fp": 6,
+                "fn": 2,
+                "ignored": 0,
+                "truth": 7,
+                "precision": 0.45454545454545453,
+                "recall": 0.7142857142857143,
+                "unmatched_per_frame": 1.0
+              }
+            }
+          }
+        }
+      },
+      "bdd100k_pilot": {
+        "checkpoint_sha256": "50243344680a1193d5a99f80a9fad23256f31ea8b904378a1fc01153f04c9b6b",
+        "strict": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "pedestrian": {
+              "frames": 36,
+              "tp": 11,
+              "fp": 13,
+              "fn": 11,
+              "ignored": 6,
+              "truth": 22,
+              "precision": 0.4583333333333333,
+              "recall": 0.5,
+              "unmatched_per_frame": 0.3611111111111111
+            },
+            "rider": {
+              "frames": 36,
+              "tp": 27,
+              "fp": 15,
+              "fn": 5,
+              "ignored": 6,
+              "truth": 32,
+              "precision": 0.6428571428571429,
+              "recall": 0.84375,
+              "unmatched_per_frame": 0.4166666666666667
+            },
+            "bicycle": {
+              "frames": 36,
+              "tp": 0,
+              "fp": 10,
+              "fn": 1,
+              "ignored": 4,
+              "truth": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "unmatched_per_frame": 0.2777777777777778
+            },
+            "motorcycle": {
+              "frames": 36,
+              "tp": 12,
+              "fp": 5,
+              "fn": 31,
+              "ignored": 0,
+              "truth": 43,
+              "precision": 0.7058823529411765,
+              "recall": 0.27906976744186046,
+              "unmatched_per_frame": 0.1388888888888889
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "pedestrian": {
+                "frames": 27,
+                "tp": 9,
+                "fp": 10,
+                "fn": 8,
+                "ignored": 6,
+                "truth": 17,
+                "precision": 0.47368421052631576,
+                "recall": 0.5294117647058824,
+                "unmatched_per_frame": 0.37037037037037035
+              },
+              "rider": {
+                "frames": 27,
+                "tp": 25,
+                "fp": 10,
+                "fn": 4,
+                "ignored": 6,
+                "truth": 29,
+                "precision": 0.7142857142857143,
+                "recall": 0.8620689655172413,
+                "unmatched_per_frame": 0.37037037037037035
+              },
+              "bicycle": {
+                "frames": 27,
+                "tp": 0,
+                "fp": 9,
+                "fn": 1,
+                "ignored": 4,
+                "truth": 1,
+                "precision": 0.0,
+                "recall": 0.0,
+                "unmatched_per_frame": 0.3333333333333333
+              },
+              "motorcycle": {
+                "frames": 27,
+                "tp": 10,
+                "fp": 3,
+                "fn": 28,
+                "ignored": 0,
+                "truth": 38,
+                "precision": 0.7692307692307693,
+                "recall": 0.2631578947368421,
+                "unmatched_per_frame": 0.1111111111111111
+              }
+            },
+            "dusk": {
+              "pedestrian": {
+                "frames": 3,
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 0,
+                "precision": 0.0,
+                "recall": null,
+                "unmatched_per_frame": 0.3333333333333333
+              },
+              "rider": {
+                "frames": 3,
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "unmatched_per_frame": 0.0
+              },
+              "bicycle": {
+                "frames": 3,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 0,
+                "precision": null,
+                "recall": null,
+                "unmatched_per_frame": 0.0
+              },
+              "motorcycle": {
+                "frames": 3,
+                "tp": 1,
+                "fp": 0,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 2,
+                "precision": 1.0,
+                "recall": 0.5,
+                "unmatched_per_frame": 0.0
+              }
+            },
+            "night": {
+              "pedestrian": {
+                "frames": 6,
+                "tp": 2,
+                "fp": 2,
+                "fn": 3,
+                "ignored": 0,
+                "truth": 5,
+                "precision": 0.5,
+                "recall": 0.4,
+                "unmatched_per_frame": 0.3333333333333333
+              },
+              "rider": {
+                "frames": 6,
+                "tp": 1,
+                "fp": 5,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 2,
+                "precision": 0.16666666666666666,
+                "recall": 0.5,
+                "unmatched_per_frame": 0.8333333333333334
+              },
+              "bicycle": {
+                "frames": 6,
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 0,
+                "precision": 0.0,
+                "recall": null,
+                "unmatched_per_frame": 0.16666666666666666
+              },
+              "motorcycle": {
+                "frames": 6,
+                "tp": 1,
+                "fp": 2,
+                "fn": 2,
+                "ignored": 0,
+                "truth": 3,
+                "precision": 0.3333333333333333,
+                "recall": 0.3333333333333333,
+                "unmatched_per_frame": 0.3333333333333333
+              }
+            }
+          }
+        },
+        "human": {
+          "reviewed_frames": 41,
+          "scored_frames": 36,
+          "matching_iou": 0.5,
+          "ignore_prediction_area": 0.5,
+          "classes": {
+            "human": {
+              "frames": 36,
+              "tp": 42,
+              "fp": 24,
+              "fn": 12,
+              "ignored": 12,
+              "truth": 54,
+              "precision": 0.6363636363636364,
+              "recall": 0.7777777777777778,
+              "unmatched_per_frame": 0.6666666666666666
+            }
+          },
+          "lighting": {
+            "daytime": {
+              "human": {
+                "frames": 27,
+                "tp": 35,
+                "fp": 19,
+                "fn": 11,
+                "ignored": 12,
+                "truth": 46,
+                "precision": 0.6481481481481481,
+                "recall": 0.7608695652173914,
+                "unmatched_per_frame": 0.7037037037037037
+              }
+            },
+            "dusk": {
+              "human": {
+                "frames": 3,
+                "tp": 1,
+                "fp": 1,
+                "fn": 0,
+                "ignored": 0,
+                "truth": 1,
+                "precision": 0.5,
+                "recall": 1.0,
+                "unmatched_per_frame": 0.3333333333333333
+              }
+            },
+            "night": {
+              "human": {
+                "frames": 6,
+                "tp": 6,
+                "fp": 4,
+                "fn": 1,
+                "ignored": 0,
+                "truth": 7,
+                "precision": 0.6,
+                "recall": 0.8571428571428571,
+                "unmatched_per_frame": 0.6666666666666666
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "reserve_diagnostics": {
+    "by_rider_size_and_light": {
+      "general": {
+        "size": {
+          "10_percent_frame_height_or_taller": {
+            "riders": 21,
+            "human_matches": 20
+          },
+          "under_10_percent_frame_height": {
+            "riders": 11,
+            "human_matches": 4
+          }
+        },
+        "lighting": {
+          "daytime": {
+            "riders": 29,
+            "human_matches": 24
+          },
+          "dusk": {
+            "riders": 1,
+            "human_matches": 0
+          },
+          "night": {
+            "riders": 2,
+            "human_matches": 0
+          }
+        }
+      },
+      "reference": {
+        "size": {
+          "10_percent_frame_height_or_taller": {
+            "riders": 21,
+            "human_matches": 12,
+            "strict_matches": 12,
+            "human_found_without_strict_match": 0
+          },
+          "under_10_percent_frame_height": {
+            "riders": 11,
+            "human_matches": 8,
+            "strict_matches": 8,
+            "human_found_without_strict_match": 0
+          }
+        },
+        "lighting": {
+          "daytime": {
+            "riders": 29,
+            "human_matches": 18,
+            "strict_matches": 18,
+            "human_found_without_strict_match": 0
+          },
+          "dusk": {
+            "riders": 1,
+            "human_matches": 1,
+            "strict_matches": 1,
+            "human_found_without_strict_match": 0
+          },
+          "night": {
+            "riders": 2,
+            "human_matches": 1,
+            "strict_matches": 1,
+            "human_found_without_strict_match": 0
+          }
+        }
+      },
+      "candidate": {
+        "size": {
+          "10_percent_frame_height_or_taller": {
+            "riders": 21,
+            "human_matches": 12,
+            "strict_matches": 12,
+            "human_found_without_strict_match": 0
+          },
+          "under_10_percent_frame_height": {
+            "riders": 11,
+            "human_matches": 8,
+            "strict_matches": 8,
+            "human_found_without_strict_match": 0
+          }
+        },
+        "lighting": {
+          "daytime": {
+            "riders": 29,
+            "human_matches": 18,
+            "strict_matches": 18,
+            "human_found_without_strict_match": 0
+          },
+          "dusk": {
+            "riders": 1,
+            "human_matches": 1,
+            "strict_matches": 1,
+            "human_found_without_strict_match": 0
+          },
+          "night": {
+            "riders": 2,
+            "human_matches": 1,
+            "strict_matches": 1,
+            "human_found_without_strict_match": 0
+          }
+        }
+      },
+      "bdd100k_pilot": {
+        "size": {
+          "10_percent_frame_height_or_taller": {
+            "riders": 21,
+            "human_matches": 19,
+            "strict_matches": 19,
+            "human_found_without_strict_match": 0
+          },
+          "under_10_percent_frame_height": {
+            "riders": 11,
+            "human_matches": 8,
+            "strict_matches": 8,
+            "human_found_without_strict_match": 0
+          }
+        },
+        "lighting": {
+          "daytime": {
+            "riders": 29,
+            "human_matches": 25,
+            "strict_matches": 25,
+            "human_found_without_strict_match": 0
+          },
+          "dusk": {
+            "riders": 1,
+            "human_matches": 1,
+            "strict_matches": 1,
+            "human_found_without_strict_match": 0
+          },
+          "night": {
+            "riders": 2,
+            "human_matches": 1,
+            "strict_matches": 1,
+            "human_found_without_strict_match": 0
+          }
+        }
+      }
+    },
+    "bootstrap": {
+      "unit": "clip",
+      "replicates": 5000,
+      "difference": "BDD pilot minus road candidate strict rider recall",
+      "percentile_95": [
+        0.037037037037037035,
+        0.35
+      ]
+    }
+  },
+  "replay_training": {
+    "train": {
+      "initial_sha256": "50243344680a1193d5a99f80a9fad23256f31ea8b904378a1fc01153f04c9b6b",
+      "bdd_manifest_sha256": "9601be0a314e8f2892ba57d8a8dffb593c55d436bbf73f6c0ba5e08ca329f058",
+      "replay_manifest_sha256": "490fc4ef99eaaa5876014e254451b6f0f8a19c06fd7550ee6678c80365e4fa75",
+      "best_sha256": "2f4bedb1e8d8c45debe9c6d2242071e183bbc83a60f4fef234b9fd1f10db2ad5",
+      "options": {
+        "name": "train",
+        "epochs": 4,
+        "imgsz": 640,
+        "batch": 4,
+        "device": 0,
+        "workers": 2,
+        "seed": 20261203,
+        "amp": false,
+        "optimizer": "AdamW",
+        "lr0": 0.0004,
+        "warmup_epochs": 1,
+        "freeze": 10,
+        "mosaic": 0.1,
+        "close_mosaic": 1,
+        "deterministic": true,
+        "plots": true
+      },
+      "ultralytics": "8.4.156",
+      "torch": "2.11.0+cu128"
+    },
+    "train_960": {
+      "initial_sha256": "50243344680a1193d5a99f80a9fad23256f31ea8b904378a1fc01153f04c9b6b",
+      "bdd_manifest_sha256": "9601be0a314e8f2892ba57d8a8dffb593c55d436bbf73f6c0ba5e08ca329f058",
+      "replay_manifest_sha256": "490fc4ef99eaaa5876014e254451b6f0f8a19c06fd7550ee6678c80365e4fa75",
+      "best_sha256": "829c37c8a91e156a7a781236120df9178d0489f04cb6a00cb99693a1df50efd1",
+      "options": {
+        "name": "train_960",
+        "epochs": 4,
+        "imgsz": 960,
+        "batch": 4,
+        "device": 0,
+        "workers": 2,
+        "seed": 20261203,
+        "amp": false,
+        "optimizer": "AdamW",
+        "lr0": 0.0004,
+        "warmup_epochs": 1,
+        "freeze": 10,
+        "mosaic": 0.1,
+        "close_mosaic": 1,
+        "deterministic": true,
+        "plots": true
+      },
+      "ultralytics": "8.4.156",
+      "torch": "2.11.0+cu128"
+    }
+  },
+  "replay_comparison": {
+    "bdd_manifest_sha256": "5c00277a8c1a64e1df70471cc9f989c7449d95be55fbe3e8a025c749f7be4a69",
+    "india_manifest_sha256": "9da019c0fad04b679199c406f147afc985169973284df9bbc688dd14c971bdf6",
+    "prediction_settings": {
+      "imgsz": 960,
+      "conf": 0.01,
+      "iou": 0.7,
+      "nms": true,
+      "max_det": 300,
+      "batch": 1,
+      "augment": false
+    },
+    "score_confidence": 0.25,
+    "models": {
+      "initial_bdd": {
+        "checkpoint_sha256": "50243344680a1193d5a99f80a9fad23256f31ea8b904378a1fc01153f04c9b6b",
+        "india": {
+          "pedestrian": {
+            "scored_images": 104,
+            "support": 112,
+            "tp": 42,
+            "fp": 79,
+            "fn": 70,
+            "precision": 0.34710743801652894,
+            "recall": 0.375,
+            "ap50": 0.2710467143445647,
+            "ap50_95": 0.07545650594807385
+          },
+          "rider": {
+            "scored_images": 104,
+            "support": 109,
+            "tp": 27,
+            "fp": 58,
+            "fn": 82,
+            "precision": 0.3176470588235294,
+            "recall": 0.24770642201834864,
+            "ap50": 0.15766762673748394,
+            "ap50_95": 0.04165331348469788
+          }
+        },
+        "bdd": {
+          "bicycle": {
+            "scored_images": 84,
+            "support": 45,
+            "tp": 17,
+            "fp": 17,
+            "fn": 28,
+            "precision": 0.5,
+            "recall": 0.37777777777777777,
+            "ap50": 0.37680695080267257,
+            "ap50_95": 0.1691196181823941
+          },
+          "motorcycle": {
+            "scored_images": 84,
+            "support": 34,
+            "tp": 6,
+            "fp": 8,
+            "fn": 28,
+            "precision": 0.42857142857142855,
+            "recall": 0.17647058823529413,
+            "ap50": 0.3230999051577679,
+            "ap50_95": 0.1383548939796257
+          },
+          "pedestrian": {
+            "scored_images": 84,
+            "support": 376,
+            "tp": 228,
+            "fp": 155,
+            "fn": 148,
+            "precision": 0.5953002610966057,
+            "recall": 0.6063829787234043,
+            "ap50": 0.6283616071085389,
+            "ap50_95": 0.30753011361381377
+          },
+          "rider": {
+            "scored_images": 84,
+            "support": 60,
+            "tp": 30,
+            "fp": 23,
+            "fn": 30,
+            "precision": 0.5660377358490566,
+            "recall": 0.5,
+            "ap50": 0.4538033960893221,
+            "ap50_95": 0.1818331081751865
+          }
+        }
+      },
+      "india_replay": {
+        "checkpoint_sha256": "2f4bedb1e8d8c45debe9c6d2242071e183bbc83a60f4fef234b9fd1f10db2ad5",
+        "india": {
+          "pedestrian": {
+            "scored_images": 104,
+            "support": 112,
+            "tp": 38,
+            "fp": 71,
+            "fn": 74,
+            "precision": 0.3486238532110092,
+            "recall": 0.3392857142857143,
+            "ap50": 0.2380273346501197,
+            "ap50_95": 0.06205529562152887
+          },
+          "rider": {
+            "scored_images": 104,
+            "support": 109,
+            "tp": 19,
+            "fp": 67,
+            "fn": 90,
+            "precision": 0.22093023255813954,
+            "recall": 0.1743119266055046,
+            "ap50": 0.10527823026077898,
+            "ap50_95": 0.026561295426669275
+          }
+        },
+        "bdd": {
+          "bicycle": {
+            "scored_images": 84,
+            "support": 45,
+            "tp": 17,
+            "fp": 9,
+            "fn": 28,
+            "precision": 0.6538461538461539,
+            "recall": 0.37777777777777777,
+            "ap50": 0.4564730314423865,
+            "ap50_95": 0.2074253181390929
+          },
+          "motorcycle": {
+            "scored_images": 84,
+            "support": 34,
+            "tp": 11,
+            "fp": 6,
+            "fn": 23,
+            "precision": 0.6470588235294118,
+            "recall": 0.3235294117647059,
+            "ap50": 0.42434299332906145,
+            "ap50_95": 0.18849280430421841
+          },
+          "pedestrian": {
+            "scored_images": 84,
+            "support": 376,
+            "tp": 208,
+            "fp": 170,
+            "fn": 168,
+            "precision": 0.5502645502645502,
+            "recall": 0.5531914893617021,
+            "ap50": 0.5606818306475995,
+            "ap50_95": 0.2643859496289922
+          },
+          "rider": {
+            "scored_images": 84,
+            "support": 60,
+            "tp": 25,
+            "fp": 24,
+            "fn": 35,
+            "precision": 0.5102040816326531,
+            "recall": 0.4166666666666667,
+            "ap50": 0.28296653689141055,
+            "ap50_95": 0.1112447564385792
+          }
+        }
+      },
+      "india_replay_960": {
+        "checkpoint_sha256": "829c37c8a91e156a7a781236120df9178d0489f04cb6a00cb99693a1df50efd1",
+        "india": {
+          "pedestrian": {
+            "scored_images": 104,
+            "support": 112,
+            "tp": 40,
+            "fp": 76,
+            "fn": 72,
+            "precision": 0.3448275862068966,
+            "recall": 0.35714285714285715,
+            "ap50": 0.30397234651171245,
+            "ap50_95": 0.07532098417394413
+          },
+          "rider": {
+            "scored_images": 104,
+            "support": 109,
+            "tp": 24,
+            "fp": 58,
+            "fn": 85,
+            "precision": 0.2926829268292683,
+            "recall": 0.22018348623853212,
+            "ap50": 0.1437696422532411,
+            "ap50_95": 0.03765785742203629
+          }
+        },
+        "bdd": {
+          "bicycle": {
+            "scored_images": 84,
+            "support": 45,
+            "tp": 20,
+            "fp": 14,
+            "fn": 25,
+            "precision": 0.5882352941176471,
+            "recall": 0.4444444444444444,
+            "ap50": 0.40816020078193355,
+            "ap50_95": 0.1849458700734932
+          },
+          "motorcycle": {
+            "scored_images": 84,
+            "support": 34,
+            "tp": 11,
+            "fp": 3,
+            "fn": 23,
+            "precision": 0.7857142857142857,
+            "recall": 0.3235294117647059,
+            "ap50": 0.3984237087996351,
+            "ap50_95": 0.14524681228344785
+          },
+          "pedestrian": {
+            "scored_images": 84,
+            "support": 376,
+            "tp": 220,
+            "fp": 169,
+            "fn": 156,
+            "precision": 0.5655526992287918,
+            "recall": 0.5851063829787234,
+            "ap50": 0.5819651829723115,
+            "ap50_95": 0.2638938462655587
+          },
+          "rider": {
+            "scored_images": 84,
+            "support": 60,
+            "tp": 24,
+            "fp": 17,
+            "fn": 36,
+            "precision": 0.5853658536585366,
+            "recall": 0.4,
+            "ap50": 0.43368822736020907,
+            "ap50_95": 0.1667627884795492
+          }
+        }
+      }
+    }
+  },
+  "vehicle_and_animal": {
+    "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "protocol": {
+      "imgsz": 960,
+      "conf": 0.25,
+      "iou": 0.7,
+      "augment": false,
+      "nms": true,
+      "batch": 1,
+      "max_det": 300
+    },
+    "annotations_sha256": "320283888aae1f9cf167a6f9a65ff28fbbcc594867bee29e16514eb8f0e0d342",
+    "public_manifest_sha256": "469f1e4aec1ee5116696d5dc4682e9525437439fc154b13051ef9ee5a967e6f7",
+    "results": {
+      "indian_vehicles": {
+        "images": 13,
+        "positive_only": true,
+        "classes": {
+          "truck": {
+            "matched": 14,
+            "reviewed_visible_boxes": 14
+          },
+          "car": {
+            "matched": 27,
+            "reviewed_visible_boxes": 27
+          }
+        }
+      },
+      "indian_bovines": {
+        "images": 5,
+        "positive_only": true,
+        "classes": {
+          "cattle": {
+            "matched": 13,
+            "reviewed_visible_boxes": 13
+          }
+        }
+      },
+      "open_images": {
+        "images": 67,
+        "classes": {
+          "car": {
+            "scored_images": 38,
+            "support": 58,
+            "tp": 44,
+            "fp": 35,
+            "fn": 14,
+            "precision": 0.5569620253164557,
+            "recall": 0.7586206896551724,
+            "ap50": 0.7223761908516323,
+            "ap50_95": 0.46064952916425017
+          },
+          "cat": {
+            "scored_images": 8,
+            "support": 9,
+            "tp": 8,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.8888888888888888,
+            "ap50": 0.8888888888888888,
+            "ap50_95": 0.375036075036075
+          },
+          "cattle": {
+            "scored_images": 11,
+            "support": 9,
+            "tp": 9,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "ap50": 1.0,
+            "ap50_95": 0.5925573192239859
+          },
+          "dog": {
+            "scored_images": 11,
+            "support": 9,
+            "tp": 9,
+            "fp": 7,
+            "fn": 0,
+            "precision": 0.5625,
+            "recall": 1.0,
+            "ap50": 0.9180695847362514,
+            "ap50_95": 0.6929212762546096
+          },
+          "truck": {
+            "scored_images": 10,
+            "support": 14,
+            "tp": 10,
+            "fp": 5,
+            "fn": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.7142857142857143,
+            "ap50": 0.6880952380952381,
+            "ap50_95": 0.3507032436162871
+          }
+        }
+      }
+    }
+  }
+}

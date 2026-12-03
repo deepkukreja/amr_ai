@@ -4,13 +4,13 @@
 
 The target is reliable coverage for the objects encountered at our warehouses and outdoor sites. Recognition supplies descriptions for operators and logs. Independently, depth/LiDAR observation and the local motion supervisor handle obstacles and movement decisions. An object can occupy space even when the camera cannot assign a class. An absent or stale camera detection supplies no evidence of clearance. See the [Nav2 obstacle layer](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle/).
 
-Development starts with public camera data and existing reviewed clips. The [public data plan](public_data_perception_plan.md) records the acquired sources, label coverage, and training order. Physical AMR validation remains a later milestone.
+Development starts with public camera data and existing reviewed clips. The [public data plan](public_data_perception_plan.md) records the acquired sources, label coverage, and training order. Physical AMR validation remains a later milestone. The [December Indian-road roadmap](indian_road_perception_roadmap_20261203.md) records the current road checkpoint decisions and vehicles and animals evidence.
 
 ## What we have
 
 | Checkpoint | What the model or demo exposes today | What still needs measuring |
 |---|---|---|
-| Pretrained YOLO26s COCO | The checkpoint has 80 classes including person, bicycle, motorcycle, car, bus, truck, dog, cat, cow, horse, sheep, and bird. The laptop demo selects only person. | Road, warehouse, and outdoor class performance at AMR viewpoints, with low light, occlusion, and range slices. |
+| Pretrained YOLO26s COCO | The checkpoint has 80 classes including person, bicycle, motorcycle, car, bus, truck, dog, cat, cow, horse, sheep, and bird. The laptop demo offers a default person profile and an optional vehicles and animals profile. | Road, warehouse, and outdoor class performance at AMR viewpoints, with low light, occlusion, and range slices. |
 | Custom road reference and candidate | Person and rider. The local rider convention is specific to the road annotation and needs harmonizing with a broader policy. | Recall for riding humans, passengers, partial people, and separate two-wheeler boxes. |
 | Warehouse V6 | Person, forklift/truck combined, cart/pallet jack combined, rack/shelf combined, and miscellaneous dynamic feature. | Per-site performance and the ability to separate forklift from road truck, pallet from pallet jack, and other specific items. |
 | Indoor replay research checkpoint | The latest run improved same-store indoor matches to 16/22 from 9/22 for its starting checkpoint. COCO scored 21/22. Road mAP50–95 declined from 21.90% to 20.98%, and the upper-body probe still failed. | Independent sites and realistic partial-body coverage. Use the [experiment report](indoor_replay_20261122.md) for context. |

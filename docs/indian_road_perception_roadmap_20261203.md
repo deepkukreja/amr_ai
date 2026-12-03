@@ -1,0 +1,66 @@
+# Indian-road perception roadmap and checkpoint decisions
+
+3 December 2026
+
+Keep the pretrained COCO model for broad person, motorcycle, car, truck, cattle, dog and cat coverage. Keep both existing Indian-road checkpoints as rider references. Treat BDD100K and the new Indian replay checkpoints as research candidates. They have complementary strengths and lose detections on different road samples.
+
+## First comparison on the reviewed reserve
+
+Four pinned checkpoints ran at 960 px, confidence 0.25 and NMS IoU 0.70. One-to-one matches use IoU 0.50 and the existing class-specific ignore rules. The initial 13-image pilot was excluded. The remaining 41 clips contain 36 scorable frames. The results are diagnostics for this single-review, clip-separated sample.
+
+| Model | Human location | Pedestrian identity | Rider identity | Bicycle | Motorcycle |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| General COCO | 40/54, 18 extras | — | — | 0/1, 6 extras | 28/43, 11 extras |
+| Indian-road reference | 33/54, 17 extras | 11/22, 6 extras | 20/32, 13 extras | — | — |
+| Indian-road candidate | 35/54, 26 extras | 13/22, 11 extras | 20/32, 17 extras | — | — |
+| BDD100K pilot | 42/54, 24 extras | 11/22, 13 extras | 27/32, 15 extras | 0/1, 10 extras | 12/43, 5 extras |
+
+A cell shows matched boxes and unmatched predictions after ignore masking. Human location combines the pedestrian and rider boxes. Strict identity needs the rider or pedestrian class to match. The BDD pilot's seven extra rider matches all came from objects at least 10% of the frame height. Both Indian-road candidate and BDD matched 8 of 11 smaller riders. Only three rider boxes came from dusk or night. A 5,000-replicate paired bootstrap by clip put the BDD pilot's rider-recall advantage on this sample at +4 to +35 percentage points. The first-use sample now serves as a fixed historical benchmark. Future model and threshold selection should use development data.
+
+```bash
+.venv/bin/python -m scripts.evaluation.evaluate_road_reserve \
+  --output results/local/road_reserve_first_comparison_reproduction
+```
+
+The runner verifies the annotation, pilot and checkpoint fingerprints. Raw predictions and review data stay local.
+
+## Vehicles and animals
+
+Scanned 21,989 per-frame records in 22 cached Third Eye Labs archives, excluding the known reserve clip IDs and the verified linked driveway clip. The publisher's machine labels nominated 134 clips for possible animals and 204 for both cars and trucks. One pair of candidate images had identical bytes under different clip IDs. The intake now represents it once. Many highly ranked night proposals showed glare or other non-animal content. A daylight pass over 24 animal candidates supplied clearer bovine examples. These were source-based discovery passes with manual review, separate from the scored road reserve. [Third Eye Labs source data and label notes](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset/blob/f9e0a43dcb47c92afd1209de5a35cd5af19438f4/README.md)
+
+| Label | Indian-road checked positives matched | Open Images test subset matched (extras) |
+| --- | ---: | ---: |
+| Car | 27/27 | 44/58 (35) |
+| Truck | 14/14 | 10/14 (5) |
+| Cattle or similar bovine | 13/13 | 9/9 (0) |
+| Dog | Pending road examples | 9/9 (7) |
+| Cat | Pending road examples | 8/9 (2) |
+
+The Indian samples include 13 vehicle frames and five bovine frames. These were selected for recognizable positives and reviewed before scoring COCO, which makes the numbers a coverage check for those instances. Precision, dark-road animal recall, cattle species distinction and road-scene dog and cat accuracy need separate evidence. The Open Images numbers use its verified image-class coverage and come from a small targeted still-image sample. Unverified image classes provide neither negatives nor false-positive evidence. [Open Images evaluation protocol](https://storage.googleapis.com/openimages/web/evaluation.html)
+
+The Delhi NCR benchmark card describes independently double-reviewed car, truck, rider and coarse animal boxes. A direct anonymous fetch of its development annotation returned HTTP 401. The first three licensed Wikimedia stills selected for Indian dog and cat checks returned HTTP 429 on download. The downloaded road archives and verified Open Images stills support the checks above. The IDD releases provide another route to Indian vehicle and two-wheeler data once access and permitted use are confirmed. [Third Eye Labs benchmark](https://huggingface.co/datasets/thirdeyelabs/indian-road-benchmark) · [IIIT Hyderabad IDD datasets](https://indiadrivingdata.org/)
+
+The laptop Vision Lab now offers **Vehicles & animals · pretrained COCO** as an optional profile. It enables car, truck, bus, bicycle, motorcycle, cow, dog and cat at confidence 0.25. The same upload API returned valid matched boxes for each requested class on reviewed examples. The dog and cat inputs came from public stills. An invalid upload returned HTTP 400 and a subsequent valid upload succeeded. The normal default is the general people profile.
+
+## Research training and selection
+
+The replay experiment starts from the retained BDD100K four-class checkpoint. It uses 272 BDD training frames plus 26 reviewed Indian frames, with the original 56 BDD tuning frames. It keeps 84 BDD evaluation frames, all 54 reserve frames, the 104-frame Indian development comparison, and the 225 reviewed independent Indian frames outside training. The image and label bytes were hash-checked, and the loader found zero corrupt inputs. The smoke batch showed correctly separated rider and motorcycle boxes on a cropped Indian frame.
+
+Both training trials use four epochs, batch four, AdamW at learning rate 0.0004, ten initial frozen layers, seed 20261203 and FP32. They use the same data manifest, four-class order and initial checkpoint. The second trial varies only training resolution to check sensitivity to the 640 px setting. All candidate comparisons use 960 px inference, confidence 0.25 and 0.50 matching IoU.
+
+| Checkpoint | Indian riders | Indian pedestrians | BDD motorcycles | BDD bicycles |
+| --- | ---: | ---: | ---: | ---: |
+| Retained BDD baseline | 27/109, 58 extras | 42/112, 79 extras | 6/34, 8 extras | 17/45, 17 extras |
+| 640 px replay | 19/109, 67 extras | 38/112, 71 extras | 11/34, 6 extras | 17/45, 9 extras |
+| 960 px replay | 24/109, 58 extras | 40/112, 76 extras | 11/34, 3 extras | 20/45, 14 extras |
+
+The 960 px control recovered five rider matches and eliminated nine unmatched rider predictions compared with 640 px training. Both replay models still trailed their starting checkpoint on Indian-road rider and pedestrian recall. Both improved BDD motorcycle matches. Keep both runs as research evidence and retain the existing profiles.
+
+The 104-frame Indian comparison has complete rider and pedestrian coverage under its legacy convention. The bicycle and motorcycle comparison uses US BDD frames. The Indian two-wheeler evidence comes from the separate reserve above. The tuned research checkpoint is selected using the BDD tuning split. Per-image predictions and training artifacts stay local. See the [aggregate results](../results/research/20261203/indian_road_perception_v1.json) for checkpoint hashes, per-class scores and training settings.
+
+## What to do next
+
+1. **Prioritize small riders, crowded pedestrians and two-wheelers in India.** Expand reviewed training from whole clips. Start with distant mounted riders, adjacent pedestrians as hard negatives, passenger occlusion, and more dusk and night examples. Give a visible rider and their bike separate boxes. Review uncertain crops against their original full frame and keep all derivatives from a clip on its assigned side.
+2. **Build a complete Indian car and truck evaluation.** Sample new clips irrespective of detector output and annotate every visible target in the scored region. Include small freight trucks, full-sized lorries, parked cars, heavy occlusion, rain and night. Keep auto-rickshaws, buses and other ambiguous shapes explicitly labeled or masked. Score the general baseline before deciding whether an Indian vehicle fine-tune is useful. Use BDD labels as a secondary vehicle source with its separate license and US-road context. [BDD100K detection labels](https://github.com/bdd100k/bdd100k/blob/master/doc/source/format.rst)
+3. **Collect separate cattle, dog and cat labels.** Use archive animal proposals only to locate candidate clips, then review species independently. Label cattle, dog and cat where visible. Where the type is unclear, keep a coarse or ignored animal label for review. Prioritize small animals near the curb, crossing animals, glare and other confusing examples. Open Images can add category variety with its image-level coverage and license metadata. Reserve new Indian road clips for testing the domain. [Open Images downloads](https://storage.googleapis.com/openimages/web/download_v7.html)
+4. **Require paired evidence before a model change.** Freeze annotations and operating settings before opening a new evaluation cohort. Use matched recall and unmatched predictions per frame by class, object size and lighting, with the sample sizes and independent review agreement visible. Keep the broader COCO checkpoint as a regression control for vehicles, animals and people. Try a joint model once the chosen sources support complete target labels or a proven partial-label loss. A successful software evaluation would still leave physical AMR validation open.

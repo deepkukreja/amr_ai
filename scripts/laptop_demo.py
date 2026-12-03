@@ -35,14 +35,15 @@ class Profile:
 
 
 def make_profiles(root):
+    coco_checkpoint = root/'weights/yolo26s.pt'
+    coco_fingerprint = '646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b'
+    traffic_names = {1:'bicycle', 2:'car', 3:'motorcycle', 5:'bus', 7:'truck', 15:'cat', 16:'dog', 19:'cow'}
     road = {0:'person', 1:'rider'}
     warehouse = {0:'person', 1:'fork_truck', 2:'cart_pallet_jack', 3:'rack_shelf', 4:'misc_dynamic_feature'}
     profiles = [
         Profile('general','General people · pretrained COCO',
                 'Pretrained person detector for webcam and general photos. Not the custom road model.',
-                root/'weights/yolo26s.pt',
-                '646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b',
-                {0:'person'}, {'person':.25}, select_classes=True),
+                coco_checkpoint, coco_fingerprint, {0:'person'}, {'person':.25}, select_classes=True),
         Profile('reference','People & riders · reference','The retained road-scene reference detector.',
                 root/'runs/experiments/indian_road_manual280_lowlr_v1/weights/best.pt',
                 '6372ac75302d49ee3df87e8b65ce6f71ca5b2d8bef6281da811299ac67b53e0c', road,
@@ -55,6 +56,10 @@ def make_profiles(root):
                 root/'runs/detect/runs/detect/yolo26s_torwic_sew_v6_real_960/weights/best.pt',
                 '0f1ad36f202066da31c6e1e6a272b16bec37f9d1d1dd25f1125f994de9cef092', warehouse,
                 {'person':.30,'fork_truck':.25,'cart_pallet_jack':.35,'rack_shelf':.30,'misc_dynamic_feature':.35}),
+        Profile('traffic_animals','Vehicles & animals · pretrained COCO',
+                'Cars, trucks, buses, two-wheelers, cattle, dogs and cats for local image or webcam testing.',
+                coco_checkpoint, coco_fingerprint, traffic_names,
+                dict.fromkeys(traffic_names.values(), .25), select_classes=True),
     ]
     return {p.id:p for p in profiles}
 
