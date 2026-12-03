@@ -182,3 +182,29 @@ To reproduce v5, use the v3 review batches, add `--batch datasets/indian_rider_l
 ```
 
 The new six-frame blind review yielded five scorable frames, with two pedestrians, two riders and six motorcycles. One frame was held out from scoring because of the bridge match. The reserve now has 31 reviewed clips, 26 scorable frames and 23 clips awaiting first review. The original 13-frame pilot remains the only batch with model predictions. Review manifest SHA-256 `9289e98d538f4830bac80fca3833ba2eb8299527c5da3ce390992348687c2e01`. Reviews SHA-256 `f79a2381e89830c636626dc55394f1c9128f00c372a422efe6263a674f3e89b1`.
+
+## First visual review complete for the road reserve
+
+3 December 2026
+
+The final review covered the remaining 23 clips without detector proposals or source boxes. The assistant checked the original frames, enlarged uncertain regions and inspected overlays of the new labels. Local ignore regions mark occlusion, distance and glare. One of the two newly reviewed night frames had insufficient visibility for scoring.
+
+| Cohort | Frames reviewed | Frames with coverage for all four classes | Pedestrian boxes | Rider boxes | Bicycle boxes | Motorcycle boxes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Final review wave | 23 | 22 | 14 | 24 | 1 | 31 |
+| Full reserve | 54 | 48 | 26 | 51 | 3 | 62 |
+
+The full reserve has 33 scorable daytime, eight night, five dusk and two dawn frames. There are 91 local ignore regions, including 41 in the final wave. Nine scorable frames have zero confirmed targets outside their ignore regions. These results measure annotation coverage. The three bicycle labels and eight usable night frames support limited conclusions, and independent human adjudication remains pending.
+
+All 54 image hashes match the screened manifest. The checked reserve and current 26-image v5 training export share zero clip IDs or exact image hashes. A local feature-matching pass tested 1,564 pairs involving a newly reviewed frame across the reserve and that training export. The sole candidate showed different fixed landmarks on visual inspection. The earlier driveway exclusion and repeated-bridge exclusion still apply. This screen covers the available frames and preserves the existing limit on route-level independence.
+
+Only the original 13-frame pilot has detector predictions. The other 41 frames include 36 that meet the coverage rules and remain available for the first model evaluation using their frozen annotations. Raw images, detailed boxes and review records stay local.
+
+| Local artifact | SHA-256 |
+| --- | --- |
+| `blind_final_manifest.json` | `898cf43818f38f46f5c713c3e0c78a2b1c5afbfceec096c253aa5b11b3d7985c` |
+| `blind_final_reviews.json` | `f115e368cda853b73aea2907815cf59023cc77ebd58ea8105b1992e249ea59c9` |
+| `reviewed_reserve_manifest.json` | `d87ea9a0237140634ab6cba34784eb464aa3ec864298837784313f6b87fa6f08` |
+| `reviewed_reserve_annotations.json` | `282769f4a02056b41e75674a5d2a155b7bb03ba9706e404982f0476a2747276a` |
+
+The review files passed the existing reserve scorer's label and geometry validation. All 190 source tests passed.
