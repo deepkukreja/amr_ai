@@ -1,0 +1,190 @@
+{
+  "scope": "Offline vehicle-crop classifier and paired truck veto diagnostics",
+  "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+  "inputs_sha256": {
+    "crop_review": {
+      "manifest.json": "47c88a1b2e8935c90bb21c9eeba17fe908a8cfca547c8c65fcbe5e575617c089",
+      "reviews.json": "65d0b983070e06988919bc58861371c88d70ddb3262425196318c8cf069ed6da"
+    },
+    "night_review": {
+      "manifest.json": "b00c52f72b3c9e9c2a48f03a6419295876662e6a4b9e0e8ede18bf9f582d42f4",
+      "reviews.json": "5e75fe362e6991553fb3cf3bb5751e5a8c8aa786238cfcfc7ce7a0d29186bf14"
+    },
+    "vehicle_review": {
+      "manifest.json": "9c1751ee289d5ca671326a34ceaafb1c93b5d81c2e30c42d78f31fb5abc71414",
+      "reviews.json": "2be7732e200a6b532bc109d4f0f87234a58b1359a099a452e1fe6c5507ecb9f4"
+    },
+    "vehicle_predictions": "e402e9d124593c366bc189f6966ced940e09150dba1d051af08d59349008756d"
+  },
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.156",
+  "fit": {
+    "seed": 20261204,
+    "steps": 250,
+    "lr": 0.03,
+    "weight_decay": 0.001,
+    "crop_counts": {
+      "autorickshaw": 14,
+      "car": 17,
+      "truck": 11
+    },
+    "embedding": {
+      "imgsz": 256,
+      "embed": [
+        9
+      ],
+      "rect": false,
+      "verbose": false
+    },
+    "feature_count": 512
+  },
+  "threshold_candidates": [
+    0.95,
+    0.85,
+    0.75,
+    0.65
+  ],
+  "veto_cutoff": 0.65,
+  "tuning_crops": {
+    "autorickshaw": {
+      "crops": 5,
+      "predicted_as": {
+        "autorickshaw": 5,
+        "car": 0,
+        "truck": 0
+      },
+      "truck_box_vetoes": 5
+    },
+    "car": {
+      "crops": 5,
+      "predicted_as": {
+        "autorickshaw": 0,
+        "car": 5,
+        "truck": 0
+      },
+      "truck_box_vetoes": 5
+    },
+    "truck": {
+      "crops": 4,
+      "predicted_as": {
+        "autorickshaw": 0,
+        "car": 0,
+        "truck": 4
+      },
+      "truck_box_vetoes": 0
+    }
+  },
+  "held_out_crops": {
+    "autorickshaw": {
+      "crops": 5,
+      "predicted_as": {
+        "autorickshaw": 5,
+        "car": 0,
+        "truck": 0
+      },
+      "truck_box_vetoes": 5
+    },
+    "car": {
+      "crops": 5,
+      "predicted_as": {
+        "autorickshaw": 0,
+        "car": 5,
+        "truck": 0
+      },
+      "truck_box_vetoes": 5
+    },
+    "truck": {
+      "crops": 5,
+      "predicted_as": {
+        "autorickshaw": 0,
+        "car": 1,
+        "truck": 4
+      },
+      "truck_box_vetoes": 0
+    }
+  },
+  "road_development": {
+    "frames": 16,
+    "before": {
+      "car": {
+        "frames": 16,
+        "tp": 37,
+        "fp": 6,
+        "fn": 6,
+        "ignored": 2,
+        "truth": 43,
+        "precision": 0.8604651162790697,
+        "recall": 0.8604651162790697,
+        "unmatched_per_frame": 0.375
+      },
+      "truck": {
+        "frames": 16,
+        "tp": 7,
+        "fp": 10,
+        "fn": 1,
+        "ignored": 1,
+        "truth": 8,
+        "precision": 0.4117647058823529,
+        "recall": 0.875,
+        "unmatched_per_frame": 0.625
+      }
+    },
+    "after": {
+      "car": {
+        "frames": 16,
+        "tp": 37,
+        "fp": 6,
+        "fn": 6,
+        "ignored": 2,
+        "truth": 43,
+        "precision": 0.8604651162790697,
+        "recall": 0.8604651162790697,
+        "unmatched_per_frame": 0.375
+      },
+      "truck": {
+        "frames": 16,
+        "tp": 7,
+        "fp": 6,
+        "fn": 1,
+        "ignored": 1,
+        "truth": 8,
+        "precision": 0.5384615384615384,
+        "recall": 0.875,
+        "unmatched_per_frame": 0.375
+      }
+    }
+  },
+  "night_positive_check": {
+    "held_out_crop_clip": {
+      "frames": 1,
+      "reviewed_trucks": 2,
+      "before": 2,
+      "after": 2
+    },
+    "prior_positive_review": {
+      "frames": 2,
+      "reviewed_trucks": 3,
+      "before": 3,
+      "after": 3
+    }
+  },
+  "detection_settings": {
+    "imgsz": 960,
+    "conf": 0.25,
+    "iou": 0.7,
+    "nms": true,
+    "max_det": 300,
+    "augment": false,
+    "batch": 1
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "confirmed_cpu_parity": true,
+  "proposal_review": {
+    "publisher_intake": 87,
+    "accepted_crops": 71,
+    "additional_night_frames_screened": 84,
+    "additional_metadata_night_clips_screened": 12,
+    "additional_detector_nominations": 9,
+    "additional_nominations_confirmed_freight_truck": 0
+  }
+}

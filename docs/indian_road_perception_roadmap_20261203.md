@@ -93,3 +93,34 @@ A post hoc check kept the higher-confidence label when a car and truck overlappe
 ```
 
 All four previous rider and pedestrian reserve scores, including lighting breakdowns, reproduced exactly using the shared scorer. All 195 source tests passed. [Aggregate vehicle results](../results/research/20261204/indian_road_vehicle_blind_v1.json)
+
+## Truck false-alarm training pilot
+
+4 December 2026
+
+Fit a three-class linear classifier over 512 frozen YOLO26s features from reviewed Indian-road crops. The input crop is resized and letterboxed to 256 px for embedding. The reviewed classes are freight truck, passenger car or SUV, and passenger auto-rickshaw. A classifier score can veto a truck box when the top crop label is car or auto-rickshaw. The detector provides all original boxes and scores. The candidate is evaluated offline.
+
+One frame per source clip and exact image hashes separate the fitting, tuning, crop comparison and 16-frame development diagnostic. The first intake screened 87 publisher proposals and accepted 71 crops after visual review. The fit used 14 auto-rickshaws, 17 cars and 11 trucks. The 14 tuning crops selected 0.65 as the cutoff, preserving all four reviewed trucks. The 15 held-out crops gave 14 correct class assignments. One truck crop scored highest as car with a score below the veto cutoff. All ten held-out passenger car and auto-rickshaw crops qualified for the veto.
+
+| Review | Confirmed trucks | Baseline matches | Candidate matches | Baseline extras | Candidate extras |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16-frame road development diagnostic | 8 | 7 | 7 | 10 | 6 |
+| Night positives in one held-out crop clip | 2 | 2 | 2 | — | — |
+| Previously reviewed night positives in two separate clips | 3 | 3 | 3 | — | — |
+
+The development diagnostic informed the choice of error to target. The gate preserved its car counts at 37 matches out of 43 and six extras. CPU and GPU runs gave identical crop classifications, veto counts and paired detection metrics. Night scoring covers selected positives. The second archive search screened 84 frames from 12 additional clips whose publisher metadata said night. Its nine truck nominations yielded no confirmed freight truck. Some clips contain underpasses classified as night. Five confirmed trucks across three clips support a limited retention check. Reliable estimates for nighttime recall and false alarms require more independently selected and fully annotated clips.
+
+The filter remains a research candidate. The next vehicle decision should use a new full-frame comparison across distinct routes and lighting, with small freight trucks, SUVs, passenger and cargo three-wheelers, buses and occlusions. Review target boxes and ignore regions before scoring either system. Keep cattle, dog and cat coverage on its own road test, alongside the existing people and two-wheeler regression evidence.
+
+Run with the local reviewed datasets and cached baseline predictions:
+
+```bash
+.venv/bin/python -m scripts.training.run_truck_confusion_pilot \
+  --crops datasets/indian_vehicle_confusion_intake_v1 \
+  --night datasets/indian_vehicle_night_prior_review_v1 \
+  --vehicle-review datasets/indian_road_vehicle_blind_v1 \
+  --vehicle-baseline results/local/indian_road_vehicle_blind_v1 \
+  --output results/local/truck_confusion_pilot_reproduction
+```
+
+The local crop manifest maps image paths to image SHA-256, clip ID, lighting and split role. Its review maps image SHA-256 to a verified class and normalized corner box. Optional additional truck boxes record more positives in the same night frame. The runner validates review geometry and image hashes, rejects shared clips and image hashes, and checks that the cached predictions reproduce the baseline. The fitted weights and source images stay local. [Aggregate pilot results](../results/research/20261204/truck_confusion_pilot_v1.json)
