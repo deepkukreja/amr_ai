@@ -31,3 +31,5 @@ node benchmarks/camera-shared-link.mjs --in-place
 ```
 
 The test opens isolated loopback ports and tries front and rear focus in separate runs. It keeps the previous modeled 120 kb/s allowance for telemetry. Actual telemetry traffic, bandwidth estimation and a physical encoder remain separate qualification tasks.
+
+The [receiver-feedback bench](camera-receiver-feedback.md) adds acknowledged telemetry traffic and a separate check of reduced-rate image detail on recorded footage.

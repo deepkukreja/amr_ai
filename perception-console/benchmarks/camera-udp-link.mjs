@@ -38,6 +38,26 @@ export async function openCameraUdpLink(gatewayPort) {
     timers.add(timer);
   }
 
+  function downlink(packet, send) {
+    const now = performance.now();
+    counters.offeredPackets++;
+    counters.offeredBytes += packet.length + 28;
+    const delivery = queue.reserve(now, packet.length);
+    if (!delivery) {
+      counters.droppedPackets++;
+      return;
+    }
+    waits.push(delivery.waitMs);
+    counters.pendingBytes += delivery.wireBytes;
+    schedule(delivery.sendAt, () => {
+      counters.pendingBytes -= delivery.wireBytes;
+      counters.forwardedBytes += delivery.wireBytes;
+      send();
+    });
+  }
+
+  const uplink = send => schedule(performance.now() + delayMs, send);
+
   clientSocket.on('message', (packet, client) => {
     if (client.address !== host) return;
     if (!peers.has(client.port)) {
@@ -46,28 +66,14 @@ export async function openCameraUdpLink(gatewayPort) {
       upstream.on('error', () => counters.errors++);
       upstream.on('message', (media, address) => {
         if (address.address !== host || address.port !== gatewayPort) return;
-        const now = performance.now();
-        counters.offeredPackets++;
-        counters.offeredBytes += media.length + 28;
-        const delivery = queue.reserve(now, media.length);
-        if (!delivery) {
-          counters.droppedPackets++;
-          return;
-        }
-        waits.push(delivery.waitMs);
-        counters.pendingBytes += delivery.wireBytes;
-        schedule(delivery.sendAt, () => {
-          counters.pendingBytes -= delivery.wireBytes;
-          counters.forwardedBytes += delivery.wireBytes;
-          clientSocket.send(media, client.port, host);
-        });
+        downlink(media, () => clientSocket.send(media, client.port, host));
       });
       upstream.bind(0, host);
       peers.set(client.port, upstream);
     }
     counters.reversePackets++;
     const upstream = peers.get(client.port);
-    schedule(performance.now() + delayMs, () => upstream.send(packet, gatewayPort, host));
+    uplink(() => upstream.send(packet, gatewayPort, host));
   });
   clientSocket.bind(0, host);
   await once(clientSocket, 'listening');
@@ -75,6 +81,8 @@ export async function openCameraUdpLink(gatewayPort) {
 
   return {
     port: clientSocket.address().port,
+    downlink,
+    uplink,
     apply(profile) {
       delayMs = profile.delayMs ?? 0;
       queue.setShape(profile);
