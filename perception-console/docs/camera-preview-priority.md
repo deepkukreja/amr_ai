@@ -27,3 +27,5 @@ The controller reduced auxiliary quality within 541–869 ms with either discipl
 ## Reproduce
 
 Run `node benchmarks/camera-shared-link.mjs --preview-priority` using the [in-place setup](camera-inplace-bitrate.md#run-locally). It runs both scheduling disciplines for both focus directions and releases the isolated listeners at exit. The report includes each feed's displayed cadence, session count, selected sampling profile, measured auxiliary encoded rate, and telemetry and probe delivery.
+
+The [recorded preview comparison](camera-recorded-preview.md) evaluates the fixed-format profile's image detail and held frames in moving indoor and outdoor footage.
