@@ -2,6 +2,8 @@
 
 3 December 2026
 
+See the [repair record](perception_audit_repairs_20261203.md) for the replacement splits, regenerated labels and ROS verification. The findings below describe the original audit snapshot.
+
 ## Findings in priority order
 
 | Priority | Finding | Impact and next check |

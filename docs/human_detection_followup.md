@@ -66,6 +66,7 @@ In the existing inference/training virtual environment, with local data, weights
 ```bash
 python3 -m pytest -q tests
 .venv/bin/python -m scripts.evaluation.compare_human_detection \
+  --dataset datasets/indian_manual_eval_v1 \
   --output results/local/human_detection_20261117 \
   --audit-cache results/local/model_clean_baseline_20261115/development_comparison.json
 .venv/bin/python -m scripts.data.prepare_zoom_replay \
@@ -76,6 +77,7 @@ python3 -m pytest -q tests
 .venv/bin/python -m scripts.evaluation.evaluate_zoom_replay \
   --output results/local/zoom_evaluation_20261117
 .venv/bin/python -m scripts.evaluation.compare_human_detection \
+  --dataset datasets/indian_manual_eval_v1 \
   --output results/local/zoom_human_detection_20261117 \
   --audit-cache results/local/model_clean_baseline_20261115/development_comparison.json \
   --extra-checkpoint control=runs/experiments/indian_manual280_zoom_control_20261117/weights/best.pt \

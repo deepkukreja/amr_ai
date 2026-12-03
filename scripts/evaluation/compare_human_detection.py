@@ -90,20 +90,24 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[2])
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--dataset',type=Path,default=Path('datasets/perception_splits_repaired_v1/road_comparison'),
+                        help='Reviewed development dataset. Use an explicit path for historical replay.')
     parser.add_argument('--audit-cache',type=Path,help='Verify every input against a previous hashed comparison')
     parser.add_argument('--extra-checkpoint',action='append',default=[],metavar='NAME=PATH',
                         help='Add a strict person/rider checkpoint with the existing candidate thresholds')
     parser.add_argument('--models',nargs='+',default=['general','reference','candidate'])
     args=parser.parse_args()
     root=args.root.resolve();out=args.output.resolve()
+    dataset=(root/args.dataset).resolve()
+    manifest=dataset/'manifest.csv'
+    if not manifest.is_file():
+        parser.error(f'Missing dataset manifest {manifest}. Build the repaired splits or specify --dataset.')
     profiles=comparison_profiles(root,args.extra_checkpoint)
     if len(set(args.models))!=len(args.models) or any(key not in profiles for key in args.models):
         raise ValueError('Choose unique known model names')
     if out.exists() and any(out.iterdir()):raise ValueError('Refuse a nonempty output directory')
     out.mkdir(parents=True,exist_ok=True)
     digest=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
-    dataset=root/'datasets/indian_manual_eval_v1'
-    manifest=dataset/'manifest.csv'
     rows=list(csv.DictReader(manifest.open()))
     if not rows:raise ValueError('Empty evaluation manifest')
     expected={}

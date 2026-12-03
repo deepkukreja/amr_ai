@@ -7,10 +7,10 @@ from vision_msgs.msg import (
     Detection2D,
     ObjectHypothesisWithPose,
 )
-from cv_bridge import CvBridge
 
 from ultralytics import YOLO
 from .label_contract import checkpoint_classes, class_thresholds
+from .rgb_image import image_to_bgr
 
 
 class AMRDetector(Node):
@@ -54,7 +54,6 @@ class AMRDetector(Node):
         self.class_names = checkpoint_classes(self.model.names)
         self.class_thresholds = class_thresholds(self.class_names)
         self.get_logger().info(f"Checkpoint class contract: {self.class_names}")
-        self.bridge = CvBridge()
 
         # Detection publisher
         self.detection_pub = self.create_publisher(
@@ -92,13 +91,10 @@ class AMRDetector(Node):
     def image_callback(self, msg: Image):
         # Convert ROS image to OpenCV image
         try:
-            frame = self.bridge.imgmsg_to_cv2(
-                msg,
-                desired_encoding="bgr8",
-            )
-        except Exception as exc:
+            frame = image_to_bgr(msg)
+        except (ValueError, TypeError) as exc:
             self.get_logger().error(
-                f"cv_bridge conversion failed: {exc}"
+                f"Camera image conversion failed: {exc}"
             )
             return
 
