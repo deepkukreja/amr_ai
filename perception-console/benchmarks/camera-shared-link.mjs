@@ -39,6 +39,9 @@ const inPlaceProfiles = adaptiveProfiles.filter(profile => profile.adaptive).map
   ...profile, id: `in-place-${profile.focus}`, inPlace: true,
 }));
 const feedbackProfiles = inPlaceProfiles.map(profile => ({ ...profile, id: `feedback-${profile.focus}`, feedback: true }));
+const previewPriorityProfiles = feedbackProfiles.flatMap(profile => ['fifo', 'priority'].map(discipline => ({
+  ...profile, id: `${discipline}-${profile.focus}`, discipline,
+})));
 const budgetPhases = [
   { id: 'warm', totalKbps: 820, durationMs: 8000 },
   { id: 'weak', totalKbps: 540, durationMs: 6250 },
@@ -144,7 +147,7 @@ async function measureReceiverFeedback(page, relay, profile, senders) {
   const auxiliary = profile.focus === 'front' ? 'rear' : 'front';
   const encoder = senders[slots.indexOf(auxiliary)];
   const choose = createReceiverFeedback();
-  const telemetry = await openTestTelemetry(relay);
+  const telemetry = await openTestTelemetry(relay, { videoProbes: Boolean(profile.discipline) });
   const changes = [];
   const windows = [];
   let bitrate = adaptivePreview.kbps;
@@ -153,6 +156,7 @@ async function measureReceiverFeedback(page, relay, profile, senders) {
       relay.apply({ rateKbps: phase.totalKbps, delayMs: 65 });
       const from = await page.evaluate(() => performance.now());
       const bytesBefore = encoder.bytes();
+      const sampleBefore = encoder.previewStats();
       const start = performance.now();
       while (performance.now() - start < phase.durationMs) {
         // Only acknowledged packets are input to the controller. The test phase is recorded separately.
@@ -171,7 +175,10 @@ async function measureReceiverFeedback(page, relay, profile, senders) {
       const until = await page.evaluate(() => performance.now());
       const end = performance.now();
       const auxEncodedKbps = Math.round((encoder.bytes() - bytesBefore) * 8 / (end - start));
-      windows.push({ id: phase.id, totalKbps: phase.totalKbps, from, until, start, end, auxTargetAtEnd: bitrate, auxEncodedKbps });
+      const sampleAfter = encoder.previewStats();
+      const preview = sampleBefore && sampleAfter ? { mode: sampleAfter.mode, size: sampleAfter.size, cadence: sampleAfter.cadence,
+        samplesPerSecond: (sampleAfter.sampled - sampleBefore.sampled) * 1000 / (sampleAfter.elapsedMs - sampleBefore.elapsedMs) } : undefined;
+      windows.push({ id: phase.id, totalKbps: phase.totalKbps, from, until, start, end, auxTargetAtEnd: bitrate, auxEncodedKbps, preview });
     }
     telemetry.stop();
     await delay(350);
@@ -181,10 +188,19 @@ async function measureReceiverFeedback(page, relay, profile, senders) {
     assert.ok(changes.some(change => change.kbps === 60 && ['queue-delay', 'ack-timeout'].includes(change.reason)),
       'The receiver did not signal congestion under the shared load.');
     assert.equal(new Set(changes.map(change => change.encoderPid)).size, 1);
+    if (profile.discipline) {
+      const stableLow = windows.find(window => window.id === 'weak-again').preview;
+      assert.ok(stableLow?.mode === 'preview' && stableLow.size === '320x180' && stableLow.cadence === '15/2' &&
+        stableLow.samplesPerSecond >= 6.5 && stableLow.samplesPerSecond <= 8.5,
+      `The low branch did not deliver the expected samples: ${JSON.stringify(stableLow)}.`);
+      assert.ok(video[auxiliary].sources.every(source => source.width === full.width && source.height === full.height),
+        'The encoded auxiliary raster must remain constant.');
+    }
     return { focused: profile.focus, auxiliary, changes,
       streams: Object.fromEntries(slots.map(id => [id, new Set(video[id].sources.map(source => source.stream)).size])),
       phases: windows.map(({ from, until, start, end, ...window }) => ({ ...window,
         telemetry: telemetry.summarize(start, end),
+        ...(profile.discipline ? { videoProbe: telemetry.summarize(start, end, 'video') } : {}),
         feeds: Object.fromEntries(slots.map(id => [id, summarizeVideo(video[id], from, until)])) })) };
   } finally {
     telemetry.close();
@@ -284,7 +300,7 @@ async function measureChangingBudget(page, relay, profile, senders) {
 }
 
 async function measure(browser, profile) {
-  const relay = await openCameraUdpLink(icePort);
+  const relay = await openCameraUdpLink(icePort, { discipline: profile.discipline });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const senders = [];
   const publishedBefore = { ...publicationCounts };
@@ -292,7 +308,7 @@ async function measure(browser, profile) {
     await routeThroughLink(page, relay.port);
     for (const [index, id] of slots.entries()) {
       senders.push(profile.inPlace && id !== profile.focus
-        ? publishInPlace(id, adaptivePreview.kbps, rtspPort)
+        ? publishInPlace(id, adaptivePreview.kbps, rtspPort, { previewProfile: Boolean(profile.discipline) })
         : startSender(id, profile.encoders[index]));
     }
     await page.goto(`${origin}/cameras/live`);
@@ -366,16 +382,20 @@ try {
   server = await openConsole();
   browser = await chromium.launch({ channel: process.env.RBW_CHROMIUM_CHANNEL || 'msedge' });
   const results = [];
-  const feedback = process.argv.includes('--feedback');
+  const previewPriority = process.argv.includes('--preview-priority');
+  const feedback = previewPriority || process.argv.includes('--feedback');
   const inPlace = feedback || process.argv.includes('--in-place');
   const adaptive = inPlace || process.argv.includes('--adaptive');
-  for (const profile of feedback ? feedbackProfiles : inPlace ? inPlaceProfiles : adaptive ? adaptiveProfiles : profiles) {
+  const requestedProfiles = previewPriority ? previewPriorityProfiles : feedback ? feedbackProfiles
+    : inPlace ? inPlaceProfiles : adaptive ? adaptiveProfiles : profiles;
+  for (const profile of requestedProfiles) {
     console.error(`Measuring ${profile.id}`);
     results.push(await measure(browser, profile));
   }
   if (!adaptive) assert.ok(Object.values(results[0].feeds).every(feed => feed.fps >= 12), 'Unshaped baseline did not present both streams.');
   console.log(JSON.stringify({ source: inPlace ? 'generated-ffmpeg-and-gstreamer' : 'ffmpeg-testsrc2',
-    mode: feedback ? 'receiver-feedback' : inPlace ? 'in-place-bitrate' : adaptive ? 'changing-budget' : 'fixed-budget',
+    mode: previewPriority ? 'preview-priority' : feedback ? 'receiver-feedback' : inPlace ? 'in-place-bitrate'
+      : adaptive ? 'changing-budget' : 'fixed-budget',
     ...(adaptive ? { budgetPhases } : { sampleMs }), browser: browser.version(), results }, null, 2));
 } catch (error) {
   console.error(gateway.diagnostics());

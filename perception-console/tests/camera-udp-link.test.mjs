@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { sharedPacketQueue } from '../benchmarks/camera-udp-link.mjs';
+import { sharedPacketQueue, waitingTraffic } from '../benchmarks/camera-udp-link.mjs';
 
 test('two packet sources share one rate and bounded queue', () => {
   const { reserve } = sharedPacketQueue({ rateKbps: 400, maxQueueMs: 60, delayMs: 65 });
@@ -28,4 +28,46 @@ test('a rate change preserves the reservation for packets already queued', () =>
   assert.equal(reserve(100, 972).sendAt, 185);
   setShape({ rateKbps: 400, delayMs: 65 });
   assert.deepEqual(reserve(100, 972), { wireBytes: 1000, waitMs: 20, sendAt: 205 });
+});
+
+test('priority places new telemetry before waiting video and preserves FIFO within a class', () => {
+  const queue = waitingTraffic('priority');
+  const video = { at: 10, traffic: 'video' };
+  const first = { at: 20, traffic: 'telemetry' };
+  const second = { at: 30, traffic: 'telemetry' };
+  for (const packet of [video, first, second]) assert.equal(queue.push(packet), true);
+  assert.equal(queue.pop(40), first);
+  assert.equal(queue.pop(40), second);
+  assert.equal(queue.pop(40), video);
+});
+
+test('the comparative FIFO queue keeps arrival order across traffic classes', () => {
+  const queue = waitingTraffic('fifo');
+  const video = { at: 10, traffic: 'video' };
+  const telemetry = { at: 20, traffic: 'telemetry' };
+  queue.push(video);
+  queue.push(telemetry);
+  assert.equal(queue.pop(40), video);
+  assert.equal(queue.pop(40), telemetry);
+});
+
+test('waiting video cannot use the slots reserved for telemetry', () => {
+  const queue = waitingTraffic('priority');
+  const video = { at: 10, traffic: 'video' };
+  const telemetry = { at: 20, traffic: 'telemetry' };
+  for (let i = 0; i < 112; i++) assert.equal(queue.push(video), true);
+  assert.equal(queue.push(video), false);
+  for (let i = 0; i < 16; i++) assert.equal(queue.push(telemetry), true);
+  assert.equal(queue.push(telemetry), false);
+  assert.equal(queue.pop(40), telemetry);
+});
+
+test('a packet arriving after the service boundary cannot displace video already eligible', () => {
+  const queue = waitingTraffic('priority');
+  const video = { at: 100, traffic: 'video' };
+  const telemetry = { at: 151, traffic: 'telemetry' };
+  queue.push(video);
+  queue.push(telemetry);
+  assert.equal(queue.pop(150), video);
+  assert.equal(queue.pop(175), telemetry);
 });

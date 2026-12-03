@@ -5,7 +5,7 @@ const host = '127.0.0.1';
 const payloadBytes = 600;
 const intervalMs = 50;
 
-export async function openTestTelemetry(relay) {
+export async function openTestTelemetry(relay, { videoProbes = false } = {}) {
   const sender = createSocket('udp4');
   const reader = createSocket('udp4');
   const rows = [];
@@ -21,9 +21,9 @@ export async function openTestTelemetry(relay) {
   const readerPort = reader.address().port;
 
   reader.on('message', (packet, remote) => {
-    if (remote.address !== host || remote.port !== senderPort || packet.length !== payloadBytes) return;
+    if (remote.address !== host || remote.port !== senderPort || packet.length < 4) return;
     const row = rows[packet.readUInt32BE(0)];
-    if (!row || row.arrivedAt !== undefined) return;
+    if (!row || row.arrivedAt !== undefined || packet.length !== row.size) return;
     row.arrivedAt = performance.now();
     const ack = packet.subarray(0, 4);
     relay.uplink(() => { if (!closed) reader.send(ack, senderPort, host); });
@@ -33,13 +33,19 @@ export async function openTestTelemetry(relay) {
     const row = rows[packet.readUInt32BE(0)];
     if (!row || row.ackedAt !== undefined) return;
     row.ackedAt = performance.now();
-    acknowledgements.push({ at: row.ackedAt, rttMs: row.ackedAt - row.sentAt });
+    if (!videoProbes || row.traffic === 'video') {
+      acknowledgements.push({ at: row.ackedAt, rttMs: row.ackedAt - row.sentAt });
+    }
   });
-  const timer = setInterval(() => {
-    const packet = Buffer.alloc(payloadBytes);
+  function send(traffic, size) {
+    const packet = Buffer.alloc(size);
     packet.writeUInt32BE(rows.length, 0);
-    rows.push({ sentAt: performance.now() });
-    relay.downlink(packet, () => { if (!closed) sender.send(packet, readerPort, host); });
+    rows.push({ sentAt: performance.now(), traffic, size });
+    relay.downlink(packet, () => { if (!closed) sender.send(packet, readerPort, host); }, traffic);
+  }
+  const timer = setInterval(() => {
+    send('telemetry', payloadBytes);
+    if (videoProbes) send('video', 84);
   }, intervalMs);
 
   return {
@@ -48,12 +54,13 @@ export async function openTestTelemetry(relay) {
       acknowledgements = [];
       return samples;
     },
-    summarize(from, until) {
-      const sent = rows.filter(row => row.sentAt >= from && row.sentAt < until);
+    summarize(from, until, traffic = 'telemetry') {
+      const sent = rows.filter(row => row.traffic === traffic && row.sentAt >= from && row.sentAt < until);
       const delivered = sent.filter(row => row.arrivedAt !== undefined);
       const delays = delivered.map(row => row.arrivedAt - row.sentAt).sort((a, b) => a - b);
+      const wireBytes = sent.reduce((sum, row) => sum + row.size + 28, 0);
       return { sent: sent.length, delivered: delivered.length, acked: sent.filter(row => row.ackedAt !== undefined).length, errors,
-        offeredKbps: Math.round(sent.length * (payloadBytes + 28) * 8 / (until - from)),
+        offeredKbps: Math.round(wireBytes * 8 / (until - from)),
         p95DeliveryMs: delays.length ? Math.round(delays[Math.ceil(delays.length * 0.95) - 1]) : null };
     },
     stop() { clearInterval(timer); },

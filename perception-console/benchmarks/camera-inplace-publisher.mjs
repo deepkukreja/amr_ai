@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { launch, readiness } from './camera-gateway-tools.mjs';
 
-export function publishInPlace(id, bitrate, port) {
+export function publishInPlace(id, bitrate, port, { previewProfile = false } = {}) {
   const command = process.env.RBW_GST_FIXTURE_COMMAND
     ? JSON.parse(process.env.RBW_GST_FIXTURE_COMMAND)
     : ['python3', fileURLToPath(new URL('./camera-gstreamer.py', import.meta.url))];
   assert.ok(Array.isArray(command) && command.length && command.every(part => typeof part === 'string' && part));
   const [binary, ...args] = command;
-  const source = launch(binary, [...args, '--bitrate', String(bitrate)], process.env, { stdin: 'pipe', captureStdout: false });
+  const source = launch(binary, [...args, '--bitrate', String(bitrate), ...(previewProfile ? ['--preview-profile'] : [])],
+    process.env, { stdin: 'pipe', captureStdout: false });
   const mux = launch(process.env.RBW_FFMPEG || 'ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'warning',
     '-fflags', '+genpts', '-probesize', '32768', '-analyzeduration', '100000', '-r', '15', '-f', 'h264',
     '-i', 'pipe:0', '-an', '-c:v', 'copy', '-f', 'rtsp', '-rtsp_transport', 'tcp', '-pkt_size', '1200',
@@ -22,6 +23,11 @@ export function publishInPlace(id, bitrate, port) {
 
   return {
     bytes: () => bytes,
+    previewStats() {
+      const match = [...source.diagnostics().matchAll(/^sample (sink_[01]) (\d+) (\d+x\d+) (\d+\/\d+) (\d+)$/gm)].at(-1);
+      return match ? { mode: match[1] === 'sink_1' ? 'preview' : 'full', sampled: Number(match[2]),
+        size: match[3], cadence: match[4], elapsedMs: Number(match[5]) } : null;
+    },
     diagnostics: () => [source.diagnostics(), mux.diagnostics(), pipeError].filter(Boolean).join('\n'),
     async setBitrate(kbps) {
       const requestId = ++sequence;

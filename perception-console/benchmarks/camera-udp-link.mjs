@@ -21,12 +21,35 @@ export function sharedPacketQueue(initialShape) {
   };
 }
 
-export async function openCameraUdpLink(gatewayPort) {
+export function waitingTraffic(discipline) {
+  const regular = [];
+  const priority = [];
+  return {
+    push(packet) {
+      const high = discipline === 'priority' && packet.traffic === 'telemetry';
+      const queue = high ? priority : regular;
+      const capacity = high ? 16 : discipline === 'priority' ? 112 : 128;
+      if (queue.length >= capacity) return false;
+      queue.push(packet);
+      return true;
+    },
+    pop(availableAt) {
+      const high = priority[0];
+      const nextRegularAt = regular[0]?.at ?? Infinity;
+      return high && high.at <= Math.max(availableAt, nextRegularAt) ? priority.shift() : regular.shift();
+    },
+  };
+}
+
+export async function openCameraUdpLink(gatewayPort, { discipline } = {}) {
   const clientSocket = createSocket('udp4');
   const peers = new Map();
   const timers = new Set();
   let delayMs = 0;
   const queue = sharedPacketQueue({});
+  const waiting = discipline ? waitingTraffic(discipline) : null;
+  let dispatchPending = false;
+  let availableAt = 0;
   const counters = { offeredPackets: 0, offeredBytes: 0, forwardedBytes: 0, pendingBytes: 0,
     droppedPackets: 0, reversePackets: 0, errors: 0 };
   let waits = [];
@@ -38,22 +61,47 @@ export async function openCameraUdpLink(gatewayPort) {
     timers.add(timer);
   }
 
-  function downlink(packet, send) {
-    const now = performance.now();
-    counters.offeredPackets++;
-    counters.offeredBytes += packet.length + 28;
-    const delivery = queue.reserve(now, packet.length);
+  function serialize({ packet, send, at }, now) {
+    const delivery = now - at <= 150 ? queue.reserve(now, packet.length) : null;
     if (!delivery) {
       counters.droppedPackets++;
       return;
     }
-    waits.push(delivery.waitMs);
+    waits.push(now - at + delivery.waitMs);
     counters.pendingBytes += delivery.wireBytes;
     schedule(delivery.sendAt, () => {
       counters.pendingBytes -= delivery.wireBytes;
       counters.forwardedBytes += delivery.wireBytes;
       send();
     });
+    return delivery.sendAt - delayMs;
+  }
+
+  function dispatch() {
+    dispatchPending = false;
+    for (let next = waiting.pop(availableAt); next; next = waiting.pop(availableAt)) {
+      const available = serialize(next, Math.max(availableAt, next.at));
+      if (available !== undefined) availableAt = available;
+      if (availableAt > performance.now()) {
+        dispatchPending = true;
+        schedule(availableAt, dispatch);
+        return;
+      }
+    }
+  }
+
+  function downlink(packet, send, traffic = 'video') {
+    const at = performance.now();
+    counters.offeredPackets++;
+    counters.offeredBytes += packet.length + 28;
+    const entry = { packet, send, at, traffic };
+    if (!waiting) {
+      serialize(entry, at);
+    } else if (!waiting.push(entry)) {
+      counters.droppedPackets++;
+    } else if (!dispatchPending) {
+      dispatch();
+    }
   }
 
   const uplink = send => schedule(performance.now() + delayMs, send);

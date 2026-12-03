@@ -30,3 +30,5 @@ Two eight-second indoor excerpts used replay frame indices 30–149 and 178–29
 | 260 kb/s, 640 × 360 at 15 fps | 234–239 kb/s | 0.666 | 0.679 |
 
 At 60 kb/s and full raster, the decoded aisle frame at 4 seconds was flat gray. Every luma value in that frame was 128. The smaller profile retained large shelf shapes at that moment, with coarse edges and less frequent updates. Treat a smaller, slower preview as the next candidate for the secondary feed under severe pressure. The comparison measures image similarity on two indoor clips. Operator recognition and the continuity of switching raster or frame rate live still need direct checks.
+
+The [live preview and telemetry-priority experiment](camera-preview-priority.md) tests switching to smaller source samples while keeping the encoded stream open, and compares FIFO with priority service for telemetry.
