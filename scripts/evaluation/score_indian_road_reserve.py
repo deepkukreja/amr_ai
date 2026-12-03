@@ -14,9 +14,9 @@ MATCH_IOU = .5
 IGNORE_OVERLAP = .5
 
 
-def checked_labels(labels, field):
+def checked_labels(labels, field, classes=CLASSES):
     values = set(labels)
-    if not values <= set(CLASSES):
+    if not values <= set(classes):
         raise ValueError(f"Unknown {field} class")
     return values
 
@@ -37,16 +37,16 @@ def fraction_inside(box, region):
     return width * height / ((box[2] - box[0]) * (box[3] - box[1]))
 
 
-def score_review(review, predictions, supported):
+def score_review(review, predictions, supported, *, classes=CLASSES, minimum_prediction_height=0):
     if review["reviewed"] is not True:
         raise ValueError("Unreviewed reserve frame")
-    coverage = checked_labels(review["coverage"], "coverage")
-    supported = checked_labels(supported, "prediction")
-    truth = by_class(review["boxes"], CLASSES)
+    coverage = checked_labels(review["coverage"], "coverage", classes)
+    supported = checked_labels(supported, "prediction", classes)
+    truth = by_class(review["boxes"], classes)
     detected = by_class(predictions, supported)
     regions = defaultdict(list)
     for region in review["ignore_regions"]:
-        labels = checked_labels(region["labels"], "ignore")
+        labels = checked_labels(region["labels"], "ignore", classes)
         box = _box(region["box"])
         if not labels or box == (0, 0, 1, 1):
             raise ValueError("Use a local ignore region with named classes")
@@ -54,16 +54,16 @@ def score_review(review, predictions, supported):
             regions[label].append(box)
 
     scores = {}
-    for label in CLASSES:
+    for label in classes:
         if label not in coverage or label not in supported:
             continue
         score = score_boxes(truth[label], detected[label], MATCH_IOU)
         matched = {item["prediction_index"] for item in score["matches"]}
-        ignored = sum(
-            any(fraction_inside(box, region) >= IGNORE_OVERLAP for region in regions[label])
-            for index, box in enumerate(detected[label]) if index not in matched
-        )
-        scores[label] = {"tp": score["tp"], "fp": score["fp"] - ignored,
+        unmatched = [box for index, box in enumerate(detected[label])
+                     if index not in matched and box[3] - box[1] + 1e-9 >= minimum_prediction_height]
+        ignored = sum(any(fraction_inside(box, region) >= IGNORE_OVERLAP for region in regions[label])
+                      for box in unmatched)
+        scores[label] = {"tp": score["tp"], "fp": len(unmatched) - ignored,
                          "fn": score["fn"], "ignored": ignored}
     return scores
 
@@ -82,7 +82,7 @@ def summary(groups):
     return report
 
 
-def score_reserve(manifest, reviews, predictions, supported):
+def score_reserve(manifest, reviews, predictions, supported, *, classes=CLASSES, minimum_prediction_height=0):
     if manifest["scope"] != "evaluation reserve":
         raise ValueError("Expected an evaluation reserve")
     frames = manifest["frames"]
@@ -92,7 +92,7 @@ def score_reserve(manifest, reviews, predictions, supported):
         raise ValueError("Expected unique images and source clips")
     if hashes != reviews.keys() or hashes != predictions.keys():
         raise ValueError("Reviews and predictions must cover exactly the reserve manifest")
-    if not checked_labels(supported, "prediction"):
+    if not checked_labels(supported, "prediction", classes):
         raise ValueError("Declare at least one supported class")
 
     overall = defaultdict(Counter)
@@ -103,7 +103,8 @@ def score_reserve(manifest, reviews, predictions, supported):
         review = reviews[key]
         if review["image_sha256"] != key:
             raise ValueError("Review image hash differs from the manifest")
-        scores = score_review(review, predictions[key], supported)
+        scores = score_review(review, predictions[key], supported, classes=classes,
+                              minimum_prediction_height=minimum_prediction_height)
         scored_frames += bool(scores)
         for label, score in scores.items():
             counts = {"frames": 1, **score}

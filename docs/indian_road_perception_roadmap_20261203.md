@@ -64,3 +64,32 @@ The 104-frame Indian comparison has complete rider and pedestrian coverage under
 2. **Build a complete Indian car and truck evaluation.** Sample new clips irrespective of detector output and annotate every visible target in the scored region. Include small freight trucks, full-sized lorries, parked cars, heavy occlusion, rain and night. Keep auto-rickshaws, buses and other ambiguous shapes explicitly labeled or masked. Score the general baseline before deciding whether an Indian vehicle fine-tune is useful. Use BDD labels as a secondary vehicle source with its separate license and US-road context. [BDD100K detection labels](https://github.com/bdd100k/bdd100k/blob/master/doc/source/format.rst)
 3. **Collect separate cattle, dog and cat labels.** Use archive animal proposals only to locate candidate clips, then review species independently. Label cattle, dog and cat where visible. Where the type is unclear, keep a coarse or ignored animal label for review. Prioritize small animals near the curb, crossing animals, glare and other confusing examples. Open Images can add category variety with its image-level coverage and license metadata. Reserve new Indian road clips for testing the domain. [Open Images downloads](https://storage.googleapis.com/openimages/web/download_v7.html)
 4. **Require paired evidence before a model change.** Freeze annotations and operating settings before opening a new evaluation cohort. Use matched recall and unmatched predictions per frame by class, object size and lighting, with the sample sizes and independent review agreement visible. Keep the broader COCO checkpoint as a regression control for vehicles, animals and people. Try a joint model once the chosen sources support complete target labels or a proven partial-label loss. A successful software evaluation would still leave physical AMR validation open.
+
+## First car and truck diagnostic with false-alarm counts
+
+4 December 2026
+
+The Vision Lab browser smoke test rendered one bus with **Vehicles & animals** and four people with **General people** on the same bundled sample. Both flows completed without browser console warnings or errors.
+
+The new Indian-road diagnostic samples one middle frame per source clip from 60 eligible clips in the pinned publisher archives. The fixed-seed sample includes eight daytime, five night and three dusk frames. Sampling used lighting metadata before detector inference. All 16 images passed a check against 14,931 distinct image hashes from recorded training inputs, previous road cohorts and the earlier vehicle and animal intake. Known prior clip IDs were excluded. Route-level separation remains unverified. [Publisher data](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset/blob/f9e0a43dcb47c92afd1209de5a35cd5af19438f4/README.md)
+
+The first visual review and overlay check froze the 16 reviews before inference. The annotations cover visible passenger cars, SUVs, and freight trucks at least 6% of the frame height. Distinguishable auto-rickshaws and other vehicle types provide negative examples for both target labels. Nineteen local ignore regions mark glare, ambiguous shapes, and dense overlap. Unmatched detections count only if they meet the height floor and less than half their area overlaps every applicable ignore region.
+
+| Lighting | Scored frames | Car matches | Extra car boxes | Truck matches | Extra truck boxes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Daytime | 8 | 26/32 | 4 | 6/6 | 10 |
+| Night | 5 | 6/6 | 1 | No positive examples | 0 |
+| Dusk | 3 | 5/5 | 1 | 1/2 | 0 |
+| Total | 16 | 37/43 | 6 | 7/8 | 10 |
+
+The Vision Lab COCO checkpoint ran at 960 px, confidence 0.25 and NMS IoU 0.70. Matches use a one-to-one IoU 0.50 rule. Four extra truck boxes covered auto-rickshaws and four covered passenger cars. The remaining two overlapped partly visible or merged vehicles. The missed truck's cargo body was visible above a foreground car. Observed truck precision was 7 of 17. Night truck recall remains unmeasured.
+
+A post hoc check kept the higher-confidence label when a car and truck overlapped at IoU 0.65 or higher. It reduced extra truck boxes from ten to eight and extra car boxes from six to five while preserving all baseline matches on this sample. The Vision Lab keeps its existing settings. The next training intake should distinguish freight trucks, auto-rickshaws and passenger SUVs, include more after-dark trucks, and hold out new clips for comparison.
+
+```bash
+.venv/bin/python -m scripts.evaluation.evaluate_road_vehicle_frames \
+  --dataset datasets/indian_road_vehicle_blind_v1 \
+  --output results/local/indian_road_vehicle_blind_reproduction
+```
+
+All four previous rider and pedestrian reserve scores, including lighting breakdowns, reproduced exactly using the shared scorer. All 195 source tests passed. [Aggregate vehicle results](../results/research/20261204/indian_road_vehicle_blind_v1.json)

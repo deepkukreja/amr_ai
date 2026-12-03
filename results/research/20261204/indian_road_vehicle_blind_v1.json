@@ -1,0 +1,188 @@
+{
+  "scope": "Indian-road car and truck first-use development diagnostic",
+  "inputs_sha256": {
+    "manifest.json": "9c1751ee289d5ca671326a34ceaafb1c93b5d81c2e30c42d78f31fb5abc71414",
+    "reviews.json": "2be7732e200a6b532bc109d4f0f87234a58b1359a099a452e1fe6c5507ecb9f4"
+  },
+  "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+  "settings": {
+    "imgsz": 960,
+    "conf": 0.25,
+    "iou": 0.7,
+    "nms": true,
+    "max_det": 300,
+    "augment": false,
+    "batch": 1
+  },
+  "minimum_unmatched_box_height_fraction": 0.06,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.156",
+  "reviewed_frames": 16,
+  "scored_frames": 16,
+  "matching_iou": 0.5,
+  "ignore_prediction_area": 0.5,
+  "classes": {
+    "car": {
+      "frames": 16,
+      "tp": 37,
+      "fp": 6,
+      "fn": 6,
+      "ignored": 2,
+      "truth": 43,
+      "precision": 0.8604651162790697,
+      "recall": 0.8604651162790697,
+      "unmatched_per_frame": 0.375
+    },
+    "truck": {
+      "frames": 16,
+      "tp": 7,
+      "fp": 10,
+      "fn": 1,
+      "ignored": 1,
+      "truth": 8,
+      "precision": 0.4117647058823529,
+      "recall": 0.875,
+      "unmatched_per_frame": 0.625
+    }
+  },
+  "lighting": {
+    "daytime": {
+      "car": {
+        "frames": 8,
+        "tp": 26,
+        "fp": 4,
+        "fn": 6,
+        "ignored": 2,
+        "truth": 32,
+        "precision": 0.8666666666666667,
+        "recall": 0.8125,
+        "unmatched_per_frame": 0.5
+      },
+      "truck": {
+        "frames": 8,
+        "tp": 6,
+        "fp": 10,
+        "fn": 0,
+        "ignored": 1,
+        "truth": 6,
+        "precision": 0.375,
+        "recall": 1.0,
+        "unmatched_per_frame": 1.25
+      }
+    },
+    "night": {
+      "car": {
+        "frames": 5,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "ignored": 0,
+        "truth": 6,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "unmatched_per_frame": 0.2
+      },
+      "truck": {
+        "frames": 5,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "ignored": 0,
+        "truth": 0,
+        "precision": null,
+        "recall": null,
+        "unmatched_per_frame": 0.0
+      }
+    },
+    "dusk": {
+      "car": {
+        "frames": 3,
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "ignored": 0,
+        "truth": 5,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "unmatched_per_frame": 0.3333333333333333
+      },
+      "truck": {
+        "frames": 3,
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "ignored": 0,
+        "truth": 2,
+        "precision": 1.0,
+        "recall": 0.5,
+        "unmatched_per_frame": 0.0
+      }
+    }
+  },
+  "review": {
+    "source_revision": "f9e0a43dcb47c92afd1209de5a35cd5af19438f4",
+    "clip_selection": "metadata, fixed seed, one middle frame per clip",
+    "historical_and_previous_cohort_unique_image_hashes_checked": 14931,
+    "manual_ignore_regions": 19,
+    "visual_review": "single review with overlay check",
+    "extra_truck_visual_review": {
+      "autorickshaw": 4,
+      "passenger_car": 4,
+      "partly_visible_or_merged": 2
+    }
+  },
+  "cross_class_diagnostic": {
+    "scope": "post hoc same-sample diagnostic",
+    "protocol": "Suppress the lower confidence class when car and truck overlap at IoU 0.65 or higher.",
+    "removed_boxes_before_scoring": 4,
+    "baseline_classes": {
+      "car": {
+        "frames": 16,
+        "tp": 37,
+        "fp": 6,
+        "fn": 6,
+        "ignored": 2,
+        "truth": 43,
+        "precision": 0.8604651162790697,
+        "recall": 0.8604651162790697,
+        "unmatched_per_frame": 0.375
+      },
+      "truck": {
+        "frames": 16,
+        "tp": 7,
+        "fp": 10,
+        "fn": 1,
+        "ignored": 1,
+        "truth": 8,
+        "precision": 0.4117647058823529,
+        "recall": 0.875,
+        "unmatched_per_frame": 0.625
+      }
+    },
+    "comparison_classes": {
+      "car": {
+        "frames": 16,
+        "tp": 37,
+        "fp": 5,
+        "fn": 6,
+        "ignored": 2,
+        "truth": 43,
+        "precision": 0.8809523809523809,
+        "recall": 0.8604651162790697,
+        "unmatched_per_frame": 0.3125
+      },
+      "truck": {
+        "frames": 16,
+        "tp": 7,
+        "fp": 8,
+        "fn": 1,
+        "ignored": 1,
+        "truth": 8,
+        "precision": 0.4666666666666667,
+        "recall": 0.875,
+        "unmatched_per_frame": 0.5
+      }
+    }
+  }
+}

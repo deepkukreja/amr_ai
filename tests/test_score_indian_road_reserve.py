@@ -68,3 +68,27 @@ def test_report_requires_exact_frame_alignment_and_reports_class_support():
     assert report["classes"]["rider"]["recall"] is None
     assert "motorcycle" not in report["classes"]
     assert list(report["lighting"]) == ["night"]
+
+
+def test_vehicle_profile_scores_visible_boxes_and_local_ignores():
+    from scripts.evaluation.score_indian_road_reserve import score_reserve
+
+    manifest = {"scope": "evaluation reserve", "frames": [
+        {"clip_id": "one", "image_sha256": "hash", "timeofday": "night"},
+    ]}
+    reviews = {"hash": {"reviewed": True, "image_sha256": "hash",
+                        "coverage": ["car", "truck"],
+                        "boxes": [{"label": "car", "box": [.1, .2, .3, .27]}],
+                        "ignore_regions": [{"labels": ["truck"], "box": [.5, .4, .8, .65]}]}}
+    predictions = {"hash": [
+        {"label": "car", "box": [.1, .2, .3, .255]},
+        {"label": "car", "box": [.1, .85, .2, .88]},
+        {"label": "car", "box": [.1, .7, .3, .9]},
+        {"label": "truck", "box": [.5, .4, .8, .65]},
+        {"label": "truck", "box": [.6, .1, .8, .3]},
+    ]}
+    result = score_reserve(manifest, reviews, predictions, {"car", "truck"},
+                           classes=("car", "truck"), minimum_prediction_height=.06)
+    car, truck = result["classes"]["car"], result["classes"]["truck"]
+    assert (car["tp"], car["fp"], car["fn"]) == (1, 1, 0)
+    assert (truck["fp"], truck["ignored"], truck["truth"]) == (1, 1, 0)
