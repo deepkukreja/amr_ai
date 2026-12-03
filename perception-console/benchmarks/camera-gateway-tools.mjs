@@ -1,18 +1,21 @@
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export function launch(binary, args, env = process.env) {
-  const child = spawn(binary, args, { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+export function launch(binary, args, env = process.env, { stdin = 'ignore', captureStdout = true } = {}) {
+  const child = spawn(binary, args, { env, stdio: [stdin, 'pipe', 'pipe'], windowsHide: true });
   let output = '';
   let ended;
   const collect = chunk => { output = (output + String(chunk)).slice(-12_000); };
-  child.stdout.on('data', collect);
+  if (captureStdout) child.stdout.on('data', collect);
   child.stderr.on('data', collect);
   const done = new Promise(resolve => {
     child.once('error', error => resolve(ended = error.message));
     child.once('close', (code, signal) => resolve(ended = `exit ${code ?? signal}`));
   });
   return {
+    stdin: child.stdin,
+    stdout: child.stdout,
+    done,
     diagnostics: () => `${binary}: ${ended ?? 'running'}\n${output}`,
     hasOutput: pattern => pattern.test(output) && !ended,
     async stop() {

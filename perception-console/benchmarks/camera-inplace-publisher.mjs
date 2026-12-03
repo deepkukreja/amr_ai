@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { launch, readiness } from './camera-gateway-tools.mjs';
+
+export function publishInPlace(id, bitrate, port) {
+  const command = process.env.RBW_GST_FIXTURE_COMMAND
+    ? JSON.parse(process.env.RBW_GST_FIXTURE_COMMAND)
+    : ['python3', fileURLToPath(new URL('./camera-gstreamer.py', import.meta.url))];
+  assert.ok(Array.isArray(command) && command.length && command.every(part => typeof part === 'string' && part));
+  const [binary, ...args] = command;
+  const source = launch(binary, [...args, '--bitrate', String(bitrate)], process.env, { stdin: 'pipe', captureStdout: false });
+  const mux = launch(process.env.RBW_FFMPEG || 'ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'warning',
+    '-fflags', '+genpts', '-probesize', '32768', '-analyzeduration', '100000', '-r', '15', '-f', 'h264',
+    '-i', 'pipe:0', '-an', '-c:v', 'copy', '-f', 'rtsp', '-rtsp_transport', 'tcp', '-pkt_size', '1200',
+    `rtsp://127.0.0.1:${port}/${id}-fixture`], process.env, { stdin: 'pipe' });
+  let bytes = 0;
+  let sequence = 0;
+  let pipeError;
+  source.stdout.on('data', chunk => { bytes += chunk.length; });
+  source.stdout.pipe(mux.stdin);
+  for (const stream of [source.stdin, mux.stdin]) stream.on('error', error => { pipeError = error.message; });
+
+  return {
+    bytes: () => bytes,
+    diagnostics: () => [source.diagnostics(), mux.diagnostics(), pipeError].filter(Boolean).join('\n'),
+    async setBitrate(kbps) {
+      const requestId = ++sequence;
+      await new Promise((resolve, reject) => source.stdin.write(`${requestId} ${kbps}\n`, error => error ? reject(error) : resolve()));
+      const response = new RegExp(`^bitrate ${requestId} ${kbps} pid \\d+$`, 'm');
+      await readiness(source, response);
+      return Number(source.diagnostics().match(response)[0].split(' ').at(-1));
+    },
+    async stop() {
+      source.stdin.end();
+      const deadline = setTimeout(() => { void source.stop(); }, 1500);
+      try {
+        await source.done;
+      } finally {
+        clearTimeout(deadline);
+        await mux.stop();
+      }
+    },
+  };
+}

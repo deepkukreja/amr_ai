@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { createInterface } from 'node:readline';
 import { createServer } from 'vite';
 import { liveCameraSlots } from '../server/live-camera.mjs';
 import { openCameraUdpLink } from './camera-udp-link.mjs';
 import { launch, publish, readiness } from './camera-gateway-tools.mjs';
 import { createAuxiliaryPolicy, telemetryAllowanceKbps, videoLinkBudget } from './camera-adaptive-policy.mjs';
+import { publishInPlace } from './camera-inplace-publisher.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.RBW_PLAYWRIGHT_MODULE || 'playwright');
@@ -31,6 +33,9 @@ const adaptiveProfiles = [
   { id: 'adaptive-front', encoders: [full, adaptivePreview], focus: 'front', adaptive: true },
   { id: 'adaptive-rear', encoders: [adaptivePreview, full], focus: 'rear', adaptive: true },
 ];
+const inPlaceProfiles = adaptiveProfiles.filter(profile => profile.adaptive).map(profile => ({
+  ...profile, id: `in-place-${profile.focus}`, inPlace: true,
+}));
 const budgetPhases = [
   { id: 'warm', totalKbps: 820, durationMs: 8000 },
   { id: 'weak', totalKbps: 540, durationMs: 6250 },
@@ -139,6 +144,7 @@ async function measureChangingBudget(page, relay, profile, senders) {
   let quality = profile.adaptive ? 'preview' : 'full';
   const changes = [];
   const windows = [];
+  const encoderRates = [];
   const browserTime = () => page.evaluate(() => performance.now());
 
   for (const phase of budgetPhases) {
@@ -151,11 +157,19 @@ async function measureChangingBudget(page, relay, profile, senders) {
       const next = profile.adaptive ? chooseAuxiliary(phase.totalKbps, performance.now()) : 'full';
       if (quality !== next) {
         const at = await browserTime();
-        await senders[auxIndex].stop();
-        senders[auxIndex] = startSender(auxiliary, next === 'full' ? full : adaptivePreview);
-        changes.push({ phase: phase.id, quality: next, at, phaseOffsetMs: Math.round(at - from) });
+        const spec = next === 'full' ? full : adaptivePreview;
+        let encoderPid;
+        if (profile.inPlace) {
+          encoderPid = await senders[auxIndex].setBitrate(spec.kbps);
+        } else {
+          await senders[auxIndex].stop();
+          senders[auxIndex] = startSender(auxiliary, spec);
+        }
+        changes.push({ phase: phase.id, quality: next, at, phaseOffsetMs: Math.round(at - from),
+          appliedAt: performance.now(), encoderPid });
         quality = next;
       }
+      if (profile.inPlace) encoderRates.push({ now: performance.now(), bytes: senders[auxIndex].bytes() });
       const remaining = phase.durationMs - (performance.now() - startedAt);
       if (remaining > 0) await delay(Math.min(250, remaining));
     }
@@ -179,6 +193,16 @@ async function measureChangingBudget(page, relay, profile, senders) {
   }
   const verifiedChanges = changes.map((change, index) => {
     const size = change.quality === 'full' ? full : adaptivePreview;
+    if (profile.inPlace) {
+      const next = changes[index + 1]?.appliedAt ?? Infinity;
+      const afterSettling = encoderRates.filter(sample => sample.now >= change.appliedAt + 1500 && sample.now < next);
+      const first = afterSettling[0];
+      const last = afterSettling.at(-1);
+      assert.ok(first && last.now - first.now >= 1000, `Insufficient steady encoder samples after ${change.phase}.`);
+      return { phase: change.phase, quality: change.quality, phaseOffsetMs: change.phaseOffsetMs,
+        targetKbps: size.kbps, encoderPid: change.encoderPid,
+        encodedKbps: Math.round((last.bytes - first.bytes) * 8 / (last.now - first.now)) };
+    }
     const nextAt = changes[index + 1]?.at ?? Infinity;
     const presented = video[auxiliary].sources.find(sample => sample.now >= change.at && sample.now < nextAt &&
       sample.width === size.width && sample.height === size.height);
@@ -188,7 +212,18 @@ async function measureChangingBudget(page, relay, profile, senders) {
   });
 
   const focusedStreams = new Set(video[profile.focus].sources.map(source => source.stream)).size;
-  return { telemetryAllowanceKbps, focused: profile.focus, auxiliary, focusedStreams,
+  const auxiliaryStreams = new Set(video[auxiliary].sources.map(source => source.stream)).size;
+  if (profile.inPlace) {
+    assert.equal(new Set(verifiedChanges.map(change => change.encoderPid)).size, 1, 'The encoder must retain its process.');
+    const [high, low, recovered] = verifiedChanges.map(change => change.encodedKbps);
+    assert.ok(low < Math.min(high, recovered) * 0.65, `The encoded rate did not fall enough: ${high}, ${low}, ${recovered} kb/s.`);
+    assert.equal(focusedStreams, 1, 'Focused video session reopened.');
+    assert.equal(auxiliaryStreams, 1, 'Auxiliary video session reopened.');
+    assert.ok(video[auxiliary].sources.every(source => source.width === full.width && source.height === full.height),
+      'The in-place trial must retain its video dimensions.');
+    assert.ok(slots.every(id => video[id].interruptions.length === 0), 'An in-place bitrate change interrupted video.');
+  }
+  return { telemetryAllowanceKbps, focused: profile.focus, auxiliary, focusedStreams, auxiliaryStreams,
     changes: verifiedChanges,
     phases: windows.map(({ from, until, ...report }) => ({ ...report,
       feeds: Object.fromEntries(slots.map(id => [id, summarizeVideo(video[id], from, until)])) })) };
@@ -198,10 +233,13 @@ async function measure(browser, profile) {
   const relay = await openCameraUdpLink(icePort);
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const senders = [];
+  const publishedBefore = { ...publicationCounts };
   try {
     await routeThroughLink(page, relay.port);
     for (const [index, id] of slots.entries()) {
-      senders.push(startSender(id, profile.encoders[index]));
+      senders.push(profile.inPlace && id !== profile.focus
+        ? publishInPlace(id, adaptivePreview.kbps, rtspPort)
+        : startSender(id, profile.encoders[index]));
     }
     await page.goto(`${origin}/cameras/live`);
     for (const camera of liveCameras) {
@@ -216,7 +254,12 @@ async function measure(browser, profile) {
       const result = await measureChangingBudget(page, relay, profile, senders);
       const routesAfter = await selectedRoutes(page);
       assert.ok(routesAfter.every(route => route.protocol === 'udp' && route.port === relay.port));
-      return { id: profile.id, ...result, routesAfter };
+      const publications = Object.fromEntries(slots.map(id => [id, publicationCounts[id] - publishedBefore[id]]));
+      if (profile.inPlace) {
+        assert.equal(routesAfter.length, 2);
+        assert.deepEqual(publications, { front: 1, rear: 1 }, 'The RTSP publishers must remain connected.');
+      }
+      return { id: profile.id, ...result, publications, routesAfter };
     }
     relay.apply(profile.link);
     await delay(2000);
@@ -257,18 +300,25 @@ const gateway = launch(process.env.RBW_MEDIAMTX || 'mediamtx', [config], {
   ...mediaEnv, MTX_RTSPADDRESS: `127.0.0.1:${rtspPort}`, MTX_WEBRTCADDRESS: '127.0.0.1:19889',
   MTX_WEBRTCLOCALUDPADDRESS: `127.0.0.1:${icePort}`, MTX_WEBRTCALLOWORIGINS: origin,
 });
+const publicationCounts = { front: 0, rear: 0 };
+createInterface({ input: gateway.stdout }).on('line', line => {
+  const id = line.match(/is publishing to path '(front|rear)-fixture'/)?.[1];
+  if (id) publicationCounts[id]++;
+});
 try {
   await readiness(gateway, /\[WebRTC\] started with listeners on 127\.0\.0\.1:19889/);
   server = await openConsole();
   browser = await chromium.launch({ channel: process.env.RBW_CHROMIUM_CHANNEL || 'msedge' });
   const results = [];
-  const adaptive = process.argv.includes('--adaptive');
-  for (const profile of adaptive ? adaptiveProfiles : profiles) {
+  const inPlace = process.argv.includes('--in-place');
+  const adaptive = inPlace || process.argv.includes('--adaptive');
+  for (const profile of inPlace ? inPlaceProfiles : adaptive ? adaptiveProfiles : profiles) {
     console.error(`Measuring ${profile.id}`);
     results.push(await measure(browser, profile));
   }
   if (!adaptive) assert.ok(Object.values(results[0].feeds).every(feed => feed.fps >= 12), 'Unshaped baseline did not present both streams.');
-  console.log(JSON.stringify({ source: 'ffmpeg-testsrc2', mode: adaptive ? 'changing-budget' : 'fixed-budget',
+  console.log(JSON.stringify({ source: inPlace ? 'generated-ffmpeg-and-gstreamer' : 'ffmpeg-testsrc2',
+    mode: inPlace ? 'in-place-bitrate' : adaptive ? 'changing-budget' : 'fixed-budget',
     ...(adaptive ? { budgetPhases } : { sampleMs }), browser: browser.version(), results }, null, 2));
 } catch (error) {
   console.error(gateway.diagnostics());

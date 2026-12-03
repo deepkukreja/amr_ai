@@ -35,4 +35,6 @@ The secondary stayed reduced through each brief recovery. Upshifts started about
 
 Keep the policy at the bench stage. The data supports protecting the focused feed and waiting for sustained headroom before increasing the auxiliary rate. An operator-ready version needs an encoder that can change quality while streaming, a usable-bandwidth estimate independent of the fixture, and mixed-traffic tests with telemetry. Use a timing target or calibrated acquisition timestamps to qualify end-to-end latency before any remote-assistance trial.
 
+The [in-place bitrate experiment](camera-inplace-bitrate.md) tests the same policy with a mutable H.264 encoder and continuous publisher and receiver sessions.
+
 Run `node benchmarks/camera-shared-link.mjs --adaptive` from `perception-console` with the [shared link test prerequisites](camera-shared-link.md#reproduce). The runner prints frame cadence, longest presentation gaps, interruptions, distinct presented focused-stream IDs and verified auxiliary resolution changes. It runs on isolated loopback ports and quits after measurement.
