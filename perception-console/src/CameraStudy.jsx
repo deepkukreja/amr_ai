@@ -206,7 +206,10 @@ export default function CameraStudy() {
         <div><h1>Operator comparison</h1>
           <p className="mono">{session ? `Sequence ${session.sequence} · ${profileNames[session.profile]}` : 'Camera layouts'}</p>
         </div>
-        <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
+        <div className="trial-heading-actions">
+          <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
+          <a className="survey-link" href="/cameras/study/recorded">Recorded recognition</a>
+        </div>
       </div>
       {!session && <section className="study-panel study-setup">
         <h2>Compare three camera layouts</h2>

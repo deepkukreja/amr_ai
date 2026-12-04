@@ -45,6 +45,6 @@ Both feeds continued to present pictures during the hold, and the focused feed r
 
 ## Decisions before wider use
 
-1. Use the [operator comparison](teleoperator-camera-layout.md#operator-comparison) to rehearse reversing and doorway-crossing tasks. Extend it with recorded H.264 clips at the measured full and reduced settings. Compare misses, wrong identifications and time to a correct mark per task. Treat the 60 kb/s auxiliary view as an overview until the encoded-video trial shows what operators can recognize.
+1. Use the [operator comparison](teleoperator-camera-layout.md#operator-comparison) to rehearse reversing and doorway-crossing tasks. Use the [recorded pilot](camera-recognition.md) to compare the full and reduced H.264 settings. Compare misses, wrong identifications and time to a correct mark per task. Treat the 60 kb/s auxiliary view as an overview until the encoded-video trial shows what operators can recognize.
 2. On the first hardware bench, qualify one camera end to end. Preserve the acquisition identity through its real encoder and gateway, measure age and loss recovery on the intended link, and verify that camera registration is accurate before placing LiDAR, map or detection overlays over the video.
 3. Add side feeds where an empty or loaded chassis has a measured blind spot. Repeat recognition and latency checks for indoor and outdoor light transitions. Use the same directional controls across configurations.

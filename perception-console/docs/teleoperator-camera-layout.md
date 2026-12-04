@@ -32,4 +32,6 @@ The local summary reports correct, incorrect and missed responses, median time f
 
 The exercise measures hazard recognition in a controlled replay, with the map present for all layouts. It still needs participant sessions and a separate encoded-video measurement before a default is chosen for live teleoperation.
 
+The [recorded recognition comparison](camera-recognition.md) holds the player layout constant and compares the full and auxiliary H.264 presets. It includes a rear dock barrier, a doorway crossing, an outdoor pedestrian and a clear view.
+
 The [camera transport benchmark](camera-transport-benchmark.md) runs the same synthetic doorway clip through local WebRTC and measures each displayed feed, including recovery from a paused source.

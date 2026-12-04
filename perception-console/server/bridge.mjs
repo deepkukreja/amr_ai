@@ -14,6 +14,7 @@ import { doorwayReplay, loadDoorwayRecording } from './doorway-replay.mjs';
 import { loadRgbdReplay } from './rgbd-replay.mjs';
 import { crossingSlam, loadSlamRecording, movingSlam } from './slam-replay.mjs';
 import { liveCameraSlots } from './live-camera.mjs';
+import { loadRecognitionPack } from './camera-recognition.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -38,11 +39,16 @@ export function createBridge({
   rearCameraWhep = process.env.RBW_REAR_CAMERA_WHEP,
   rearCameraSource = process.env.RBW_REAR_CAMERA_SOURCE,
   rearCameraSourceProgress = process.env.RBW_REAR_CAMERA_SOURCE_PROGRESS === '1',
+  recognitionDirectory = process.env.RBW_CAMERA_RECOGNITION_DIR,
 } = {}) {
   let clients = 0;
   const liveCameras = liveCameraSlots({
     front: { whep: cameraWhep, source: cameraSource, sourceProgress: cameraSourceProgress },
     rear: { whep: rearCameraWhep, source: rearCameraSource, sourceProgress: rearCameraSourceProgress },
+  });
+  const recognitionPack = loadRecognitionPack(recognitionDirectory).catch(error => {
+    console.warn('Recorded recognition pack unavailable:', error.message);
+    return null;
   });
   const capturedRoute = loadRouteRecording().catch(error => {
     if (error.code !== 'ENOENT') console.warn('Recorded route unavailable:', error.message);
@@ -111,6 +117,19 @@ export function createBridge({
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       return response.end(gunzipSync(recording.metadata));
     }
+    if (uri.pathname === '/api/v1/camera-recognition') {
+      const pack = await recognitionPack;
+      return pack ? json(response, 200, pack.descriptor)
+        : json(response, 404, { error: 'Recorded recognition pack unavailable' });
+    }
+    const recognition = /^\/api\/v1\/camera-recognition\/([a-f0-9]{64})\/([a-z][a-z0-9-]{0,31}\/[-a-z0-9]+\.mp4)$/.exec(uri.pathname);
+    if (recognition) {
+      const pack = await recognitionPack;
+      const bytes = pack?.descriptor.id === recognition[1] ? pack.media.get(recognition[2]) : null;
+      if (!bytes) return json(response, 404, { error: 'Recorded clip unavailable' });
+      response.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': bytes.length, 'Cache-Control': 'no-store' });
+      return response.end(bytes);
+    }
     if (uri.pathname === '/api/v1/config') {
       const [playback, plan, doorway, rgbd, slam, crossing] = await Promise.all([
         capturedRoute, capturedPlan, capturedDoorway, capturedRgbd, capturedSlam, capturedCrossing,
@@ -178,7 +197,8 @@ export function createBridge({
       response.on('close', () => { closed = true; clearInterval(timer); clients--; });
       return;
     }
-    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/study', '/cameras/transport', '/cameras/live'].includes(uri.pathname);
+    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/study', '/cameras/study/recorded',
+      '/cameras/transport', '/cameras/live'].includes(uri.pathname);
     const asset = isPage ? 'index.html' : /^\/assets\/[\w.-]+$/.test(uri.pathname) ? uri.pathname.slice(1) : null;
     if (asset) {
       const path = join(files, asset);
