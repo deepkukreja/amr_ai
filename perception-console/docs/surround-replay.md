@@ -1,19 +1,27 @@
 # Perception replay
 
-Open **Cameras → Perception replay** to watch the recorded doorway crossing. The scene opens just before the simulated person reaches the route. **Play replay** runs both views on the same timeline. **Jump to crossing** returns to the approach, and the slider can inspect the full sequence.
+Open **Cameras → Perception replay** for a view from behind the D3. **Mixed traffic** starts with a simulated street scene. The source selector also opens **Doorway crossing** and the read-only **ROS stream**.
+
+| Source | What drives the view |
+| --- | --- |
+| Mixed traffic | An **Indian street simulation** with scripted positions for a car, bus, truck, pedestrian, dog, bicycle, motorcycle, scooter, auto-rickshaw and cones. |
+| Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
+| ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
+
+**Play replay** and the slider control the two replays. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view. The local build can use an exterior-only D3 GLB at `src/local-assets/d3-exterior.glb`, in metres with +X forward, +Y up, and the origin at the rear axle midpoint on the ground. The source checkout uses the existing metric D3 profile when the exterior export is absent. ROS robots without that model ID use a pose marker.
 
 | Operator question | What the display shows |
 | --- | --- |
-| Where is the AMR headed? | A robot position and heading symbol on the recorded fixture map, with the scripted route in blue. |
+| Where is the AMR headed? | The D3 on the recorded fixture map, with the scripted route in blue. |
 | What is crossing the route? | A person symbol from the Gazebo reference track. It turns amber when its center is within 0.62 m of a scripted route segment. |
 | What did the sensors record? | Map-registered LiDAR returns and the synchronized front-camera frame, each from the current replay sample. |
 
-The map is the doorway fixture map. Dark areas outside its known cells remain unknown. The route highlight illustrates a geometric relationship in this replay. The person symbol comes from simulation reference data and the front camera shows the original simulation footage. The recognition comparison uses the camera footage during scoring and links to the scene after the session.
+The map is the doorway fixture map. Raised surfaces indicate occupied cells with a uniform display height. Unmarked areas remain unknown. The route highlight illustrates a geometric relationship in this replay. The person symbol comes from simulation reference data and the front camera shows the original simulation footage. The recognition comparison uses the camera footage during scoring and links to the scene after the session.
 
 ## References and design direction
 
 - **Waymo** documents a simplified rider display and an operator view with camera feeds, a spatial representation, and rewind. This replay uses those interaction principles in the Robot Buildworks console. [Rider screen](https://waymo.com/blog/2019/08/driven-by-waymo-designed-with-trust/) · [Fleet response](https://waymo.com/blog/2024/05/fleet-response/)
-- **Tesla** documents a view of detected objects and the road. Tesla’s V15 announcement also describes Reality View as a live generative rendering. The useful pattern here is to make the vehicle, route, and nearby activity legible from one glance. [Model Y manual](https://www.tesla.com/ownersmanual/modely/en_us/GUID-2CB60804-9CEA-4F4B-8B04-09B991368DC5.html) · [Tesla V15 announcement](https://www.youtube.com/watch?v=eNBqkc7V1nU)
+- **Tesla** documents a view of detected objects and the road. The earlier Model Y display provides a reference for framing the vehicle from behind and emphasizing the route ahead. Tesla’s V15 announcement describes Reality View as a live generative rendering. [2020–24 Model Y display](https://www.tesla.com/ownersmanual/2020_2024_modely/en_gb/GUID-80B80D48-E3A9-4857-864B-F4CC9B56FD7E.html) · [Tesla V15 announcement](https://www.youtube.com/watch?v=eNBqkc7V1nU)
 - **Xiaomi** describes a world model for multi-view generation and closed-loop evaluation, anchored by 3D scene context. Its reconstruction component uses 3D Gaussians. That direction fits synthetic tests and site reconstruction. For operator evidence, show the measured inputs and explicitly label estimates. [Xiaomi Auto World Model 2.0](https://xiaomiautoworldmodel.github.io/CausalWorldModel/)
 - **Cartken** describes remote assistance for AMR edge cases across indoor and outdoor sites. **Nuro** describes visualization and context slicing for engineering inspection. Both motivate a short replay that lets a human check the same event from more than one view. [Cartken teleoperation](https://cartken.com/) · [Nuro Toolkit](https://www.nuro.ai/nuro-toolkit)
 
@@ -23,6 +31,8 @@ Use the [doorway capture](doorway-replay.md) and set `RBW_DOORWAY_CAPTURE` to it
 
 The local capture has a six-frame camera gap starting at 18.0 s. The surround view continues from the recorded pose and LiDAR. The camera panel clears until the first restored frame at 19.2 s.
 
-## Next integration
+## ROS input
 
-Use the same view with stamped SLAM, LiDAR and Nav2 plan inputs from the existing observer. Feed the person layer from registered detections with explicit timing and provenance. Exercise the missing-data paths before adding projected camera overlays, then repeat the replay with indoor and outdoor recordings. Keep photoreal reconstruction and generated scenarios available for inspections and offline evaluation.
+Use the [ROS observer setup](ros-stream-plan.md#running-the-observer) with `--objects-topic /amr/detections_3d` and `RBW_ROS_WORLD_FILE`. Select **ROS stream** or open `/cameras/scene?source=ros`. A calibrated producer supplies named `Detection3DArray` hypotheses. The observer resolves the transform at acquisition time and the bridge checks that the detection layer is still fresh in the current map frame. The scene clears detections independently when their layer expires. A stopped feed clears the entire scene. Native model IDs and simulator truth are kept distinct.
+
+Class meshes use illustrative sizes and nominal orientation. Their horizontal locations come from the registered measurements. An unfamiliar or ambiguous label gets an unclassified marker. The existing [traffic and animals baseline](https://github.com/deepkukreja/amr_ai/commit/3d4e267f11d37726045ca0b40b742acf0e35d131) covers a broad vocabulary in camera images and reports motorcycles. The surround view uses scooter and auto-rickshaw shapes when the producer supplies those classes explicitly. To put the baseline detections into the live view, run the detector with calibrated depth and stamped transforms and verify it on representative indoor and outdoor captures. The synthetic stream check verifies class rendering and dropout, while detector accuracy is measured separately.

@@ -137,5 +137,13 @@ export function paintSurround(canvas, frame, showReturns) {
     }
   }
   if (frame.actor) paintActor(context, frame.actor, project, scale, actorInRoute(frame));
+  for (const { kind, label, position } of frame.sceneObjects ?? []) {
+    const [x, y] = project(position[0], position[1]);
+    disk(context, x, y, 5, 5, ['person', 'animal', 'cone'].includes(kind) ? '#f8bd77' : '#bfdae8');
+    context.font = '12px sans-serif';
+    context.textAlign = 'center';
+    context.fillStyle = '#f5f7f7';
+    context.fillText(label, x, y - 9);
+  }
   paintRobot(context, screen, scale);
 }

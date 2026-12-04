@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { acceptWorld } from '../server/ros-stream.mjs';
+import { sceneObjectKind, rosSurroundFrame, trafficFrameAt, trafficDurationMs } from '../src/surround-objects.js';
+
+const stampMs = 4000;
+const layer = { stampMs, frame: 'map', items: [
+  { classId: 'car', score: 0.8, rangeM: 4, position: [3.5, 2, 0.7] },
+  { classId: 'dog', score: 0.6, rangeM: 2, position: [1.2, 1.6, 0.3] },
+] };
+const world = {
+  version: 1, mode: 'SIMULATION', source: 'ROS_SENSOR_FIXTURE', clock: 'ROS_SIM', session: 'test', sequence: 1,
+  site: 'yard', frame: 'map', stampMs, pose: { x: 0, y: 0, yaw: 0, stampMs },
+  occupancy: { width: 1, height: 1, cells: [0], origin: [0, 0], yaw: 0, resolution: 0.5 },
+  objects: layer,
+};
+
+test('keeps class semantics distinct and keeps ambiguous labels unknown', () => {
+  assert.deepEqual(['person', 'car', 'Bus', 'truck', 'cow', 'dog', 'bicycle', 'motorbike', 'scooter', 'auto-rickshaw',
+    'forklift', 'traffic cone', 'forklift/truck', '5'].map(sceneObjectKind),
+  ['person', 'car', 'bus', 'truck', 'animal', 'animal', 'bicycle', 'motorcycle', 'scooter', 'three-wheeler',
+    'forklift', 'cone', 'unknown', 'unknown']);
+});
+test('puts only fresh map-registered ranges on the ROS surround view', () => {
+  const frame = rosSurroundFrame(acceptWorld(world));
+  assert.deepEqual(frame.sceneObjects.map(item => [item.kind, item.label, item.position]), [
+    ['car', 'Car', [3.5, 2, 0.7]], ['animal', 'Dog', [1.2, 1.6, 0.3]],
+  ]);
+  assert.equal(frame.objectStatus, 'available');
+  for (const rejected of [{ ...layer, stampMs: 2900 }, { ...layer, frame: 'camera' }]) {
+    const invalid = rosSurroundFrame(acceptWorld({ ...world, objects: rejected }));
+    assert.deepEqual(invalid.sceneObjects, []);
+    assert.equal(invalid.objectStatus, 'unavailable');
+  }
+  assert.equal(rosSurroundFrame(acceptWorld({ ...world, objects: { ...layer, items: [] } })).objectStatus, 'empty');
+  assert.deepEqual(rosSurroundFrame(acceptWorld({ ...world, pose: null })).sceneObjects, []);
+});
+
+test('the traffic preview is a bounded synthetic scene with repeatable motion', () => {
+  const start = trafficFrameAt(0);
+  const later = trafficFrameAt(1000);
+  assert.equal(start.provenance, 'TRAFFIC_FIXTURE');
+  for (const kind of ['car', 'bus', 'truck', 'person', 'animal', 'bicycle', 'motorcycle', 'scooter', 'three-wheeler', 'cone']) {
+    assert.ok(start.sceneObjects.some(object => object.kind === kind));
+  }
+  assert.notDeepEqual(start.sceneObjects.find(object => object.kind === 'person').position,
+    later.sceneObjects.find(object => object.kind === 'person').position);
+  assert.equal(trafficFrameAt(trafficDurationMs + 100).stampMs, trafficDurationMs);
+});
