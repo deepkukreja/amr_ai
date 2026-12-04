@@ -1,0 +1,957 @@
+{
+  "proposal_review": {
+    "detector_crops": 33,
+    "visible_truck_regions": 36,
+    "foreground_regions": 27,
+    "lowlight_clips_reviewed": 4,
+    "accepted_dawn_clips": 2,
+    "accepted_dusk_clips": 1,
+    "accepted_night_clips": 0
+  },
+  "base_regional": {
+    "scope": "Offline visible-region truck-presence pilot on previously frozen road clips",
+    "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "original_head_sha256": "c3b118f34fb71bdabcdc99fcc4427d995248a5906feb64963e7a3e567c2ac533",
+    "input_sha256": {
+      "clean": {
+        "manifest.json": "47c88a1b2e8935c90bb21c9eeba17fe908a8cfca547c8c65fcbe5e575617c089",
+        "reviews.json": "65d0b983070e06988919bc58861371c88d70ddb3262425196318c8cf069ed6da"
+      },
+      "regions": {
+        "indian_truck_detector_regions_v1": {
+          "manifest": "7159a646249e027cae55941a5b499f77b2f3a22b8db3601439cc26c86c8105e7",
+          "reviews": "7e536ba90e3f6be8c6509247aa77c2bad66a85425157295a2bc5a9141949c883"
+        }
+      },
+      "frozen_holdout": {
+        "manifest.json": "e930a5c1b83fe13583a763dec17269d41acdbb0fea21c017aa1acb6df315eae0",
+        "reviews.json": "ff5cd1d4ffab3d0341868f9c4b6e7a449d08a592fb32c6b4803fb9eceb65da45",
+        "baseline_predictions": "a64fdb584ab6ecf027935d7b3202494a0e2d995f5d1a7050e271a1a8334409f8",
+        "pilot_report": "5132814e7c21230419754c511899b564af7a411891567df2b7ed3ed7228aa38b",
+        "pilot_head": "c3b118f34fb71bdabcdc99fcc4427d995248a5906feb64963e7a3e567c2ac533"
+      }
+    },
+    "fit": {
+      "seed": 20261204,
+      "steps": 250,
+      "lr": 0.03,
+      "weight_decay": 0.001,
+      "labels": {
+        "autorickshaw": 14,
+        "car": 17,
+        "truck": 30,
+        "other": 13
+      },
+      "embedding": {
+        "imgsz": 256,
+        "embed": [
+          9
+        ],
+        "rect": false,
+        "verbose": false
+      }
+    },
+    "regional_cutoffs": [
+      0.15,
+      0.25,
+      0.35,
+      0.45,
+      0.55,
+      0.65,
+      0.75
+    ],
+    "cutoff": 0.55,
+    "view_fraction": 0.6,
+    "tuning": {
+      "truck_present": {
+        "crops": 10,
+        "original_vetoes": 0,
+        "guarded_vetoes": 0
+      },
+      "truck_absent": {
+        "crops": 11,
+        "original_vetoes": 11,
+        "guarded_vetoes": 11
+      }
+    },
+    "held_out_detector_crops": {
+      "truck_present": {
+        "crops": 6,
+        "original_vetoes": 0,
+        "guarded_vetoes": 0
+      },
+      "truck_absent": {
+        "crops": 2,
+        "original_vetoes": 2,
+        "guarded_vetoes": 2
+      }
+    },
+    "road_regression": {
+      "blind": {
+        "baseline": {
+          "overall": {
+            "car": {
+              "tp": 31,
+              "fp": 7,
+              "fn": 5,
+              "truth": 36
+            },
+            "truck": {
+              "tp": 4,
+              "fp": 14,
+              "fn": 3,
+              "truth": 7
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 2,
+                "truth": 8
+              },
+              "truck": {
+                "tp": 2,
+                "fp": 4,
+                "fn": 0,
+                "truth": 2
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 13,
+                "fp": 5,
+                "fn": 1,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 4,
+                "fn": 1,
+                "truth": 2
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 12,
+                "fp": 1,
+                "fn": 2,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 6,
+                "fn": 2,
+                "truth": 3
+              }
+            }
+          }
+        },
+        "original": {
+          "overall": {
+            "car": {
+              "tp": 31,
+              "fp": 7,
+              "fn": 5,
+              "truth": 36
+            },
+            "truck": {
+              "tp": 3,
+              "fp": 6,
+              "fn": 4,
+              "truth": 7
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 2,
+                "truth": 8
+              },
+              "truck": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "truth": 2
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 13,
+                "fp": 5,
+                "fn": 1,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 1,
+                "truth": 2
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 12,
+                "fp": 1,
+                "fn": 2,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 3,
+                "truth": 3
+              }
+            }
+          }
+        },
+        "regional": {
+          "overall": {
+            "car": {
+              "tp": 31,
+              "fp": 7,
+              "fn": 5,
+              "truth": 36
+            },
+            "truck": {
+              "tp": 3,
+              "fp": 8,
+              "fn": 4,
+              "truth": 7
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 2,
+                "truth": 8
+              },
+              "truck": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "truth": 2
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 13,
+                "fp": 5,
+                "fn": 1,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 2,
+                "fn": 1,
+                "truth": 2
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 12,
+                "fp": 1,
+                "fn": 2,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 3,
+                "truth": 3
+              }
+            }
+          }
+        }
+      },
+      "night_challenge": {
+        "baseline": {
+          "overall": {
+            "car": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "truth": 6
+            },
+            "truck": {
+              "tp": 8,
+              "fp": 3,
+              "fn": 0,
+              "truth": 8
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 3,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        },
+        "original": {
+          "overall": {
+            "car": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "truth": 6
+            },
+            "truck": {
+              "tp": 8,
+              "fp": 2,
+              "fn": 0,
+              "truth": 8
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 2,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        },
+        "regional": {
+          "overall": {
+            "car": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "truth": 6
+            },
+            "truck": {
+              "tp": 8,
+              "fp": 2,
+              "fn": 0,
+              "truth": 8
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 2,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        }
+      }
+    },
+    "guard_sha256": "bfe91cce477f0391e339b84a2b7ace0597c792f312a59fca5e08257fc5ade525",
+    "verified_cpu_metric_parity": true
+  },
+  "lowlight_augmented": {
+    "scope": "Offline visible-region truck-presence pilot on previously frozen road clips",
+    "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "original_head_sha256": "c3b118f34fb71bdabcdc99fcc4427d995248a5906feb64963e7a3e567c2ac533",
+    "input_sha256": {
+      "clean": {
+        "manifest.json": "47c88a1b2e8935c90bb21c9eeba17fe908a8cfca547c8c65fcbe5e575617c089",
+        "reviews.json": "65d0b983070e06988919bc58861371c88d70ddb3262425196318c8cf069ed6da"
+      },
+      "regions": {
+        "indian_truck_detector_regions_v1": {
+          "manifest": "7159a646249e027cae55941a5b499f77b2f3a22b8db3601439cc26c86c8105e7",
+          "reviews": "7e536ba90e3f6be8c6509247aa77c2bad66a85425157295a2bc5a9141949c883"
+        },
+        "indian_truck_regional_night_intake_v1": {
+          "manifest": "0d948a0b1aa22bc52f7a1293c73854546e1035d5d64530fd8ce791982f705cb0",
+          "reviews": "1b3ae8d90795e2808b3df0c139710dd41fccac4749864b6ded565dbee4f8a994"
+        }
+      },
+      "frozen_holdout": {
+        "manifest.json": "e930a5c1b83fe13583a763dec17269d41acdbb0fea21c017aa1acb6df315eae0",
+        "reviews.json": "ff5cd1d4ffab3d0341868f9c4b6e7a449d08a592fb32c6b4803fb9eceb65da45",
+        "baseline_predictions": "a64fdb584ab6ecf027935d7b3202494a0e2d995f5d1a7050e271a1a8334409f8",
+        "pilot_report": "5132814e7c21230419754c511899b564af7a411891567df2b7ed3ed7228aa38b",
+        "pilot_head": "c3b118f34fb71bdabcdc99fcc4427d995248a5906feb64963e7a3e567c2ac533"
+      }
+    },
+    "fit": {
+      "seed": 20261204,
+      "steps": 250,
+      "lr": 0.03,
+      "weight_decay": 0.001,
+      "labels": {
+        "autorickshaw": 14,
+        "car": 17,
+        "truck": 36,
+        "other": 16
+      },
+      "embedding": {
+        "imgsz": 256,
+        "embed": [
+          9
+        ],
+        "rect": false,
+        "verbose": false
+      }
+    },
+    "regional_cutoffs": [
+      0.15,
+      0.25,
+      0.35,
+      0.45,
+      0.55,
+      0.65,
+      0.75
+    ],
+    "cutoff": 0.55,
+    "view_fraction": 0.6,
+    "tuning": {
+      "truck_present": {
+        "crops": 10,
+        "original_vetoes": 0,
+        "guarded_vetoes": 0
+      },
+      "truck_absent": {
+        "crops": 11,
+        "original_vetoes": 11,
+        "guarded_vetoes": 11
+      }
+    },
+    "held_out_detector_crops": {
+      "truck_present": {
+        "crops": 6,
+        "original_vetoes": 0,
+        "guarded_vetoes": 0
+      },
+      "truck_absent": {
+        "crops": 2,
+        "original_vetoes": 2,
+        "guarded_vetoes": 2
+      }
+    },
+    "road_regression": {
+      "blind": {
+        "baseline": {
+          "overall": {
+            "car": {
+              "tp": 31,
+              "fp": 7,
+              "fn": 5,
+              "truth": 36
+            },
+            "truck": {
+              "tp": 4,
+              "fp": 14,
+              "fn": 3,
+              "truth": 7
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 2,
+                "truth": 8
+              },
+              "truck": {
+                "tp": 2,
+                "fp": 4,
+                "fn": 0,
+                "truth": 2
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 13,
+                "fp": 5,
+                "fn": 1,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 4,
+                "fn": 1,
+                "truth": 2
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 12,
+                "fp": 1,
+                "fn": 2,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 6,
+                "fn": 2,
+                "truth": 3
+              }
+            }
+          }
+        },
+        "original": {
+          "overall": {
+            "car": {
+              "tp": 31,
+              "fp": 7,
+              "fn": 5,
+              "truth": 36
+            },
+            "truck": {
+              "tp": 3,
+              "fp": 6,
+              "fn": 4,
+              "truth": 7
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 2,
+                "truth": 8
+              },
+              "truck": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "truth": 2
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 13,
+                "fp": 5,
+                "fn": 1,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 1,
+                "truth": 2
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 12,
+                "fp": 1,
+                "fn": 2,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 3,
+                "truth": 3
+              }
+            }
+          }
+        },
+        "regional": {
+          "overall": {
+            "car": {
+              "tp": 31,
+              "fp": 7,
+              "fn": 5,
+              "truth": 36
+            },
+            "truck": {
+              "tp": 3,
+              "fp": 7,
+              "fn": 4,
+              "truth": 7
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 2,
+                "truth": 8
+              },
+              "truck": {
+                "tp": 2,
+                "fp": 4,
+                "fn": 0,
+                "truth": 2
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 13,
+                "fp": 5,
+                "fn": 1,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 1,
+                "truth": 2
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 12,
+                "fp": 1,
+                "fn": 2,
+                "truth": 14
+              },
+              "truck": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 3,
+                "truth": 3
+              }
+            }
+          }
+        }
+      },
+      "night_challenge": {
+        "baseline": {
+          "overall": {
+            "car": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "truth": 6
+            },
+            "truck": {
+              "tp": 8,
+              "fp": 3,
+              "fn": 0,
+              "truth": 8
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 3,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        },
+        "original": {
+          "overall": {
+            "car": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "truth": 6
+            },
+            "truck": {
+              "tp": 8,
+              "fp": 2,
+              "fn": 0,
+              "truth": 8
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 2,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        },
+        "regional": {
+          "overall": {
+            "car": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "truth": 6
+            },
+            "truck": {
+              "tp": 8,
+              "fp": 2,
+              "fn": 0,
+              "truth": 8
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 2,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        }
+      }
+    },
+    "guard_sha256": "902c94c16e58c1e7f40faec8efc91e2aeccbcb62c673cb5964e3bffb19f8700c",
+    "verified_cpu_metric_parity": true
+  },
+  "resolution_control": {
+    "protocol": "Post hoc resolution comparison, matched fixed confidence and NMS settings",
+    "input_hashes": {
+      "manifest.json": "e930a5c1b83fe13583a763dec17269d41acdbb0fea21c017aa1acb6df315eae0",
+      "reviews.json": "ff5cd1d4ffab3d0341868f9c4b6e7a449d08a592fb32c6b4803fb9eceb65da45"
+    },
+    "newer": {
+      "1280": {
+        "settings": {
+          "imgsz": 1280,
+          "conf": 0.25,
+          "iou": 0.7,
+          "nms": true,
+          "max_det": 300,
+          "augment": false,
+          "batch": 1
+        },
+        "strata": {
+          "blind": {
+            "baseline": {
+              "car": {
+                "tp": 31,
+                "fp": 7,
+                "fn": 5,
+                "truth": 36
+              },
+              "truck": {
+                "tp": 4,
+                "fp": 14,
+                "fn": 3,
+                "truth": 7
+              }
+            },
+            "candidate": {
+              "car": {
+                "tp": 32,
+                "fp": 11,
+                "fn": 4,
+                "truth": 36
+              },
+              "truck": {
+                "tp": 5,
+                "fp": 12,
+                "fn": 2,
+                "truth": 7
+              }
+            }
+          },
+          "night_challenge": {
+            "baseline": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 3,
+                "fn": 0,
+                "truth": 8
+              }
+            },
+            "candidate": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 3,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        }
+      },
+      "1536": {
+        "settings": {
+          "imgsz": 1536,
+          "conf": 0.25,
+          "iou": 0.7,
+          "nms": true,
+          "max_det": 300,
+          "augment": false,
+          "batch": 1
+        },
+        "strata": {
+          "blind": {
+            "baseline": {
+              "car": {
+                "tp": 31,
+                "fp": 7,
+                "fn": 5,
+                "truth": 36
+              },
+              "truck": {
+                "tp": 4,
+                "fp": 14,
+                "fn": 3,
+                "truth": 7
+              }
+            },
+            "candidate": {
+              "car": {
+                "tp": 36,
+                "fp": 13,
+                "fn": 0,
+                "truth": 36
+              },
+              "truck": {
+                "tp": 4,
+                "fp": 11,
+                "fn": 3,
+                "truth": 7
+              }
+            }
+          },
+          "night_challenge": {
+            "baseline": {
+              "car": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 1,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 3,
+                "fn": 0,
+                "truth": 8
+              }
+            },
+            "candidate": {
+              "car": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 2,
+                "truth": 6
+              },
+              "truck": {
+                "tp": 8,
+                "fp": 3,
+                "fn": 0,
+                "truth": 8
+              }
+            }
+          }
+        }
+      }
+    },
+    "earlier": {
+      "960": {
+        "settings": {
+          "imgsz": 960,
+          "conf": 0.25,
+          "iou": 0.7,
+          "nms": true,
+          "max_det": 300,
+          "augment": false,
+          "batch": 1
+        },
+        "counts": {
+          "car": {
+            "tp": 37,
+            "fp": 6,
+            "fn": 6,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 7,
+            "fp": 10,
+            "fn": 1,
+            "truth": 8
+          }
+        },
+        "input_hashes": {
+          "manifest.json": "9c1751ee289d5ca671326a34ceaafb1c93b5d81c2e30c42d78f31fb5abc71414",
+          "reviews.json": "2be7732e200a6b532bc109d4f0f87234a58b1359a099a452e1fe6c5507ecb9f4"
+        }
+      },
+      "1280": {
+        "settings": {
+          "imgsz": 1280,
+          "conf": 0.25,
+          "iou": 0.7,
+          "nms": true,
+          "max_det": 300,
+          "augment": false,
+          "batch": 1
+        },
+        "counts": {
+          "car": {
+            "tp": 38,
+            "fp": 7,
+            "fn": 5,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 5,
+            "fp": 9,
+            "fn": 3,
+            "truth": 8
+          }
+        },
+        "input_hashes": {
+          "manifest.json": "9c1751ee289d5ca671326a34ceaafb1c93b5d81c2e30c42d78f31fb5abc71414",
+          "reviews.json": "2be7732e200a6b532bc109d4f0f87234a58b1359a099a452e1fe6c5507ecb9f4"
+        }
+      }
+    }
+  },
+  "decision": "Retain current baseline. Regional guard missed known dusk truck; increased scale gave inconsistent recall."
+}

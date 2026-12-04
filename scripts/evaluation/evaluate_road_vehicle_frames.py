@@ -39,7 +39,10 @@ def main():
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=("0", "cpu"), default="0")
+    parser.add_argument("--imgsz", type=int, default=960, help="Detector input size, a multiple of 32")
     args = parser.parse_args()
+    if args.imgsz <= 0 or args.imgsz % 32:
+        parser.error("--imgsz must be a positive multiple of 32")
     directory = args.dataset.resolve()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -61,7 +64,7 @@ def main():
     model = YOLO(str(profile.checkpoint))
     validate_model_names(profile, model.names)
     ids = [key for key, label in profile.names.items() if label in CLASSES]
-    settings = {"imgsz": 960, "conf": .25, "iou": .7, "nms": True,
+    settings = {"imgsz": args.imgsz, "conf": .25, "iou": .7, "nms": True,
                 "max_det": 300, "augment": False, "batch": 1}
     predictions = {}
     for frame in manifest["frames"]:

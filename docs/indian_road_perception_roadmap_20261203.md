@@ -184,3 +184,50 @@ The guard still suppressed the partially occluded dusk truck. Its presence score
   --prior-holdout results/local/indian_vehicle_gate_holdout_gpu \
   --output results/local/indian_truck_presence_reproduction
 ```
+
+
+## Visible-region training and detector resolution comparison
+
+4 December 2026
+
+The regional pilot labels visible freight regions separately from foreground vehicles inside original COCO truck detections. It preserves source-clip roles from the preceding crop pilot. Review confirmed 33 detector boxes with 36 visible truck regions and 27 foreground or look-alike regions. Four new low-light archive clips yielded two verified dawn truck crops and one dusk truck crop. The night nomination contained road surface and was excluded. The three accepted boxes contributed six truck and three foreground regions, all assigned to training. These annotations use visible parts as supervision. Prior work on crowded pedestrians also separates visible regions from full boxes, under a different model and evaluation protocol. [Third Eye Labs data](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset/blob/f9e0a43dcb47c92afd1209de5a35cd5af19438f4/README.md) · [Visible-region detection research](https://openaccess.thecvf.com/content_CVPR_2020/html/Huang_NMS_by_Representative_Region_Towards_Crowded_Pedestrian_Detection_by_Proposal_CVPR_2020_paper.html)
+
+The first fit used 42 clean training crops and 32 reviewed detector regions. The second added nine low-light regions. The regional head examines the original crop and four overlapping 60% side views. It permits the original veto only when the highest truck-presence score is at most the tuning-selected 0.55 cutoff. Both fits preserved the ten tuning truck detections and vetoed all 11 tuning look-alikes. Both retained all six held-out truck crops and vetoed both held-out look-alikes.
+
+| 16-frame label-blind road regression | Truck matches out of 7 | Extra truck boxes |
+| --- | ---: | ---: |
+| Baseline detector | 4 | 14 |
+| Original crop filter | 3 | 6 |
+| Regional filter | 3 | 8 |
+| Regional filter with dawn and dusk training regions | 3 | 7 |
+
+Both regional filters still removed the freight truck partly hidden by an auto-rickshaw at dusk. Both matched all eight trucks in the five-frame enriched night challenge, with two extras. The CPU and GPU comparisons gave identical results.
+
+A separate post hoc control repeated full-frame detection with the same checkpoint and confidence and NMS settings at 1280 and 1536 px. The 1280 px run improved truck recall on the newer 16-frame sample and reduced it on the earlier 16-frame development sample. Larger inputs also raised extra car counts. The baseline remains the runtime choice.
+
+| Sample | Input | Truck matches / extras | Car matches / extras |
+| --- | ---: | ---: | ---: |
+| Newer label-blind road sample | 960 px | 4/7 · 14 | 31/36 · 7 |
+| Newer label-blind road sample | 1280 px | 5/7 · 12 | 32/36 · 11 |
+| Newer label-blind road sample | 1536 px | 4/7 · 11 | 36/36 · 13 |
+| Earlier road development sample | 960 px | 7/8 · 10 | 37/43 · 6 |
+| Earlier road development sample | 1280 px | 5/8 · 9 | 38/43 · 7 |
+
+The regional experiments and resolution checks both point to evaluating the full-frame detector directly on additional occluded freight examples. The next detector fit needs complete frame annotations for truck, car and three-wheeler, including low-light traffic and overlap. The existing road samples serve as regression sets. Use new, separately annotated scenes for model selection evidence. [Aggregate regional and resolution results](../results/research/20261204/indian_truck_region_pilot_v1.json)
+
+```bash
+.venv/bin/python -m scripts.training.run_truck_region_pilot \
+  --clean-crops datasets/indian_vehicle_confusion_intake_v1 \
+  --regions datasets/indian_truck_detector_regions_v1 \
+  --regions datasets/indian_truck_regional_night_intake_v1 \
+  --pilot results/local/truck_confusion_pilot_20261204 \
+  --dataset datasets/indian_vehicle_gate_reserve_v1 \
+  --baseline results/local/indian_vehicle_gate_baseline_gpu \
+  --prior-holdout results/local/indian_vehicle_gate_holdout_gpu \
+  --output results/local/truck_region_reproduction
+
+.venv/bin/python -m scripts.evaluation.evaluate_road_vehicle_frames \
+  --dataset datasets/indian_vehicle_gate_reserve_v1 \
+  --imgsz 1280 \
+  --output results/local/truck_resolution_1280_reproduction
+```
