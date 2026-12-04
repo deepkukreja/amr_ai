@@ -39,3 +39,12 @@ test('WHEP teardown is confined to the negotiated session path at the configured
     assert.throws(() => whepSession(localWhep, location), /Invalid camera session/);
   }
 });
+
+test('source progress is an explicit capability on each directional slot', () => {
+  const [front, rear] = liveCameraSlots({
+    front: { whep: localWhep, source: 'fixture', sourceProgress: true },
+    rear: { whep: rearWhep, source: 'bench', sourceProgress: 'true' },
+  });
+  assert.equal(front.sourceProgress, true);
+  assert.equal(rear.sourceProgress, undefined);
+});

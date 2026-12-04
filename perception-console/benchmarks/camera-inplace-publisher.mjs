@@ -3,14 +3,15 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { launch, readiness } from './camera-gateway-tools.mjs';
 
-export function publishInPlace(id, bitrate, port, { previewProfile = false, rawI420, tracePictures = false } = {}) {
+export function publishInPlace(id, bitrate, port, { previewProfile = false, rawI420, tracePictures = false, sourceProgress = false } = {}) {
   const command = process.env.RBW_GST_FIXTURE_COMMAND
     ? JSON.parse(process.env.RBW_GST_FIXTURE_COMMAND)
     : ['python3', fileURLToPath(new URL('./camera-gstreamer.py', import.meta.url))];
   assert.ok(Array.isArray(command) && command.length && command.every(part => typeof part === 'string' && part));
   const [binary, ...args] = command;
   const source = launch(binary, [...args, '--bitrate', String(bitrate), ...(previewProfile ? ['--preview-profile'] : []),
-    ...(rawI420 ? ['--raw-i420', rawI420] : []), ...(tracePictures ? ['--trace-pictures'] : [])],
+    ...(rawI420 ? ['--raw-i420', rawI420] : []), ...(tracePictures ? ['--trace-pictures'] : []),
+    ...(sourceProgress ? ['--source-progress'] : [])],
     process.env, { stdin: 'pipe', captureStdout: false });
   const mux = launch(process.env.RBW_FFMPEG || 'ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'warning',
     '-fflags', '+genpts', '-probesize', '32768', '-analyzeduration', '100000', '-r', '15', '-f', 'h264',
@@ -18,6 +19,7 @@ export function publishInPlace(id, bitrate, port, { previewProfile = false, rawI
     `rtsp://127.0.0.1:${port}/${id}-fixture`], process.env, { stdin: 'pipe' });
   let bytes = 0;
   let sequence = 0;
+  let sourceSequence = 0;
   let pipeError;
   const pictures = new Map();
   if (tracePictures) {
@@ -44,6 +46,12 @@ export function publishInPlace(id, bitrate, port, { previewProfile = false, rawI
         size: match[3], cadence: match[4], elapsedMs: Number(match[5]) } : null;
     },
     diagnostics: () => [source.diagnostics(), mux.diagnostics(), pipeError].filter(Boolean).join('\n'),
+    async setSourceMode(mode) {
+      assert.ok(sourceProgress && ['hold', 'unmarked', 'advance'].includes(mode));
+      const requestId = ++sourceSequence;
+      await new Promise((resolve, reject) => source.stdin.write(`source ${requestId} ${mode}\n`, error => error ? reject(error) : resolve()));
+      await readiness(source, new RegExp(`^source ${requestId} ${mode} ready$`, 'm'));
+    },
     async setBitrate(kbps) {
       const requestId = ++sequence;
       await new Promise((resolve, reject) => source.stdin.write(`${requestId} ${kbps}\n`, error => error ? reject(error) : resolve()));

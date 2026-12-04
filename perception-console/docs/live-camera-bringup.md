@@ -53,6 +53,8 @@ For two independent senders, add `RBW_REAR_CAMERA_SOURCE=fixture` and `RBW_REAR_
 
 The Camera bench receiver is scoped to a same-host gateway. It gathers ICE candidates before offering a receive-only session. Each feed's 800 ms deadline measures time since the last progressing presented frame. A miss clears that feed and starts a new connection attempt. Validating how old the captured contents are requires a separate clock and frame association. Focus changes the layout. Bitrate and cross-camera synchronization are separate integration tasks.
 
+The [source progress check](camera-source-progress.md) adds per-picture evidence for compatible H.264 publishers. It can distinguish an updating image from a held image even while video is arriving. Conventional streams can still play with source updates unverified.
+
 ## Verified result
 
 The tests used FFmpeg 8.1.2, MediaMTX 1.21.3 and Edge 158 on one Windows host. Each run presented zero new frames during its 1.5 s outage window and resumed at the new resolution. The stock player runs measured 15.911 s and 15.897 s from restarting FFmpeg to five consecutive new frames. The stock reader retries when the peer connection fails or closes. [MediaMTX 1.21.3 reader implementation](https://github.com/bluenviron/mediamtx/blob/v1.21.3/internal/servers/webrtc/reader.js)

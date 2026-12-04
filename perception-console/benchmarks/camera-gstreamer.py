@@ -16,17 +16,38 @@ gi.require_version("Gst", "1.0")
 from gi.repository import GLib, Gst
 
 
+SOURCE_MARKER = bytes.fromhex("c62aa989f2bd4fe7ba106b2e36f24d81")
+START_CODE = re.compile(rb"\x00\x00+\x01(?=.)", re.DOTALL)
+
+
+def mark_picture(data, sequence):
+    rbsp = b"\x05\x18" + SOURCE_MARKER + sequence.to_bytes(8, "big") + b"\x80"
+    nal = bytearray(b"\x00\x00\x00\x01\x06")
+    zeros = 0
+    for byte in rbsp:
+        if zeros == 2 and byte <= 3:
+            nal.append(3)
+            zeros = 0
+        nal.append(byte)
+        zeros = zeros + 1 if byte == 0 else 0
+    for prefix in START_CODE.finditer(data):
+        if 1 <= (data[prefix.end()] & 31) <= 5:
+            return data[:prefix.start()] + nal + data[prefix.start():]
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bitrate", type=int, required=True)
     parser.add_argument("--preview-profile", action="store_true")
     parser.add_argument("--raw-i420", help="Loop packed 640x360 I420 frames at 15 fps")
     parser.add_argument("--trace-pictures", action="store_true", help="Trace the recorded sample behind each encoded picture")
+    parser.add_argument("--source-progress", action="store_true", help="Attach the recorded source sequence to the H.264 picture")
     args = parser.parse_args()
     if not 1 <= args.bitrate <= 2000:
         parser.error("Choose a bitrate between 1 and 2000 kb/s")
-    if args.trace_pictures and not args.raw_i420:
-        parser.error("Picture tracing needs a recorded I420 source")
+    if (args.trace_pictures or args.source_progress) and not args.raw_i420:
+        parser.error("Picture lineage needs a recorded I420 source")
 
     Gst.init(None)
     plugin = os.environ.get("RBW_GST_X264_PLUGIN")
@@ -49,11 +70,12 @@ def main():
             f"videorate max-duplication-time=200000000 ! {full_caps} ! quality.sink_1 "
             "input-selector name=quality sync-streams=true sync-mode=clock cache-buffers=true drop-backwards=true ! "
         )
+    sink = "fakesink sync=false" if args.source_progress else "fdsink fd=1 sync=false"
     pipeline = Gst.parse_launch(
         source +
         f"x264enc name=encoder bitrate={args.bitrate} tune=zerolatency speed-preset=ultrafast "
         "threads=1 key-int-max=15 vbv-buf-capacity=150 byte-stream=true ! "
-        "video/x-h264,profile=baseline,stream-format=byte-stream,alignment=au ! fdsink fd=1 sync=false"
+        f"video/x-h264,profile=baseline,stream-format=byte-stream,alignment=au ! {sink}"
     )
     encoder = pipeline.get_by_name("encoder")
     selector = pipeline.get_by_name("quality")
@@ -66,18 +88,25 @@ def main():
     recording = open(args.raw_i420, "rb") if args.raw_i420 else None
     index = 0
     quality_revision = 0
-    reference_clock = Gst.Caps.from_string("timestamp/x-rbw-replay") if args.trace_pictures else None
+    latest_capture = None
+    source_mode = "advance"
+    reference_clock = Gst.Caps.from_string("timestamp/x-rbw-replay") if args.trace_pictures or args.source_progress else None
 
     def push_recorded_frame(appsrc, _size):
-        nonlocal index
-        pixels = recording.read(frame_bytes)
-        if not pixels:
-            recording.seek(0)
+        nonlocal index, latest_capture
+        pts = Gst.util_uint64_scale(index, Gst.SECOND, 15)
+        mode = source_mode
+        if mode != "hold" or latest_capture is None:
             pixels = recording.read(frame_bytes)
+            if not pixels:
+                recording.seek(0)
+                pixels = recording.read(frame_bytes)
+            latest_capture = (pixels, pts)
+        pixels, captured_at = latest_capture
         buffer = Gst.Buffer.new_wrapped(pixels)
-        buffer.pts = Gst.util_uint64_scale(index, Gst.SECOND, 15)
-        if reference_clock is not None:
-            buffer.add_reference_timestamp_meta(reference_clock, buffer.pts, Gst.CLOCK_TIME_NONE)
+        buffer.pts = pts
+        if reference_clock is not None and mode != "unmarked":
+            buffer.add_reference_timestamp_meta(reference_clock, captured_at, Gst.CLOCK_TIME_NONE)
         index += 1
         buffer.duration = Gst.util_uint64_scale(index, Gst.SECOND, 15) - buffer.pts
         appsrc.emit("push-buffer", buffer)
@@ -85,7 +114,7 @@ def main():
     if recording is not None:
         pipeline.get_by_name("recording").connect("need-data", push_recorded_frame)
 
-    if args.trace_pictures:
+    if reference_clock is not None:
         pending = {}
         pts_shift = None
 
@@ -103,13 +132,19 @@ def main():
             if pts_shift is None and pending:
                 pts_shift = buffer.pts - next(iter(pending))
             sample = pending.pop(buffer.pts - pts_shift, None) if pts_shift is not None else None
-            if sample is not None and sample[0] is not None:
-                data = buffer.extract_dup(0, buffer.get_size())
+            data = buffer.extract_dup(0, buffer.get_size()) if args.source_progress or sample is not None else None
+            tagged_sample = sample is not None and sample[0] is not None
+            if args.trace_pictures and tagged_sample:
                 slices = [part.rstrip(b"\x00") for part in re.split(rb"\x00\x00+\x01", data)
                           if part and (part[0] & 31) in (1, 5)]
                 if len(slices) == 1:
                     digest = hashlib.sha256(slices[0]).hexdigest()
                     print(f"picture {digest} {sample[0]} {sample[1]}", file=sys.stderr, flush=True)
+            if args.source_progress:
+                if tagged_sample:
+                    data = mark_picture(data, Gst.util_uint64_scale_round(sample[0], 15, Gst.SECOND))
+                sys.stdout.buffer.write(data)
+                sys.stdout.buffer.flush()
             return Gst.PadProbeReturn.OK
 
         encoder.get_static_pad("sink").add_probe(Gst.PadProbeType.BUFFER, queue_sample)
@@ -145,8 +180,13 @@ def main():
 
     def read_requests():
         for line in sys.stdin:
+            parts = line.split()
+            if (args.source_progress and len(parts) == 3 and parts[0] == "source" and parts[1].isdigit()
+                    and parts[2] in ("advance", "hold", "unmarked")):
+                GLib.idle_add(set_source_mode, parts[1], parts[2])
+                continue
             try:
-                request_id, kbps = map(int, line.split())
+                request_id, kbps = map(int, parts)
                 if request_id < 1 or not 1 <= kbps <= 2000:
                     raise ValueError
             except ValueError:
@@ -154,6 +194,11 @@ def main():
                 continue
             GLib.idle_add(set_bitrate, request_id, kbps)
         GLib.idle_add(loop.quit)
+
+    def set_source_mode(request_id, mode):
+        nonlocal source_mode
+        source_mode = mode
+        print(f"source {request_id} {mode} ready", file=sys.stderr, flush=True)
 
     def on_error(_bus, message):
         nonlocal failed

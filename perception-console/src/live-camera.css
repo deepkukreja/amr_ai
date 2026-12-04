@@ -49,10 +49,11 @@
   color: var(--console-ivory);
   background: var(--console-bar);
 }
-.live-camera-status { color: var(--console-ivory); font-size: 13px; }
+.live-camera-status { color: var(--console-ivory); font-size: 13px; text-align: end; }
 .live-camera-panel .panel-header small { display: block; margin-top: 3px; color: #ccd5db; }
 .live-camera-panel[data-state="interrupted"] .live-camera-status { color: #ffc490; }
 .live-camera-panel[data-state="receiving"] .live-camera-status { color: #a9e3cb; }
+.live-camera-panel[data-source-state="held"] .live-camera-status { color: #ffc490; }
 .live-camera-stage { position: relative; background: var(--console-stage); }
 .live-camera-stage video {
   display: block;

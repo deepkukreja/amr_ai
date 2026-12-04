@@ -10,25 +10,37 @@ const statuses = {
   interrupted: 'Feed interrupted',
   unsupported: 'Video unavailable in this browser',
 };
+const sourceStatuses = {
+  updating: 'Image updating',
+  held: 'Image held',
+  unverified: 'Source updates unverified',
+};
 
 function CameraFeed({ camera, focused, showSource }) {
   const video = useRef(null);
-  const [state, setState] = useState('waiting');
-  useEffect(() => watchLiveCamera(video.current, camera.whep, setState), [camera.whep]);
+  const [{ state, source }, setStatus] = useState({ state: 'waiting' });
+  useEffect(() => watchLiveCamera(video.current, camera.whep, (state, source) => setStatus({ state, source }),
+    camera.sourceProgress === true), [camera.whep, camera.sourceProgress]);
+  const held = source === 'held';
 
   return <section className="live-camera-panel panel" aria-label={camera.label} data-camera={camera.id}
-    data-state={state} data-focused={focused}>
+    data-state={state} data-source-state={source} data-focused={focused}>
     <header className="panel-header">
       <div>
         <h2>{camera.label}</h2>
         {showSource && <small>{camera.source === 'fixture' ? 'Test footage' : 'Local feed'}</small>}
       </div>
-      <span className="live-camera-status" role="status">{statuses[state]}</span>
+      <div className="live-camera-status" role="status">
+        <span>{held || source === 'updating' ? sourceStatuses[source] : statuses[state]}</span>
+        {held && <small>Video connected</small>}
+        {source === 'unverified' && <small>{sourceStatuses.unverified}</small>}
+      </div>
     </header>
     <div className="live-camera-stage">
       <video ref={video} autoPlay muted playsInline aria-label={`${camera.label} video`} disablePictureInPicture />
-      {state !== 'receiving' && <div className="live-camera-message">
-        {state === 'interrupted' ? 'Reconnecting…' : state === 'waiting' ? 'Waiting for the camera source…' : 'Open in a browser with WebRTC video support.'}
+      {(state !== 'receiving' || held) && <div className="live-camera-message">
+        {held ? 'Waiting for a new camera image…' : state === 'interrupted' ? 'Reconnecting…'
+          : state === 'waiting' ? 'Waiting for the camera source…' : 'Open in a browser with WebRTC video support.'}
       </div>}
     </div>
   </section>;

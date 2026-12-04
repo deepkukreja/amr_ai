@@ -4,6 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import { createServer } from 'vite';
+import { createBridge } from '../server/bridge.mjs';
 import { liveCameraSlots } from '../server/live-camera.mjs';
 import { openCameraUdpLink } from './camera-udp-link.mjs';
 import { launch, publish, readiness } from './camera-gateway-tools.mjs';
@@ -72,7 +73,18 @@ const fixtures = Object.fromEntries(slots.map(id => [id, { source: 'fixture', wh
 const liveCameras = liveCameraSlots(fixtures);
 const sampleMs = 8_000;
 
-async function openConsole() {
+async function openConsole(sourceProgress) {
+  if (sourceProgress) {
+    const server = createBridge({
+      cameraWhep: fixtures.front.whep, cameraSource: 'fixture', cameraSourceProgress: true,
+      rearCameraWhep: fixtures.rear.whep, rearCameraSource: 'fixture', rearCameraSourceProgress: true,
+    });
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(4198, '127.0.0.1', resolve);
+    });
+    return { close: () => new Promise(resolve => server.close(resolve)) };
+  }
   const server = await createServer({
     root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, logLevel: 'error',
     server: { host: '127.0.0.1', port: 4198, strictPort: true },
@@ -391,6 +403,49 @@ async function measureFocusHandoff(page, relay, profile, senders) {
   }
 }
 
+async function measureSourceProgress(page, relay, profile, senders) {
+  const focus = profile.focus;
+  const auxiliary = slots.find(id => id !== focus);
+  const panel = id => page.locator(`[data-camera="${id}"]`);
+  const waitForSource = (id, state) =>
+    page.locator(`[data-camera="${id}"][data-source-state="${state}"]`).waitFor({ timeout: 7000 });
+  const browserTime = () => page.evaluate(() => performance.now());
+  const sender = senders[slots.indexOf(auxiliary)];
+  relay.apply(constrained);
+  for (const id of slots) await waitForSource(id, 'updating');
+  const peersAtStart = await page.evaluate(() => window.cameraBenchPeers.length);
+  await delay(1300);
+  const transitions = [];
+  for (const [mode, expected, label] of [
+    ['hold', 'held', 'Image held'],
+    ['advance', 'updating', 'Image updating'],
+    ['unmarked', 'unverified', 'Source updates unverified'],
+    ['advance', 'updating', 'Image updating'],
+  ]) {
+    const start = await browserTime();
+    await sender.setSourceMode(mode);
+    await waitForSource(auxiliary, expected);
+    const observed = await browserTime();
+    await panel(auxiliary).getByRole('status').getByText(label, { exact: true }).waitFor();
+    assert.equal(await panel(auxiliary).locator('.live-camera-message').isVisible(), expected === 'held');
+    assert.equal(await panel(focus).getAttribute('data-source-state'), 'updating');
+    assert.equal(await panel(auxiliary).getAttribute('data-state'), 'receiving');
+    await delay(1200);
+    const { video, until } = await page.evaluate(() => ({ video: window.cameraBenchPresentations, until: performance.now() }));
+    const feeds = Object.fromEntries(slots.map(id => [id, summarizeVideo(video[id], observed, until)]));
+    assert.ok(slots.every(id => feeds[id].presentedFrames >= 5), 'Both decoders must continue presenting pictures.');
+    assert.equal(await panel(auxiliary).getAttribute('data-source-state'), expected);
+    transitions.push({ mode, observed: expected, delayMs: Math.round(observed - start), feeds });
+  }
+  const video = await page.evaluate(() => window.cameraBenchPresentations);
+  const streamCounts = Object.fromEntries(slots.map(id => [id, new Set(video[id].sources.map(source => source.stream)).size]));
+  assert.deepEqual(streamCounts, { front: 1, rear: 1 });
+  assert.ok(slots.every(id => video[id].interruptions.length === 0));
+  assert.equal(await page.evaluate(() => window.cameraBenchPeers.length), peersAtStart, 'A receiver reopened during the measurement.');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Camera panel overflowed the viewport.');
+  return { focus, auxiliary, viewport: page.viewportSize(), streamCounts, transitions };
+}
+
 async function measureReceiverFeedback(page, relay, profile, senders) {
   const auxiliary = profile.focus === 'front' ? 'rear' : 'front';
   const encoder = senders[slots.indexOf(auxiliary)];
@@ -549,17 +604,18 @@ async function measureChangingBudget(page, relay, profile, senders) {
 
 async function measure(browser, profile) {
   const relay = await openCameraUdpLink(icePort, { discipline: profile.discipline });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  if (profile.recorded || profile.handoff) page.on('pageerror', error => console.error(error.stack));
+  const page = await browser.newPage({ viewport: profile.viewport ?? { width: 1440, height: 900 } });
+  if (profile.recorded || profile.handoff || profile.sourceProgress) page.on('pageerror', error => console.error(error.stack));
   const senders = [];
   const publishedBefore = { ...publicationCounts };
   try {
     const recordPictures = Boolean(profile.handoff || (profile.recorded && !profile.rawI420));
     await routeThroughLink(page, relay, recordPictures, profile.focus);
     for (const [index, id] of slots.entries()) {
-      if (profile.handoff || (profile.rawI420 && id !== profile.focus)) {
+      if (profile.sourceProgress || profile.handoff || (profile.rawI420 && id !== profile.focus)) {
         const bitrate = id === profile.focus ? 260 : 60;
-        senders.push(publishInPlace(id, bitrate, rtspPort, { previewProfile: true, rawI420: profile.rawI420[index], tracePictures: profile.handoff }));
+        senders.push(publishInPlace(id, bitrate, rtspPort, { previewProfile: true, rawI420: profile.rawI420[index],
+          tracePictures: profile.handoff, sourceProgress: profile.sourceProgress }));
       } else if (profile.recorded) senders.push(publishRecording(id, profile.recorded[id].file, rtspPort));
       else if (profile.inPlace && id !== profile.focus) {
         senders.push(publishInPlace(id, adaptivePreview.kbps, rtspPort, { previewProfile: Boolean(profile.discipline) }));
@@ -567,14 +623,15 @@ async function measure(browser, profile) {
     }
     await page.goto(`${origin}/cameras/live`);
     for (const camera of liveCameras) {
-      await page.getByRole('region', { name: camera.label }).getByText('Receiving video', { exact: true }).waitFor({ timeout: 18_000 });
+      await page.locator(`[data-camera="${camera.id}"][data-state="receiving"]`).waitFor({ timeout: 18_000 });
     }
     if (profile.focus) await page.getByRole('button', { name: `${profile.focus} camera` }).click();
     const routes = await selectedRoutes(page);
     assertRelayed(routes, relay);
     await observePresentation(page, recordPictures);
-    if (profile.handoff || profile.recorded || Object.hasOwn(profile, 'adaptive')) {
-      const result = profile.handoff ? await measureFocusHandoff(page, relay, profile, senders)
+    if (profile.sourceProgress || profile.handoff || profile.recorded || Object.hasOwn(profile, 'adaptive')) {
+      const result = profile.sourceProgress ? await measureSourceProgress(page, relay, profile, senders)
+        : profile.handoff ? await measureFocusHandoff(page, relay, profile, senders)
         : profile.rawI420 ? await measureRecordedCapacity(page, relay, profile, senders)
         : profile.recorded ? await measureRecorded(page, relay, profile)
         : profile.feedback ? await measureReceiverFeedback(page, relay, profile, senders)
@@ -582,7 +639,7 @@ async function measure(browser, profile) {
       const routesAfter = await selectedRoutes(page);
       assert.ok(routesAfter.every(route => route.protocol === 'udp' && [relay.port, relay.focusedPort].includes(route.port)));
       const publications = Object.fromEntries(slots.map(id => [id, publicationCounts[id] - publishedBefore[id]]));
-      if (profile.inPlace || profile.recorded || profile.handoff) {
+      if (profile.inPlace || profile.recorded || profile.handoff || profile.sourceProgress) {
         assertRelayed(routesAfter, relay);
         assert.deepEqual(publications, { front: 1, rear: 1 }, 'The RTSP publishers must remain connected.');
       }
@@ -627,10 +684,13 @@ const args = process.argv.slice(2);
 const replay = args[0] === '--recorded-link';
 const capacity = args[0] === '--recorded-capacity';
 const handoff = args[0] === '--focus-handoff';
+const sourceProgress = args[0] === '--source-progress';
 let recordedProfiles;
-if (handoff) {
-  assert.equal(args.length, 3, 'Usage: --focus-handoff FRONT_I420 REAR_I420');
-  recordedProfiles = slots.map(focus => ({ id: `${focus}-handoff`, focus, discipline: 'focus', handoff: true, rawI420: args.slice(1) }));
+if (handoff || sourceProgress) {
+  assert.equal(args.length, 3, `Usage: ${args[0]} FRONT_I420 REAR_I420`);
+  recordedProfiles = slots.map(focus => ({ id: `${focus}-${args[0].slice(2)}`, focus, discipline: 'focus',
+    handoff, sourceProgress, rawI420: args.slice(1),
+    ...(sourceProgress && focus === 'rear' ? { viewport: { width: 390, height: 844 } } : {}) }));
 }
 if (replay || capacity) {
   assert.equal(args.length, capacity ? 5 : 3, capacity
@@ -659,25 +719,25 @@ createInterface({ input: gateway.stdout }).on('line', line => {
 });
 try {
   await readiness(gateway, /\[WebRTC\] started with listeners on 127\.0\.0\.1:19889/);
-  server = await openConsole();
+  server = await openConsole(sourceProgress);
   browser = await chromium.launch({ channel: process.env.RBW_CHROMIUM_CHANNEL || 'msedge' });
   const results = [];
   const previewPriority = process.argv.includes('--preview-priority');
   const feedback = previewPriority || process.argv.includes('--feedback');
   const inPlace = feedback || process.argv.includes('--in-place');
   const adaptive = inPlace || process.argv.includes('--adaptive');
-  const requestedProfiles = replay || capacity || handoff ? recordedProfiles : previewPriority ? previewPriorityProfiles : feedback ? feedbackProfiles
-    : inPlace ? inPlaceProfiles : adaptive ? adaptiveProfiles : profiles;
+  const requestedProfiles = recordedProfiles ?? (previewPriority ? previewPriorityProfiles : feedback ? feedbackProfiles
+    : inPlace ? inPlaceProfiles : adaptive ? adaptiveProfiles : profiles);
   for (const profile of requestedProfiles) {
     console.error(`Measuring ${profile.id}`);
     results.push(await measure(browser, profile));
   }
-  if (!adaptive && !replay && !capacity && !handoff) assert.ok(Object.values(results[0].feeds).every(feed => feed.fps >= 12), 'Unshaped baseline did not present both streams.');
-  console.log(JSON.stringify({ source: handoff ? 'recorded-i420' : capacity ? 'recorded-h264-and-i420' : replay ? 'recorded-h264-replay'
+  if (!adaptive && !recordedProfiles) assert.ok(Object.values(results[0].feeds).every(feed => feed.fps >= 12), 'Unshaped baseline did not present both streams.');
+  console.log(JSON.stringify({ source: handoff || sourceProgress ? 'recorded-i420' : capacity ? 'recorded-h264-and-i420' : replay ? 'recorded-h264-replay'
     : inPlace ? 'generated-ffmpeg-and-gstreamer' : 'ffmpeg-testsrc2',
-    mode: handoff ? 'focus-handoff' : capacity ? 'recorded-capacity' : replay ? 'recorded-link' : previewPriority ? 'preview-priority' : feedback ? 'receiver-feedback' : inPlace ? 'in-place-bitrate'
+    mode: sourceProgress ? 'source-progress' : handoff ? 'focus-handoff' : capacity ? 'recorded-capacity' : replay ? 'recorded-link' : previewPriority ? 'preview-priority' : feedback ? 'receiver-feedback' : inPlace ? 'in-place-bitrate'
       : adaptive ? 'changing-budget' : 'fixed-budget',
-    ...(handoff ? {} : capacity ? { capacityPhases } : replay ? { recordedPhases } : adaptive ? { budgetPhases } : { sampleMs }),
+    ...(sourceProgress ? { link: constrained } : handoff ? {} : capacity ? { capacityPhases } : replay ? { recordedPhases } : adaptive ? { budgetPhases } : { sampleMs }),
     browser: browser.version(), results }, null, 2));
 } catch (error) {
   console.error(gateway.diagnostics());

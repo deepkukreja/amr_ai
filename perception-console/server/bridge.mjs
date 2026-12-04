@@ -34,13 +34,15 @@ export function createBridge({
   crossingFile = process.env.RBW_CROSSING_CAPTURE,
   cameraWhep = process.env.RBW_CAMERA_WHEP,
   cameraSource = process.env.RBW_CAMERA_SOURCE,
+  cameraSourceProgress = process.env.RBW_CAMERA_SOURCE_PROGRESS === '1',
   rearCameraWhep = process.env.RBW_REAR_CAMERA_WHEP,
   rearCameraSource = process.env.RBW_REAR_CAMERA_SOURCE,
+  rearCameraSourceProgress = process.env.RBW_REAR_CAMERA_SOURCE_PROGRESS === '1',
 } = {}) {
   let clients = 0;
   const liveCameras = liveCameraSlots({
-    front: { whep: cameraWhep, source: cameraSource },
-    rear: { whep: rearCameraWhep, source: rearCameraSource },
+    front: { whep: cameraWhep, source: cameraSource, sourceProgress: cameraSourceProgress },
+    rear: { whep: rearCameraWhep, source: rearCameraSource, sourceProgress: rearCameraSourceProgress },
   });
   const capturedRoute = loadRouteRecording().catch(error => {
     if (error.code !== 'ENOENT') console.warn('Recorded route unavailable:', error.message);
