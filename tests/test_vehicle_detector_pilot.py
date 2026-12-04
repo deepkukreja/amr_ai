@@ -23,3 +23,14 @@ def test_recovers_verified_vehicle_truncated_by_a_safe_crop():
     view = clean_view(boxes, [(0, 0, .32, 1)])
     assert view == (.32, 0, 1, 1)
     assert len(project_yolo(boxes, view).splitlines()) == 1
+
+
+@pytest.mark.parametrize("clip,digest", [("fit-clip", "different"), ("different", "fit-source")])
+def test_prior_fit_overlap_uses_clip_and_original_source_hash(clip, digest):
+    from scripts.evaluation.evaluate_indian_vehicle_detector_pilot import validate_fit_separation
+
+    fit = {"frames": [{"clip_id": "fit-clip", "source_sha256": "fit-source",
+                       "image_sha256": "crop-with-different-bytes"}]}
+    holdout = {"frames": [{"clip_id": clip, "image_sha256": digest}]}
+    with pytest.raises(ValueError, match="overlap"):
+        validate_fit_separation(holdout, fit)

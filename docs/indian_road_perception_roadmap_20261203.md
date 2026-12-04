@@ -296,3 +296,26 @@ The repeat fit used the same 16-epoch training settings and added ten daytime sc
 The expanded pilot matched two of two daytime and two of three dusk three-wheelers. It missed the only confirmed night three-wheeler and produced three night extras for that class. On the same frames it lost 11 car matches relative to the broad baseline. The COCO profile remains active. Further training needs verified three-wheeler and car examples from the same low-light scenes, plus a fresh benchmark for promotion. Both existing detector evaluations were repeated on unchanged reviews at confidence 0.25. [Expanded pilot results](../results/research/20261204/indian_vehicle_detector_3w_expansion_v1.json)
 
 Repeat the direct detector commands using `reviews_candidate_v2.json` for export, a new output directory, and the same three evaluation manifests.
+
+
+## Night car and three-wheeler data expansion
+
+4 December 2026
+
+The night extension screened 28 frames from the pinned archive. Eleven additional training and four tuning reviews were accepted. The normal ambiguity-free export retained ten new training views and four tuning views. All 43 images and labels from the previous fit stayed byte-identical. The expanded split contains 40 training and 17 tuning views. Training boxes grew from 78 to 90 cars, ten to 11 trucks, and 31 to 39 three-wheelers. The fit kept the same 16 epochs, initial YOLO26s checkpoint and 960 px operating settings. [Publisher data](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset/blob/f9e0a43dcb47c92afd1209de5a35cd5af19438f4/README.md)
+
+The new eight-clip night check used separate archives and was visually reviewed before inference. Six clips were drawn from car and three-wheeler proposals and two were sampled using only clip and lighting metadata. It contains ten cars and six three-wheelers, with all six three-wheelers concentrated in two clips. There were no confirmed freight trucks. Five holdout clips had GPS traces, with no route overlap flagged against the available training or tuning traces by the 150 m proximity check. The evaluation runner checks fit and holdout clip IDs and original image hashes for both learned candidates.
+
+| Review | Class | COCO matches / extras | Previous three-class fit matches / extras | Night fit matches / extras |
+| --- | --- | ---: | ---: | ---: |
+| New eight-clip night check | Car | 10/10 · 5 | 9/10 · 1 | 9/10 · 0 |
+| New eight-clip night check | Three-wheeler | Unsupported | 4/6 · 2 | 3/6 · 0 |
+| Earlier 16-clip holdout | Car | 42/43 · 5 | 31/43 · 2 | 34/43 · 6 |
+| Earlier 16-clip holdout | Truck | 2/3 · 4 | 2/3 · 3 | 1/3 · 0 |
+| Earlier 16-clip holdout | Three-wheeler | Unsupported | 4/6 · 3 | 4/6 · 1 |
+| 21-clip truck regression | Truck | 12/15 · 17 | 10/15 · 4 | 8/15 · 2 |
+| First 16-clip vehicle diagnostic | Truck | 7/8 · 10 | 6/8 · 2 | 4/8 · 0 |
+
+CPU and GPU agreed on every match count, with one fewer extra truck on CPU in the 21-clip regression. All three missed night three-wheelers lacked a matching box at IoU 0.50 even when class was ignored. Each of the three correctly labeled night three-wheelers overlapped a COCO car or truck prediction, so a system that combines the detectors would need to resolve overlapping labels. The night fit remains a research checkpoint. For the next comparison, keep the COCO car and truck detections as a regression control and measure three-wheeler localization and conflicts on more new night clips. [Aggregate night comparison](../results/research/20261204/indian_vehicle_detector_night_v1.json)
+
+Use the existing export and fit commands with the merged local night intake and add the separate night check to the holdout manifests. The evaluator accepts the preceding sealed dataset and checkpoint through `--prior-fit-data` and `--prior-run`.

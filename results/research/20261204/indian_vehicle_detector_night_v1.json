@@ -1,0 +1,603 @@
+{
+  "scope": "Night car and three-wheeler comparison on separate and regression clips",
+  "fit": {
+    "source_checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "candidate_sha256": "cae8fcf992f58e0f0c2dfe7ac5f14721d93d7c5715cebf8efb958f4afe2f1671",
+    "dataset_manifest_sha256": "55caa163d931aae788b6283f36b8ce3367450f45116388dc5b6ca6044da084ee",
+    "training_settings": {
+      "epochs": 16,
+      "imgsz": 960,
+      "batch": 4,
+      "optimizer": "AdamW",
+      "lr0": 0.0007,
+      "lrf": 0.1,
+      "warmup_epochs": 1,
+      "cos_lr": true,
+      "freeze": 10,
+      "amp": false,
+      "workers": 0,
+      "cache": false,
+      "seed": 20261204,
+      "deterministic": true,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "copy_paste": 0.0,
+      "translate": 0.04,
+      "scale": 0.2,
+      "erasing": 0.0,
+      "cls_remap": true,
+      "plots": false
+    },
+    "ultralytics": "8.4.156",
+    "torch": "2.11.0+cu128",
+    "device": "0"
+  },
+  "prior_fit": {
+    "source_checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "candidate_sha256": "eb77a47e6f195e1e586347f5e682524b7d0bd61d38bf84d4f1ce03cb1c2cc5f9",
+    "dataset_manifest_sha256": "ccceffea31b92b086080c40cac770184124f8b7676137cee4d85aaf69e079d38",
+    "training_settings": {
+      "epochs": 16,
+      "imgsz": 960,
+      "batch": 4,
+      "optimizer": "AdamW",
+      "lr0": 0.0007,
+      "lrf": 0.1,
+      "warmup_epochs": 1,
+      "cos_lr": true,
+      "freeze": 10,
+      "amp": false,
+      "workers": 0,
+      "cache": false,
+      "seed": 20261204,
+      "deterministic": true,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "copy_paste": 0.0,
+      "translate": 0.04,
+      "scale": 0.2,
+      "erasing": 0.0,
+      "cls_remap": true,
+      "plots": false
+    },
+    "ultralytics": "8.4.156",
+    "torch": "2.11.0+cu128",
+    "device": "0"
+  },
+  "detection_settings": {
+    "imgsz": 960,
+    "conf": 0.25,
+    "iou": 0.7,
+    "nms": true,
+    "max_det": 300,
+    "augment": false,
+    "batch": 1
+  },
+  "sealed_dataset": {
+    "frame_counts": {
+      "train": 40,
+      "val": 17
+    },
+    "label_counts": {
+      "train": {
+        "three_wheeler": 39,
+        "car": 90,
+        "truck": 11
+      },
+      "val": {
+        "car": 32,
+        "truck": 7,
+        "three_wheeler": 18
+      }
+    },
+    "skipped": {
+      "no_safe_view": 3
+    }
+  },
+  "night_review": {
+    "selection": {
+      "auto_car_proposals": 6,
+      "unconditioned": 2
+    },
+    "confirmed_three_wheeler_clips": 2,
+    "route_audit": {
+      "training_and_tuning_traces": 44,
+      "valid_holdout_traces": 5,
+      "excluded_holdout_rows": [],
+      "gps_rule": "30% of points in either trace within 150 m"
+    }
+  },
+  "new_holdout_diagnostic": {
+    "prior": {
+      "class_agnostic_three_wheeler_localization": {
+        "three_wheeler": 4,
+        "unlocalized": 2
+      },
+      "baseline_label_overlaps": {
+        "truck": 4,
+        "car": 2
+      }
+    },
+    "candidate": {
+      "class_agnostic_three_wheeler_localization": {
+        "three_wheeler": 3,
+        "unlocalized": 3
+      },
+      "baseline_label_overlaps": {
+        "truck": 2,
+        "car": 1
+      }
+    }
+  },
+  "evaluation": {
+    "indian_road_night_three_wheeler_holdout_v1": {
+      "input_sha256": {
+        "manifest": "7db943e6844637389c3c4422a3eb658cb80ee42988629d54afd6ceb0338f4804",
+        "review": "892e412620a78340df734fc4a471b78184801ea168c8364a763a687415d213c9"
+      },
+      "frames": 8,
+      "cpu_metric_parity": true,
+      "baseline": {
+        "overall": {
+          "car": {
+            "tp": 10,
+            "fp": 5,
+            "fn": 0,
+            "truth": 10
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "truth": 0
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 10,
+            "fp": 5,
+            "fn": 0,
+            "truth": 10
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "truth": 0
+          }
+        }
+      },
+      "prior": {
+        "overall": {
+          "car": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 1,
+            "truth": 10
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "truth": 0
+          },
+          "three_wheeler": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 2,
+            "truth": 6
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 1,
+            "truth": 10
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "truth": 0
+          },
+          "three_wheeler": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 2,
+            "truth": 6
+          }
+        }
+      },
+      "candidate": {
+        "overall": {
+          "car": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 1,
+            "truth": 10
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "truth": 0
+          },
+          "three_wheeler": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 3,
+            "truth": 6
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 1,
+            "truth": 10
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "truth": 0
+          },
+          "three_wheeler": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 3,
+            "truth": 6
+          }
+        }
+      }
+    },
+    "indian_road_fullframe_detector_holdout_intake_v1": {
+      "input_sha256": {
+        "manifest": "627d05e57a1f5eec92dfbbd58d013ea37625c1dab5998f520e8d315e8f52d4c3",
+        "review": "bd60377afe6b0ed3319782522bd78d0cdd385684cbbb10aa4f11c21c1d2e240e"
+      },
+      "frames": 16,
+      "cpu_metric_parity": true,
+      "baseline": {
+        "overall": {
+          "car": {
+            "tp": 42,
+            "fp": 5,
+            "fn": 1,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 2,
+            "fp": 4,
+            "fn": 1,
+            "truth": 3
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 1,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "truth": 1
+          }
+        }
+      },
+      "prior": {
+        "overall": {
+          "car": {
+            "tp": 31,
+            "fp": 2,
+            "fn": 12,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "truth": 3
+          },
+          "three_wheeler": {
+            "tp": 4,
+            "fp": 3,
+            "fn": 2,
+            "truth": 6
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 6,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "truth": 1
+          },
+          "three_wheeler": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 1,
+            "truth": 1
+          }
+        }
+      },
+      "candidate": {
+        "overall": {
+          "car": {
+            "tp": 34,
+            "fp": 6,
+            "fn": 9,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "truth": 3
+          },
+          "three_wheeler": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 2,
+            "truth": 6
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 11,
+            "fp": 2,
+            "fn": 3,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "truth": 1
+          },
+          "three_wheeler": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 1,
+            "truth": 1
+          }
+        }
+      }
+    },
+    "indian_vehicle_gate_reserve_v1": {
+      "input_sha256": {
+        "manifest": "e930a5c1b83fe13583a763dec17269d41acdbb0fea21c017aa1acb6df315eae0",
+        "review": "ff5cd1d4ffab3d0341868f9c4b6e7a449d08a592fb32c6b4803fb9eceb65da45"
+      },
+      "frames": 21,
+      "cpu_metric_parity": false,
+      "baseline": {
+        "overall": {
+          "car": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 6,
+            "truth": 42
+          },
+          "truck": {
+            "tp": 12,
+            "fp": 17,
+            "fn": 3,
+            "truth": 15
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 11,
+            "fp": 1,
+            "fn": 3,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 10,
+            "fp": 7,
+            "fn": 0,
+            "truth": 10
+          }
+        }
+      },
+      "prior": {
+        "overall": {
+          "car": {
+            "tp": 32,
+            "fp": 3,
+            "fn": 10,
+            "truth": 42
+          },
+          "truck": {
+            "tp": 10,
+            "fp": 4,
+            "fn": 5,
+            "truth": 15
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 9,
+            "fp": 3,
+            "fn": 5,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 1,
+            "truth": 10
+          }
+        }
+      },
+      "candidate": {
+        "overall": {
+          "car": {
+            "tp": 33,
+            "fp": 5,
+            "fn": 9,
+            "truth": 42
+          },
+          "truck": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 7,
+            "truth": 15
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 10,
+            "fp": 4,
+            "fn": 4,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 2,
+            "truth": 10
+          }
+        },
+        "cpu_overall": {
+          "car": {
+            "tp": 33,
+            "fp": 5,
+            "fn": 9,
+            "truth": 42
+          },
+          "truck": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 7,
+            "truth": 15
+          }
+        },
+        "cpu_night": {
+          "car": {
+            "tp": 10,
+            "fp": 4,
+            "fn": 4,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 2,
+            "truth": 10
+          }
+        }
+      }
+    },
+    "indian_road_vehicle_blind_v1": {
+      "input_sha256": {
+        "manifest": "9c1751ee289d5ca671326a34ceaafb1c93b5d81c2e30c42d78f31fb5abc71414",
+        "review": "2be7732e200a6b532bc109d4f0f87234a58b1359a099a452e1fe6c5507ecb9f4"
+      },
+      "frames": 16,
+      "cpu_metric_parity": true,
+      "baseline": {
+        "overall": {
+          "car": {
+            "tp": 37,
+            "fp": 6,
+            "fn": 6,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 7,
+            "fp": 10,
+            "fn": 1,
+            "truth": 8
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 0,
+            "truth": 6
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "truth": 0
+          }
+        }
+      },
+      "prior": {
+        "overall": {
+          "car": {
+            "tp": 39,
+            "fp": 2,
+            "fn": 4,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 6,
+            "fp": 2,
+            "fn": 2,
+            "truth": 8
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "truth": 6
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "truth": 0
+          }
+        }
+      },
+      "candidate": {
+        "overall": {
+          "car": {
+            "tp": 41,
+            "fp": 6,
+            "fn": 2,
+            "truth": 43
+          },
+          "truck": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 4,
+            "truth": 8
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 0,
+            "truth": 6
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "truth": 0
+          }
+        }
+      }
+    }
+  },
+  "decision": "Keep broad baseline. Experimental night fit reduced extras while losing recall."
+}

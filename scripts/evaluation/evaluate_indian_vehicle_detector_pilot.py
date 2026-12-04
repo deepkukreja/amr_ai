@@ -15,6 +15,24 @@ from scripts.training.run_truck_confusion_pilot import DETECT_SETTINGS
 COMMON = ("car", "truck")
 
 
+def validate_fit_separation(manifest, fit_manifest):
+    fit_clips = {row["clip_id"] for row in fit_manifest["frames"]}
+    fit_images = {row["source_sha256"] for row in fit_manifest["frames"]}
+    if any(row["clip_id"] in fit_clips or row["image_sha256"] in fit_images for row in manifest["frames"]):
+        raise ValueError("Fit and evaluation source overlap")
+
+
+def verify_fit(fit_data, run, checkpoint):
+    raw = (fit_data / "manifest.json").read_bytes()
+    provenance = json.loads((run / "pilot_provenance.json").read_text())
+    weights = run / "weights" / "best.pt"
+    if (provenance["source_checkpoint_sha256"] != checkpoint
+            or provenance["dataset_manifest_sha256"] != sha(raw)
+            or provenance["candidate_sha256"] != sha(weights.read_bytes())):
+        raise ValueError("Candidate model and fit provenance disagree")
+    return json.loads(raw), provenance, weights
+
+
 def load_holdout(root, fit_manifest):
     source = root / "intake.json"
     if not source.is_file():
@@ -24,13 +42,10 @@ def load_holdout(root, fit_manifest):
         raise ValueError("Evaluation source was not reserved when exporting the fit data")
     manifest = json.loads(raw)
     reviews = json.loads(annotations)
-    fit_clips = {row["clip_id"] for row in fit_manifest["frames"]}
-    fit_images = {row["source_sha256"] for row in fit_manifest["frames"]}
+    validate_fit_separation(manifest, fit_manifest)
     frames = []
     for row in manifest["frames"]:
         key = row["image_sha256"]
-        if row["clip_id"] in fit_clips or key in fit_images:
-            raise ValueError("Fit and evaluation source overlap")
         image = (root / row["image"]).resolve()
         if not image.is_relative_to(root) or sha(image.read_bytes()) != key:
             raise ValueError("Holdout image does not match its manifest")
@@ -58,23 +73,25 @@ def main():
     parser.add_argument("--dataset", type=Path, action="append", required=True)
     parser.add_argument("--fit-data", type=Path, required=True)
     parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--prior-fit-data", type=Path, help="Sealed dataset for an older comparison model")
+    parser.add_argument("--prior-run", type=Path, help="An older three-class detector to compare")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=("0", "cpu"), default="0")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
 
-    raw_fit = (args.fit_data / "manifest.json").read_bytes()
-    fit = json.loads(raw_fit)
-    provenance = json.loads((args.run / "pilot_provenance.json").read_text())
-    weights = args.run / "weights" / "best.pt"
+    if (args.prior_fit_data is None) != (args.prior_run is None):
+        parser.error("--prior-fit-data and --prior-run must be supplied together")
     profile = make_profiles(ROOT)["traffic_animals"]
     check_checkpoint(profile)
-    if (provenance["source_checkpoint_sha256"] != profile.fingerprint
-            or provenance["dataset_manifest_sha256"] != sha(raw_fit)
-            or provenance["candidate_sha256"] != sha(weights.read_bytes())):
-        raise ValueError("Candidate model and fit provenance disagree")
+    fit, provenance, weights = verify_fit(args.fit_data, args.run, profile.fingerprint)
     cohorts = {root.resolve(): load_holdout(root.resolve(), fit) for root in args.dataset}
+    prior_provenance = None
+    if args.prior_run is not None:
+        prior_fit, prior_provenance, prior_weights = verify_fit(args.prior_fit_data, args.prior_run, profile.fingerprint)
+        for manifest, _, _ in cohorts.values():
+            validate_fit_separation(manifest, prior_fit)
 
     os.environ.pop("ULTRALYTICS_API_KEY", None)
     os.environ.update(YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false", WANDB_MODE="disabled")
@@ -88,16 +105,24 @@ def main():
     torch.set_num_threads(2)
     baseline = YOLO(str(profile.checkpoint))
     validate_model_names(profile, baseline.names)
-    candidate = YOLO(str(weights))
-    if candidate.names != dict(enumerate(CLASSES)):
-        raise ValueError("Candidate class IDs differ from the verified data")
+    methods = [("baseline", baseline, COMMON)]
+    fitted = [("candidate", weights)]
+    if prior_provenance is not None:
+        fitted.append(("prior", prior_weights))
+    for name, checkpoint in fitted:
+        model = YOLO(str(checkpoint))
+        if model.names != dict(enumerate(CLASSES)):
+            raise ValueError("Candidate class IDs differ from the verified data")
+        methods.append((name, model, CLASSES))
     report = {"fit_provenance": provenance, "detection_settings": DETECT_SETTINGS,
               "minimum_unmatched_box_height_fraction": MINIMUM_HEIGHT, "evaluation": {}}
+    if prior_provenance is not None:
+        report["prior_fit_provenance"] = prior_provenance
     local = {}
     for root, (manifest, reviews, fingerprints) in cohorts.items():
         result = {"input_sha256": fingerprints}
         raw_predictions = {}
-        for name, model, classes in (("baseline", baseline, COMMON), ("candidate", candidate, CLASSES)):
+        for name, model, classes in methods:
             predicted = predict(model, manifest, root, args.device, classes)
             raw_predictions[name] = predicted
             result[name] = score_reserve(manifest, reviews, predicted, set(classes),
