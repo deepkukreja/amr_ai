@@ -197,7 +197,7 @@ export function createBridge({
       response.on('close', () => { closed = true; clearInterval(timer); clients--; });
       return;
     }
-    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/replay', '/cameras/study', '/cameras/study/recorded',
+    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/replay', '/cameras/study', '/cameras/study/recorded', '/cameras/scene',
       '/cameras/transport', '/cameras/live'].includes(uri.pathname);
     const asset = isPage ? 'index.html' : /^\/assets\/[\w.-]+$/.test(uri.pathname) ? uri.pathname.slice(1) : null;
     if (asset) {

@@ -22,6 +22,7 @@ const SurveyPilot = lazy(() => import('./SurveyPilot.jsx'));
 const CameraTrial = lazy(() => import('./CameraTrial.jsx'));
 const CameraStudy = lazy(() => import('./CameraStudy.jsx'));
 const CameraRecognition = lazy(() => import('./CameraRecognition.jsx'));
+const SurroundReplay = lazy(() => import('./SurroundReplay.jsx'));
 const CameraTransport = lazy(() => import('./CameraTransport.jsx'));
 const LiveCamera = lazy(() => import('./LiveCamera.jsx'));
 const RgbdReplay = lazy(() => import('./RgbdReplay.jsx'));
@@ -530,7 +531,7 @@ function App() {
 const pages = {
   '/survey': SurveyPilot, '/rgbd': RgbdReplay, '/cameras': LiveCamera, '/cameras/replay': CameraTrial,
   '/cameras/study': CameraStudy, '/cameras/transport': CameraTransport,
-  '/cameras/study/recorded': CameraRecognition,
+  '/cameras/study/recorded': CameraRecognition, '/cameras/scene': SurroundReplay,
   '/cameras/live': LiveCamera,
 };
 const Page = pages[window.location.pathname] ?? App;

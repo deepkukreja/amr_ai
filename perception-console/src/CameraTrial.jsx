@@ -69,6 +69,7 @@ export default function CameraTrial() {
     <main className="camera-trial console-page">
       <div className="trial-heading">
         <div><h1>Camera simulation</h1><p>{selectedClip.site} · Simulated replay</p></div>
+        {clip === 'crossing' && <a className="camera-action camera-action-secondary" href="/cameras/scene">Review recorded crossing</a>}
       </div>
       <div className="trial-toolbar">
         <div className="trial-layout-switch" role="group" aria-label="Camera layout">

@@ -75,7 +75,10 @@ export default function LiveCamera() {
           <h1>Camera feeds</h1>
           {cameras.length > 0 && <p>{testOnly ? 'Test footage streamed in real time' : 'Local robot video'}</p>}
         </div>
-        <a className="camera-action" href="/cameras/study/recorded">Recognition test <ArrowRight size={17} aria-hidden="true" /></a>
+        <div className="live-camera-actions">
+          <a className="camera-action camera-action-secondary" href="/cameras/study/recorded">Recognition test</a>
+          <a className="camera-action" href="/cameras/scene">Perception replay <ArrowRight size={17} aria-hidden="true" /></a>
+        </div>
       </div>
       {multiCamera && <div className="live-camera-selector" role="group" aria-label="Focus camera">
         {cameras.map(camera => <button key={camera.id} type="button" aria-pressed={camera.id === active}

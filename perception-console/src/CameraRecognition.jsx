@@ -199,6 +199,7 @@ function RecognitionResults({ session, clips, onReset }) {
           <Download size={16} aria-hidden="true" /> Download CSV
         </button>
         <button type="button" className="camera-action camera-action-secondary" onClick={onReset}>New session</button>
+        <a className="camera-action camera-action-secondary" href="/cameras/scene">Review doorway crossing</a>
       </div>
     </div>
     <div className="recognition-results-body">

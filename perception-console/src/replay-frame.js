@@ -1,4 +1,4 @@
-export function replayFrameAt(recording, cursor) {
+export function replayFrameIndex(recording, cursor) {
   const { frames } = recording;
   let low = 0;
   let high = frames.length;
@@ -7,5 +7,9 @@ export function replayFrameAt(recording, cursor) {
     if (frames[middle].stampMs <= cursor) low = middle + 1;
     else high = middle;
   }
-  return frames[Math.max(0, low - 1)];
+  return Math.max(0, low - 1);
+}
+
+export function replayFrameAt(recording, cursor) {
+  return recording.frames[replayFrameIndex(recording, cursor)];
 }

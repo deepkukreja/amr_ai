@@ -44,6 +44,20 @@ test('a mismatched camera pairing clears video without clearing registered geome
   assert.ok(recording.frames[1].pose && recording.frames[1].cloud);
 });
 
+test('retains the doorway actor reference only when the time and rig position agree', () => {
+  const truth = { poses: [
+    { stampMs: 1008, rig: [0.2, 0], crossing: [1.8, 2] },
+    { stampMs: 1220, rig: [4, 0], crossing: [1.8, 1] },
+    { stampMs: 1480, rig: [0.6, 0], crossing: [1.8, 0] },
+  ] };
+  const recording = doorwayRecording(capture(), truth);
+  assert.deepEqual(recording.frames[0].actor, { position: [1.8, 2] });
+  assert.equal(recording.frames[1].actor, null);
+  assert.equal(recording.frames[2].actor, null);
+  assert.equal(doorwayRecording(capture()).frames[0].actor, null);
+  assert.equal(doorwayRecording(capture(), { poses: [...truth.poses].reverse() }).frames[0].actor, null);
+});
+
 test('rejects backwards timestamps, frame changes and different map cells', () => {
   assert.throws(() => doorwayRecording(capture([sample(1000, 1), sample(900, 2)])));
   assert.throws(() => doorwayRecording(capture([sample(1000, 1), { ...sample(1200, 2), frame: 'other' }])));
@@ -56,6 +70,11 @@ test('the read-only bridge discovers a valid capture and serves its timed replay
   const dir = await mkdtemp(join(tmpdir(), 'rbw-doorway-'));
   const path = join(dir, 'replay.json');
   await writeFile(path, JSON.stringify(capture()));
+  await writeFile(join(dir, 'fixture-truth.json'), JSON.stringify({ poses: [
+    { stampMs: 1000, rig: [0.2, 0], crossing: [1.8, 2] },
+    { stampMs: 1220, rig: [0.4, 0], crossing: [1.8, 1] },
+    { stampMs: 1400, rig: [0.6, 0], crossing: [1.8, 0] },
+  ] }));
   const bridge = createBridge({ doorwayFile: path });
   try {
     await new Promise(resolve => bridge.listen(0, '127.0.0.1', resolve));
@@ -64,7 +83,9 @@ test('the read-only bridge discovers a valid capture and serves its timed replay
     assert.ok(config.scenarios.some(item => item.id === 'doorway-replay' && item.replayOnly));
     const response = await fetch(root + '/replay?scenario=doorway-replay');
     assert.equal(response.status, 200);
-    assert.equal((await response.json()).frames[1].camera, null);
+    const { frames } = await response.json();
+    assert.equal(frames[1].camera, null);
+    assert.deepEqual(frames[1].actor, { position: [1.8, 1] });
     assert.equal((await fetch(root + '/world?scenario=doorway-replay')).status, 400);
   } finally {
     await new Promise(resolve => bridge.close(resolve));

@@ -1,0 +1,141 @@
+import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
+
+function polygon(context, points, fill, outline) {
+  context.beginPath();
+  context.moveTo(...points[0]);
+  for (const point of points.slice(1)) context.lineTo(...point);
+  context.closePath();
+  if (fill) { context.fillStyle = fill; context.fill(); }
+  if (outline) { context.strokeStyle = outline; context.stroke(); }
+}
+
+function line(context, points, color, width) {
+  context.beginPath();
+  context.moveTo(...points[0]);
+  for (const point of points.slice(1)) context.lineTo(...point);
+  context.strokeStyle = color;
+  context.lineWidth = width;
+  context.stroke();
+}
+
+function disk(context, x, y, rx, ry, color, outline) {
+  context.beginPath();
+  context.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  context.fillStyle = color;
+  context.fill();
+  if (outline) { context.strokeStyle = outline; context.lineWidth = 1.5; context.stroke(); }
+}
+
+function paintMap(context, occupancy, project) {
+  if (!occupancy) return;
+  const { width, resolution, origin, yaw = 0, cells } = occupancy;
+  const cos = Math.cos(yaw), sin = Math.sin(yaw);
+  const point = (column, row) => project(
+    origin[0] + resolution * (column * cos - row * sin),
+    origin[1] + resolution * (column * sin + row * cos),
+  );
+  for (const [occupancyValue, color] of [[0, '#293b44'], [100, '#55646a']]) {
+    context.beginPath();
+    cells.forEach((value, index) => {
+      if (value !== occupancyValue) return;
+      const x = index % width, y = Math.floor(index / width);
+      context.moveTo(...point(x, y));
+      context.lineTo(...point(x + 1, y));
+      context.lineTo(...point(x + 1, y + 1));
+      context.lineTo(...point(x, y + 1));
+      context.closePath();
+    });
+    context.fillStyle = color;
+    context.fill();
+  }
+}
+
+function paintRobot(context, point, scale) {
+  const shape = [[-0.53, -0.39], [-0.53, 0.39], [0.45, 0.39], [0.64, 0], [0.45, -0.39]];
+  const lower = shape.map(([x, y]) => point(x, y));
+  const upper = shape.map(([x, y]) => point(x, y, 0.23));
+  disk(context, ...point(0, 0, -0.01), scale * 0.71, scale * 0.36, '#141e24a8');
+  polygon(context, lower, '#718b97');
+  for (let index = 1; index < shape.length; index++) {
+    polygon(context, [lower[index - 1], lower[index], upper[index], upper[index - 1]], '#718b97');
+  }
+  polygon(context, upper, '#e5ebeb', '#d9e3e6');
+  line(context, [point(0.04, -0.18, 0.23), point(0.26, 0, 0.23), point(0.04, 0.18, 0.23)], '#294b64', Math.max(2, scale * 0.045));
+}
+
+function paintActor(context, actor, project, scale, crossing) {
+  const [x, y] = actor.position;
+  const at = (side, height) => project(x, y + side, height);
+  const gait = actor.moving ? Math.sin(y * 7.8) * 0.14 : 0;
+  const outline = crossing ? '#f8bd77' : '#bfdae8';
+  const torso = crossing ? '#efae69' : '#b8d4df';
+  const [groundX, groundY] = at(0, 0);
+  disk(context, groundX, groundY, scale * 0.37, scale * 0.20, '#17232cc0', outline);
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  const limb = Math.max(2, scale * 0.12);
+  line(context, [at(-0.085, 0.75), at(-0.13 + gait / 2, 0.39), at(-0.185 + gait, 0.08)], '#809ba9', limb);
+  line(context, [at(0.085, 0.75), at(0.14 - gait / 2, 0.39), at(0.195 - gait, 0.08)], '#9cb1bc', limb);
+  line(context, [at(-0.14, 1.19), at(-0.23, 0.96), at(-0.23, 0.80)], torso, limb * 0.74);
+  line(context, [at(0.14, 1.19), at(0.23, 0.93), at(0.225, 0.79)], torso, limb * 0.74);
+  line(context, [at(0, 0.79), at(0, 1.18)], torso, limb * 2.4);
+  disk(context, ...at(0, 1.46), scale * 0.098, scale * 0.104, outline);
+}
+
+function paintRoute(context, route, project, scale) {
+  context.beginPath();
+  route.slice(1).forEach(([x, y], index) => {
+    const [startX, startY] = route[index];
+    const dx = x - startX, dy = y - startY;
+    const length = Math.hypot(dx, dy);
+    if (length < 0.001) return;
+    const offsetX = -dy * routeHalfWidthM / length, offsetY = dx * routeHalfWidthM / length;
+    context.moveTo(...project(startX + offsetX, startY + offsetY));
+    context.lineTo(...project(x + offsetX, y + offsetY));
+    context.lineTo(...project(x - offsetX, y - offsetY));
+    context.lineTo(...project(startX - offsetX, startY - offsetY));
+    context.closePath();
+  });
+  context.fillStyle = '#68a6c637';
+  context.fill();
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  line(context, route.map(([x, y]) => project(x, y)), '#85bbd5', Math.max(1.5, scale * 0.036));
+}
+
+export function paintSurround(canvas, frame, showReturns) {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  const pixelRatio = Math.min(2, window.devicePixelRatio || 1);
+  if (!width || !height) return;
+  if (canvas.width !== Math.round(width * pixelRatio) || canvas.height !== Math.round(height * pixelRatio)) {
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+  }
+  const context = canvas.getContext('2d');
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.fillStyle = '#1c2931';
+  context.fillRect(0, 0, width, height);
+  const pose = frame?.pose;
+  if (!pose) return;
+  const scale = Math.min(width / 10, height / 6.9);
+  const cosine = Math.cos(pose.yaw), sine = Math.sin(pose.yaw);
+  const screen = (ahead, side, z = 0) => [width * 0.5 + side * scale, height * 0.73 - (ahead * 0.62 + z * 0.88) * scale];
+  const project = (x, y, z = 0) => {
+    const dx = x - pose.x, dy = y - pose.y;
+    return screen(dx * cosine + dy * sine, dx * sine - dy * cosine, z);
+  };
+  paintMap(context, frame.occupancy, project);
+
+  const route = frame.nav?.planned ?? [];
+  if (route.length > 1) paintRoute(context, route, project, scale);
+  if (showReturns && frame.cloud) {
+    const size = Math.max(1.15, scale / 44);
+    context.fillStyle = '#a0dce0a0';
+    for (const point of frame.cloud.points) {
+      const [x, y] = project(...point);
+      context.fillRect(x, y, size, size);
+    }
+  }
+  if (frame.actor) paintActor(context, frame.actor, project, scale, actorInRoute(frame));
+  paintRobot(context, screen, scale);
+}
