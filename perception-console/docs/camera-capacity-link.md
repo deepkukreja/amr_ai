@@ -36,3 +36,5 @@ node benchmarks/camera-shared-link.mjs --recorded-capacity front-results rear-re
 ```
 
 Pass raw file paths as seen by the GStreamer process. For GStreamer under WSL, use Linux paths. The runner records acknowledged encoder changes, the observed profile, test-load acknowledgements, packet drops, presentation gaps, session counts and telemetry delivery. Browser frame counts measure presentations. The 60 kb/s configuration can include held source images.
+
+The [focus handoff benchmark](camera-focus-handoff.md) moves priority and encoder budgets between the two cameras on an existing connection.

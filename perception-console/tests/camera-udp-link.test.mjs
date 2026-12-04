@@ -82,3 +82,31 @@ test('the focused queue serves telemetry before focused video and focused video 
   assert.equal(queue.pop(20), focused);
   assert.equal(queue.pop(20), auxiliary);
 });
+
+test('a focus transfer reprioritizes waiting packets in place and keeps per-camera order', () => {
+  const queue = waitingTraffic('focus');
+  queue.setFocusedFlow('front');
+  const front = { at: 10, traffic: 'video', flow: 'front' };
+  const rear = { at: 12, traffic: 'video', flow: 'rear' };
+  const probe = { at: 11, traffic: 'video' };
+  for (const packet of [front, probe, rear]) assert.equal(queue.push(packet), true);
+  queue.setFocusedFlow('rear');
+  const newRear = { at: 15, traffic: 'video', flow: 'rear' };
+  const state = { at: 16, traffic: 'telemetry' };
+  for (const packet of [newRear, state]) assert.equal(queue.push(packet), true);
+  assert.deepEqual([0, 1, 2, 3, 4].map(() => queue.pop(20)), [state, rear, newRear, front, probe]);
+});
+
+test('a focus change keeps the aggregate waiting limit while the old focused backlog drains', () => {
+  const queue = waitingTraffic('focus');
+  queue.setFocusedFlow('front');
+  for (const [flow, count] of [['front', 80], ['rear', 32]]) {
+    for (let at = 0; at < count; at++) assert.equal(queue.push({ at, flow, traffic: 'video' }), true);
+  }
+  for (let at = 0; at < 16; at++) assert.equal(queue.push({ at, traffic: 'telemetry' }), true);
+  queue.setFocusedFlow('rear');
+  const newRear = { at: 90, flow: 'rear', traffic: 'video' };
+  assert.equal(queue.push(newRear), false);
+  assert.equal(queue.pop(90).traffic, 'telemetry');
+  assert.equal(queue.push(newRear), true);
+});

@@ -2,7 +2,9 @@
 """H.264 fixture. Stdout carries video, stdin accepts numbered bitrate changes."""
 
 import argparse
+import hashlib
 import os
+import re
 import signal
 import sys
 import time
@@ -19,9 +21,12 @@ def main():
     parser.add_argument("--bitrate", type=int, required=True)
     parser.add_argument("--preview-profile", action="store_true")
     parser.add_argument("--raw-i420", help="Loop packed 640x360 I420 frames at 15 fps")
+    parser.add_argument("--trace-pictures", action="store_true", help="Trace the recorded sample behind each encoded picture")
     args = parser.parse_args()
     if not 1 <= args.bitrate <= 2000:
         parser.error("Choose a bitrate between 1 and 2000 kb/s")
+    if args.trace_pictures and not args.raw_i420:
+        parser.error("Picture tracing needs a recorded I420 source")
 
     Gst.init(None)
     plugin = os.environ.get("RBW_GST_X264_PLUGIN")
@@ -60,6 +65,8 @@ def main():
     failed = False
     recording = open(args.raw_i420, "rb") if args.raw_i420 else None
     index = 0
+    quality_revision = 0
+    reference_clock = Gst.Caps.from_string("timestamp/x-rbw-replay") if args.trace_pictures else None
 
     def push_recorded_frame(appsrc, _size):
         nonlocal index
@@ -69,12 +76,44 @@ def main():
             pixels = recording.read(frame_bytes)
         buffer = Gst.Buffer.new_wrapped(pixels)
         buffer.pts = Gst.util_uint64_scale(index, Gst.SECOND, 15)
+        if reference_clock is not None:
+            buffer.add_reference_timestamp_meta(reference_clock, buffer.pts, Gst.CLOCK_TIME_NONE)
         index += 1
         buffer.duration = Gst.util_uint64_scale(index, Gst.SECOND, 15) - buffer.pts
         appsrc.emit("push-buffer", buffer)
 
     if recording is not None:
         pipeline.get_by_name("recording").connect("need-data", push_recorded_frame)
+
+    if args.trace_pictures:
+        pending = {}
+        pts_shift = None
+
+        def queue_sample(_pad, info):
+            buffer = info.get_buffer()
+            meta = buffer.get_reference_timestamp_meta(reference_clock)
+            if len(pending) >= 60:
+                pending.pop(next(iter(pending)))
+            pending[buffer.pts] = (meta.timestamp if meta is not None else None, quality_revision)
+            return Gst.PadProbeReturn.OK
+
+        def report_picture(_pad, info):
+            nonlocal pts_shift
+            buffer = info.get_buffer()
+            if pts_shift is None and pending:
+                pts_shift = buffer.pts - next(iter(pending))
+            sample = pending.pop(buffer.pts - pts_shift, None) if pts_shift is not None else None
+            if sample is not None and sample[0] is not None:
+                data = buffer.extract_dup(0, buffer.get_size())
+                slices = [part.rstrip(b"\x00") for part in re.split(rb"\x00\x00+\x01", data)
+                          if part and (part[0] & 31) in (1, 5)]
+                if len(slices) == 1:
+                    digest = hashlib.sha256(slices[0]).hexdigest()
+                    print(f"picture {digest} {sample[0]} {sample[1]}", file=sys.stderr, flush=True)
+            return Gst.PadProbeReturn.OK
+
+        encoder.get_static_pad("sink").add_probe(Gst.PadProbeType.BUFFER, queue_sample)
+        encoder.get_static_pad("src").add_probe(Gst.PadProbeType.BUFFER, report_picture)
 
     def pick_profile(kbps):
         if selector is not None:
@@ -95,11 +134,13 @@ def main():
         return GLib.SOURCE_CONTINUE
 
     def set_bitrate(request_id, kbps):
+        nonlocal quality_revision
         if pipeline.get_state(0).state != Gst.State.PLAYING:
             print("Encoder is not playing", file=sys.stderr, flush=True)
             return
         encoder.set_property("bitrate", kbps)
         pick_profile(kbps)
+        quality_revision = request_id
         print(f"bitrate {request_id} {encoder.get_property('bitrate')} pid {os.getpid()}", file=sys.stderr, flush=True)
 
     def read_requests():

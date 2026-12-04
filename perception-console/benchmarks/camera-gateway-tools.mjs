@@ -15,6 +15,7 @@ export function launch(binary, args, env = process.env, { stdin = 'ignore', capt
   return {
     stdin: child.stdin,
     stdout: child.stdout,
+    stderr: child.stderr,
     done,
     diagnostics: () => `${binary}: ${ended ?? 'running'}\n${output}`,
     hasOutput: pattern => pattern.test(output) && !ended,

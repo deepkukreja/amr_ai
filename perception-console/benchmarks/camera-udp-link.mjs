@@ -26,12 +26,24 @@ export function waitingTraffic(discipline) {
     ? [['telemetry', 16], ['focused', 80], ['video', 32]]
     : discipline === 'priority' ? [['telemetry', 16], ['video', 112]] : [['video', 128]];
   const queues = groups.map(([traffic, capacity]) => ({ traffic, capacity, packets: [] }));
+  let focusedFlow;
+  function queueFor(packet) {
+    const traffic = packet.flow !== undefined && packet.flow === focusedFlow ? 'focused' : packet.traffic;
+    return queues.find(queue => queue.traffic === traffic) ?? queues.at(-1);
+  }
   return {
     push(packet) {
-      const { packets, capacity } = queues.find(queue => queue.traffic === packet.traffic) ?? queues.at(-1);
-      if (packets.length >= capacity) return false;
+      const { packets, capacity } = queueFor(packet);
+      if (packets.length >= capacity || queues.reduce((count, queue) => count + queue.packets.length, 0) >= 128) return false;
       packets.push(packet);
       return true;
+    },
+    setFocusedFlow(flow) {
+      if (flow === focusedFlow || discipline !== 'focus') return;
+      focusedFlow = flow;
+      const pending = queues.slice(1).flatMap(queue => queue.packets.splice(0));
+      pending.sort((a, b) => a.at - b.at);
+      for (const packet of pending) queueFor(packet).packets.push(packet);
     },
     pop(availableAt) {
       const nextArrival = Math.min(...queues.map(queue => queue.packets[0]?.at ?? Infinity));
@@ -91,11 +103,11 @@ export async function openCameraUdpLink(gatewayPort, { discipline } = {}) {
     }
   }
 
-  function downlink(packet, send, traffic = 'video') {
+  function downlink(packet, send, traffic = 'video', flow) {
     const at = performance.now();
     counters.offeredPackets++;
     counters.offeredBytes += packet.length + 28;
-    const entry = { packet, send, at, traffic };
+    const entry = { packet, send, at, traffic, flow };
     if (!waiting) {
       serialize(entry, at);
     } else if (!waiting.push(entry)) {
@@ -114,10 +126,11 @@ export async function openCameraUdpLink(gatewayPort, { discipline } = {}) {
       if (!peers.has(id)) {
         if (peers.size >= 64) return;
         const upstream = createSocket('udp4');
+        const flow = socket.address().port;
         upstream.on('error', () => counters.errors++);
         upstream.on('message', (media, address) => {
           if (address.address !== host || address.port !== gatewayPort) return;
-          downlink(media, () => socket.send(media, client.port, host), traffic);
+          downlink(media, () => socket.send(media, client.port, host), 'video', flow);
         });
         upstream.bind(0, host);
         peers.set(id, upstream);
@@ -131,9 +144,15 @@ export async function openCameraUdpLink(gatewayPort, { discipline } = {}) {
     socket.on('error', () => counters.errors++);
   }
 
+  const [port, focusedPort] = sockets.map(({ socket }) => socket.address().port);
+  if (focusedPort) waiting.setFocusedFlow(focusedPort);
   return {
-    port: sockets[0].socket.address().port,
-    focusedPort: sockets[1]?.socket.address().port,
+    port,
+    focusedPort,
+    prioritize(portToFocus) {
+      if (!focusedPort || ![port, focusedPort].includes(portToFocus)) throw new Error('Unknown focus flow');
+      waiting.setFocusedFlow(portToFocus);
+    },
     downlink,
     uplink,
     apply(profile) {
