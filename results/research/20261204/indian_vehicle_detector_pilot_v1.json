@@ -1,0 +1,840 @@
+{
+  "fit_provenance": {
+    "source_checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "candidate_sha256": "792773812e599c36ea6671c348b267c09469a38eef83fb4211ddf047cfb8f40d",
+    "dataset_manifest_sha256": "102bf0e8745566e5090f1f8163706b7fc6edd75db25e7e1786edbbf9f490fc83",
+    "training_settings": {
+      "epochs": 16,
+      "imgsz": 960,
+      "batch": 4,
+      "optimizer": "AdamW",
+      "lr0": 0.0007,
+      "lrf": 0.1,
+      "warmup_epochs": 1,
+      "cos_lr": true,
+      "freeze": 10,
+      "amp": false,
+      "workers": 0,
+      "cache": false,
+      "seed": 20261204,
+      "deterministic": true,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "copy_paste": 0.0,
+      "translate": 0.04,
+      "scale": 0.2,
+      "erasing": 0.0,
+      "cls_remap": true,
+      "plots": false
+    },
+    "ultralytics": "8.4.156",
+    "torch": "2.11.0+cu128",
+    "device": "0"
+  },
+  "detection_settings": {
+    "imgsz": 960,
+    "conf": 0.25,
+    "iou": 0.7,
+    "nms": true,
+    "max_det": 300,
+    "augment": false,
+    "batch": 1
+  },
+  "minimum_unmatched_box_height_fraction": 0.06,
+  "evaluation": {
+    "indian_road_fullframe_detector_holdout_intake_v1": {
+      "input_sha256": {
+        "manifest": "627d05e57a1f5eec92dfbbd58d013ea37625c1dab5998f520e8d315e8f52d4c3",
+        "review": "bd60377afe6b0ed3319782522bd78d0cdd385684cbbb10aa4f11c21c1d2e240e"
+      },
+      "baseline": {
+        "classes": {
+          "car": {
+            "tp": 42,
+            "fp": 5,
+            "fn": 1,
+            "truth": 43,
+            "ignored": 4
+          },
+          "truck": {
+            "tp": 2,
+            "fp": 4,
+            "fn": 1,
+            "truth": 3,
+            "ignored": 1
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 1,
+              "truth": 14,
+              "ignored": 1
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "truth": 1,
+              "ignored": 0
+            }
+          },
+          "dusk": {
+            "car": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 0,
+              "truth": 5,
+              "ignored": 1
+            },
+            "truck": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0,
+              "truth": 0,
+              "ignored": 0
+            }
+          },
+          "daytime": {
+            "car": {
+              "tp": 24,
+              "fp": 4,
+              "fn": 0,
+              "truth": 24,
+              "ignored": 2
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 1,
+              "truth": 2,
+              "ignored": 1
+            }
+          }
+        },
+        "scored_frames": 16
+      },
+      "candidate": {
+        "classes": {
+          "car": {
+            "tp": 41,
+            "fp": 21,
+            "fn": 2,
+            "truth": 43,
+            "ignored": 12
+          },
+          "truck": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1,
+            "truth": 3,
+            "ignored": 1
+          },
+          "three_wheeler": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "truth": 6,
+            "ignored": 0
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "tp": 13,
+              "fp": 6,
+              "fn": 1,
+              "truth": 14,
+              "ignored": 3
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "truth": 1,
+              "ignored": 0
+            },
+            "three_wheeler": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "truth": 1,
+              "ignored": 0
+            }
+          },
+          "dusk": {
+            "car": {
+              "tp": 4,
+              "fp": 6,
+              "fn": 1,
+              "truth": 5,
+              "ignored": 3
+            },
+            "truck": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "truth": 0,
+              "ignored": 0
+            },
+            "three_wheeler": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "truth": 3,
+              "ignored": 0
+            }
+          },
+          "daytime": {
+            "car": {
+              "tp": 24,
+              "fp": 9,
+              "fn": 0,
+              "truth": 24,
+              "ignored": 6
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 1,
+              "truth": 2,
+              "ignored": 1
+            },
+            "three_wheeler": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "truth": 2,
+              "ignored": 0
+            }
+          }
+        },
+        "scored_frames": 16
+      }
+    },
+    "indian_vehicle_gate_reserve_v1": {
+      "input_sha256": {
+        "manifest": "e930a5c1b83fe13583a763dec17269d41acdbb0fea21c017aa1acb6df315eae0",
+        "review": "ff5cd1d4ffab3d0341868f9c4b6e7a449d08a592fb32c6b4803fb9eceb65da45"
+      },
+      "baseline": {
+        "classes": {
+          "car": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 6,
+            "truth": 42,
+            "ignored": 2
+          },
+          "truck": {
+            "tp": 12,
+            "fp": 17,
+            "fn": 3,
+            "truth": 15,
+            "ignored": 2
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 3,
+              "truth": 14,
+              "ignored": 1
+            },
+            "truck": {
+              "tp": 10,
+              "fp": 7,
+              "fn": 0,
+              "truth": 10,
+              "ignored": 2
+            }
+          },
+          "daytime": {
+            "car": {
+              "tp": 13,
+              "fp": 5,
+              "fn": 1,
+              "truth": 14,
+              "ignored": 0
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 4,
+              "fn": 1,
+              "truth": 2,
+              "ignored": 0
+            }
+          },
+          "dusk": {
+            "car": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 2,
+              "truth": 14,
+              "ignored": 1
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 6,
+              "fn": 2,
+              "truth": 3,
+              "ignored": 0
+            }
+          }
+        },
+        "scored_frames": 21
+      },
+      "candidate": {
+        "classes": {
+          "car": {
+            "tp": 41,
+            "fp": 27,
+            "fn": 1,
+            "truth": 42,
+            "ignored": 10
+          },
+          "truck": {
+            "tp": 10,
+            "fp": 6,
+            "fn": 5,
+            "truth": 15,
+            "ignored": 4
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "tp": 13,
+              "fp": 8,
+              "fn": 1,
+              "truth": 14,
+              "ignored": 5
+            },
+            "truck": {
+              "tp": 9,
+              "fp": 5,
+              "fn": 1,
+              "truth": 10,
+              "ignored": 4
+            }
+          },
+          "daytime": {
+            "car": {
+              "tp": 14,
+              "fp": 11,
+              "fn": 0,
+              "truth": 14,
+              "ignored": 3
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "truth": 2,
+              "ignored": 0
+            }
+          },
+          "dusk": {
+            "car": {
+              "tp": 14,
+              "fp": 8,
+              "fn": 0,
+              "truth": 14,
+              "ignored": 2
+            },
+            "truck": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "truth": 3,
+              "ignored": 0
+            }
+          }
+        },
+        "scored_frames": 21
+      }
+    },
+    "indian_road_vehicle_blind_v1": {
+      "input_sha256": {
+        "manifest": "9c1751ee289d5ca671326a34ceaafb1c93b5d81c2e30c42d78f31fb5abc71414",
+        "review": "2be7732e200a6b532bc109d4f0f87234a58b1359a099a452e1fe6c5507ecb9f4"
+      },
+      "baseline": {
+        "classes": {
+          "car": {
+            "tp": 37,
+            "fp": 6,
+            "fn": 6,
+            "truth": 43,
+            "ignored": 2
+          },
+          "truck": {
+            "tp": 7,
+            "fp": 10,
+            "fn": 1,
+            "truth": 8,
+            "ignored": 1
+          }
+        },
+        "lighting": {
+          "daytime": {
+            "car": {
+              "tp": 26,
+              "fp": 4,
+              "fn": 6,
+              "truth": 32,
+              "ignored": 2
+            },
+            "truck": {
+              "tp": 6,
+              "fp": 10,
+              "fn": 0,
+              "truth": 6,
+              "ignored": 1
+            }
+          },
+          "night": {
+            "car": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0,
+              "truth": 6,
+              "ignored": 0
+            },
+            "truck": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "truth": 0,
+              "ignored": 0
+            }
+          },
+          "dusk": {
+            "car": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 0,
+              "truth": 5,
+              "ignored": 0
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "truth": 2,
+              "ignored": 0
+            }
+          }
+        },
+        "scored_frames": 16
+      },
+      "candidate": {
+        "classes": {
+          "car": {
+            "tp": 42,
+            "fp": 18,
+            "fn": 1,
+            "truth": 43,
+            "ignored": 17
+          },
+          "truck": {
+            "tp": 3,
+            "fp": 5,
+            "fn": 5,
+            "truth": 8,
+            "ignored": 2
+          }
+        },
+        "lighting": {
+          "daytime": {
+            "car": {
+              "tp": 31,
+              "fp": 9,
+              "fn": 1,
+              "truth": 32,
+              "ignored": 13
+            },
+            "truck": {
+              "tp": 3,
+              "fp": 5,
+              "fn": 3,
+              "truth": 6,
+              "ignored": 2
+            }
+          },
+          "night": {
+            "car": {
+              "tp": 6,
+              "fp": 7,
+              "fn": 0,
+              "truth": 6,
+              "ignored": 3
+            },
+            "truck": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "truth": 0,
+              "ignored": 0
+            }
+          },
+          "dusk": {
+            "car": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 0,
+              "truth": 5,
+              "ignored": 1
+            },
+            "truck": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "truth": 2,
+              "ignored": 0
+            }
+          }
+        },
+        "scored_frames": 16
+      }
+    }
+  },
+  "cpu_differences": {
+    "indian_vehicle_gate_reserve_v1": {
+      "candidate": {
+        "classes": {
+          "car": {
+            "tp": 41,
+            "fp": 28,
+            "fn": 1,
+            "truth": 42,
+            "ignored": 10
+          },
+          "truck": {
+            "tp": 10,
+            "fp": 6,
+            "fn": 5,
+            "truth": 15,
+            "ignored": 4
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "tp": 13,
+              "fp": 8,
+              "fn": 1,
+              "truth": 14,
+              "ignored": 5
+            },
+            "truck": {
+              "tp": 9,
+              "fp": 5,
+              "fn": 1,
+              "truth": 10,
+              "ignored": 4
+            }
+          },
+          "daytime": {
+            "car": {
+              "tp": 14,
+              "fp": 12,
+              "fn": 0,
+              "truth": 14,
+              "ignored": 3
+            },
+            "truck": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "truth": 2,
+              "ignored": 0
+            }
+          },
+          "dusk": {
+            "car": {
+              "tp": 14,
+              "fp": 8,
+              "fn": 0,
+              "truth": 14,
+              "ignored": 2
+            },
+            "truck": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "truth": 3,
+              "ignored": 0
+            }
+          }
+        },
+        "scored_frames": 21
+      }
+    }
+  },
+  "sealed_dataset": {
+    "frame_counts": {
+      "train": 21,
+      "val": 12
+    },
+    "label_counts": {
+      "train": {
+        "three_wheeler": 13,
+        "car": 54,
+        "truck": 9
+      },
+      "val": {
+        "car": 26,
+        "truck": 6,
+        "three_wheeler": 12
+      }
+    },
+    "skipped": {
+      "no_safe_view": 2
+    },
+    "view_counts": {
+      "train": {
+        "cropped": 17,
+        "whole": 4
+      },
+      "val": {
+        "cropped": 8,
+        "whole": 4
+      }
+    }
+  },
+  "final_tuning_metrics": {
+    "metrics/mAP50(B)": 0.63408,
+    "metrics/mAP50-95(B)": 0.40223
+  },
+  "new_holdout_class_agnostic_three_wheeler_matches": {
+    "baseline": {
+      "car": 1,
+      "truck": 4,
+      "missed": 1
+    },
+    "candidate": {
+      "car": 5,
+      "truck": 1,
+      "missed": 0
+    }
+  },
+  "post_hoc_three_wheeler_crop_control": {
+    "tuning_cutoff": 0.9,
+    "cutoffs": [
+      0.95,
+      0.9,
+      0.85,
+      0.8
+    ],
+    "tuning_autos_promoted": 4,
+    "tuning_crops": 14,
+    "offline_methods": {
+      "baseline": {
+        "relabelled_boxes_before_deduplication": 2,
+        "scores": {
+          "classes": {
+            "car": {
+              "tp": 42,
+              "fp": 5,
+              "fn": 1,
+              "truth": 43,
+              "ignored": 4
+            },
+            "truck": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1,
+              "truth": 3,
+              "ignored": 1
+            },
+            "three_wheeler": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 4,
+              "truth": 6,
+              "ignored": 0
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 13,
+                "fp": 0,
+                "fn": 1,
+                "truth": 14,
+                "ignored": 1
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "truth": 1,
+                "ignored": 0
+              },
+              "three_wheeler": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 1,
+                "truth": 1,
+                "ignored": 0
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 5,
+                "fp": 1,
+                "fn": 0,
+                "truth": 5,
+                "ignored": 1
+              },
+              "truck": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "truth": 0,
+                "ignored": 0
+              },
+              "three_wheeler": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 2,
+                "truth": 3,
+                "ignored": 0
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 24,
+                "fp": 4,
+                "fn": 0,
+                "truth": 24,
+                "ignored": 2
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 1,
+                "truth": 2,
+                "ignored": 1
+              },
+              "three_wheeler": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 1,
+                "truth": 2,
+                "ignored": 0
+              }
+            }
+          },
+          "scored_frames": 16
+        }
+      },
+      "candidate": {
+        "relabelled_boxes_before_deduplication": 0,
+        "scores": {
+          "classes": {
+            "car": {
+              "tp": 41,
+              "fp": 21,
+              "fn": 2,
+              "truth": 43,
+              "ignored": 12
+            },
+            "truck": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1,
+              "truth": 3,
+              "ignored": 1
+            },
+            "three_wheeler": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "truth": 6,
+              "ignored": 0
+            }
+          },
+          "lighting": {
+            "night": {
+              "car": {
+                "tp": 13,
+                "fp": 6,
+                "fn": 1,
+                "truth": 14,
+                "ignored": 3
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "truth": 1,
+                "ignored": 0
+              },
+              "three_wheeler": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 1,
+                "truth": 1,
+                "ignored": 0
+              }
+            },
+            "dusk": {
+              "car": {
+                "tp": 4,
+                "fp": 6,
+                "fn": 1,
+                "truth": 5,
+                "ignored": 3
+              },
+              "truck": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "truth": 0,
+                "ignored": 0
+              },
+              "three_wheeler": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 3,
+                "truth": 3,
+                "ignored": 0
+              }
+            },
+            "daytime": {
+              "car": {
+                "tp": 24,
+                "fp": 9,
+                "fn": 0,
+                "truth": 24,
+                "ignored": 6
+              },
+              "truck": {
+                "tp": 1,
+                "fp": 2,
+                "fn": 1,
+                "truth": 2,
+                "ignored": 1
+              },
+              "three_wheeler": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 2,
+                "truth": 2,
+                "ignored": 0
+              }
+            }
+          },
+          "scored_frames": 16
+        }
+      }
+    }
+  },
+  "decision": "Keep the current COCO profile. Direct fit regressed truck retention and did not learn the three-wheeler label."
+}

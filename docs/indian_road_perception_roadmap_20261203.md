@@ -231,3 +231,51 @@ The regional experiments and resolution checks both point to evaluating the full
   --imgsz 1280 \
   --output results/local/truck_resolution_1280_reproduction
 ```
+
+
+## First direct car, truck and three-wheeler detector
+
+4 December 2026
+
+Reviewed 35 full frames from the training and tuning intake, including all 17 low-light frames and 18 daylight frames sampled by source role and vehicle hint. Local annotations contain 114 cars, 22 freight trucks and 34 three-wheelers. The training exporter preserves complete frames when the review supports them. For frames with ambiguous areas it selects a verified rectangular view outside those areas. A partially clipped target must retain at least 45% of its reviewed box area and at least 6% of the original frame height. It excluded two frames without a safe view. The export checks clip IDs, original image hashes, and evaluation manifests before writing labels.
+
+| Dataset split | Whole frames | Reviewed crops | Cars | Trucks | Three-wheelers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train | 4 | 17 | 54 | 9 | 13 |
+| Tuning | 4 | 8 | 26 | 6 | 12 |
+
+The crop-heavy pilot fine-tuned YOLO26s for 16 epochs at 960 px with batch four, AdamW at 0.0007, and the first ten layers frozen. Class remapping reused the pretrained car and truck rows. The three-wheeler class was new. The best checkpoint scored 40.2% mAP50–95 on the tuning views, with zero AP for three-wheelers. The local weights, annotations, and predictions remain outside Git. [Ultralytics training configuration](https://docs.ultralytics.com/modes/train)
+
+The separate 16-clip holdout was selected and reviewed before inference. It contains 43 cars, three trucks and six three-wheelers, with 20 local ambiguity regions. All evaluations used original full frames, 960 px, confidence 0.25, and 0.50 matching IoU. The pretrained baseline provides car and truck labels. The earlier regression samples provide complete car and truck coverage only.
+
+| Road sample | Baseline cars matched / extras | Pilot cars matched / extras | Baseline trucks matched / extras | Pilot trucks matched / extras |
+| --- | ---: | ---: | ---: | ---: |
+| New holdout, 16 clips | 42/43 · 5 | 41/43 · 21 | 2/3 · 4 | 2/3 · 2 |
+| Earlier full-frame regression, 21 clips | 36/42 · 7 | 41/42 · 27 | 12/15 · 17 | 10/15 · 6 |
+| First vehicle diagnostic, 16 clips | 37/43 · 6 | 42/43 · 18 | 7/8 · 10 | 3/8 · 5 |
+
+The pilot localized six of six held-out three-wheelers at IoU 0.50 when class was ignored. It labeled five as car and one as truck. A post hoc test using the older crop classifier and a cutoff of 0.90 selected on the original crop tuning set relabeled two baseline truck false alarms as confirmed three-wheelers, with zero extra three-wheeler boxes and the same car and truck matches. It relabeled zero pilot boxes. This control uses a small sample and supplies evidence for further three-wheeler work.
+
+CPU and GPU produced the same match counts. CPU had one extra car prediction at confidence 0.25001 in the 21-clip regression. The new detector remains an offline candidate. The next training round needs a larger verified three-wheeler class with full scenes and a tuning split that can verify its classification independently. [Aggregate training and evaluation](../results/research/20261204/indian_vehicle_detector_pilot_v1.json)
+
+```bash
+.venv/bin/python -m scripts.data.build_vehicle_detector_pilot \
+  --intake datasets/indian_road_vehicle_fullframe_queue_v1/intake.json \
+  --reviews datasets/indian_road_vehicle_fullframe_queue_v1/reviews_partial.json \
+  --holdout datasets/indian_road_fullframe_detector_holdout_intake_v1/intake.json \
+  --holdout datasets/indian_vehicle_gate_reserve_v1/manifest.json \
+  --holdout datasets/indian_road_vehicle_blind_v1/manifest.json \
+  --output datasets/indian_road_vehicle_detector_reproduction
+
+.venv/bin/python -m scripts.training.run_indian_vehicle_detector_pilot \
+  --dataset datasets/indian_road_vehicle_detector_reproduction \
+  --output results/local/indian_vehicle_detector_reproduction
+
+.venv/bin/python -m scripts.evaluation.evaluate_indian_vehicle_detector_pilot \
+  --dataset datasets/indian_road_fullframe_detector_holdout_intake_v1 \
+  --dataset datasets/indian_vehicle_gate_reserve_v1 \
+  --dataset datasets/indian_road_vehicle_blind_v1 \
+  --fit-data datasets/indian_road_vehicle_detector_reproduction \
+  --run results/local/indian_vehicle_detector_reproduction \
+  --output results/local/indian_vehicle_detector_reproduction_eval
+```
