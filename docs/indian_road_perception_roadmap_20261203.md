@@ -124,3 +124,34 @@ Run with the local reviewed datasets and cached baseline predictions:
 ```
 
 The local crop manifest maps image paths to image SHA-256, clip ID, lighting and split role. Its review maps image SHA-256 to a verified class and normalized corner box. Optional additional truck boxes record more positives in the same night frame. The runner validates review geometry and image hashes, rejects shared clips and image hashes, and checks that the cached predictions reproduce the baseline. The fitted weights and source images stay local. [Aggregate pilot results](../results/research/20261204/truck_confusion_pilot_v1.json)
+
+
+## Frozen truck filter on a fresh full-frame holdout
+
+4 December 2026
+
+The comparison reuses the fitted head and its 0.65 cutoff from the pilot. Neither system saw the review annotations while those settings were being chosen. Five new archives from the pinned Third Eye Labs release supplied 21 images from 21 clip IDs. The label-blind sample uses a fixed seed and each selected clip's middle available frame. It covers six night, six daytime and four dusk frames based on publisher metadata. The separate five-frame night challenge uses persistent publisher truck proposals to locate potential positives. Archive selection favored night-truck coverage, so neither sample estimates prevalence across Indian roads. [Publisher dataset](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset/blob/f9e0a43dcb47c92afd1209de5a35cd5af19438f4/README.md)
+
+The review froze 42 car boxes and 15 freight truck boxes plus 30 local ignore regions before either candidate ran. The review covered visible cars, SUVs and four-wheel freight vehicles at least 6% of image height throughout each frame. Auto-rickshaws, cargo three-wheelers, buses and tractors count as other vehicles. Every image and clip is distinct from the crop pilot and the excluded earlier evaluations. The image hash check included 15,025 known training and development images. GPS traces were available for 16 of 21 clips. A proximity check found one new frame on a possible shared route with the pilot. Omitting that frame produced the same truck match and extra counts. Review was performed once and checked against rendered overlays. Route separation for clips without GPS and independence across complete journeys remain unverified.
+
+| Full-frame sample | Freight trucks | Baseline matches | Filter matches | Baseline extras | Filter extras |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Label-blind, 16 clips | 7 | 4 | 3 | 14 | 6 |
+| Night truck challenge, 5 clips | 8 | 8 | 8 | 3 | 2 |
+
+Both systems matched both night trucks in the label-blind sample and all eight in the night challenge. Car scores were identical. The label-blind sample matched 31 of 36 cars with seven extra car boxes. The night challenge matched five of six cars with zero extra car boxes. CPU and GPU yielded identical scores by class, sample and lighting.
+
+The filter suppressed a matched green freight truck partially hidden by a passenger auto-rickshaw at dusk. The same image contained a second truck box on the auto-rickshaw that the filter correctly removed. This shows how a crop containing two overlapping vehicles can confuse a classifier trained to choose one label. Keep the filter offline. Collect and review truck boxes partly covered by three-wheelers, small freight trucks, and detector-generated look-alike crops for the next fit. Use a new holdout before deciding whether a replacement preserves truck recall. Preserve this dataset as a regression case. [Aggregate holdout results](../results/research/20261204/indian_vehicle_gate_holdout_v1.json)
+
+```bash
+.venv/bin/python -m scripts.evaluation.evaluate_road_vehicle_frames \
+  --dataset datasets/indian_vehicle_gate_reserve_v1 \
+  --output results/local/indian_vehicle_gate_baseline_reproduction
+
+.venv/bin/python -m scripts.evaluation.evaluate_truck_gate \
+  --dataset datasets/indian_vehicle_gate_reserve_v1 \
+  --baseline results/local/indian_vehicle_gate_baseline_reproduction \
+  --pilot results/local/truck_confusion_pilot_20261204 \
+  --pilot-manifest datasets/indian_vehicle_confusion_intake_v1/manifest.json \
+  --output results/local/indian_vehicle_gate_holdout_reproduction
+```
