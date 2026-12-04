@@ -155,3 +155,32 @@ The filter suppressed a matched green freight truck partially hidden by a passen
   --pilot-manifest datasets/indian_vehicle_confusion_intake_v1/manifest.json \
   --output results/local/indian_vehicle_gate_holdout_reproduction
 ```
+
+
+## Truck-presence guard for overlapping vehicles
+
+4 December 2026
+
+The crop that caused the recall loss contained both an auto-rickshaw and part of a freight truck. This follow-up adds a binary classifier that can preserve the base detector's truck box when freight is visible in the crop, even when the original three-way classifier prefers another vehicle. It uses the same frozen YOLO26s features. The detector still generates all boxes.
+
+The proposal search used 31 local publisher shards and excluded all clips from the clean crop pilot and both full-frame vehicle tests. Of 64 crop proposals, 37 passed visual review. Nine crop positives included freight trucks alongside auto-rickshaws, 13 included freight trucks alongside other traffic, and five showed a freight truck that weak labels also nominated as another vehicle. Ten crops showed cars or a cargo three-wheeler without a confirmed freight truck. Thirty-six accepted crops were daytime and one was dusk. Source clip IDs and image hashes were disjoint from the clean crops and frozen 21-frame road regression. [Publisher dataset](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset/blob/f9e0a43dcb47c92afd1209de5a35cd5af19438f4/README.md)
+
+The presence head fit 42 earlier clean crops and 21 newly reviewed crops. The tuning set combined 14 earlier and eight new crops. It selected 0.30 as the maximum presence score to permit a veto, out of the five fixed thresholds from 0.10 to 0.50. It preserved all ten tuning truck crops and removed 11 of 12 tuning look-alikes, matching the original gate on those crops. Six new truck crops and two new look-alikes were held out from the fit and threshold selection. The original and guarded filters both preserved all six and vetoed both look-alikes.
+
+| Previously frozen sample | Baseline truck matches / extras | Original gate matches / extras | Guarded gate matches / extras |
+| --- | ---: | ---: | ---: |
+| Label-blind set, seven freight trucks | 4 / 14 | 3 / 6 | 3 / 10 |
+| Night challenge, eight freight trucks | 8 / 3 | 8 / 2 | 8 / 3 |
+
+The guard still suppressed the partially occluded dusk truck. Its presence score was 0.043. Three of the nine false alerts removed by the original gate received even lower presence scores. That overlap limits what a threshold change could achieve on this regression set. CPU and GPU gave identical tuning and regression outcomes. This is a research result and runtime continues to use the baseline. The next fit needs annotated visible truck regions inside real detector boxes that span both a truck and a dominant foreground object, with more dusk and night scenes. Use fresh clips for the release comparison. [Aggregate presence-pilot results](../results/research/20261204/indian_truck_presence_pilot_v1.json)
+
+```bash
+.venv/bin/python -m scripts.training.run_truck_presence_pilot \
+  --clean-crops datasets/indian_vehicle_confusion_intake_v1 \
+  --overlap-crops datasets/indian_truck_overlap_intake_v1 \
+  --pilot results/local/truck_confusion_pilot_20261204 \
+  --dataset datasets/indian_vehicle_gate_reserve_v1 \
+  --baseline results/local/indian_vehicle_gate_baseline_gpu \
+  --prior-holdout results/local/indian_vehicle_gate_holdout_gpu \
+  --output results/local/indian_truck_presence_reproduction
+```
