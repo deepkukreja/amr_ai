@@ -39,6 +39,8 @@ try {
     await replay.waitFor();
     assert.equal(await replay.getAttribute('href'), '/cameras/replay');
     await page.getByRole('link', { name: 'Recognition test' }).click();
+    await page.getByRole('heading', { name: 'Recognition test', exact: true }).waitFor();
+    assert.equal(await page.locator('main img').count(), 0);
     assert.equal(await page.getByLabel('Sequence').isVisible(), false);
     await page.getByText('Session settings', { exact: true }).click();
     await page.getByLabel('Sequence').selectOption(String(sequence));

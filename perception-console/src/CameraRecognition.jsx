@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download, Flag, Play } from 'lucide-react';
 import { CameraHeader } from './CameraHeader.jsx';
-import robotImage from './amr-scene.webp';
 import { qualityLabels, recognitionAnswers, recognitionCases, recognitionCsv, recognitionFps,
   recognitionSchedule, recognitionSources, scoreRecognition, summarizeRecognition } from './camera-recognition.js';
 import './camera-recognition.css';
@@ -241,29 +240,23 @@ export default function CameraRecognition() {
     <CameraHeader />
     <main className="recognition-page">
       {!session && <section className="recognition-setup">
-        <div className="recognition-intro">
-          <h1>Recognition test</h1>
-          <p>Watch four short recordings. Mark a person, moving vehicle, or barrier as soon as it enters or blocks the route.</p>
-          <p>Let clear clips finish and keep this tab visible.</p>
-          {pack === undefined && <p role="status">Checking for recordings…</p>}
-          {pack === null && <p role="status">Load a recording pack to start the test.</p>}
-          {pack && <>
-            <button type="button" className="camera-action"
-              onClick={() => setSession({ id: crypto.randomUUID(), pack: pack.id, sequence, records: [] })}>
-              Start session
-            </button>
-            <details className="camera-disclosure recognition-settings">
-              <summary>Session settings <ChevronDown size={16} aria-hidden="true" /></summary>
-              <label>Sequence<select value={sequence} onChange={event => setSequence(Number(event.target.value))}>
-                {Array.from({ length: 8 }, (_, index) => <option key={index + 1}>{index + 1}</option>)}
-              </select></label>
-            </details>
-          </>}
-        </div>
-        <figure className="recognition-model">
-          <img src={robotImage} alt="Robot Buildworks AMR CAD model in a loading area" width="1600" height="900" />
-          <figcaption>AMR development model</figcaption>
-        </figure>
+        <h1>Recognition test</h1>
+        <p>Watch four short recordings. Mark a person, moving vehicle, or barrier as soon as it enters or blocks the route.</p>
+        <p>Let clear clips finish and keep this tab visible.</p>
+        {pack === undefined && <p role="status">Checking for recordings…</p>}
+        {pack === null && <p role="status">Load a recording pack to start the test.</p>}
+        {pack && <>
+          <button type="button" className="camera-action"
+            onClick={() => setSession({ id: crypto.randomUUID(), pack: pack.id, sequence, records: [] })}>
+            Start session
+          </button>
+          <details className="camera-disclosure recognition-settings">
+            <summary>Session settings <ChevronDown size={16} aria-hidden="true" /></summary>
+            <label>Sequence<select value={sequence} onChange={event => setSequence(Number(event.target.value))}>
+              {Array.from({ length: 8 }, (_, index) => <option key={index + 1}>{index + 1}</option>)}
+            </select></label>
+          </details>
+        </>}
       </section>}
       {run && <RecognitionRun key={`${next}/${attempt}`} run={run} ordinal={next + 1} pack={pack.id}
         onRetry={() => setAttempt(current => current + 1)} onRecord={record => {
