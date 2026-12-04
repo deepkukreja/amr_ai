@@ -16,80 +16,305 @@ export function block(parent, width, height, length, radius, surface, x, y, z) {
   return mesh(parent, new RoundedBoxGeometry(width, height, length, 2, radius), surface, x, y, z);
 }
 
-function wheels(group, width, stations, radius, rubber) {
-  for (const z of stations) {
-    for (const side of [-1, 1]) {
-      const wheel = mesh(group, new THREE.CylinderGeometry(radius, radius, radius * 0.78, 16), rubber,
-        side * width / 2, radius, z);
-      wheel.rotation.z = Math.PI / 2;
+function link(group, from, to, radius, surface, endRadius = radius) {
+  const start = new THREE.Vector3(...from), end = new THREE.Vector3(...to);
+  const direction = end.clone().sub(start);
+  const center = start.addScaledVector(direction, 0.5);
+  const tube = mesh(group, new THREE.CylinderGeometry(endRadius, radius, direction.length(), 12), surface, ...center);
+  tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  return tube;
+}
+
+const rim = () => new THREE.MeshStandardMaterial({ color: '#66717b', metalness: 0.48, roughness: 0.44 });
+
+function wheel(group, x, z, radius, width, rubber, hubs, spokes = 5) {
+  const tire = mesh(group, new THREE.CylinderGeometry(radius, radius, width, 28), rubber, x, radius, z);
+  tire.rotation.z = Math.PI / 2;
+  const offset = x === 0 ? 0 : Math.sign(x) * width / 2;
+  const disk = mesh(group, new THREE.CylinderGeometry(radius * 0.69, radius * 0.69, width + 0.012, 24),
+    hubs, x, radius, z);
+  disk.rotation.z = Math.PI / 2;
+  if (width > 0.09) {
+    const edge = x + offset + Math.sign(x || 1) * 0.009;
+    for (let i = 0; i < spokes; i++) {
+      const angle = i * Math.PI * 2 / spokes;
+      link(group, [edge, radius, z], [edge, radius + Math.sin(angle) * radius * 0.64, z + Math.cos(angle) * radius * 0.64],
+        radius * 0.035, rubber);
     }
   }
 }
 
-function vehicle(group, kind, paint, glass, rubber) {
-  if (kind === 'car') {
-    block(group, 1.72, 0.58, 3.65, 0.19, paint, 0, 0.58, 0);
-    block(group, 1.34, 0.55, 1.91, 0.25, glass, 0, 1.0, 0.09);
-    block(group, 1.22, 0.12, 1.26, 0.06, paint, 0, 1.285, 0.12);
-    const tail = material('#c77465');
-    for (const side of [-1, 1]) block(group, 0.35, 0.095, 0.07, 0.026, tail, side * 0.55, 0.66, 1.812);
-    wheels(group, 1.51, [-1.10, 1.10], 0.30, rubber);
-  } else if (kind === 'bus') {
-    block(group, 2.15, 2.47, 5.4, 0.24, paint, 0, 1.54, 0);
-    block(group, 2.16, 0.77, 5.19, 0.15, glass, 0, 2.05, 0);
-    for (const z of [-1.74, -0.68, 0.40, 1.48]) {
-      for (const side of [-1, 1]) block(group, 0.034, 0.77, 0.077, 0.015, paint, side * 1.08, 2.05, z);
-    }
-    wheels(group, 1.81, [-1.66, 1.68], 0.43, rubber);
-  } else {
-    block(group, 1.89, 0.37, 4.83, 0.095, rubber, 0, 0.64, 0);
-    block(group, 1.98, 1.66, 1.42, 0.14, paint, 0, 1.33, -1.66);
-    block(group, 1.91, 0.64, 1.31, 0.13, glass, 0, 1.72, -1.77);
-    block(group, 2.03, 1.96, 3.22, 0.075, paint, 0, 1.84, 0.70);
-    block(group, 1.70, 1.60, 0.05, 0.022, material('#8297a1'), 0, 1.82, 2.30);
-    block(group, 0.035, 1.60, 0.035, 0.009, paint, 0, 1.82, 2.333);
-    wheels(group, 1.77, [-1.65, 0.93, 1.59], 0.37, rubber);
+function wheels(group, track, axles, radius, rubber, width = radius * 0.64) {
+  const hubs = rim();
+  for (const z of axles) {
+    for (const side of [-1, 1]) wheel(group, side * track / 2, z, radius, width, rubber, hubs);
   }
 }
 
-function smallVehicle(group, kind, glass, rubber) {
-  const rickshaw = kind === 'three-wheeler';
-  const bicycle = kind === 'bicycle';
-  const scooter = kind === 'scooter';
-  const color = material(rickshaw ? '#5a8066' : scooter ? '#8fb8ba' : '#607e96', 0.45);
-  const wheelRadius = bicycle ? 0.27 : scooter ? 0.23 : 0.29;
-  const stations = rickshaw ? [-0.82] : [-0.55, 0.55];
-  for (const z of stations) {
-    const thickness = bicycle ? 0.034 : 0.069;
-    const wheel = mesh(group, new THREE.TorusGeometry(wheelRadius, thickness, 8, 24), rubber, 0,
-      wheelRadius + thickness, z);
+function sectionVertices(halfWidth, skirt, belt, crown, roofWidth, arch) {
+  const rise = belt - skirt;
+  const side = [
+    [0, skirt],
+    [halfWidth * 0.76, Math.max(arch, skirt)],
+    [halfWidth * 0.94, Math.max(arch, skirt + rise * 0.17)],
+    [halfWidth, skirt + rise * 0.75],
+    [halfWidth * 0.975, belt],
+    [halfWidth * roofWidth, crown - (crown - belt) * 0.12],
+    [halfWidth * roofWidth * 0.83, crown],
+    [0, crown + (crown - belt) * 0.06],
+  ];
+  return side.concat(side.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
+}
+
+function slope(before, after) {
+  return before * after > 0 ? 2 * before * after / (before + after) : 0;
+}
+
+function interpolateStation(stations, index, ratio) {
+  const start = stations[index], end = stations[index + 1];
+  const before = stations[index - 1], after = stations[index + 2];
+  const span = end[0] - start[0], t2 = ratio * ratio, t3 = t2 * ratio;
+  return start.map((value, axis) => {
+    if (axis === 0) return start[0] + span * ratio;
+    const rise = (end[axis] - value) / span;
+    const left = before ? slope((value - before[axis]) / (start[0] - before[0]), rise) : rise;
+    const right = after ? slope(rise, (after[axis] - end[axis]) / (after[0] - end[0])) : rise;
+    return (2 * t3 - 3 * t2 + 1) * value + (t3 - 2 * t2 + ratio) * span * left
+      + (-2 * t3 + 3 * t2) * end[axis] + (t3 - t2) * span * right;
+  });
+}
+
+// Stations are [z, half-width, sill, beltline, roof, relative roof width] in metres.
+function shell(group, stations, materials, panel = () => 0, axles = [], radius = 0) {
+  const positions = [];
+  const indices = materials.map(() => []);
+  const length = 14;
+  const rings = [];
+  for (let i = 0; i < stations.length - 1; i++) {
+    const start = stations[i], end = stations[i + 1];
+    const steps = Math.ceil((end[0] - start[0]) / 0.075);
+    for (let step = 0; step < steps; step++) {
+      rings.push(interpolateStation(stations, i, step / steps));
+    }
+  }
+  rings.push(stations.at(-1));
+  for (const [z, width, skirt, belt, crown, roofWidth] of rings) {
+    const opening = radius + 0.045;
+    const arch = axles.reduce((height, axle) => {
+      const distance = Math.abs(z - axle);
+      if (distance >= opening) return height;
+      return Math.max(height, Math.min(skirt + (belt - skirt) * 0.69, radius + Math.sqrt(opening ** 2 - distance ** 2)));
+    }, skirt);
+    for (const [x, y] of sectionVertices(width, skirt, belt, crown, roofWidth, arch)) positions.push(x, y, z);
+  }
+  for (let ring = 0; ring < rings.length - 1; ring++) {
+    const z = (rings[ring][0] + rings[ring + 1][0]) / 2;
+    for (let band = 0; band < length; band++) {
+      const a = ring * length + band;
+      const b = ring * length + (band + 1) % length;
+      indices[panel(z, band)].push(a, b, b + length, a, b + length, a + length);
+    }
+  }
+  for (const end of [0, rings.length - 1]) {
+    const [z, , skirt, , crown] = rings[end];
+    const center = positions.length / 3;
+    positions.push(0, (skirt + crown) / 2, z);
+    for (let band = 0; band < length; band++) {
+      const a = end * length + band, b = end * length + (band + 1) % length;
+      indices[0].push(center, end === 0 ? b : a, end === 0 ? a : b);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices.flat());
+  let offset = 0;
+  indices.forEach((faces, index) => {
+    if (faces.length) geometry.addGroup(offset, faces.length, index);
+    offset += faces.length;
+  });
+  geometry.computeVertexNormals();
+  const body = mesh(group, geometry, materials, 0, 0, 0);
+  body.name = 'Body shell';
+  return body;
+}
+
+const sideWindow = band => band === 4 || band === 9;
+const upperCabin = band => band >= 4 && band <= 9;
+
+function car(group, paint, glass, rubber) {
+  const axles = [-1.18, 1.10];
+  shell(group, [
+    [-1.91, 0.60, 0.34, 0.61, 0.67, 0.90], [-1.79, 0.84, 0.27, 0.72, 0.77, 0.90],
+    [-1.43, 0.91, 0.26, 0.77, 0.82, 0.88], [-1.04, 0.91, 0.24, 0.81, 0.87, 0.83],
+    [-0.81, 0.90, 0.23, 0.83, 0.98, 0.78], [-0.48, 0.89, 0.23, 0.82, 1.25, 0.78],
+    [-0.24, 0.89, 0.23, 0.82, 1.35, 0.79], [0.31, 0.90, 0.23, 0.84, 1.35, 0.79],
+    [0.55, 0.91, 0.23, 0.86, 1.31, 0.77], [0.96, 0.92, 0.24, 0.84, 1.12, 0.80],
+    [1.29, 0.91, 0.25, 0.81, 0.87, 0.85], [1.66, 0.86, 0.29, 0.77, 0.81, 0.90],
+    [1.83, 0.72, 0.33, 0.73, 0.76, 0.92],
+  ], [paint, glass, rubber], (z, band) => {
+    if (band <= 1 || band >= 12) return 2;
+    if (!upperCabin(band)) return 0;
+    if (z > -0.83 && z < -0.35 || z > 0.59 && z < 1.17) return 1;
+    return sideWindow(band) && z >= -0.35 && z <= 0.59 && Math.abs(z - 0.22) > 0.045 ? 1 : 0;
+  }, axles, 0.31);
+  wheels(group, 1.62, axles, 0.31, rubber);
+  const tail = new THREE.MeshStandardMaterial({ color: '#a55b5e', emissive: '#5e2028', emissiveIntensity: 0.28, roughness: 0.4 });
+  const lamp = material('#eff2f0', 0.27);
+  for (const side of [-1, 1]) {
+    const light = block(group, 0.37, 0.045, 0.082, 0.022, tail, side * 0.54, 0.685, 1.802);
+    light.rotation.y = -side * 0.26;
+    block(group, 0.34, 0.043, 0.09, 0.02, lamp, side * 0.53, 0.660, -1.825).rotation.y = side * 0.27;
+    link(group, [side * 0.73, 0.895, -0.46], [side * 0.85, 0.916, -0.46], 0.021, rubber);
+    mesh(group, new THREE.SphereGeometry(1, 14, 10), paint, side * 0.86, 0.933, -0.46).scale.set(0.088, 0.042, 0.077);
+  }
+  block(group, 0.91, 0.083, 0.068, 0.035, rubber, 0, 0.407, 1.796);
+}
+
+function bus(group, paint, glass, rubber) {
+  const axles = [-1.77, 1.62];
+  const stations = [
+    [-2.75, 0.94, 0.45, 1.33, 2.19, 0.87], [-2.64, 1.085, 0.36, 1.43, 2.51, 0.93],
+    [-2.40, 1.10, 0.34, 1.46, 2.65, 0.94], [-1.93, 1.105, 0.34, 1.46, 2.69, 0.95],
+    [1.80, 1.105, 0.34, 1.46, 2.69, 0.95], [2.46, 1.08, 0.37, 1.45, 2.61, 0.94],
+    [2.65, 1.00, 0.41, 1.43, 2.46, 0.91], [2.74, 0.85, 0.46, 1.40, 2.26, 0.87],
+  ];
+  const pillars = [-2.14, -1.11, -0.05, 1.03, 1.92];
+  shell(group, stations, [paint, glass, rubber], (z, band) => {
+    if (band <= 1 || band >= 12) return 2;
+    if (z < -2.46 && upperCabin(band)) return 1;
+    return sideWindow(band) && z > -2.58 && z < 2.57 && pillars.every(post => Math.abs(z - post) > 0.061) ? 1 : 0;
+  }, axles, 0.43);
+  wheels(group, 1.93, axles, 0.43, rubber);
+  for (const side of [-1, 1]) {
+    block(group, 0.074, 0.40, 0.085, 0.027, material('#a45f64'), side * 0.87, 0.92, 2.694);
+    block(group, 0.31, 0.097, 0.060, 0.026, material('#e3e9ec'), side * 0.68, 0.791, -2.732);
+  }
+}
+
+function truck(group, paint, glass, rubber) {
+  shell(group, [
+    [-2.52, 0.71, 0.41, 0.91, 1.76, 0.79], [-2.40, 0.97, 0.34, 1.00, 2.04, 0.90],
+    [-2.12, 1.02, 0.32, 1.04, 2.21, 0.89], [-1.60, 1.03, 0.34, 1.10, 2.25, 0.92],
+    [-1.10, 1.00, 0.41, 1.12, 2.18, 0.93], [-0.87, 0.89, 0.50, 1.12, 2.01, 0.91],
+  ], [paint, glass, rubber], (z, band) => {
+    if (band <= 1 || band >= 12) return 2;
+    if (z < -2.25 && upperCabin(band)) return 1;
+    return sideWindow(band) && z > -2.25 && z < -1.23 ? 1 : 0;
+  }, [-1.86], 0.38);
+  const cargo = new THREE.MeshStandardMaterial({ color: '#b9c1c6', roughness: 0.51, metalness: 0.19 });
+  block(group, 2.01, 1.80, 3.26, 0.07, cargo, 0, 1.76, 0.73);
+  block(group, 1.87, 0.30, 3.58, 0.055, rubber, 0, 0.65, 0.58);
+  const detail = material('#858f99', 0.61);
+  const door = material('#aeb9c0', 0.53);
+  for (const side of [-1, 1]) {
+    block(group, 0.88, 1.54, 0.023, 0.009, door, side * 0.46, 1.77, 2.365);
+    block(group, 0.021, 1.42, 0.021, 0.009, detail, side * 0.075, 1.77, 2.378);
+    block(group, 0.27, 0.072, 0.054, 0.027, material('#9e555a'), side * 0.72, 0.60, 2.393);
+  }
+  wheels(group, 1.75, [-1.86, 0.88, 1.66], 0.38, rubber);
+}
+
+function bicycle(group, rubber) {
+  const paint = material('#547888', 0.43);
+  const axes = [-0.50, 0.55];
+  const bars = [
+    [[0, 0.275, axes[0]], [0, 0.80, -0.37]],
+    [[0, 0.80, -0.37], [0, 0.68, 0.28]],
+    [[0, 0.80, -0.37], [0, 0.39, 0.14]],
+    [[0, 0.39, 0.14], [0, 0.68, 0.28]],
+    [[0, 0.68, 0.28], [0, 0.275, axes[1]]],
+    [[0, 0.39, 0.14], [0, 0.275, axes[1]]],
+  ];
+  for (const axle of axes) {
+    const wheel = mesh(group, new THREE.TorusGeometry(0.253, 0.022, 8, 28), rubber, 0, 0.275, axle);
     wheel.rotation.y = Math.PI / 2;
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      link(group, [0, 0.275, axle], [0, 0.275 + Math.cos(angle) * 0.25, axle + Math.sin(angle) * 0.25], 0.004, paint);
+    }
   }
-  if (rickshaw) {
-    block(group, 1.17, 0.68, 1.88, 0.16, color, 0, 0.56, 0.04);
-    block(group, 1.04, 0.50, 1.16, 0.09, glass, 0, 1.03, 0.24);
-    block(group, 1.18, 0.26, 1.38, 0.13, material('#b69a60'), 0, 1.40, 0.14);
-    block(group, 0.58, 0.41, 0.15, 0.067, glass, 0, 0.89, -0.63);
-    wheels(group, 0.95, [0.63], 0.29, rubber);
-    return;
+  for (const [from, to] of bars) link(group, from, to, 0.02, paint);
+  link(group, [0, 0.80, -0.37], [0, 0.91, -0.33], 0.021, paint);
+  link(group, [-0.20, 0.91, -0.33], [0.20, 0.91, -0.33], 0.018, rubber);
+  block(group, 0.13, 0.06, 0.20, 0.028, rubber, 0, 0.73, 0.27);
+}
+
+function poweredBike(group, kind, rubber) {
+  const scooter = kind === 'scooter';
+  const paint = new THREE.MeshStandardMaterial({ color: scooter ? '#83a6a6' : '#4c647a', metalness: 0.24, roughness: 0.41 });
+  const radius = scooter ? 0.225 : 0.273;
+  const axes = [-0.55, 0.56];
+  const hubs = rim();
+  for (const z of axes) wheel(group, 0, z, radius, scooter ? 0.109 : 0.13, rubber, hubs, 3);
+  const stations = scooter ? [
+    [-0.67, 0.11, 0.41, 0.61, 0.91, 0.66], [-0.49, 0.21, 0.27, 0.59, 0.91, 0.66],
+    [-0.32, 0.21, 0.23, 0.42, 0.66, 0.67], [-0.14, 0.18, 0.23, 0.30, 0.32, 0.92],
+    [0.10, 0.18, 0.23, 0.31, 0.36, 0.91], [0.29, 0.24, 0.26, 0.49, 0.66, 0.89],
+    [0.57, 0.23, 0.33, 0.55, 0.67, 0.82], [0.79, 0.11, 0.42, 0.53, 0.58, 0.76],
+  ] : [
+    [-0.61, 0.105, 0.54, 0.70, 0.84, 0.76], [-0.39, 0.17, 0.34, 0.69, 0.89, 0.79],
+    [-0.16, 0.22, 0.29, 0.67, 0.91, 0.76], [0.09, 0.20, 0.27, 0.63, 0.83, 0.74],
+    [0.33, 0.17, 0.41, 0.58, 0.74, 0.86], [0.59, 0.14, 0.50, 0.62, 0.78, 0.83],
+    [0.76, 0.08, 0.56, 0.62, 0.70, 0.80],
+  ];
+  shell(group, stations, [paint, rubber], (z, band) =>
+    z > (scooter ? 0.25 : 0.16) && z < 0.64 && band >= 5 && band <= 8 ? 1 : 0);
+  const bar = scooter ? 0.97 : 1.03;
+  for (const side of [-1, 1]) {
+    link(group, [side * 0.082, radius, -0.55], [side * 0.085, bar - 0.12, -0.40], 0.024, hubs);
+    link(group, [side * 0.235, bar, -0.36], [0, bar - 0.04, -0.43], 0.025, rubber);
   }
-  if (bicycle) {
-    const diagonal = block(group, 0.045, 0.72, 0.05, 0.02, color, 0, 0.53, 0.06);
-    diagonal.rotation.x = 0.8;
-    block(group, 0.041, 0.045, 0.67, 0.017, color, 0, 0.61, 0.00);
-  } else if (scooter) {
-    block(group, 0.30, 0.09, 0.75, 0.033, color, 0, 0.32, 0.02);
-    block(group, 0.41, 0.33, 0.69, 0.14, color, 0, 0.48, 0.36);
-    const shield = block(group, 0.37, 0.47, 0.16, 0.066, color, 0, 0.56, -0.36);
-    shield.rotation.x = 0.24;
-  } else {
-    block(group, 0.25, 0.30, 0.45, 0.065, rubber, 0, 0.46, 0.05);
-    block(group, 0.36, 0.24, 0.50, 0.11, color, 0, 0.73, -0.13);
+  mesh(group, new THREE.SphereGeometry(1, 16, 10), material('#e5ecec', 0.33), 0, bar - 0.12, -0.611)
+    .scale.set(scooter ? 0.13 : 0.092, 0.048, 0.045);
+  mesh(group, new THREE.SphereGeometry(1, 16, 10), material('#a95558'), 0, scooter ? 0.54 : 0.65, 0.754)
+    .scale.set(0.09, 0.025, 0.033);
+}
+
+function rickshaw(group, glass, rubber) {
+  const paint = new THREE.MeshStandardMaterial({ color: '#638577', roughness: 0.48, metalness: 0.25 });
+  const canvas = material('#c4aa68', 0.76);
+  shell(group, [
+    [-1.10, 0.21, 0.32, 0.64, 0.76, 0.72], [-0.93, 0.34, 0.28, 0.66, 1.05, 0.75],
+    [-0.60, 0.44, 0.28, 0.70, 1.44, 0.86], [-0.36, 0.52, 0.28, 0.70, 1.60, 0.91],
+    [0.16, 0.59, 0.28, 0.68, 1.65, 0.92], [0.66, 0.60, 0.28, 0.73, 1.60, 0.91],
+    [0.90, 0.55, 0.31, 0.73, 1.48, 0.88], [1.05, 0.43, 0.35, 0.72, 1.19, 0.86],
+  ], [paint, glass, canvas, rubber], (z, band) => {
+    if (band <= 1 || band >= 12) return 3;
+    if (z < -0.37 && upperCabin(band) || sideWindow(band) && z > -0.29 && z < 0.69) return 1;
+    return upperCabin(band) ? 2 : 0;
+  }, [0.57], 0.25);
+  wheels(group, 0.99, [0.57], 0.25, rubber);
+  wheel(group, 0, -0.82, 0.23, 0.118, rubber, rim(), 3);
+  block(group, 0.17, 0.10, 0.082, 0.04, material('#e2e6db', 0.28), 0, 0.64, -1.08);
+  for (const side of [-1, 1]) {
+    block(group, 0.10, 0.07, 0.065, 0.025, material('#a65c5c'), side * 0.37, 0.58, 1.029);
   }
-  const fork = block(group, 0.051, 0.62, 0.055, 0.021, color, 0, 0.62, -0.47);
-  fork.rotation.x = 0.23;
-  block(group, bicycle ? 0.36 : 0.49, 0.065, 0.06, 0.023, glass, 0, 0.91, -0.41);
-  block(group, bicycle ? 0.12 : 0.27, 0.077, bicycle ? 0.24 : 0.48, 0.03, rubber, 0, 0.74, 0.27);
+}
+
+function animal(group, coat) {
+  const ellipsoid = (width, height, depth, x, y, z) => {
+    const shape = mesh(group, new THREE.SphereGeometry(1, 20, 14), coat, x, y, z);
+    shape.scale.set(width, height, depth);
+    return shape;
+  };
+  ellipsoid(0.136, 0.16, 0.319, 0, 0.43, 0.01);
+  ellipsoid(0.126, 0.151, 0.176, 0, 0.47, -0.207).rotation.x = -0.49;
+  ellipsoid(0.105, 0.116, 0.121, 0, 0.61, -0.313);
+  ellipsoid(0.078, 0.061, 0.131, 0, 0.55, -0.405);
+  const nose = mesh(group, new THREE.SphereGeometry(1, 14, 10), material('#59493e'), 0, 0.564, -0.505);
+  nose.scale.set(0.044, 0.031, 0.036);
+  for (const side of [-1, 1]) {
+    ellipsoid(0.043, 0.098, 0.035, side * 0.069, 0.69, -0.282).rotation.z = side * -0.34;
+    for (const z of [-0.18, 0.20]) {
+      const knee = [side * 0.10, 0.16, z + 0.026];
+      link(group, [side * 0.084, 0.43, z], knee, 0.054, coat, 0.033);
+      link(group, knee, [side * 0.107, 0.051, z - 0.008], 0.033, coat, 0.025);
+      ellipsoid(0.034, 0.031, 0.058, side * 0.108, 0.034, z - 0.027);
+    }
+  }
+  const tail = new THREE.CatmullRomCurve3([[0, 0.47, 0.28], [0.026, 0.51, 0.38], [0.065, 0.62, 0.46],
+    [0.05, 0.67, 0.50]].map(point => new THREE.Vector3(...point)));
+  mesh(group, new THREE.TubeGeometry(tail, 14, 0.025, 9), coat, 0, 0, 0);
 }
 
 export function makeObjectMesh(kind, personFactory) {
@@ -100,33 +325,25 @@ export function makeObjectMesh(kind, personFactory) {
     group.userData.rig = rig;
     return group;
   }
-  const paint = material(kind === 'bus' ? '#b7c9d3' : '#d7e1e5', 0.43);
-  const glass = material('#405663', 0.42);
-  const rubber = material('#334049', 0.92);
-  const amber = material('#b97847');
-  if (['car', 'bus', 'truck'].includes(kind)) {
-    vehicle(group, kind, paint, glass, rubber);
-  } else if (kind === 'animal') {
-    block(group, 0.29, 0.33, 0.60, 0.13, amber, 0, 0.43, 0);
-    block(group, 0.21, 0.28, 0.30, 0.083, amber, 0, 0.55, -0.30);
-    block(group, 0.17, 0.13, 0.22, 0.054, amber, 0, 0.51, -0.46);
-    for (const side of [-1, 1]) {
-      mesh(group, new THREE.ConeGeometry(0.052, 0.13, 12), amber, side * 0.070, 0.696, -0.292);
-      for (const z of [-0.19, 0.19]) {
-        block(group, 0.069, 0.27, 0.077, 0.03, amber, side * 0.116, 0.146, z);
-      }
-    }
-    const tail = mesh(group, new THREE.CapsuleGeometry(0.038, 0.19, 4, 8), amber, 0, 0.53, 0.34);
-    tail.rotation.x = 0.65;
-  } else if (['bicycle', 'motorcycle', 'scooter', 'three-wheeler'].includes(kind)) {
-    smallVehicle(group, kind, glass, rubber);
-  } else if (kind === 'cone') {
-    const orange = material('#cf7739');
-    block(group, 0.4, 0.055, 0.40, 0.021, rubber, 0, 0.028, 0);
-    mesh(group, new THREE.CylinderGeometry(0.039, 0.147, 0.44, 18), orange, 0, 0.235, 0);
-    mesh(group, new THREE.CylinderGeometry(0.087, 0.111, 0.099, 18), paint, 0, 0.216, 0);
+  const paint = new THREE.MeshStandardMaterial({
+    color: kind === 'bus' ? '#aabcc7' : '#c7d0d7', roughness: 0.38, metalness: 0.22,
+  });
+  const glass = new THREE.MeshStandardMaterial({ color: '#283b47', roughness: 0.26, metalness: 0.33 });
+  const rubber = material('#35414a', 0.83);
+  if (kind === 'car') car(group, paint, glass, rubber);
+  else if (kind === 'bus') bus(group, paint, glass, rubber);
+  else if (kind === 'truck') truck(group, paint, glass, rubber);
+  else if (kind === 'animal') animal(group, material('#9b775c', 0.76));
+  else if (kind === 'bicycle') bicycle(group, rubber);
+  else if (kind === 'scooter' || kind === 'motorcycle') poweredBike(group, kind, rubber);
+  else if (kind === 'three-wheeler') rickshaw(group, glass, rubber);
+  else if (kind === 'cone') {
+    block(group, 0.38, 0.048, 0.38, 0.017, rubber, 0, 0.024, 0);
+    const orange = material('#b8754a', 0.65);
+    mesh(group, new THREE.CylinderGeometry(0.035, 0.146, 0.43, 20), orange, 0, 0.239, 0);
+    mesh(group, new THREE.CylinderGeometry(0.081, 0.111, 0.095, 20), paint, 0, 0.219, 0);
   } else if (kind === 'forklift') {
-    block(group, 0.91, 0.78, 1.42, 0.11, amber, 0, 0.54, 0.12);
+    block(group, 0.91, 0.78, 1.42, 0.11, material('#a67c5a'), 0, 0.54, 0.12);
     for (const side of [-1, 1]) {
       block(group, 0.09, 1.53, 0.10, 0.02, rubber, side * 0.33, 0.86, -0.61);
       block(group, 0.13, 0.06, 0.70, 0.018, rubber, side * 0.33, 0.15, -0.91);

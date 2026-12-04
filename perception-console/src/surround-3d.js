@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { delta } from '../server/environments.mjs';
 import { makeRobot } from './scene.js';
 import { block, makeObjectMesh, material, mesh } from './surround-meshes.js';
 import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
 
-const sky = '#e6ecf0';
+const sky = '#edf1f3';
 const exterior = Object.values(import.meta.glob('./local-assets/d3-exterior.glb', { eager: true, query: '?url', import: 'default' }))[0];
 
 function makePerson(scene) {
@@ -14,26 +15,27 @@ function makePerson(scene) {
   scene.add(person);
   const body = new THREE.Group();
   person.add(body);
-  const jacket = material('#577588');
-  const trousers = material('#455767');
-  const detail = material('#657987');
+  const jacket = material('#648397');
+  const trousers = material('#465a68');
+  const detail = material('#8b8178');
   const shoes = material('#354552');
-  block(body, 0.32, 0.48, 0.23, 0.085, jacket, 0, 1.17, 0);
+  mesh(body, new THREE.SphereGeometry(1, 24, 14), jacket, 0, 1.20, 0).scale.set(0.18, 0.277, 0.125);
+  mesh(body, new THREE.SphereGeometry(1, 20, 12), trousers, 0, 0.94, 0).scale.set(0.146, 0.111, 0.108);
   mesh(body, new THREE.SphereGeometry(0.103, 20, 14), detail, 0, 1.585, -0.012).scale.set(0.94, 1.15, 0.97);
   mesh(body, new THREE.CylinderGeometry(0.063, 0.067, 0.12, 14), detail, 0, 1.45, 0);
   const limbs = [-1, 1].map(side => {
     const leg = new THREE.Group();
     leg.position.set(side * 0.085, 0.91, 0);
     body.add(leg);
-    mesh(leg, new THREE.CapsuleGeometry(0.064, 0.26, 4, 10), trousers, 0, -0.19, 0);
+    mesh(leg, new THREE.CapsuleGeometry(0.065, 0.31, 5, 12), trousers, 0, -0.17, 0);
     const shin = new THREE.Group();
     shin.position.y = -0.37;
     leg.add(shin);
-    mesh(shin, new THREE.CapsuleGeometry(0.048, 0.26, 4, 10), trousers, 0, -0.18, 0);
+    mesh(shin, new THREE.CapsuleGeometry(0.053, 0.29, 5, 12), trousers, 0, -0.18, 0);
     block(shin, 0.112, 0.075, 0.23, 0.028, shoes, 0, -0.45, -0.049);
     const arm = new THREE.Group();
-    arm.position.set(side * 0.185, 1.33, 0);
-    arm.rotation.z = side * 0.13;
+    arm.position.set(side * 0.155, 1.37, 0);
+    arm.rotation.z = side * 0.18;
     body.add(arm);
     mesh(arm, new THREE.CapsuleGeometry(0.049, 0.23, 4, 10), jacket, 0, -0.163, 0);
     mesh(arm, new THREE.CapsuleGeometry(0.039, 0.12, 4, 10), detail, 0, -0.355, -0.027);
@@ -56,9 +58,9 @@ function stridePerson(rig, phase) {
 
 function makeTrafficGround() {
   const group = new THREE.Group();
-  const shoulder = material('#c7d0d4');
-  const road = material('#a6b4bc', 0.93);
-  const paint = material('#f5f7f6');
+  const shoulder = material('#c9d1d7', 0.95);
+  const road = material('#b8c3cc', 0.96);
+  const paint = material('#dce4e8', 0.86);
   mesh(group, new THREE.BoxGeometry(38, 0.045, 49), shoulder, 0, -0.046, -9, false);
   mesh(group, new THREE.BoxGeometry(9.8, 0.04, 42), road, -0.14, -0.020, -8, false);
   for (const x of [-5.03, 4.72]) {
@@ -100,22 +102,45 @@ function disposeMeshes(parent) {
   parent.clear();
 }
 
+function contactTexture() {
+  const size = 64;
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const distance = Math.hypot((x + 0.5) / size - 0.5, (y + 0.5) / size - 0.5) * 2;
+      const index = (y * size + x) * 4;
+      pixels.set([255, 255, 255, Math.round(255 * Math.max(0, 1 - distance ** 3) ** 2)], index);
+    }
+  }
+  const texture = new THREE.DataTexture(pixels, size, size);
+  texture.magFilter = texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function addContact(group, surface, width, length, offset = 0) {
+  const shadow = mesh(group, new THREE.PlaneGeometry(width, length), surface, 0, 0.009, offset, false);
+  shadow.rotation.x = -Math.PI / 2;
+}
+
 export function createSurroundScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setClearColor(sky);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMappingExposure = 0.97;
   renderer.setPixelRatio(Math.min(1.65, window.devicePixelRatio || 1));
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(sky, 7, 18);
-  scene.add(new THREE.HemisphereLight('#fffdfb', '#8593a7', 2.0));
-  const key = new THREE.DirectionalLight('#fff4e7', 2.25);
-  key.position.set(-5, 11, 7);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 0.5, far: 35 });
-  key.shadow.normalBias = 0.026;
+  const studio = new RoomEnvironment();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const reflections = pmrem.fromScene(studio, 0.06, 0.1, 100, { size: 128 });
+  studio.dispose();
+  pmrem.dispose();
+  scene.environment = reflections.texture;
+  scene.environmentIntensity = 0.48;
+  scene.add(new THREE.HemisphereLight('#f6fbff', '#8294a7', 1.75));
+  const key = new THREE.DirectionalLight('#fffbf4', 1.74);
+  key.position.set(-6, 12, 4);
   scene.add(key);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.08, 48);
   const map = new THREE.Group();
@@ -123,6 +148,12 @@ export function createSurroundScene(canvas) {
   const floor = material('#cdd7dd', 0.91);
   const obstacles = material('#a2b2ba', 0.76);
   const robot = new THREE.Group();
+  const contact = contactTexture();
+  const shadow = new THREE.MeshBasicMaterial({
+    color: '#253846', map: contact, transparent: true, opacity: 0.29, depthWrite: false, polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+  addContact(robot, shadow, 1.25, 1.57, -0.29);
   const profile = makeRobot(delta);
   profile.rotation.y = Math.PI / 2;
   robot.add(profile);
@@ -132,12 +163,13 @@ export function createSurroundScene(canvas) {
   const trafficGround = makeTrafficGround();
   scene.add(trafficGround);
   const avatar = makePerson(scene);
+  addContact(avatar.person, shadow, 0.68, 0.64);
   const objectPool = new Map();
   const routeGeometry = new THREE.BufferGeometry();
   const route = new THREE.Mesh(routeGeometry,
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, vertexColors: true, depthWrite: false }));
   scene.add(route);
-  const routeColor = new THREE.Color('#227ec4');
+  const routeColor = new THREE.Color('#347fc1');
   const returns = new THREE.Points(new THREE.BufferGeometry(),
     new THREE.PointsMaterial({ color: '#325a70', size: 0.043, transparent: true, opacity: 0.72 }));
   scene.add(returns);
@@ -149,7 +181,8 @@ export function createSurroundScene(canvas) {
     const geometries = new Set(), materials = new Set([floor, obstacles]);
     root.traverse(object => {
       if (object.geometry) geometries.add(object.geometry);
-      if (object.material) materials.add(object.material);
+      if (Array.isArray(object.material)) object.material.forEach(surface => materials.add(surface));
+      else if (object.material) materials.add(object.material);
     });
     for (const geometry of geometries) geometry.dispose();
     for (const surface of materials) surface.dispose();
@@ -202,7 +235,7 @@ export function createSurroundScene(canvas) {
     });
     const tint = index => {
       const ratio = index / (points.length - 1);
-      return [routeColor.r, routeColor.g, routeColor.b, Math.min(0.76, 0.20 + ratio * 5, (1 - ratio) * 3)];
+      return [routeColor.r, routeColor.g, routeColor.b, Math.min(0.70, 0.21 + ratio * 4, (1 - ratio) * 2.75)];
     };
     const corners = normals.length ? points.map(([x, y], index) => {
       const [px, py] = normals[index - 1] ?? normals[0];
@@ -211,11 +244,21 @@ export function createSurroundScene(canvas) {
       const a = (px + nx) * scale, b = (py + ny) * scale;
       return [[-y - b, 0.016, -x - a], [-y + b, 0.016, -x + a]];
     }) : [];
-    corners.slice(1).forEach(([q, r], index) => {
-      const [p, s] = corners[index];
-      positions.push(...p, ...q, ...r, ...p, ...r, ...s);
+    const feather = [0, 0.10, 0.50, 0.90, 1];
+    const intensity = [0, 0.88, 1, 0.88, 0];
+    const across = ([left, right], mix) => left.map((value, axis) => THREE.MathUtils.lerp(value, right[axis], mix));
+    const shade = ([red, green, blue, alpha], mix) => [red, green, blue, alpha * mix];
+    corners.slice(1).forEach((next, index) => {
+      const previous = corners[index];
       const front = tint(index + 1), back = tint(index);
-      colors.push(...back, ...front, ...front, ...back, ...front, ...back);
+      for (let band = 0; band < feather.length - 1; band++) {
+        const p = across(previous, feather[band]), s = across(previous, feather[band + 1]);
+        const q = across(next, feather[band]), r = across(next, feather[band + 1]);
+        const pColor = shade(back, intensity[band]), sColor = shade(back, intensity[band + 1]);
+        const qColor = shade(front, intensity[band]), rColor = shade(front, intensity[band + 1]);
+        positions.push(...p, ...q, ...r, ...p, ...r, ...s);
+        colors.push(...pColor, ...qColor, ...rColor, ...pColor, ...rColor, ...sColor);
+      }
     });
     route.geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     route.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
@@ -244,6 +287,9 @@ export function createSurroundScene(canvas) {
       let entry = pool[index];
       if (!entry) {
         entry = makeObjectMesh(kind, makePerson);
+        const bounds = new THREE.Box3().setFromObject(entry);
+        const dimensions = bounds.getSize(new THREE.Vector3());
+        addContact(entry, shadow, dimensions.x + 0.38, dimensions.z + 0.58, (bounds.min.z + bounds.max.z) / 2);
         pool.push(entry);
         scene.add(entry);
       }
@@ -271,8 +317,7 @@ export function createSurroundScene(canvas) {
       avatar.person.position.set(-y, 0, -x);
       avatar.person.rotation.y = -Math.PI / 2;
       avatar.marker.visible = crossing;
-      avatar.jacket.color.set(crossing ? '#b87550' : '#577588');
-      avatar.detail.color.set(crossing ? '#a27155' : '#657987');
+      avatar.jacket.color.set(crossing ? '#b87550' : '#648397');
       stridePerson(avatar, actor.moving ? Math.sin(y * 7.8) : 0);
     }
     if (!pose) return;
@@ -281,13 +326,13 @@ export function createSurroundScene(canvas) {
     robot.position.set(x, 0, z);
     robot.rotation.y = pose.yaw;
     const narrow = viewWidth / viewHeight < 1.05;
-    const behind = fixture ? 5.8 : 3.85, offset = narrow ? 0.30 : 0.53;
-    const height = fixture ? (narrow ? 6.8 : 5.45) : (narrow ? 3.6 : 3.25);
-    const target = fixture ? 5 : 1.65;
+    const behind = fixture ? 5.5 : 3.85, offset = narrow ? 0.34 : 0.72;
+    const height = fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
+    const target = fixture ? 4.95 : 1.65;
     camera.position.set(x - behind * dx - offset * dz, height, z - behind * dz + offset * dx);
     camera.lookAt(x + dx * target, 0.12, z + dz * target);
-    scene.fog.near = fixture ? 16 : 7;
-    scene.fog.far = fixture ? 34 : 18;
+    scene.fog.near = fixture ? 11 : 7;
+    scene.fog.far = fixture ? 30 : 18;
   }
 
   function render(frame, showReturns) {
@@ -312,7 +357,8 @@ export function createSurroundScene(canvas) {
     dispose() {
       disposed = true;
       release(scene);
-      key.shadow.dispose();
+      contact.dispose();
+      reflections.dispose();
       renderer.dispose();
     },
   };

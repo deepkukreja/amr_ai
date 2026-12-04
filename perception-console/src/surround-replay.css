@@ -26,7 +26,7 @@
   position: relative;
   width: 100%;
   height: clamp(340px, 68svh, 650px);
-  background: #e6ecf0;
+  background: #edf1f3;
 }
 .surround-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .surround-overlay {
@@ -39,8 +39,8 @@
   display: flex; align-items: center; gap: 8px;
   min-height: 44px;
   padding: 8px 12px;
-  color: #263740; background: #f7f9faeb;
-  border: 1px solid #a3b1ba77; border-radius: 5px;
+  color: #263740; background: #f7f9faec;
+  border: 1px solid #a3b1ba66; border-radius: var(--radius);
 }
 .surround-observation p { margin: 0; font-size: 14px; font-weight: 630; line-height: 1.15; }
 .surround-observation > span { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #3b6d86; }
