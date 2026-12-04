@@ -47,7 +47,7 @@ RBW_PORT=4197 RBW_CAMERA_SOURCE=fixture \
   RBW_CAMERA_WHEP=http://127.0.0.1:18889/front-fixture/whep npm start
 ```
 
-Then run `node benchmarks/camera-gateway.mjs --console` in another terminal. Add `--mobile` to check a 390 px viewport. The benchmark starts the fixture, verifies the waiting state, measures the interrupted state and confirms recovery on the same page. To supply a physical bench feed, configure its encoder and MediaMTX path, allow the console's exact origin in the local gateway, and set `RBW_CAMERA_SOURCE=bench` and the corresponding loopback `RBW_CAMERA_WHEP` value. Open **Cameras → Camera bench**.
+Then run `node benchmarks/camera-gateway.mjs --console` in another terminal. Add `--mobile` to check a 390 px viewport. The benchmark starts the fixture, verifies the waiting state, measures the interrupted state and confirms recovery on the same page. To supply a physical bench feed, configure its encoder and MediaMTX path, allow the console's exact origin in the local gateway, and set `RBW_CAMERA_SOURCE=bench` and the corresponding loopback `RBW_CAMERA_WHEP` value. Open **Cameras** to see the feeds.
 
 For two independent senders, add `RBW_REAR_CAMERA_SOURCE=fixture` and `RBW_REAR_CAMERA_WHEP=http://127.0.0.1:18889/rear-fixture/whep` to the same bridge command. Run `node benchmarks/camera-gateway.mjs --dual`, with `--mobile` for the phone layout. The bench opens with the front feed large and the rear feed beside it or below it. Use the focus buttons to switch emphasis. The test checks that switching focus keeps both sessions open, then interrupts each sender in turn. A rear-only setup also works. Assign distinct endpoints to the configured slots and set each source to `bench` for physical bench cameras.
 

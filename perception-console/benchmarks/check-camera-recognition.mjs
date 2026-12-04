@@ -30,10 +30,19 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`${origin}/cameras/study`);
-    await page.getByRole('link', { name: 'Recorded recognition' }).click();
+    await page.goto(`${origin}/cameras`);
+    await page.getByRole('heading', { name: 'Camera feeds', exact: true }).waitFor({ timeout: 4000 });
+    const tools = page.locator('details').filter({ hasText: 'Simulation and diagnostics' });
+    const replay = tools.getByRole('link', { name: 'Camera simulation' });
+    assert.equal(await replay.isVisible(), false);
+    await tools.locator('summary').click();
+    await replay.waitFor();
+    assert.equal(await replay.getAttribute('href'), '/cameras/replay');
+    await page.getByRole('link', { name: 'Recognition test' }).click();
+    assert.equal(await page.getByLabel('Sequence').isVisible(), false);
+    await page.getByText('Session settings', { exact: true }).click();
     await page.getByLabel('Sequence').selectOption(String(sequence));
-    await page.getByRole('button', { name: 'Begin comparison' }).click();
+    await page.getByRole('button', { name: 'Start session' }).click();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     const analysis = [];
     for (const [index, { clip, quality }] of recognitionSchedule(pack.clips, sequence).entries()) {

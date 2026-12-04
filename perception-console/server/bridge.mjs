@@ -19,7 +19,7 @@ import { loadRecognitionPack } from './camera-recognition.mjs';
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.webp': 'image/webp',
+  '.webp': 'image/webp', '.png': 'image/png',
 };
 
 function json(response, status, data) {
@@ -197,7 +197,7 @@ export function createBridge({
       response.on('close', () => { closed = true; clearInterval(timer); clients--; });
       return;
     }
-    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/study', '/cameras/study/recorded',
+    const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/replay', '/cameras/study', '/cameras/study/recorded',
       '/cameras/transport', '/cameras/live'].includes(uri.pathname);
     const asset = isPage ? 'index.html' : /^\/assets\/[\w.-]+$/.test(uri.pathname) ? uri.pathname.slice(1) : null;
     if (asset) {

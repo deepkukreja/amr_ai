@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { ConsoleHeader } from './ConsoleHeader.jsx';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import { CameraHeader } from './CameraHeader.jsx';
 import { watchLiveCamera } from './live-camera.js';
 import './live-camera.css';
 
@@ -68,14 +68,14 @@ export default function LiveCamera() {
   const testOnly = cameras.every(camera => camera.source === 'fixture');
   const mixedSources = multiCamera && cameras[0].source !== cameras[1].source;
   return <>
-    <ConsoleHeader page="cameras" />
-    <main className="console-page live-camera">
+    <CameraHeader home />
+    <main className="live-camera">
       <div className="live-camera-heading">
         <div>
-          <h1>Camera bench</h1>
-          {cameras.length > 0 && <p>{testOnly ? 'Test footage streamed in real time' : 'Local camera feeds'}</p>}
+          <h1>Camera feeds</h1>
+          {cameras.length > 0 && <p>{testOnly ? 'Test footage streamed in real time' : 'Local robot video'}</p>}
         </div>
-        <a className="survey-link" href="/cameras"><ArrowLeft size={15} aria-hidden="true" /> Camera trial</a>
+        <a className="camera-action" href="/cameras/study/recorded">Recognition test <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
       {multiCamera && <div className="live-camera-selector" role="group" aria-label="Focus camera">
         {cameras.map(camera => <button key={camera.id} type="button" aria-pressed={camera.id === active}
@@ -83,10 +83,18 @@ export default function LiveCamera() {
       </div>}
       {cameras.length ? <div className="live-camera-feeds" data-multiple={multiCamera}>
         {cameras.map(camera => <CameraFeed key={camera.id} camera={camera} focused={camera.id === active} showSource={mixedSources} />)}
-      </div> : <p className="panel live-camera-empty" role="status">{
+      </div> : <p className="live-camera-empty" role="status">{
         loading ? 'Checking camera setup…' : error ? 'Camera setup could not be loaded. Reload the page to retry.'
-          : 'No camera feed configured. Start the console with a local camera source.'
+          : 'No camera feeds connected. You can still run the recorded test or open the simulator.'
       }</p>}
+      <details className="camera-disclosure live-camera-tools">
+        <summary>Simulation and diagnostics <ChevronDown size={16} aria-hidden="true" /></summary>
+        <ul>
+          <li><a href="/cameras/replay">Camera simulation</a><span>Try camera layouts on a simulated route.</span></li>
+          <li><a href="/cameras/study">Layout comparison</a><span>Compare recognition across simulated layouts.</span></li>
+          <li><a href="/cameras/transport">Transport benchmark</a><span>Measure local video delivery.</span></li>
+        </ul>
+      </details>
     </main>
   </>;
 }

@@ -1,6 +1,6 @@
 .live-camera {
-  max-width: 1280px;
-  padding: 0 clamp(14px, 3vw, 40px) 28px;
+  max-width: 1320px;
+  padding: 0 var(--console-gutter) 36px;
   margin-inline: auto;
 }
 .live-camera-heading {
@@ -8,26 +8,26 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-block: clamp(20px, 3vw, 38px) 20px;
+  gap: 16px 24px;
+  padding-block: clamp(24px, 4vw, 55px) clamp(18px, 2.5vw, 31px);
 }
-.live-camera-heading h1 { font-size: clamp(29px, 3vw, 40px); }
-.live-camera-heading p { color: var(--muted); margin: 5px 0 0; }
+.live-camera-heading h1 { font-size: clamp(35px, 4.3vw, 60px); font-weight: 620; letter-spacing: -.045em; }
+.live-camera-heading p { color: var(--muted); font-size: 15px; margin: 9px 0 0; }
 .live-camera-selector {
   display: flex;
   width: fit-content;
   gap: 3px;
   padding: 3px;
   margin-bottom: 14px;
-  border: 1px solid var(--console-stroke);
-  border-radius: 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   background: var(--panel);
 }
 .live-camera-selector button {
   min-height: 40px;
   padding: 4px 12px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: transparent;
   font-weight: 650;
 }
@@ -41,7 +41,7 @@
 }
 .live-camera-feeds[data-multiple="true"] [data-focused="true"] { grid-column: 1; grid-row: 1; }
 .live-camera-feeds[data-multiple="true"] [data-focused="false"] { grid-column: 2; grid-row: 1; }
-.live-camera-panel { overflow: hidden; border-radius: var(--console-radius); }
+.live-camera-panel { overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); }
 .live-camera-panel .panel-header {
   padding: 11px 16px;
   min-height: 49px;
@@ -72,7 +72,17 @@
   color: var(--console-ivory);
   background: var(--console-stage);
 }
-.live-camera-empty { padding: 16px; color: var(--muted); }
+.live-camera-empty { margin: 0; padding: 25px 20px; color: var(--muted); background: var(--surface); }
+.live-camera-tools { margin-top: clamp(22px, 4vw, 45px); border-block: 1px solid var(--rule); }
+.live-camera-tools ul { list-style: none; padding: 0; margin: 0; }
+.live-camera-tools li {
+  display: grid; grid-template-columns: minmax(165px, 1fr) 2fr; align-items: center;
+  gap: 4px 18px; border-top: 1px solid var(--rule); padding-block: 3px; color: var(--muted);
+}
+.live-camera-tools a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-underline-offset: .24em; }
+@media (max-width: 480px) {
+  .live-camera-tools li { grid-template-columns: 1fr; gap: 0; padding-bottom: 12px; }
+}
 @media (max-width: 750px) {
   .live-camera-feeds[data-multiple="true"] { grid-template-columns: minmax(0, 1fr); }
   .live-camera-feeds[data-multiple="true"] [data-focused="false"] { grid-column: 1; grid-row: 2; }

@@ -28,15 +28,6 @@
 .study-results table { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 13px; text-align: left; }
 .study-results th, .study-results td { padding: 8px 9px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 .study-results td { font-variant-numeric: tabular-nums; }
-.recognition-video {
-  position: relative; width: min(100%, 768px); background: var(--console-stage);
-  border-radius: var(--console-radius); overflow: hidden;
-}
-.recognition-video video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
-.recognition-video-cover {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  background: var(--console-stage); color: var(--console-ivory);
-}
 @media (min-width: 761px) {
   .camera-study .trial-views[data-layout="focus"] .trial-card[data-primary="true"] .trial-video {
     aspect-ratio: auto; min-height: min(33vh, 310px);

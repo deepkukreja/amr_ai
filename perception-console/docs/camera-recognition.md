@@ -1,6 +1,6 @@
 # Recorded camera recognition
 
-Open **Cameras → Operator comparison → Recorded recognition**. Choose a sequence, begin the comparison, and play the four clips. Mark a hazard when it enters or blocks the route in view, then identify it. Let a clear clip finish. Once a hazard is marked the picture disappears so the answer cannot use further viewing.
+Open **Cameras → Recognition test** and select **Start session**. Test organizers can choose a sequence in **Session settings**. Play the four clips and mark a hazard when it enters or blocks the route in view, then identify it. Let a clear clip finish. Once a hazard is marked the picture disappears so the answer cannot use further viewing.
 
 ## What the comparison measures
 

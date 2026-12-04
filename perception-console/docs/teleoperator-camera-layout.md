@@ -14,7 +14,7 @@ For the media prototype, use independently timestamped video tracks with a highe
 
 ## Replay trial
 
-Open **Camera trial** in the perception console or visit `/cameras`. **Focused**, **Front and rear**, and **Four cameras** share the same 12-second clips, playhead and map. Select **Reverse dock**, **Doorway crossing**, or **Close pass**. The clips show a simulated loading-yard approach, a person crossing the warehouse entrance, and a loaded robot passing a pallet. Each pane is rendered from its own directional mount on the same robot. The four poses are representative fixture geometry for the layout comparison.
+Open **Cameras → Simulation and diagnostics → Camera simulation** or visit `/cameras/replay`. **Focused**, **Front and rear**, and **Four cameras** share the same 12-second clips, playhead and map. Select **Reverse dock**, **Doorway crossing**, or **Close pass**. The clips show a simulated loading-yard approach, a person crossing the warehouse entrance, and a loaded robot passing a pallet. Each pane is rendered from its own directional mount on the same robot. The four poses are representative fixture geometry for the layout comparison.
 
 Choose **Constrained** to reduce the image size and frame-rate caps of the auxiliary feeds and increase their simulated delay. The focused view retains a higher cap and a smaller delay. **Interrupt feed** freezes one source while replay runs. After 800 ms without a new delivery, the tile marks the interruption and hides the old image. Selecting **None** resumes the feed. The controls replay preset motion and only affect what the operator sees.
 
@@ -24,7 +24,7 @@ Browser checks confirmed four distinct rendered views, unchanged acquisition tim
 
 ## Operator comparison
 
-Open **Operator comparison** from the camera trial or visit `/cameras/study`. Each session runs nine trials, covering every layout and maneuver pair. The task prompt gives the operator a direction or situation to watch. The cameras appear on **Start run**. **Mark hazard** stops the timer and hides the video while the operator identifies what they saw. A clip ends at 12 seconds and a run with no mark counts as missed. Switching away from the tab during playback returns the run to its start without scoring it.
+Open **Cameras → Simulation and diagnostics → Layout comparison** or visit `/cameras/study`. Each session runs nine trials, covering every layout and maneuver pair. The task prompt gives the operator a direction or situation to watch. The cameras appear on **Start run**. **Mark hazard** stops the timer and hides the video while the operator identifies what they saw. A clip ends at 12 seconds and a run with no mark counts as missed. Switching away from the tab during playback returns the run to its start without scoring it.
 
 Use sequences 1 through 6 across operators to vary the order of layout exposure for each maneuver. Use a single delivery profile for each session and compare Normal and Constrained sessions separately. Have operators practice the controls before starting and keep instructions consistent. Each operator sees the same three scenes in different layouts, so familiarity can still affect responses. [Repeated-measures counterbalancing](https://www.sciencedirect.com/science/article/pii/S0022096596923334)
 

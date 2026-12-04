@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import wordmark from './wordmark.webp';
+import { CameraHeader } from './CameraHeader.jsx';
 import { cameraRig } from './camera-trial.js';
 import { transportCases } from './camera-transport-metrics.js';
 import { measureTransport } from './camera-transport.js';
@@ -102,13 +101,7 @@ export default function CameraTransport() {
   }
 
   return <>
-    <header className="topbar">
-      <div className="brand">
-        <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-        <span className="brand-context">Perception console</span>
-      </div>
-      <a className="survey-link" href="/cameras"><ArrowLeft size={15} aria-hidden="true" /> Camera trial</a>
-    </header>
+    <CameraHeader />
     <main className="camera-trial camera-transport">
       <div className="trial-heading">
         <div><h1>Camera transport benchmark</h1><p className="mono">Local WebRTC · Simulated doorway crossing</p></div>

@@ -1,6 +1,6 @@
 # Camera transport benchmark
 
-Open **Transport benchmark** from **Camera trial** or visit `/cameras/transport`. Select **Run benchmark** and leave the tab visible. The diagnostic uses browser-generated video of the same simulated doorway crossing. It creates a fresh pair of WebRTC peers for each profile. Signaling stays in the page and the peers use local ICE candidates. The diagnostic needs no camera permission or external media service. [WebRTC canvas capture example](https://webrtc.github.io/samples/src/content/capture/canvas-pc/)
+Open **Cameras → Simulation and diagnostics → Transport benchmark** or visit `/cameras/transport`. Select **Run benchmark** and leave the tab visible. The diagnostic uses browser-generated video of the same simulated doorway crossing. It creates a fresh pair of WebRTC peers for each profile. Signaling stays in the page and the peers use local ICE candidates. The diagnostic needs no camera permission or external media service. [WebRTC canvas capture example](https://webrtc.github.io/samples/src/content/capture/canvas-pc/)
 
 | Profile | Front | Rear | Left | Right |
 | --- | ---: | ---: | ---: | ---: |

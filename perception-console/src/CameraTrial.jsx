@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
-import { ConsoleHeader } from './ConsoleHeader.jsx';
+import { CameraHeader } from './CameraHeader.jsx';
 import { cameraRig, clipLengthMs, clips } from './camera-trial.js';
 import { ReplayFeeds, ReplayMap, useReplayViews } from './ReplayViews.jsx';
 
@@ -65,17 +65,10 @@ export default function CameraTrial() {
   }
 
   return <>
-    <ConsoleHeader page="cameras" />
+    <CameraHeader />
     <main className="camera-trial console-page">
       <div className="trial-heading">
-        <div><h1>Camera trial</h1><p>{selectedClip.site} · Simulated replay</p></div>
-        <div className="trial-heading-actions">
-          <nav className="topbar-actions" aria-label="Camera trial tools">
-            <a className="survey-link" href="/cameras/live">Camera bench</a>
-            <a className="survey-link" href="/cameras/study">Operator comparison</a>
-            <a className="survey-link" href="/cameras/transport">Transport benchmark</a>
-          </nav>
-        </div>
+        <div><h1>Camera simulation</h1><p>{selectedClip.site} · Simulated replay</p></div>
       </div>
       <div className="trial-toolbar">
         <div className="trial-layout-switch" role="group" aria-label="Camera layout">

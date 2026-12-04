@@ -528,7 +528,7 @@ function App() {
 }
 
 const pages = {
-  '/survey': SurveyPilot, '/rgbd': RgbdReplay, '/cameras': CameraTrial,
+  '/survey': SurveyPilot, '/rgbd': RgbdReplay, '/cameras': LiveCamera, '/cameras/replay': CameraTrial,
   '/cameras/study': CameraStudy, '/cameras/transport': CameraTransport,
   '/cameras/study/recorded': CameraRecognition,
   '/cameras/live': LiveCamera,

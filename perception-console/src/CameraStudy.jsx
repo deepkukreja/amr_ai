@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Download } from 'lucide-react';
-import wordmark from './wordmark.webp';
+import { Download } from 'lucide-react';
+import { CameraHeader } from './CameraHeader.jsx';
 import { clipLengthMs } from './camera-trial.js';
 import { answers, layoutNames, makeSchedule, scoreRun, studyCases, studyCsv, studyLength, summarizeStudy } from './camera-study.js';
 import { ReplayFeeds, ReplayMap, useReplayViews } from './ReplayViews.jsx';
@@ -194,22 +194,13 @@ export default function CameraStudy() {
   }, [session]);
 
   return <>
-    <header className="topbar">
-      <div className="brand">
-        <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-        <span className="brand-context">Perception console</span>
-      </div>
-      <a className="survey-link" href="/cameras"><ArrowLeft size={15} aria-hidden="true" /> Camera trial</a>
-    </header>
+    <CameraHeader />
     <main className="camera-trial camera-study">
       <div className="trial-heading">
-        <div><h1>Operator comparison</h1>
+        <div><h1>Layout comparison</h1>
           <p className="mono">{session ? `Sequence ${session.sequence} · ${profileNames[session.profile]}` : 'Camera layouts'}</p>
         </div>
-        <div className="trial-heading-actions">
-          <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
-          <a className="survey-link" href="/cameras/study/recorded">Recorded recognition</a>
-        </div>
+        <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
       </div>
       {!session && <section className="study-panel study-setup">
         <h2>Compare three camera layouts</h2>

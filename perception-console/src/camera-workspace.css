@@ -1,0 +1,59 @@
+.camera-header { border-bottom: 1px solid var(--rule); background: var(--console-paper); }
+.camera-header-inner {
+  max-width: 1320px;
+  min-height: 68px;
+  padding-inline: var(--console-gutter);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.camera-header .brand-wordmark { width: clamp(146px, 21vw, 220px); }
+.camera-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 620;
+  text-decoration: none;
+}
+.camera-back:hover { text-decoration: underline; text-underline-offset: .25em; }
+.camera-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 17px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+.camera-action:hover { background: #464b50; border-color: #464b50; }
+.camera-action-secondary { background: transparent; color: var(--ink); border-color: var(--rule); }
+.camera-action-secondary:hover { color: var(--ink); background: var(--surface); border-color: var(--accent); }
+.camera-header :focus-visible, .camera-action:focus-visible, .camera-disclosure summary:focus-visible,
+.camera-disclosure a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.camera-disclosure summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  list-style: none;
+  width: 100%;
+  cursor: pointer;
+  font-weight: 630;
+  color: var(--ink);
+}
+.camera-disclosure summary::-webkit-details-marker { display: none; }
+.camera-disclosure[open] > summary > svg { rotate: 180deg; }
+@media (max-width: 620px) {
+  .camera-header-inner { min-height: 58px; }
+}

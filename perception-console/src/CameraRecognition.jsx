@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Download } from 'lucide-react';
-import { ConsoleHeader } from './ConsoleHeader.jsx';
+import { ChevronDown, Download, Flag, Play } from 'lucide-react';
+import { CameraHeader } from './CameraHeader.jsx';
+import robotImage from './amr-scene.webp';
 import { qualityLabels, recognitionAnswers, recognitionCases, recognitionCsv, recognitionFps,
   recognitionSchedule, recognitionSources, scoreRecognition, summarizeRecognition } from './camera-recognition.js';
-import './camera-trial.css';
-import './camera-study.css';
+import './camera-recognition.css';
 
 const endpoint = '/api/v1/camera-recognition';
 
 function RecognitionRun({ run, ordinal, pack, onRecord, onRetry }) {
   const { clip, quality } = run;
   const video = useRef(null);
-  const markButton = useRef(null);
+  const actionButton = useRef(null);
   const answerButton = useRef(null);
   const playback = useRef({ active: false, frame: -1, onset: null, callback: null, reaction: null });
   const [stage, setStage] = useState('loading');
@@ -63,8 +63,8 @@ function RecognitionRun({ run, ordinal, pack, onRecord, onRetry }) {
   }, [pack, clip.id, quality]);
 
   useEffect(() => {
-    if (stage === 'watching') markButton.current?.focus();
-    if (stage === 'answer') answerButton.current?.focus();
+    if (stage === 'answer') answerButton.current?.focus({ preventScroll: true });
+    else actionButton.current?.focus({ preventScroll: true });
   }, [stage]);
 
   function start() {
@@ -118,21 +118,18 @@ function RecognitionRun({ run, ordinal, pack, onRecord, onRetry }) {
   }
 
   const direction = clip.view === 'front' ? 'Front' : 'Rear';
-  return <>
-    <section className="study-panel study-brief" aria-label={`Clip ${ordinal} of 4`}>
+  return <section className="recognition-run" aria-label={`Clip ${ordinal} of 4`}>
+    <div className="recognition-run-heading">
       <div>
-        <div className="study-run-meta mono">Clip {ordinal} of 4 · {recognitionSources[clip.source]}</div>
-        <h2>{direction} camera</h2>
+        <p>Clip {ordinal} of 4</p>
+        <h1>{direction} camera</h1>
       </div>
-      <div className="study-buttons">
-        {stage === 'ready' && <button type="button" className="study-primary" onClick={start}>Play clip</button>}
-        {stage === 'watching' && <button type="button" className="study-primary" ref={markButton} onClick={mark}>Mark hazard</button>}
-        {stage === 'retry' && <button type="button" className="study-primary" onClick={onRetry}>Retry clip</button>}
-      </div>
-    </section>
-    {error && <p className="trial-error" role="alert">{error}</p>}
-    <div className="recognition-video" hidden={stage === 'answer' || stage === 'retry'}>
+      <span>{recognitionSources[clip.source]}</span>
+    </div>
+    <progress className="recognition-progress" value={ordinal} max={4} aria-label="Current clip in session" />
+    <div className="recognition-stage" data-stage={stage}>
       <video ref={video} src={url ?? undefined} muted playsInline preload="auto" disablePictureInPicture
+        hidden={stage === 'answer' || stage === 'retry'}
         aria-label={`${direction} camera recording`}
         onLoadedData={() => {
           if (stage !== 'loading') return;
@@ -150,22 +147,39 @@ function RecognitionRun({ run, ordinal, pack, onRecord, onRetry }) {
           }
         }}
         onError={() => { if (url) fail('This clip could not be decoded.'); }} onEnded={end} />
-      {stage !== 'watching' && <span className="recognition-video-cover" role="status">
-        {stage === 'ready' ? 'Ready to play' : stage === 'starting' ? 'Starting video…' : 'Loading clip…'}
-      </span>}
+      {(stage === 'loading' || stage === 'starting') && <div className="recognition-stage-cover">
+        <p role="status">{stage === 'loading' ? 'Loading clip…' : 'Starting video…'}</p>
+      </div>}
+      {stage === 'ready' && <div className="recognition-stage-cover">
+        <button type="button" className="camera-action" ref={actionButton} onClick={start}>
+          <Play size={16} aria-hidden="true" /> Play clip
+        </button>
+      </div>}
+      {stage === 'retry' && <div className="recognition-stage-cover">
+        <p role="alert">{error}</p>
+        <button type="button" className="camera-action" ref={actionButton} onClick={onRetry}>Retry clip</button>
+      </div>}
+      {stage === 'answer' && <div className="recognition-stage-cover recognition-answer">
+        <h2>What did you see?</h2>
+        <div className="recognition-actions">
+          {Object.entries(recognitionAnswers).map(([id, label], index) =>
+            <button type="button" className="camera-action camera-action-secondary" ref={index === 0 ? answerButton : null}
+              key={id} onClick={() => record(id)}>{label}</button>)}
+        </div>
+      </div>}
     </div>
-    {stage === 'answer' && <section className="study-panel study-answer">
-      <h2>What did you see?</h2>
-      <div className="study-buttons">
-        {Object.entries(recognitionAnswers).map(([id, label], index) =>
-          <button type="button" className="study-button" ref={index === 0 ? answerButton : null} key={id}
-            onClick={() => record(id)}>{label}</button>)}
-      </div>
-    </section>}
-  </>;
+    {stage === 'watching' && <div className="recognition-view-controls">
+      <p>Let the clip finish if the route is clear.</p>
+      <button type="button" className="camera-action" ref={actionButton} onClick={mark}>
+        <Flag size={16} aria-hidden="true" /> Mark hazard
+      </button>
+    </div>}
+  </section>;
 }
 
 function RecognitionResults({ session, clips, onReset }) {
+  const heading = useRef(null);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
   function download() {
     const url = URL.createObjectURL(new Blob([recognitionCsv(session, clips)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
@@ -175,29 +189,32 @@ function RecognitionResults({ session, clips, onReset }) {
     setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
-  return <section className="study-panel study-results">
-    <h2>Session results</h2>
-    <p>Each quality used different clips in this session. Compare the same clips across sequences.
-      Median time includes only correct identifications.</p>
-    <div className="study-results-wrap">
-      <table>
+  return <section className="recognition-results">
+    <div className="recognition-results-heading">
+      <div>
+        <h1 ref={heading} tabIndex={-1}>Session results</h1>
+        <p>Compare each clip across sequences. Median time uses correct identifications.</p>
+      </div>
+      <div className="recognition-actions">
+        <button type="button" className="camera-action" onClick={download}>
+          <Download size={16} aria-hidden="true" /> Download CSV
+        </button>
+        <button type="button" className="camera-action camera-action-secondary" onClick={onReset}>New session</button>
+      </div>
+    </div>
+    <div className="recognition-results-body">
+      <table aria-label="Recognition outcomes by encoding">
         <thead><tr><th scope="col">Encoding</th><th scope="col">Correct</th><th scope="col">Incorrect</th>
           <th scope="col">Missed</th><th scope="col">Clear clips</th><th scope="col">Median time</th></tr></thead>
         <tbody>{summarizeRecognition(session.records).map(row => <tr key={row.quality}>
           <th scope="row">{qualityLabels[row.quality]}</th>
-          <td data-label="Correct">{row.correct}/{row.hazards}</td>
+          <td data-label="Correct">{row.hazards ? `${row.correct}/${row.hazards}` : '—'}</td>
           <td data-label="Incorrect">{row.incorrect}</td>
           <td data-label="Missed">{row.missed}</td>
-          <td data-label="Clear clips">{row.clear} clear · {row.falseAlarms} false alarms</td>
+          <td data-label="Clear clips">{row.clear} clear / {row.falseAlarms} false alarms</td>
           <td data-label="Median time">{row.medianMs === null ? '—' : `${(row.medianMs / 1000).toFixed(2)} s`}</td>
         </tr>)}</tbody>
       </table>
-    </div>
-    <div className="study-buttons">
-      <button type="button" className="study-primary" onClick={download}>
-        <Download size={16} aria-hidden="true" /> Download CSV
-      </button>
-      <button type="button" className="study-button" onClick={onReset}>New session</button>
     </div>
   </section>;
 }
@@ -221,25 +238,32 @@ export default function CameraRecognition() {
   const run = session && recognitionSchedule(pack.clips, session.sequence)[next];
 
   return <>
-    <ConsoleHeader page="cameras" />
-    <main className="camera-trial camera-study console-page">
-      <div className="trial-heading">
-        <div><h1>Camera recognition</h1><p>Recorded video comparison</p></div>
-        <a className="survey-link" href="/cameras/study"><ArrowLeft size={15} aria-hidden="true" /> Layout comparison</a>
-      </div>
-      {pack === undefined && <p className="study-panel" role="status">Checking the recording pack…</p>}
-      {pack === null && <p className="study-panel" role="status">No compatible recording pack is loaded on this console.</p>}
-      {pack && !session && <section className="study-panel study-setup">
-        <h2>Watch four camera clips</h2>
-        <p>Mark a person, moving vehicle, or barrier as soon as it enters or blocks the route in view.
-          Let clear clips finish. Keep this tab visible during playback.</p>
-        <div className="study-form">
-          <label>Sequence<select value={sequence} onChange={event => setSequence(Number(event.target.value))}>
-            {Array.from({ length: 8 }, (_, index) => <option key={index + 1}>{index + 1}</option>)}
-          </select></label>
+    <CameraHeader />
+    <main className="recognition-page">
+      {!session && <section className="recognition-setup">
+        <div className="recognition-intro">
+          <h1>Recognition test</h1>
+          <p>Watch four short recordings. Mark a person, moving vehicle, or barrier as soon as it enters or blocks the route.</p>
+          <p>Let clear clips finish and keep this tab visible.</p>
+          {pack === undefined && <p role="status">Checking for recordings…</p>}
+          {pack === null && <p role="status">Load a recording pack to start the test.</p>}
+          {pack && <>
+            <button type="button" className="camera-action"
+              onClick={() => setSession({ id: crypto.randomUUID(), pack: pack.id, sequence, records: [] })}>
+              Start session
+            </button>
+            <details className="camera-disclosure recognition-settings">
+              <summary>Session settings <ChevronDown size={16} aria-hidden="true" /></summary>
+              <label>Sequence<select value={sequence} onChange={event => setSequence(Number(event.target.value))}>
+                {Array.from({ length: 8 }, (_, index) => <option key={index + 1}>{index + 1}</option>)}
+              </select></label>
+            </details>
+          </>}
         </div>
-        <button type="button" className="study-primary"
-          onClick={() => setSession({ id: crypto.randomUUID(), pack: pack.id, sequence, records: [] })}>Begin comparison</button>
+        <figure className="recognition-model">
+          <img src={robotImage} alt="Robot Buildworks AMR CAD model in a loading area" width="1600" height="900" />
+          <figcaption>AMR development model</figcaption>
+        </figure>
       </section>}
       {run && <RecognitionRun key={`${next}/${attempt}`} run={run} ordinal={next + 1} pack={pack.id}
         onRetry={() => setAttempt(current => current + 1)} onRecord={record => {
