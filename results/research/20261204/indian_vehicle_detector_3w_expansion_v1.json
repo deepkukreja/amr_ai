@@ -1,0 +1,372 @@
+{
+  "scope": "Three-wheeler class expansion at fixed training and evaluation settings",
+  "fit_provenance": {
+    "source_checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "candidate_sha256": "eb77a47e6f195e1e586347f5e682524b7d0bd61d38bf84d4f1ce03cb1c2cc5f9",
+    "dataset_manifest_sha256": "ccceffea31b92b086080c40cac770184124f8b7676137cee4d85aaf69e079d38",
+    "training_settings": {
+      "epochs": 16,
+      "imgsz": 960,
+      "batch": 4,
+      "optimizer": "AdamW",
+      "lr0": 0.0007,
+      "lrf": 0.1,
+      "warmup_epochs": 1,
+      "cos_lr": true,
+      "freeze": 10,
+      "amp": false,
+      "workers": 0,
+      "cache": false,
+      "seed": 20261204,
+      "deterministic": true,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "copy_paste": 0.0,
+      "translate": 0.04,
+      "scale": 0.2,
+      "erasing": 0.0,
+      "cls_remap": true,
+      "plots": false
+    },
+    "ultralytics": "8.4.156",
+    "torch": "2.11.0+cu128",
+    "device": "0"
+  },
+  "dataset": {
+    "frame_counts": {
+      "train": 30,
+      "val": 13
+    },
+    "label_counts": {
+      "train": {
+        "three_wheeler": 31,
+        "car": 78,
+        "truck": 10
+      },
+      "val": {
+        "car": 27,
+        "truck": 7,
+        "three_wheeler": 13
+      }
+    }
+  },
+  "final_tuning_metrics": {
+    "metrics/mAP50(B)": 0.74856,
+    "metrics/mAP50-95(B)": 0.48783
+  },
+  "comparison": {
+    "indian_road_fullframe_detector_holdout_intake_v1": {
+      "inputs": {
+        "manifest": "627d05e57a1f5eec92dfbbd58d013ea37625c1dab5998f520e8d315e8f52d4c3",
+        "review": "bd60377afe6b0ed3319782522bd78d0cdd385684cbbb10aa4f11c21c1d2e240e"
+      },
+      "frames": 16,
+      "baseline": {
+        "car": {
+          "tp": 42,
+          "fp": 5,
+          "fn": 1,
+          "truth": 43
+        },
+        "truck": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 1,
+          "truth": 3
+        }
+      },
+      "first_pilot": {
+        "car": {
+          "tp": 41,
+          "fp": 21,
+          "fn": 2,
+          "truth": 43
+        },
+        "truck": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 1,
+          "truth": 3
+        },
+        "three_wheeler": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "truth": 6
+        }
+      },
+      "expanded": {
+        "car": {
+          "tp": 31,
+          "fp": 2,
+          "fn": 12,
+          "truth": 43
+        },
+        "truck": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 1,
+          "truth": 3
+        },
+        "three_wheeler": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 2,
+          "truth": 6
+        }
+      },
+      "expanded_by_lighting": {
+        "night": {
+          "car": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 6,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "truth": 1
+          },
+          "three_wheeler": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 1,
+            "truth": 1
+          }
+        },
+        "dusk": {
+          "car": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 1,
+            "truth": 5
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "truth": 0
+          },
+          "three_wheeler": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "truth": 3
+          }
+        },
+        "daytime": {
+          "car": {
+            "tp": 19,
+            "fp": 1,
+            "fn": 5,
+            "truth": 24
+          },
+          "truck": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 1,
+            "truth": 2
+          },
+          "three_wheeler": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "truth": 2
+          }
+        }
+      },
+      "cpu_matches_gpu": true
+    },
+    "indian_vehicle_gate_reserve_v1": {
+      "inputs": {
+        "manifest": "e930a5c1b83fe13583a763dec17269d41acdbb0fea21c017aa1acb6df315eae0",
+        "review": "ff5cd1d4ffab3d0341868f9c4b6e7a449d08a592fb32c6b4803fb9eceb65da45"
+      },
+      "frames": 21,
+      "baseline": {
+        "car": {
+          "tp": 36,
+          "fp": 7,
+          "fn": 6,
+          "truth": 42
+        },
+        "truck": {
+          "tp": 12,
+          "fp": 17,
+          "fn": 3,
+          "truth": 15
+        }
+      },
+      "first_pilot": {
+        "car": {
+          "tp": 41,
+          "fp": 27,
+          "fn": 1,
+          "truth": 42
+        },
+        "truck": {
+          "tp": 10,
+          "fp": 6,
+          "fn": 5,
+          "truth": 15
+        }
+      },
+      "expanded": {
+        "car": {
+          "tp": 32,
+          "fp": 3,
+          "fn": 10,
+          "truth": 42
+        },
+        "truck": {
+          "tp": 10,
+          "fp": 4,
+          "fn": 5,
+          "truth": 15
+        }
+      },
+      "expanded_by_lighting": {
+        "night": {
+          "car": {
+            "tp": 9,
+            "fp": 3,
+            "fn": 5,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 1,
+            "truth": 10
+          }
+        },
+        "daytime": {
+          "car": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 3,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 2,
+            "truth": 2
+          }
+        },
+        "dusk": {
+          "car": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 2,
+            "truth": 14
+          },
+          "truck": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "truth": 3
+          }
+        }
+      },
+      "cpu_matches_gpu": true
+    },
+    "indian_road_vehicle_blind_v1": {
+      "inputs": {
+        "manifest": "9c1751ee289d5ca671326a34ceaafb1c93b5d81c2e30c42d78f31fb5abc71414",
+        "review": "2be7732e200a6b532bc109d4f0f87234a58b1359a099a452e1fe6c5507ecb9f4"
+      },
+      "frames": 16,
+      "baseline": {
+        "car": {
+          "tp": 37,
+          "fp": 6,
+          "fn": 6,
+          "truth": 43
+        },
+        "truck": {
+          "tp": 7,
+          "fp": 10,
+          "fn": 1,
+          "truth": 8
+        }
+      },
+      "first_pilot": {
+        "car": {
+          "tp": 42,
+          "fp": 18,
+          "fn": 1,
+          "truth": 43
+        },
+        "truck": {
+          "tp": 3,
+          "fp": 5,
+          "fn": 5,
+          "truth": 8
+        }
+      },
+      "expanded": {
+        "car": {
+          "tp": 39,
+          "fp": 2,
+          "fn": 4,
+          "truth": 43
+        },
+        "truck": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 2,
+          "truth": 8
+        }
+      },
+      "expanded_by_lighting": {
+        "daytime": {
+          "car": {
+            "tp": 28,
+            "fp": 2,
+            "fn": 4,
+            "truth": 32
+          },
+          "truck": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 1,
+            "truth": 6
+          }
+        },
+        "night": {
+          "car": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "truth": 6
+          },
+          "truck": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "truth": 0
+          }
+        },
+        "dusk": {
+          "car": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "truth": 5
+          },
+          "truck": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "truth": 2
+          }
+        }
+      },
+      "cpu_matches_gpu": true
+    }
+  },
+  "runtime_decision": "Keep general COCO baseline."
+}

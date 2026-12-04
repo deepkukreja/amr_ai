@@ -279,3 +279,20 @@ CPU and GPU produced the same match counts. CPU had one extra car prediction at 
   --run results/local/indian_vehicle_detector_reproduction \
   --output results/local/indian_vehicle_detector_reproduction_eval
 ```
+
+
+### Three-wheeler data expansion
+
+The repeat fit used the same 16-epoch training settings and added ten daytime scenes with verified three-wheelers. The export grew from 21 to 30 training views and 12 to 13 tuning views. Training labels grew from 54 to 78 cars, nine to ten trucks and 13 to 31 three-wheelers. The candidate was selected on the expanded tuning split. That split contains one additional image, so tuning mAP is descriptive for each run.
+
+| Frozen road sample | Label | Baseline matches / extras | First pilot matches / extras | Expanded pilot matches / extras |
+| --- | --- | ---: | ---: | ---: |
+| Newer 16 clips | Car | 42/43 · 5 | 41/43 · 21 | 31/43 · 2 |
+| Newer 16 clips | Truck | 2/3 · 4 | 2/3 · 2 | 2/3 · 3 |
+| Newer 16 clips | Three-wheeler | Unsupported | 0/6 · 0 | 4/6 · 3 |
+| Earlier 21 clips | Truck | 12/15 · 17 | 10/15 · 6 | 10/15 · 7 |
+| First 16 clips | Truck | 7/8 · 10 | 3/8 · 5 | 6/8 · 2 |
+
+The expanded pilot matched two of two daytime and two of three dusk three-wheelers. It missed the only confirmed night three-wheeler and produced three night extras for that class. On the same frames it lost 11 car matches relative to the broad baseline. The COCO profile remains active. Further training needs verified three-wheeler and car examples from the same low-light scenes, plus a fresh benchmark for promotion. Both existing detector evaluations were repeated on unchanged reviews at confidence 0.25. [Expanded pilot results](../results/research/20261204/indian_vehicle_detector_3w_expansion_v1.json)
+
+Repeat the direct detector commands using `reviews_candidate_v2.json` for export, a new output directory, and the same three evaluation manifests.
