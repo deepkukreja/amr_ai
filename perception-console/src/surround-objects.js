@@ -72,11 +72,25 @@ const fixtureObjects = [
   { id: 'cone-2', classId: 'traffic cone', x: 6.58, y: 0.64, yaw: 0 },
 ];
 
-export function trafficFrameAt(cursor) {
+const drivePlacement = {
+  car: { x: 7.9 },
+  truck: { x: 14.4, y: 4.05 },
+  bus: { y: -3.95, yaw: 0, velocityX: 0.26, velocityY: 0 },
+  cow: { x: 11.3, y: -2.45 },
+  bike: { x: 9, y: -4.15 },
+  motorcycle: { x: 7.8, y: 4.2 },
+  scooter: { x: 3.45, y: 2.6 },
+  rickshaw: { x: 13, y: 1.85 },
+};
+
+export function trafficFrameAt(cursor, presentation) {
   const stampMs = Math.max(0, Math.min(trafficDurationMs, cursor));
   const t = stampMs / 1000;
   const pose = { x: Math.min(2.5, t * 0.30), y: 0, yaw: 0 };
-  const sceneObjects = fixtureObjects.map(({ x, y, velocityX = 0, velocityY = 0, travelSeconds = Infinity, ...object }) => {
+  const objects = presentation === 'drive'
+    ? fixtureObjects.map(object => ({ ...object, ...drivePlacement[object.id] }))
+    : fixtureObjects;
+  const sceneObjects = objects.map(({ x, y, velocityX = 0, velocityY = 0, travelSeconds = Infinity, ...object }) => {
     const elapsed = Math.min(t, travelSeconds);
     return sceneObject({
       ...object, position: [x + velocityX * elapsed, y + velocityY * elapsed, 0],
@@ -87,22 +101,10 @@ export function trafficFrameAt(cursor) {
   const pedestrianCrossing = actorInRoute({ nav, actor: sceneObjects.find(object => object.id === 'person') });
   return {
     stampMs, provenance: 'TRAFFIC_FIXTURE', robot: { modelId: 'd3-prototype' }, pose,
-    nav, sceneObjects, pedestrianCrossing,
+    nav, sceneObjects, pedestrianCrossing, presentation,
   };
 }
 
-const driveObjects = new Set(['car', 'person', 'cone']);
-
 export function driveFrameAt(cursor) {
-  const frame = trafficFrameAt(cursor);
-  const sceneObjects = frame.sceneObjects.filter(object => driveObjects.has(object.id)).map(object => {
-    if (object.id !== 'car') return object;
-    const [x, y, z] = object.position;
-    return { ...object, position: [x + 2.4, y, z] };
-  });
-  return {
-    ...frame,
-    presentation: 'drive',
-    sceneObjects,
-  };
+  return trafficFrameAt(cursor, 'drive');
 }

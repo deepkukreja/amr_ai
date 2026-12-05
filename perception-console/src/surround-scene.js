@@ -7,7 +7,7 @@ function polygon(context, points, fill, outline) {
   for (const point of points.slice(1)) context.lineTo(...point);
   context.closePath();
   if (fill) { context.fillStyle = fill; context.fill(); }
-  if (outline) { context.strokeStyle = outline; context.stroke(); }
+  if (outline) { context.strokeStyle = outline; context.lineWidth = 1.5; context.stroke(); }
 }
 
 function line(context, points, color, width) {
@@ -67,17 +67,16 @@ function paintCampus(context, project) {
 
 function paintRobot(context, point, scale, drive) {
   disk(context, ...point(0, 0), scale * 0.31, scale * 0.21, '#162934');
-  context.lineWidth = 1.5;
   polygon(context, [point(0.34, 0, 0.08), point(-0.18, 0.22, 0.08), point(-0.18, -0.22, 0.08)],
-    drive ? '#414141' : '#8fc4e1', drive ? '#fafafa' : '#daebf5');
+    drive ? '#c77138' : '#8fc4e1', drive ? '#fafafa' : '#daebf5');
 }
 
 function paintActor(context, actor, project, scale, crossing, drive = false) {
   const [x, y] = actor.position;
   const at = (side, height) => project(x, y + side, height);
   const gait = actor.moving ? Math.sin(y * 7.8) * 0.14 : 0;
-  const outline = drive ? '#535353' : crossing ? '#f8bd77' : '#bfdae8';
-  const torso = drive ? (crossing ? '#444444' : '#707070') : crossing ? '#efae69' : '#b8d4df';
+  const outline = drive ? (crossing ? '#985021' : '#3e535f') : crossing ? '#f8bd77' : '#bfdae8';
+  const torso = drive ? (crossing ? '#a2613a' : '#5e747e') : crossing ? '#efae69' : '#b8d4df';
   const [groundX, groundY] = at(0, 0);
   disk(context, groundX, groundY, scale * 0.37, scale * 0.20, '#17232cc0', outline);
   context.lineCap = 'round';
@@ -124,11 +123,11 @@ export function paintSurround(canvas, frame, showReturns) {
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   const fixture = frame.provenance === 'TRAFFIC_FIXTURE';
   const drive = fixture && frame.presentation === 'drive';
-  context.fillStyle = drive ? '#e3e3e3' : '#1c2931';
+  context.fillStyle = drive ? '#e4e9ec' : '#1c2931';
   context.fillRect(0, 0, width, height);
   const pose = frame?.pose;
   if (!pose) return;
-  const scale = Math.min(width / 10, height / 6.9);
+  const scale = drive ? Math.min(width / 11, height / 9.3) : Math.min(width / 10, height / 6.9);
   const cosine = Math.cos(pose.yaw), sine = Math.sin(pose.yaw);
   const screen = (ahead, side, z = 0) => [width * 0.5 + side * scale, height * 0.73 - (ahead * 0.62 + z * 0.88) * scale];
   const project = (x, y, z = 0) => {
@@ -150,7 +149,7 @@ export function paintSurround(canvas, frame, showReturns) {
 
   const route = frame.nav?.planned ?? [];
   if (route.length > 1) {
-    if (drive) line(context, route.map(([x, y]) => project(x, y)), '#9a9a9a', 2);
+    if (drive) line(context, route.map(([x, y]) => project(x, y)), '#457995', 2);
     else paintRoute(context, route, project, scale);
   }
   if (showReturns && frame.cloud) {
@@ -175,10 +174,12 @@ export function paintSurround(canvas, frame, showReturns) {
         return project(position[0] + along * Math.cos(yaw) - sideways * Math.sin(yaw),
           position[1] + along * Math.sin(yaw) + sideways * Math.cos(yaw));
       });
-      polygon(context, outline, null, '#f8bd77');
+      polygon(context, outline, null, drive ? '#906242' : '#f8bd77');
     }
     const [x, y] = project(position[0], position[1]);
-    disk(context, x, y, 5, 5, drive ? '#666666' : ['person', 'animal', 'cone'].includes(kind) ? '#f8bd77' : '#bfdae8');
+    const obstacle = ['person', 'animal', 'cone'].includes(kind);
+    const color = drive ? (obstacle ? '#98613e' : '#576b79') : obstacle ? '#f8bd77' : '#bfdae8';
+    disk(context, x, y, 5, 5, color);
     context.font = '12px sans-serif';
     context.textAlign = 'center';
     context.fillStyle = drive ? '#414141' : '#f5f7f7';

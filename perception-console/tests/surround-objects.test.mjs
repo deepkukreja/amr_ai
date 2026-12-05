@@ -57,11 +57,12 @@ test('the campus pedestrian uses the marked crossing and overlaps the route only
   assert.ok(crossing.nav.planned.every(([, y]) => y >= trafficSite.serviceLane[0] && y <= trafficSite.serviceLane[1]));
 });
 
-test('the drive replay has its own sparse scene and keeps the same route crossing', () => {
+test('the default drive replay includes every campus object and keeps the same route crossing', () => {
   const drive = driveFrameAt(5200);
   const campus = trafficFrameAt(5200);
   assert.equal(drive.presentation, 'drive');
-  assert.deepEqual(drive.sceneObjects.map(object => object.kind), ['car', 'person', 'cone']);
+  assert.deepEqual(drive.sceneObjects.map(({ id, kind, species }) => [id, kind, species]),
+    campus.sceneObjects.map(({ id, kind, species }) => [id, kind, species]));
   assert.equal(campus.sceneObjects.length, 13);
   assert.deepEqual(drive.nav, campus.nav);
   assert.equal(drive.pedestrianCrossing, true);

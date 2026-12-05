@@ -41,7 +41,7 @@ function makePerson(scene) {
     return { leg, shin, arm, side };
   });
   const marker = mesh(person, new THREE.RingGeometry(0.27, 0.303, 64),
-    new THREE.MeshBasicMaterial({ color: '#202020', side: THREE.DoubleSide }), 0, 0.017, 0, false);
+    new THREE.MeshBasicMaterial({ color: '#a75b23', side: THREE.DoubleSide }), 0, 0.017, 0, false);
   marker.rotation.x = -Math.PI / 2;
   return { person, body, limbs, jacket, detail, marker };
 }
@@ -94,7 +94,7 @@ function makeTrafficGround() {
 
 function makeDrivingGround() {
   const group = new THREE.Group();
-  const surface = new THREE.MeshBasicMaterial({ color: '#e3e3e3' });
+  const surface = new THREE.MeshBasicMaterial({ color: '#e4e9ec' });
   const paint = new THREE.MeshBasicMaterial({ color: '#fafafa' });
   const { crossingX, crossingHalfWidth, serviceLane } = trafficSite;
   const plate = (start, end, left, right, elevation, material) => {
@@ -207,7 +207,7 @@ export function createSurroundScene(canvas) {
   const route = new THREE.Mesh(routeGeometry,
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, vertexColors: true, depthWrite: false }));
   scene.add(route);
-  const routeColor = new THREE.Color('#3c3c3c');
+  const routeColor = new THREE.Color('#225c86');
   const returns = new THREE.Points(new THREE.BufferGeometry(),
     new THREE.PointsMaterial({ color: '#325a70', size: 0.043, transparent: true, opacity: 0.72 }));
   scene.add(returns);
@@ -351,19 +351,19 @@ export function createSurroundScene(canvas) {
         const footprint = entry.getObjectByName('Animal footprint');
         const marker = entry.getObjectByName('Animal position');
         footprint.visible = Boolean(object.footprintM);
-        marker.position.y = footprint.visible ? 0.36 : 0.03;
+        marker.position.y = footprint.visible && !drive ? 0.36 : 0.03;
         if (footprint.visible) footprint.scale.set(...object.footprintM, 1);
       }
       if (entry.userData.rig) {
         const rig = entry.userData.rig;
         rig.marker.visible = fixture && frame.pedestrianCrossing;
-        rig.jacket.color.set(rig.marker.visible ? '#454545' : '#797979');
+        rig.jacket.color.set(rig.marker.visible ? '#b3622a' : '#697f86');
         stridePerson(rig, moving ? Math.sin(frame.stampMs / 155) : 0);
       }
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));
     const path = frame.nav?.planned ?? [];
-    updateRoute(path, drive ? 0.05 : routeHalfWidthM);
+    updateRoute(path, drive ? 0.07 : routeHalfWidthM);
     route.visible = Boolean(pose && path.length > 1);
     returns.visible = Boolean(showReturns && frame.cloud);
     if (returns.visible && lastCloud !== frame.cloud) {
@@ -388,14 +388,14 @@ export function createSurroundScene(canvas) {
     robot.position.set(x, 0, z);
     robot.rotation.y = pose.yaw;
     const narrow = viewWidth / viewHeight < 1.05;
-    const behind = drive ? 4.15 : fixture ? 5.5 : 3.85;
+    const behind = drive ? (narrow ? 7.2 : 6.3) : fixture ? 5.5 : 3.85;
     const offset = drive ? 0 : fixture ? (narrow ? 0.54 : 1.08) : (narrow ? 0.34 : 0.72);
-    const height = drive ? (narrow ? 3.9 : 3.2) : fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
-    const target = drive ? 2.45 : fixture ? 4.95 : 1.65;
+    const height = drive ? (narrow ? 5.5 : 4.4) : fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
+    const target = drive ? (narrow ? 4.7 : 5.4) : fixture ? 4.95 : 1.65;
     camera.position.set(x - behind * dx - offset * dz, height, z - behind * dz + offset * dx);
     camera.lookAt(x + dx * target, 0.12, z + dz * target);
-    scene.fog.near = drive ? 8 : fixture ? 11 : 7;
-    scene.fog.far = drive ? 25 : fixture ? 30 : 18;
+    scene.fog.near = drive ? 13 : fixture ? 11 : 7;
+    scene.fog.far = drive ? 34 : fixture ? 30 : 18;
   }
 
   function render(frame, showReturns) {

@@ -1,7 +1,6 @@
 .surround-shell {
   min-height: 100svh;
   background: var(--paper);
-  filter: grayscale(1);
 }
 .surround-page { max-width: 1380px; padding: 0 var(--console-gutter) 24px; }
 .surround-heading {
@@ -50,9 +49,9 @@
 .surround-observation p { margin: 0; font-size: 14px; font-weight: 630; line-height: 1.15; }
 .surround-observation > span { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #3b6d86; }
 .surround-observation[data-crossing="overlap"] {
-  color: #fff;
-  background: #292929;
-  border-color: #292929;
+  color: #653814;
+  background: #ffecd9;
+  border-color: #bc8c5d;
 }
 .surround-observation > svg { flex: 0 0 auto; }
 .surround-world[data-source="TRAFFIC_FIXTURE"] .surround-observation[data-crossing="outside"] {
@@ -166,7 +165,8 @@
   .surround-observation { min-height: 42px; padding: 7px 8px; }
   .surround-observation p { font-size: 12px; }
   .surround-toggle { min-width: 38px; min-height: 35px; padding-inline: 6px; }
-  .surround-toggle span, .surround-jump span, .surround-object-details summary span { display: none; }
+  .surround-toggle span, .surround-jump span { display: none; }
+  .surround-object-details summary { font-size: 12px; gap: 4px; padding-inline: 4px; }
   .surround-camera { width: 140px; min-width: 0; }
   .surround-controls button, .surround-object-details summary { min-width: 38px; }
   .surround-controls .surround-jump { padding-inline: 6px; }

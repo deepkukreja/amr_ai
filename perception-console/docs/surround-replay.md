@@ -1,10 +1,10 @@
 # Perception replay
 
-Open **Cameras → Perception replay** for a monochrome view from behind AMR 100. **Drive replay** keeps the robot centered against pale lane markings and a thin route trace. The scene source selector opens the fuller campus replay, the doorway recording, and the read-only ROS stream.
+Open **Cameras → Perception replay** for a view from behind the orange-and-cream AMR 100. **Drive replay** keeps the robot centered against pale lane markings and a thin blue route trace. The scene source selector opens the campus view with its curbs and sidewalks, the doorway recording, and the read-only ROS stream.
 
 | Source | What drives the view |
 | --- | --- |
-| Drive replay | A scripted car, pedestrian and cone share the AMR's approach to the crossing. The scene uses the same route and crossing timing as the campus replay. |
+| Drive replay | A simulation with a car, truck, bus, pedestrian, bicycle, motorcycle, scooter, auto-rickshaw, cones and shared animal markers for the dog, cat and cow. The route and crossing timing match the campus replay. |
 | Campus service lane | A **campus simulation** with scripted traffic, a pedestrian, a dog, a cat, a cow and cones. A dark outline and a text status mark the time the pedestrian overlaps the shown route. |
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
@@ -19,7 +19,7 @@ The [website's AMR 100 page](https://robot-buildworks-website.rbw-site.workers.d
 | What is crossing the route? | A person symbol from the Gazebo reference track. It turns amber when its center is within 0.62 m of a scripted route segment. |
 | What did the sensors record? | Map-registered LiDAR returns and the synchronized front-camera frame, each from the current replay sample. |
 
-The map is the doorway fixture map. Raised surfaces indicate occupied cells with a uniform display height. Unmarked areas remain unknown. The route highlight illustrates a geometric relationship in this replay. The person symbol comes from simulation reference data and the front camera shows the recorded simulation footage in grayscale. The recognition comparison uses the camera footage during scoring and links to the scene after the session.
+The map is the doorway fixture map. Raised surfaces indicate occupied cells with a uniform display height. Unmarked areas remain unknown. The route highlight illustrates a geometric relationship in this replay. The person symbol comes from simulation reference data and the front camera shows the recorded simulation footage. The recognition comparison uses the camera footage during scoring and links to the scene after the session.
 
 ## References and design direction
 
