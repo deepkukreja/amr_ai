@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acceptWorld } from '../server/ros-stream.mjs';
-import { sceneObjectKind, rosSurroundFrame, trafficFrameAt, trafficDurationMs } from '../src/surround-objects.js';
+import { sceneObjectKind, rosSurroundFrame, trafficFrameAt, trafficDurationMs, trafficSite } from '../src/surround-objects.js';
 
 const stampMs = 4000;
 const layer = { stampMs, frame: 'map', items: [
@@ -46,6 +46,15 @@ test('the traffic preview is a bounded synthetic scene with repeatable motion', 
   assert.notDeepEqual(start.sceneObjects.find(object => object.kind === 'person').position,
     later.sceneObjects.find(object => object.kind === 'person').position);
   assert.equal(trafficFrameAt(trafficDurationMs + 100).stampMs, trafficDurationMs);
+});
+
+test('the campus pedestrian uses the marked crossing and overlaps the route only during the crossing', () => {
+  const approach = trafficFrameAt(0);
+  const crossing = trafficFrameAt(5200);
+  const clear = trafficFrameAt(11000);
+  assert.equal(crossing.sceneObjects.find(object => object.kind === 'person').position[0], trafficSite.crossingX);
+  assert.deepEqual([approach, crossing, clear].map(frame => frame.pedestrianCrossing), [false, true, false]);
+  assert.ok(crossing.nav.planned.every(([, y]) => y >= trafficSite.serviceLane[0] && y <= trafficSite.serviceLane[1]));
 });
 
 test('uses a shared label and retains species and size only from their sources', () => {

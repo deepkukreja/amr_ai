@@ -1,3 +1,5 @@
+import { actorInRoute } from './surround-replay.js';
+
 const classes = {
   person: ['person', 'pedestrian', 'rider'],
   car: ['car', 'van', 'suv'],
@@ -44,34 +46,47 @@ export function rosSurroundFrame(world) {
 }
 
 export const trafficDurationMs = 12000;
-const trafficPlan = [[-0.18, 0, 0], [1, 0, 0], [2, 0, 0], [3, -0.13, 0], [4, -0.45, 0],
-  [5.8, -0.68, 0], [7, -0.72, 0], [8.3, -0.72, 0], [9.5, -0.72, 0]];
+export const trafficSite = Object.freeze({
+  crossingX: 7.9,
+  crossingHalfWidth: 0.68,
+  road: [0.72, 5.85],
+  serviceLane: [-1.18, 0.72],
+  walkway: [-4.45, -1.18],
+  junction: [14.3, 19.6],
+});
+const trafficPlan = [[1, 0, 0], [2, -0.05, 0], [3, -0.16, 0], [4, -0.29, 0],
+  [5.8, -0.44, 0], [7, -0.45, 0], [8.3, -0.45, 0], [11.8, -0.39, 0]];
 const fixtureObjects = [
-  { id: 'car', classId: 'car', x: 5.0, y: 2.18, yaw: 0 },
-  { id: 'truck', classId: 'truck', x: 9.7, y: 3.55, yaw: 0 },
-  { id: 'bus', classId: 'bus', x: 14.9, y: -2.55, yaw: Math.PI / 2 },
-  { id: 'person', classId: 'person', x: 4.5, y: -1.90, yaw: Math.PI / 2, velocityY: 0.43 },
-  { id: 'dog', classId: 'dog', x: 2.5, y: -1.85, yaw: 0.22, velocityX: 0.10, footprintM: [0.42, 0.94] },
-  { id: 'cat', classId: 'cat', x: 3.8, y: -2.60, yaw: 0.45, velocityX: 0.07, footprintM: [0.22, 0.52] },
-  { id: 'cow', classId: 'cow', x: 6.25, y: -3.42, yaw: 0.17, footprintM: [0.77, 2.10] },
-  { id: 'bike', classId: 'bicycle', x: 7.6, y: -2.80, yaw: -0.62 },
-  { id: 'motorcycle', classId: 'motorcycle', x: 8.3, y: 1.56, yaw: 0.33 },
-  { id: 'scooter', classId: 'scooter', x: 2.10, y: 2.75, yaw: 0.46 },
-  { id: 'rickshaw', classId: 'auto rickshaw', x: 10.0, y: -3.38, yaw: 0.32 },
-  { id: 'cone', classId: 'traffic cone', x: 6.4, y: 0.55, yaw: 0 },
-  { id: 'cone-2', classId: 'traffic cone', x: 7.8, y: 0.58, yaw: 0 },
+  { id: 'car', classId: 'car', x: 5.5, y: 2.05, yaw: 0, velocityX: 0.18 },
+  { id: 'truck', classId: 'truck', x: 11.3, y: 4.44, yaw: 0 },
+  { id: 'bus', classId: 'bus', x: 16.7, y: -2.55, yaw: Math.PI / 2, velocityY: 0.29 },
+  { id: 'person', classId: 'person', x: trafficSite.crossingX, y: -2.36, yaw: Math.PI / 2, velocityY: 0.43, travelSeconds: 6.65 },
+  { id: 'dog', classId: 'dog', x: 2.85, y: -2.03, yaw: 0.12, velocityX: 0.10, footprintM: [0.42, 0.94] },
+  { id: 'cat', classId: 'cat', x: 5.1, y: -3.08, yaw: 0.47, velocityX: 0.07, footprintM: [0.22, 0.52] },
+  { id: 'cow', classId: 'cow', x: 10.3, y: -3.70, yaw: 0.22, footprintM: [0.77, 2.10] },
+  { id: 'bike', classId: 'bicycle', x: 9.9, y: -2.13, yaw: -0.42 },
+  { id: 'motorcycle', classId: 'motorcycle', x: 7.3, y: 4.14, yaw: 0.15 },
+  { id: 'scooter', classId: 'scooter', x: 2.4, y: 3.01, yaw: 0.38 },
+  { id: 'rickshaw', classId: 'auto rickshaw', x: 11.5, y: 2.03, yaw: 0, velocityX: 0.07 },
+  { id: 'cone', classId: 'traffic cone', x: 5.55, y: 0.64, yaw: 0 },
+  { id: 'cone-2', classId: 'traffic cone', x: 6.58, y: 0.64, yaw: 0 },
 ];
 
 export function trafficFrameAt(cursor) {
   const stampMs = Math.max(0, Math.min(trafficDurationMs, cursor));
   const t = stampMs / 1000;
   const pose = { x: Math.min(2.5, t * 0.30), y: 0, yaw: 0 };
-  const sceneObjects = fixtureObjects.map(({ x, y, velocityX = 0, velocityY = 0, ...object }) =>
-    sceneObject({ ...object, position: [x + velocityX * t, y + velocityY * Math.min(t, 8), 0],
-      moving: Boolean(velocityX || velocityY) }));
+  const sceneObjects = fixtureObjects.map(({ x, y, velocityX = 0, velocityY = 0, travelSeconds = Infinity, ...object }) => {
+    const elapsed = Math.min(t, travelSeconds);
+    return sceneObject({
+      ...object, position: [x + velocityX * elapsed, y + velocityY * elapsed, 0],
+      moving: t < travelSeconds && Boolean(velocityX || velocityY),
+    });
+  });
+  const nav = { planned: [[pose.x, pose.y, 0], ...trafficPlan.filter(point => point[0] > pose.x)] };
+  const pedestrianCrossing = actorInRoute({ nav, actor: sceneObjects.find(object => object.id === 'person') });
   return {
     stampMs, provenance: 'TRAFFIC_FIXTURE', robot: { modelId: 'd3-prototype' }, pose,
-    nav: { planned: [[pose.x, pose.y, 0], ...trafficPlan.filter(point => point[0] > pose.x)] },
-    sceneObjects,
+    nav, sceneObjects, pedestrianCrossing,
   };
 }

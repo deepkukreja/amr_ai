@@ -1,24 +1,24 @@
 # Perception replay
 
-Open **Cameras → Perception replay** for a view from behind AMR 100. **Mixed traffic** starts with a simulated street scene. The source selector also opens **Doorway crossing** and the read-only **ROS stream**.
+Open **Cameras → Perception replay** for a monochrome view from behind AMR 100. **Campus service lane** starts with a simulated road, service lane, sidewalk and marked pedestrian crossing. The source selector also opens **Doorway crossing** and the read-only **ROS stream**.
 
 | Source | What drives the view |
 | --- | --- |
-| Mixed traffic | An **Indian street simulation** with scripted positions for traffic, a pedestrian, a dog, a cat, a cow and cones. |
+| Campus service lane | A **campus simulation** with scripted traffic, a pedestrian, a dog, a cat, a cow and cones. A dark outline and a text status mark the time the pedestrian overlaps the shown route. |
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
 
 **Play replay** and the slider control the two replays. Open **Objects** for class and species details. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view.
 
-The [website's AMR 100 page](https://robot-buildworks-website.rbw-site.workers.dev/vehicles/amr-100/) shows an orange-and-cream concept render. The local GLB at `src/local-assets/amr-100-homepage.glb` is its 3D counterpart, based on the compact three-wheel design study with exterior features from the website artwork. It uses metres, +X forward, +Y up, and the rear axle midpoint on the ground as its origin. The optional mesh group `AMR100_CargoBin` is visible in mixed traffic as an illustrated load. During recorded and live sensor views, the browser hides that illustration. A pose marker appears when the model asset is unavailable or a frame describes a different robot.
+The [website's AMR 100 page](https://robot-buildworks-website.rbw-site.workers.dev/vehicles/amr-100/) shows an orange-and-cream concept render. The local GLB at `src/local-assets/amr-100-homepage.glb` is its 3D counterpart, based on the compact three-wheel design study with exterior features from the website artwork. It uses metres, +X forward, +Y up, and the rear axle midpoint on the ground as its origin. The optional mesh group `AMR100_CargoBin` is visible in the campus simulation as an illustrated load. A pose marker appears when the model asset is unavailable or a frame describes a different robot.
 
 | Operator question | What the display shows |
 | --- | --- |
-| Where is the AMR headed? | The robot on the recorded fixture map, with the scripted route in blue. |
+| Where is the AMR headed? | The robot on the recorded fixture map, with the scripted route shown as a gray ribbon. |
 | What is crossing the route? | A person symbol from the Gazebo reference track. It turns amber when its center is within 0.62 m of a scripted route segment. |
 | What did the sensors record? | Map-registered LiDAR returns and the synchronized front-camera frame, each from the current replay sample. |
 
-The map is the doorway fixture map. Raised surfaces indicate occupied cells with a uniform display height. Unmarked areas remain unknown. The route highlight illustrates a geometric relationship in this replay. The person symbol comes from simulation reference data and the front camera shows the original simulation footage. The recognition comparison uses the camera footage during scoring and links to the scene after the session.
+The map is the doorway fixture map. Raised surfaces indicate occupied cells with a uniform display height. Unmarked areas remain unknown. The route highlight illustrates a geometric relationship in this replay. The person symbol comes from simulation reference data and the front camera shows the recorded simulation footage in grayscale. The recognition comparison uses the camera footage during scoring and links to the scene after the session.
 
 ## References and design direction
 
@@ -43,4 +43,4 @@ The traffic silhouettes are original mesh models. Continuous surfaces and materi
 
 All animal classes share one position marker. **Objects** shows the reported species and any detector class score. The mixed traffic scene supplies simulated footprints for the dog, cat and cow. ROS detections in the current interface supply positions and show the marker alone. The scene never uses a species label to estimate an animal's footprint.
 
-The browser loads the AMR 100 exterior as a static asset and reuses the traffic meshes as objects move. Opening the mixed traffic view starts a local simulation. Selecting a recording requests its prepared replay file from the bridge. The checked doorway capture was 3,674,823 bytes for 23.8 seconds of prepared data. Raw recording storage scales with bitrate and recording time. At a constant 2 Mb/s per camera, four cameras would produce about 3.6 GB of compressed video per hour. This example excludes LiDAR, depth and other sensor streams.
+The browser loads the AMR 100 exterior as a static asset and reuses the traffic meshes as objects move. Opening the campus view starts a local simulation. The simulated lane markings and curbs are specific to that scene. Doorway and ROS views build their surroundings from their own occupancy maps. Selecting a recording requests its prepared replay file from the bridge. The checked doorway capture was 3,674,823 bytes for 23.8 seconds of prepared data. Raw recording storage scales with bitrate and recording time. At a constant 2 Mb/s per camera, four cameras would produce about 3.6 GB of compressed video per hour. This example excludes LiDAR, depth and other sensor streams.

@@ -4,8 +4,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { block, makeObjectMesh, material, mesh } from './surround-meshes.js';
 import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
+import { trafficSite } from './surround-objects.js';
 
-const sky = '#edf1f3';
+const sky = '#ededed';
 const exterior = Object.values(import.meta.glob('./local-assets/amr-100-homepage.glb', { eager: true, query: '?url', import: 'default' }))[0];
 
 function makePerson(scene) {
@@ -13,10 +14,10 @@ function makePerson(scene) {
   scene.add(person);
   const body = new THREE.Group();
   person.add(body);
-  const jacket = material('#648397');
-  const trousers = material('#465a68');
-  const detail = material('#8b8178');
-  const shoes = material('#354552');
+  const jacket = material('#797979');
+  const trousers = material('#4e4e4e');
+  const detail = material('#949494');
+  const shoes = material('#3e3e3e');
   mesh(body, new THREE.SphereGeometry(1, 24, 14), jacket, 0, 1.20, 0).scale.set(0.18, 0.277, 0.125);
   mesh(body, new THREE.SphereGeometry(1, 20, 12), trousers, 0, 0.94, 0).scale.set(0.146, 0.111, 0.108);
   mesh(body, new THREE.SphereGeometry(0.103, 20, 14), detail, 0, 1.585, -0.012).scale.set(0.94, 1.15, 0.97);
@@ -40,7 +41,7 @@ function makePerson(scene) {
     return { leg, shin, arm, side };
   });
   const marker = mesh(person, new THREE.RingGeometry(0.27, 0.303, 64),
-    new THREE.MeshBasicMaterial({ color: '#d06e32', side: THREE.DoubleSide }), 0, 0.017, 0, false);
+    new THREE.MeshBasicMaterial({ color: '#202020', side: THREE.DoubleSide }), 0, 0.017, 0, false);
   marker.rotation.x = -Math.PI / 2;
   return { person, body, limbs, jacket, detail, marker };
 }
@@ -56,20 +57,38 @@ function stridePerson(rig, phase) {
 
 function makeTrafficGround() {
   const group = new THREE.Group();
-  const shoulder = material('#c9d1d7', 0.95);
-  const road = material('#b8c3cc', 0.96);
-  const paint = material('#dce4e8', 0.86);
-  mesh(group, new THREE.BoxGeometry(38, 0.045, 49), shoulder, 0, -0.046, -9, false);
-  mesh(group, new THREE.BoxGeometry(9.8, 0.04, 42), road, -0.14, -0.020, -8, false);
-  for (const x of [-5.03, 4.72]) {
-    mesh(group, new THREE.BoxGeometry(0.09, 0.005, 41), paint, x, 0.003, -8, false);
+  const verge = material('#d5d5d5', 0.95);
+  const asphalt = material('#a4a4a4', 0.96);
+  const service = material('#bababa', 0.96);
+  const walk = material('#cecece', 0.92);
+  const curb = material('#adadad', 0.88);
+  const paint = new THREE.MeshBasicMaterial({ color: '#f3f3f3' });
+  const pavement = ([fromX, toX], [fromY, toY], top, height, surface) =>
+    mesh(group, new THREE.BoxGeometry(toY - fromY, height, toX - fromX), surface,
+      -(fromY + toY) / 2, top - height / 2, -(fromX + toX) / 2, false);
+  const { crossingX, crossingHalfWidth, road, serviceLane, walkway, junction } = trafficSite;
+  const approach = [-10, junction[0]];
+  const crossing = [crossingX - crossingHalfWidth, crossingX + crossingHalfWidth];
+  pavement([-15, 37], [-17, 17], -0.03, 0.07, verge);
+  pavement(approach, road, 0, 0.028, asphalt);
+  pavement(approach, serviceLane, 0, 0.028, service);
+  pavement(approach, walkway, 0, 0.028, walk);
+  pavement(junction, [-13, 14], 0, 0.028, asphalt);
+
+  for (const length of [[approach[0], crossing[0] - 0.09], [crossing[1] + 0.09, junction[0]]]) {
+    const edge = walkway[1];
+    pavement(length, [edge - 0.08, edge], 0.07, 0.094, curb);
+    pavement(length, [road[1] - 0.05, road[1]], 0.004, 0.005, paint);
+    for (let ahead = length[0] + 0.2; ahead + 1.22 < length[1]; ahead += 2.5) {
+      pavement([ahead, ahead + 1.22], [3.31, 3.36], 0.005, 0.004, paint);
+    }
   }
-  for (let z = 8; z > -29; z -= 3.2) {
-    mesh(group, new THREE.BoxGeometry(0.083, 0.005, 1.65), paint, -1.38, 0.003, z, false);
+  for (let side = -3.62; side < 0.30; side += 0.42) {
+    pavement(crossing, [side, side + 0.24], 0.021, 0.004, paint);
   }
-  for (let x = -4.65; x < 4.6; x += 0.67) {
-    mesh(group, new THREE.BoxGeometry(0.40, 0.005, 1.24), paint, x, 0.004, -10.1, false);
-  }
+  pavement(crossing, [0.38, 0.92], 0.014, 0.016, curb);
+  pavement([crossing[0] - 0.42, crossing[0] - 0.32], serviceLane, 0.005, 0.004, paint);
+  pavement([12.97, 13.13], [road[0] + 0.15, road[1] - 0.15], 0.005, 0.004, paint);
   return group;
 }
 
@@ -136,15 +155,15 @@ export function createSurroundScene(canvas) {
   pmrem.dispose();
   scene.environment = reflections.texture;
   scene.environmentIntensity = 0.48;
-  scene.add(new THREE.HemisphereLight('#f6fbff', '#8294a7', 1.75));
-  const key = new THREE.DirectionalLight('#fffbf4', 1.74);
+  scene.add(new THREE.HemisphereLight('#fafafa', '#929292', 1.75));
+  const key = new THREE.DirectionalLight('#fcfcfc', 1.74);
   key.position.set(-6, 12, 4);
   scene.add(key);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.08, 48);
   const map = new THREE.Group();
   scene.add(map);
-  const floor = material('#cdd7dd', 0.91);
-  const obstacles = material('#a2b2ba', 0.76);
+  const floor = material('#d2d2d2', 0.91);
+  const obstacles = material('#ababab', 0.76);
   const robot = new THREE.Group();
   const contact = contactTexture();
   const shadow = new THREE.MeshBasicMaterial({
@@ -164,7 +183,7 @@ export function createSurroundScene(canvas) {
   const route = new THREE.Mesh(routeGeometry,
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, vertexColors: true, depthWrite: false }));
   scene.add(route);
-  const routeColor = new THREE.Color('#347fc1');
+  const routeColor = new THREE.Color('#3c3c3c');
   const returns = new THREE.Points(new THREE.BufferGeometry(),
     new THREE.PointsMaterial({ color: '#325a70', size: 0.043, transparent: true, opacity: 0.72 }));
   scene.add(returns);
@@ -233,7 +252,7 @@ export function createSurroundScene(canvas) {
     });
     const tint = index => {
       const ratio = index / (points.length - 1);
-      return [routeColor.r, routeColor.g, routeColor.b, Math.min(0.70, 0.21 + ratio * 4, (1 - ratio) * 2.75)];
+      return [routeColor.r, routeColor.g, routeColor.b, Math.min(0.49, 0.21 + ratio * 4, (1 - ratio) * 2.75)];
     };
     const corners = normals.length ? points.map(([x, y], index) => {
       const [px, py] = normals[index - 1] ?? normals[0];
@@ -242,7 +261,7 @@ export function createSurroundScene(canvas) {
       const a = (px + nx) * scale, b = (py + ny) * scale;
       return [[-y - b, 0.016, -x - a], [-y + b, 0.016, -x + a]];
     }) : [];
-    const feather = [0, 0.10, 0.50, 0.90, 1];
+    const feather = [0, 0.035, 0.50, 0.965, 1];
     const intensity = [0, 0.88, 1, 0.88, 0];
     const across = ([left, right], mix) => left.map((value, axis) => THREE.MathUtils.lerp(value, right[axis], mix));
     const shade = ([red, green, blue, alpha], mix) => [red, green, blue, alpha * mix];
@@ -272,6 +291,7 @@ export function createSurroundScene(canvas) {
       ['d3-prototype', 'amr-100'].includes(frame.robot?.modelId);
     if (design && pose) loadExterior();
     trafficGround.visible = fixture;
+    canvas.dataset.environment = fixture ? 'campus' : frame.occupancy ? 'map' : 'unavailable';
     if (model) model.visible = design;
     if (cargoBin) cargoBin.visible = fixture;
     genericPose.visible = !(model?.visible);
@@ -307,7 +327,12 @@ export function createSurroundScene(canvas) {
         marker.position.y = footprint.visible ? 0.36 : 0.03;
         if (footprint.visible) footprint.scale.set(...object.footprintM, 1);
       }
-      if (entry.userData.rig) stridePerson(entry.userData.rig, moving ? Math.sin(frame.stampMs / 155) : 0);
+      if (entry.userData.rig) {
+        const rig = entry.userData.rig;
+        rig.marker.visible = fixture && frame.pedestrianCrossing;
+        rig.jacket.color.set(rig.marker.visible ? '#454545' : '#797979');
+        stridePerson(rig, moving ? Math.sin(frame.stampMs / 155) : 0);
+      }
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));
     const path = frame.nav?.planned ?? [];
@@ -327,7 +352,7 @@ export function createSurroundScene(canvas) {
       avatar.person.position.set(-y, 0, -x);
       avatar.person.rotation.y = -Math.PI / 2;
       avatar.marker.visible = crossing;
-      avatar.jacket.color.set(crossing ? '#b87550' : '#648397');
+      avatar.jacket.color.set(crossing ? '#454545' : '#797979');
       stridePerson(avatar, actor.moving ? Math.sin(y * 7.8) : 0);
     }
     if (!pose) return;

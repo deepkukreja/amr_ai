@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Crosshair, List, Pause, Play, RotateCcw, ScanLine } from 'lucide-react';
+import { Camera, Crosshair, List, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from 'lucide-react';
 import { CameraHeader } from './CameraHeader.jsx';
 import { actorInRoute, surroundFrameAt } from './surround-replay.js';
 import { rosSurroundFrame, trafficDurationMs, trafficFrameAt } from './surround-objects.js';
@@ -96,7 +96,7 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
       <div className="surround-canvas"><SceneCanvas frame={frame} showReturns={showReturns} /></div>
       <div className="surround-overlay">
         <div className="surround-observation" data-crossing={inRoute ? 'overlap' : 'outside'}>
-          <span aria-hidden="true" />
+          {inRoute ? <TriangleAlert size={15} aria-hidden="true" /> : <span aria-hidden="true" />}
           <p role="status">{observation}</p>
         </div>
         {frame.provenance !== 'TRAFFIC_FIXTURE' && <div className="surround-layers" role="group" aria-label="View options">
@@ -135,10 +135,12 @@ function ReplayPlayer({ recording }) {
   const cursor = useRef(crossingLead);
   const durationMs = recording?.durationMs ?? trafficDurationMs;
   const frame = recording ? surroundFrameAt(recording, time) : trafficFrameAt(time);
-  const inRoute = actorInRoute(frame);
-  const observation = !recording ? 'Indian street simulation' : !frame.pose ? 'Robot position unavailable'
-    : !frame.actor ? 'Person reference unavailable' : frame.nav?.planned?.length < 2 ? 'Scripted route unavailable'
-    : inRoute ? 'Person crossing' : 'Person beside the route';
+  const inRoute = recording ? actorInRoute(frame) : frame.pedestrianCrossing;
+  const observation = recording
+    ? !frame.pose ? 'Robot position unavailable'
+      : !frame.actor ? 'Person reference unavailable' : frame.nav?.planned?.length < 2 ? 'Scripted route unavailable'
+      : inRoute ? 'Person crossing' : 'Person beside the route'
+    : inRoute ? 'Simulation · Pedestrian at the crossing' : 'Campus service lane simulation';
 
   useEffect(() => {
     if (!playing) return;
@@ -254,7 +256,7 @@ function RosSurround() {
 }
 
 const sources = [
-  ['traffic', 'Mixed traffic'],
+  ['traffic', 'Campus service lane'],
   ['doorway', 'Doorway crossing'],
   ['ros', 'ROS stream'],
 ];
@@ -272,7 +274,7 @@ export default function SurroundReplay() {
     else url.searchParams.set('source', value);
     window.history.replaceState(null, '', url);
   }
-  return <>
+  return <div className="surround-shell">
     <CameraHeader />
     <main className="surround-page">
       <div className="surround-heading">
@@ -288,5 +290,5 @@ export default function SurroundReplay() {
       {source === 'doorway' && <DoorwayReplay />}
       {source === 'ros' && <RosSurround />}
     </main>
-  </>;
+  </div>;
 }

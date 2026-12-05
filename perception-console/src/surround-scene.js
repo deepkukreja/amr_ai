@@ -1,4 +1,5 @@
 import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
+import { trafficSite } from './surround-objects.js';
 
 function polygon(context, points, fill, outline) {
   context.beginPath();
@@ -47,6 +48,20 @@ function paintMap(context, occupancy, project) {
     });
     context.fillStyle = color;
     context.fill();
+  }
+}
+
+function paintCampus(context, project) {
+  const { road, serviceLane, walkway, crossingX, crossingHalfWidth, junction } = trafficSite;
+  const band = (from, to, [left, right], color) => polygon(context, [
+    project(from, left), project(to, left), project(to, right), project(from, right),
+  ], color);
+  band(-10, junction[0], road, '#4e4e4e');
+  band(-10, junction[0], serviceLane, '#5a5a5a');
+  band(-10, junction[0], walkway, '#727272');
+  band(...junction, [-13, 14], '#4e4e4e');
+  for (let side = -3.62; side < 0.30; side += 0.42) {
+    band(crossingX - crossingHalfWidth, crossingX + crossingHalfWidth, [side, side + 0.24], '#a4a4a4');
   }
 }
 
@@ -117,7 +132,10 @@ export function paintSurround(canvas, frame, showReturns) {
     const dx = x - pose.x, dy = y - pose.y;
     return screen(dx * cosine + dy * sine, dx * sine - dy * cosine, z);
   };
-  paintMap(context, frame.occupancy, project);
+  const campus = frame.provenance === 'TRAFFIC_FIXTURE';
+  canvas.dataset.environment = campus ? 'campus' : frame.occupancy ? 'map' : 'unavailable';
+  if (campus) paintCampus(context, project);
+  else paintMap(context, frame.occupancy, project);
 
   const route = frame.nav?.planned ?? [];
   if (route.length > 1) paintRoute(context, route, project, scale);
@@ -131,6 +149,10 @@ export function paintSurround(canvas, frame, showReturns) {
   }
   if (frame.actor) paintActor(context, frame.actor, project, scale, actorInRoute(frame));
   for (const { kind, label, position, yaw = 0, footprintM } of frame.sceneObjects ?? []) {
+    if (campus && kind === 'person') {
+      paintActor(context, { position }, project, scale, frame.pedestrianCrossing);
+      continue;
+    }
     if (kind === 'animal' && footprintM) {
       const [width, length] = footprintM;
       const outline = Array.from({ length: 28 }, (_, index) => {
