@@ -277,7 +277,7 @@ export default function SurroundReplay() {
     <main className="surround-page">
       <div className="surround-heading">
         <div>
-          <h1>{source === 'traffic' ? 'D3 surround view' : source === 'doorway' ? 'Doorway crossing' : 'Surround view'}</h1>
+          <h1>{source === 'traffic' ? 'AMR 100' : source === 'doorway' ? 'Doorway crossing' : 'Surround view'}</h1>
           {source !== 'traffic' && <p>{source === 'doorway' ? 'Gazebo replay' : 'ROS · Read only'}</p>}
         </div>
         <select className="surround-source" aria-label="Scene source" value={source} onChange={changeSource}>

@@ -51,16 +51,9 @@ function paintMap(context, occupancy, project) {
 }
 
 function paintRobot(context, point, scale) {
-  const shape = [[-0.53, -0.39], [-0.53, 0.39], [0.45, 0.39], [0.64, 0], [0.45, -0.39]];
-  const lower = shape.map(([x, y]) => point(x, y));
-  const upper = shape.map(([x, y]) => point(x, y, 0.23));
-  disk(context, ...point(0, 0, -0.01), scale * 0.71, scale * 0.36, '#141e24a8');
-  polygon(context, lower, '#718b97');
-  for (let index = 1; index < shape.length; index++) {
-    polygon(context, [lower[index - 1], lower[index], upper[index], upper[index - 1]], '#718b97');
-  }
-  polygon(context, upper, '#e5ebeb', '#d9e3e6');
-  line(context, [point(0.04, -0.18, 0.23), point(0.26, 0, 0.23), point(0.04, 0.18, 0.23)], '#294b64', Math.max(2, scale * 0.045));
+  disk(context, ...point(0, 0), scale * 0.31, scale * 0.21, '#162934');
+  polygon(context, [point(0.34, 0, 0.08), point(-0.18, 0.22, 0.08), point(-0.18, -0.22, 0.08)],
+    '#8fc4e1', '#daebf5');
 }
 
 function paintActor(context, actor, project, scale, crossing) {

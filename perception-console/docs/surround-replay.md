@@ -1,6 +1,6 @@
 # Perception replay
 
-Open **Cameras → Perception replay** for a view from behind the D3. **Mixed traffic** starts with a simulated street scene. The source selector also opens **Doorway crossing** and the read-only **ROS stream**.
+Open **Cameras → Perception replay** for a view from behind AMR 100. **Mixed traffic** starts with a simulated street scene. The source selector also opens **Doorway crossing** and the read-only **ROS stream**.
 
 | Source | What drives the view |
 | --- | --- |
@@ -8,11 +8,13 @@ Open **Cameras → Perception replay** for a view from behind the D3. **Mixed tr
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
 
-**Play replay** and the slider control the two replays. Open **Objects** for class and species details. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view. The local build can use an exterior-only D3 GLB at `src/local-assets/d3-exterior.glb`, in metres with +X forward, +Y up, and the origin at the rear axle midpoint on the ground. The source checkout uses the existing metric D3 profile when the exterior export is absent. ROS robots without that model ID use a pose marker.
+**Play replay** and the slider control the two replays. Open **Objects** for class and species details. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view.
+
+The [website's AMR 100 page](https://robot-buildworks-website.rbw-site.workers.dev/vehicles/amr-100/) shows an orange-and-cream concept render. The local GLB at `src/local-assets/amr-100-homepage.glb` is its 3D counterpart, based on the compact three-wheel design study with exterior features from the website artwork. It uses metres, +X forward, +Y up, and the rear axle midpoint on the ground as its origin. The optional mesh group `AMR100_CargoBin` is visible in mixed traffic as an illustrated load. During recorded and live sensor views, the browser hides that illustration. A pose marker appears when the model asset is unavailable or a frame describes a different robot.
 
 | Operator question | What the display shows |
 | --- | --- |
-| Where is the AMR headed? | The D3 on the recorded fixture map, with the scripted route in blue. |
+| Where is the AMR headed? | The robot on the recorded fixture map, with the scripted route in blue. |
 | What is crossing the route? | A person symbol from the Gazebo reference track. It turns amber when its center is within 0.62 m of a scripted route segment. |
 | What did the sensors record? | Map-registered LiDAR returns and the synchronized front-camera frame, each from the current replay sample. |
 
@@ -41,4 +43,4 @@ The traffic silhouettes are original mesh models. Continuous surfaces and materi
 
 All animal classes share one position marker. **Objects** shows the reported species and any detector class score. The mixed traffic scene supplies simulated footprints for the dog, cat and cow. ROS detections in the current interface supply positions and show the marker alone. The scene never uses a species label to estimate an animal's footprint.
 
-The local exterior GLB is 701,592 bytes. The browser reuses the traffic meshes as objects move, and opening the mixed traffic view starts a local simulation. Selecting a recording requests its prepared replay file from the bridge. The checked doorway capture was 3,674,823 bytes for 23.8 seconds of prepared data. Raw recording storage scales with bitrate and recording time. At a constant 2 Mb/s per camera, four cameras would produce about 3.6 GB of compressed video per hour. This example excludes LiDAR, depth and other sensor streams.
+The browser loads the AMR 100 exterior as a static asset and reuses the traffic meshes as objects move. Opening the mixed traffic view starts a local simulation. Selecting a recording requests its prepared replay file from the bridge. The checked doorway capture was 3,674,823 bytes for 23.8 seconds of prepared data. Raw recording storage scales with bitrate and recording time. At a constant 2 Mb/s per camera, four cameras would produce about 3.6 GB of compressed video per hour. This example excludes LiDAR, depth and other sensor streams.

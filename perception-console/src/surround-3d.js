@@ -2,13 +2,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { delta } from '../server/environments.mjs';
-import { makeRobot } from './scene.js';
 import { block, makeObjectMesh, material, mesh } from './surround-meshes.js';
 import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
 
 const sky = '#edf1f3';
-const exterior = Object.values(import.meta.glob('./local-assets/d3-exterior.glb', { eager: true, query: '?url', import: 'default' }))[0];
+const exterior = Object.values(import.meta.glob('./local-assets/amr-100-homepage.glb', { eager: true, query: '?url', import: 'default' }))[0];
 
 function makePerson(scene) {
   const person = new THREE.Group();
@@ -154,9 +152,6 @@ export function createSurroundScene(canvas) {
     polygonOffsetFactor: -1,
   });
   addContact(robot, shadow, 1.25, 1.57, -0.29);
-  const profile = makeRobot(delta);
-  profile.rotation.y = Math.PI / 2;
-  robot.add(profile);
   const genericPose = mesh(robot, new THREE.ConeGeometry(0.30, 0.52, 3), material('#29627e'), 0, 0.26, 0);
   genericPose.rotation.x = -Math.PI / 2;
   scene.add(robot);
@@ -173,7 +168,8 @@ export function createSurroundScene(canvas) {
   const returns = new THREE.Points(new THREE.BufferGeometry(),
     new THREE.PointsMaterial({ color: '#325a70', size: 0.043, transparent: true, opacity: 0.72 }));
   scene.add(returns);
-  let mapRevision, lastRoute, lastCloud, lastFrame, lastReturns, model;
+  let mapRevision, lastRoute, lastCloud, lastFrame, lastReturns, model, cargoBin;
+  let requestedExterior = false;
   let disposed = false;
   let viewWidth, viewHeight;
 
@@ -188,19 +184,21 @@ export function createSurroundScene(canvas) {
     for (const surface of materials) surface.dispose();
   }
 
-  if (exterior) new GLTFLoader().load(exterior, asset => {
-    if (disposed) {
-      release(asset.scene);
-      return;
-    }
-    model = asset.scene;
-    model.rotation.y = Math.PI / 2;
-    model.traverse(object => {
-      if (object.isMesh) object.castShadow = object.receiveShadow = true;
-    });
-    robot.add(model);
-    if (lastFrame) render(lastFrame, lastReturns);
-  }, undefined, () => { /* The repo's D3 profile remains available. */ });
+  function loadExterior() {
+    if (!exterior || requestedExterior) return;
+    requestedExterior = true;
+    new GLTFLoader().load(exterior, asset => {
+      if (disposed) {
+        release(asset.scene);
+        return;
+      }
+      model = asset.scene;
+      model.rotation.y = Math.PI / 2;
+      cargoBin = model.getObjectByName('AMR100_CargoBin');
+      robot.add(model);
+      if (lastFrame) render(lastFrame, lastReturns);
+    }, undefined, () => { /* Keep the position marker if the exterior asset fails. */ });
+  }
 
   function updateMap(frame) {
     const revision = frame.occupancy ? frame.mapRevision ?? frame.occupancy : null;
@@ -270,12 +268,15 @@ export function createSurroundScene(canvas) {
     const pose = frame.pose;
     const actor = frame.actor;
     const fixture = frame.provenance === 'TRAFFIC_FIXTURE';
-    const design = fixture || frame.provenance === 'GAZEBO_DOORWAY' || frame.robot?.modelId === 'd3-prototype';
+    const design = fixture || frame.provenance === 'GAZEBO_DOORWAY' ||
+      ['d3-prototype', 'amr-100'].includes(frame.robot?.modelId);
+    if (design && pose) loadExterior();
     trafficGround.visible = fixture;
-    genericPose.visible = !design;
-    profile.visible = design && !model;
     if (model) model.visible = design;
-    canvas.dataset.robot = !pose ? 'unavailable' : model?.visible ? 'd3-exterior' : profile.visible ? 'd3-profile' : 'pose-marker';
+    if (cargoBin) cargoBin.visible = fixture;
+    genericPose.visible = !(model?.visible);
+    canvas.dataset.robot = !pose ? 'unavailable' : model?.visible ? 'amr-100-exterior' : 'pose-marker';
+    canvas.dataset.cargo = cargoBin?.visible && pose ? 'illustrated-bin' : 'unavailable';
     robot.visible = Boolean(pose);
     const used = new Map();
     for (const group of objectPool.values()) for (const entry of group) entry.visible = false;
@@ -335,7 +336,8 @@ export function createSurroundScene(canvas) {
     robot.position.set(x, 0, z);
     robot.rotation.y = pose.yaw;
     const narrow = viewWidth / viewHeight < 1.05;
-    const behind = fixture ? 5.5 : 3.85, offset = narrow ? 0.34 : 0.72;
+    const behind = fixture ? 5.5 : 3.85;
+    const offset = fixture ? (narrow ? 0.54 : 1.08) : (narrow ? 0.34 : 0.72);
     const height = fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
     const target = fixture ? 4.95 : 1.65;
     camera.position.set(x - behind * dx - offset * dz, height, z - behind * dz + offset * dx);
