@@ -123,7 +123,7 @@ try {
       }
       if (clip.id === 'doorway-crossing') {
         const doorway = review.getByRole('link', { name: 'Open doorway replay in a new tab' });
-        assert.equal(await doorway.getAttribute('href'), '/cameras/scene?source=doorway');
+        assert.equal(await doorway.getAttribute('href'), '/?source=doorway-replay&view=surround');
         assert.equal(await doorway.getAttribute('target'), '_blank');
       }
     }

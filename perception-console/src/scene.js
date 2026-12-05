@@ -295,7 +295,8 @@ export function createScene(host, labels, environment, profiles) {
   const scene = new THREE.Scene();
   const background = scenePalette.background;
   scene.background = new THREE.Color(background);
-  scene.fog = new THREE.Fog(background, 17, 42);
+  const fog = new THREE.Fog(background, 17, 42);
+  scene.fog = fog;
   scene.add(new THREE.HemisphereLight('#fafafa', '#929292', 1.75));
   const key = new THREE.DirectionalLight('#fcfcfc', 1.74);
   key.position.set(-3, 10, 5);
@@ -414,7 +415,13 @@ export function createScene(host, labels, environment, profiles) {
       const x = recorded ? map.origin[0] + halfWidth * Math.cos(yaw) - halfHeight * Math.sin(yaw) : (bounds[0] + bounds[2]) / 2;
       const z = recorded ? -map.origin[1] - halfWidth * Math.sin(yaw) - halfHeight * Math.cos(yaw) : -(bounds[1] + bounds[3]) / 2;
       controls.target.set(x, 0, z);
-      const overhead = recorded ? Math.max(9, 1.45 * Math.max(halfWidth, halfHeight) * 2) : 25;
+      let overhead = recorded ? Math.max(9, 1.45 * Math.max(halfWidth, halfHeight) * 2) : 25;
+      if (mode === 'occupancy' && frame?.provenance === 'GAZEBO_DOORWAY') {
+        const c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw));
+        const vertical = s * halfWidth + c * halfHeight;
+        const horizontal = c * halfWidth + s * halfHeight;
+        overhead = 1.28 * Math.max(vertical, horizontal / camera.aspect) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      }
       camera.position.set(x + (mode === 'occupancy' ? 0 : -10.2), overhead, z + (mode === 'occupancy' ? 0.02 : 11.8));
     } else if (mode === 'cloud' || mode === 'debug') {
       controls.target.copy(center).add(new THREE.Vector3(4.2, 0.42, -0.1));
@@ -459,6 +466,7 @@ export function createScene(host, labels, environment, profiles) {
 
   function updateMode() {
     const recorded = hasMap(frame);
+    scene.fog = mode === 'occupancy' && frame?.provenance === 'GAZEBO_DOORWAY' ? null : fog;
     const followSimulation = !recorded && mode === 'follow';
     backdrop.visible = !recorded;
     racks.visible = mode !== 'occupancy' && mode !== 'cloud' && mode !== 'semantic';
@@ -477,7 +485,14 @@ export function createScene(host, labels, environment, profiles) {
     ranged.visible = Boolean(frame?.crossing?.anchor || (frame?.objects?.items.length && mode !== 'cloud'));
     const showModels = mode === 'follow' || mode === 'bird';
     rangedModels.visible = showModels;
-    if (reference) reference.visible = Boolean(showModels && frame?.robot.pose && frame.actor);
+    if (reference) {
+      const mapReference = mode === 'occupancy' && frame?.provenance === 'GAZEBO_DOORWAY';
+      const inRoute = actorInRoute(frame);
+      reference.visible = Boolean((mapReference || showModels) && frame?.robot.pose && frame.actor);
+      reference.userData.rig.body.visible = showModels;
+      reference.userData.rig.marker.visible = mapReference || inRoute;
+      reference.userData.rig.marker.material.color.set(inRoute ? scenePalette.hazard : scenePalette.person);
+    }
     for (const { mesh } of tracks.values()) {
       mesh.visible = mode !== 'cloud';
       mesh.userData.model.visible = !['occupancy', 'debug', 'semantic'].includes(mode);
@@ -555,7 +570,6 @@ export function createScene(host, labels, environment, profiles) {
       }
       reference.position.copy(world([...actor.position, 0]));
       reference.rotation.y = -Math.PI;
-      reference.userData.rig.marker.visible = actorInRoute(frame);
     }
     const objects = frame.provenance === 'ROS_STREAM' ? rangedSceneObjects(frame) ?? [] : [];
     for (const kind of Object.keys(rangedPool)) {
@@ -604,7 +618,7 @@ export function createScene(host, labels, environment, profiles) {
     updateMode();
     host.dataset.personModels = String(
       [...tracks.values()].filter(({ mesh }) => mesh.visible && mesh.userData.model.visible && mesh.userData.rig).length
-      + Number(Boolean(reference?.visible))
+      + Number(Boolean(reference?.visible && reference.userData.rig.body.visible))
       + (rangedModels.visible ? rangedPool.person.filter(model => model.visible).length : 0)
     );
     host.dataset.forkliftModels = String(
@@ -618,8 +632,10 @@ export function createScene(host, labels, environment, profiles) {
     const height = host.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
+    const changed = camera.aspect !== width / height;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    if (changed && mode === 'occupancy' && frame?.provenance === 'GAZEBO_DOORWAY') reset();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);

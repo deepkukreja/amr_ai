@@ -173,7 +173,60 @@
 .tool-controls :is(.study-primary, .transport-button) { min-height: 44px; }
 .camera-transport .tool-setup { margin-bottom: 14px; }
 
+.doorway-workspace {
+  --doorway-view-height: clamp(340px, calc(100svh - 385px), 650px);
+  background: var(--console-stage);
+}
+.doorway-viewbar { gap: 6px 12px; flex-wrap: wrap; border-bottom: 1px solid #44505c; }
+.doorway-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--console-ivory);
+  background: transparent;
+  font-size: 13px;
+}
+.doorway-jump:hover { background: #344453; }
+.doorway-viewbar button:focus-visible { outline-color: #a7d4f6; }
+.doorway-workspace :is(.world-panel, .surround-world, .doorway-camera) { border: 0; border-radius: 0; }
+.robot-console .doorway-workspace .viewport,
+.doorway-workspace .surround-canvas { height: var(--doorway-view-height); min-height: 0; }
+.doorway-workspace .viewport-footer { display: none; }
+.doorway-workspace .legend .doorway-person-key {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--orange);
+  border-radius: 50%;
+}
+.doorway-workspace .world-panel[data-plan="true"] .legend .occupied { background: #73818f; }
+.doorway-workspace .camera-preview-title {
+  min-height: 46px;
+  padding: 6px 14px;
+  background: var(--console-bar);
+  color: var(--console-ivory);
+}
+.doorway-workspace .camera-expanded { background: var(--console-stage); }
+.doorway-workspace .camera-picture {
+  width: min(100%, calc(var(--doorway-view-height) * var(--camera-ratio)));
+  margin-inline: auto;
+}
+.doorway-workspace .doorway-camera-gap { min-height: var(--doorway-view-height); aspect-ratio: auto; }
+.doorway-workspace-status {
+  display: grid;
+  min-height: var(--doorway-view-height);
+  place-items: center;
+  margin: 0;
+  color: var(--console-ivory);
+}
+
 @media (max-width: 780px) {
+  .doorway-workspace { --doorway-view-height: clamp(260px, calc(100svh - 382px), 480px); }
+  .doorway-viewbar { padding: 8px; }
+  .doorway-jump { margin-left: auto; }
   .replay-deck .surround-canvas { height: clamp(245px, calc(100svh - 297px), 520px); }
   .trial-workspace, .tool-setup { grid-template-columns: minmax(0, 1fr); }
   .robot-console .workspace:not([data-synchronized="true"]) { display: flex; flex-direction: column; align-items: stretch; }

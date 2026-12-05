@@ -1,3 +1,6 @@
+export const doorwaySource = 'doorway-replay';
+export const doorwayWorkspace = `/?source=${doorwaySource}&view=surround`;
+
 export const mainDestinations = [
   { path: '/', href: '/?source=pedestrian', label: 'Robot view' },
   { path: '/cameras', label: 'Cameras' },

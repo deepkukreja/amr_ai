@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Bike, Camera, ChevronDown, Crosshair, List, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from 'lucide-react';
-import { actorInRoute, surroundFrameAt } from './surround-replay.js';
+import { Bike, Camera, ChevronDown, List, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from 'lucide-react';
+import { actorInRoute } from './surround-replay.js';
+import { doorwayWorkspace } from './console-navigation.js';
 import { driveFrameAt, rosSurroundFrame, trafficDurationMs, trafficFrameAt } from './surround-objects.js';
 import { paintSurround } from './surround-scene.js';
 import { createSurroundScene } from './surround-3d.js';
@@ -96,7 +97,7 @@ function ObjectDetails({ objects, panel, panelId, twoWheelerGroup, returnFocus }
   </details>;
 }
 
-function SurroundStage({ frame, observation, inRoute = false, children }) {
+function SurroundStage({ frame, observation, inRoute = false, cameraInset = true, children }) {
   const [showReturns, setShowReturns] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
   const [actorX, actorY] = frame.actor?.position ?? [];
@@ -115,6 +116,7 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
   }
 
   return <section className="surround-world" aria-label="Surround view" data-scene-frame={frame.stampMs}
+      data-source-stamp={frame.sourceStampMs}
       data-actor-x={actorX?.toFixed(3)} data-actor-y={actorY?.toFixed(3)} data-in-route={inRoute}
       data-lidar={frame.cloud ? 'available' : 'unavailable'} data-source={frame.provenance}
       data-presentation={frame.presentation}>
@@ -126,10 +128,10 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
           <p role="status">{observation}</p>
         </div>
         {frame.provenance !== 'TRAFFIC_FIXTURE' && <div className="surround-layers" role="group" aria-label="View options">
-          <button type="button" className="surround-toggle" aria-label="Front camera" aria-pressed={showCamera}
+          {cameraInset && <button type="button" className="surround-toggle" aria-label="Front camera" aria-pressed={showCamera}
             onClick={() => setShowCamera(current => !current)}>
             <Camera size={17} aria-hidden="true" /><span>Camera</span>
-          </button>
+          </button>}
           <button type="button" className="surround-toggle" aria-label="LiDAR returns" aria-pressed={showReturns}
             disabled={!frame.cloud} onClick={() => setShowReturns(current => !current)}>
             <ScanLine size={17} aria-hidden="true" /><span>LiDAR</span>
@@ -143,7 +145,7 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
       </button>}
       {showCamera && <section className="surround-camera" aria-labelledby="surround-camera-title" data-camera-stamp={frame.camera?.stampMs}>
         <header className="surround-panel-header">
-          <h2 id="surround-camera-title">{frame.provenance === 'GAZEBO_DOORWAY' ? 'Recorded front camera' : 'Front camera'}</h2>
+          <h2 id="surround-camera-title">Front camera</h2>
         </header>
         <div className="surround-camera-frame">
           {frame.camera ? <img alt="Front camera at the scene time"
@@ -159,21 +161,15 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
   </section>;
 }
 
-function ReplayPlayer({ recording, drive = false }) {
-  const crossing = recording?.frames.find(actorInRoute);
-  const crossingLead = crossing ? Math.max(0, crossing.stampMs - 1000) : 0;
-  const [time, setTime] = useState(crossingLead);
+function ReplayPlayer({ drive }) {
+  const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const cursor = useRef(crossingLead);
-  const durationMs = recording?.durationMs ?? trafficDurationMs;
+  const cursor = useRef(0);
+  const durationMs = trafficDurationMs;
   const simulatedFrameAt = drive ? driveFrameAt : trafficFrameAt;
-  const frame = recording ? surroundFrameAt(recording, time) : simulatedFrameAt(time);
-  const inRoute = recording ? actorInRoute(frame) : frame.pedestrianCrossing;
-  const observation = recording
-    ? !frame.pose ? 'Robot position unavailable'
-      : !frame.actor ? 'Person reference unavailable' : frame.nav?.planned?.length < 2 ? 'Scripted route unavailable'
-      : inRoute ? 'Simulator reference · Person crossing' : 'Simulator reference · Person beside the route'
-    : inRoute ? 'Simulation · Pedestrian at the crossing'
+  const frame = simulatedFrameAt(time);
+  const inRoute = frame.pedestrianCrossing;
+  const observation = inRoute ? 'Simulation · Pedestrian at the crossing'
     : drive ? 'Driving simulation' : 'Campus service lane simulation';
 
   useEffect(() => {
@@ -200,8 +196,8 @@ function ReplayPlayer({ recording, drive = false }) {
 
   function togglePlayback() {
     if (!playing && cursor.current >= durationMs) {
-      cursor.current = crossingLead;
-      setTime(crossingLead);
+      cursor.current = 0;
+      setTime(0);
     }
     setPlaying(!playing);
   }
@@ -217,35 +213,17 @@ function ReplayPlayer({ recording, drive = false }) {
       <input type="range" min={0} max={durationMs} step="any" value={time} aria-label="Replay time"
         aria-valuetext={seconds(time)} onChange={event => seek(Number(event.target.value))} />
       <span className="surround-time">{seconds(time)} / {seconds(durationMs)}</span>
-      {crossing && <button type="button" className="surround-jump" aria-label="Jump to crossing" onClick={() => seek(crossingLead)}>
-        <Crosshair size={17} aria-hidden="true" /><span>Jump to crossing</span>
-      </button>}
     </div>
   </SurroundStage>;
 }
 
-function DoorwayReplay() {
-  const [recording, setRecording] = useState(undefined);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/v1/replay?scenario=doorway-replay', { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('Replay unavailable');
-        return response.json();
-      })
-      .then(payload => {
-        if (payload.version !== 1 || payload.scenario !== 'doorway-replay' || payload.sourceMode !== 'GAZEBO_DOORWAY' ||
-          payload.frames?.length < 2 || !Array.isArray(payload.frames) || !Number.isFinite(payload.durationMs)) {
-          throw new Error('Invalid doorway recording');
-        }
-        setRecording(payload);
-      })
-      .catch(() => { if (!controller.signal.aborted) setRecording(null); });
-    return () => controller.abort();
-  }, []);
-  if (recording === undefined) return <p role="status">Loading replay…</p>;
-  if (recording === null) return <p className="surround-empty" role="status">Load the doorway recording to review the crossing.</p>;
-  return <ReplayPlayer recording={recording} />;
+export function DoorwaySurround({ frame }) {
+  const inRoute = actorInRoute(frame);
+  const observation = !frame.pose ? 'Robot position unavailable'
+    : !frame.actor ? 'Person reference unavailable'
+      : frame.nav?.planned?.length < 2 ? 'Scripted route unavailable'
+        : inRoute ? 'Simulator reference · Person crossing' : 'Simulator reference · Person beside the route';
+  return <SurroundStage frame={frame} observation={observation} inRoute={inRoute} cameraInset={false} />;
 }
 
 function RosSurround() {
@@ -303,6 +281,10 @@ export default function SurroundReplay() {
   });
   function changeSource(event) {
     const value = event.target.value;
+    if (value === 'doorway') {
+      window.location.assign(doorwayWorkspace);
+      return;
+    }
     setSource(value);
     const url = new URL(window.location.href);
     if (value === 'drive') url.searchParams.delete('source');
@@ -313,8 +295,8 @@ export default function SurroundReplay() {
   return <main className="console-screen surround-page">
       <div className="console-heading surround-heading">
         <div>
-          <h1>{traffic ? 'AMR 100' : source === 'doorway' ? 'Doorway crossing' : 'Surround view'}</h1>
-          {!traffic && <p>{source === 'doorway' ? 'Gazebo replay' : 'ROS · Read only'}</p>}
+          <h1>{traffic ? 'AMR 100' : 'Surround view'}</h1>
+          {!traffic && <p>ROS · Read only</p>}
         </div>
       </div>
       <div className="operator-surface replay-deck">
@@ -327,7 +309,6 @@ export default function SurroundReplay() {
           </label>
         </div>
         {traffic && <ReplayPlayer key={source} drive={source === 'drive'} />}
-        {source === 'doorway' && <DoorwayReplay />}
         {source === 'ros' && <RosSurround />}
       </div>
     </main>;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorInRoute, driveDisplayRoute, surroundFrameAt } from '../src/surround-replay.js';
+import { actorInRoute, driveDisplayRoute } from '../src/surround-replay.js';
+import { replayFrameAt } from '../src/replay-frame.js';
 
 const frame = (stampMs, y, camera) => ({
   stampMs, actor: y === null ? null : { position: [2, y] }, camera,
@@ -23,17 +24,12 @@ test('starts the visible Drive ribbon ahead of the AMR without modifying its pla
   assert.deepEqual(driveDisplayRoute(plan.slice(0, 3)), []);
 });
 
-test('interpolates display geometry on short intervals without substituting missing camera frames or actors', () => {
+test('uses one exact sample for pose, camera and actor when seeking between frames', () => {
   const first = frame(0, 2, 'front');
   const missingCamera = frame(200, 0, null);
   const unknownActor = frame(400, null, 'front');
   const recording = { frames: [first, missingCamera, unknownActor] };
-  const inBetween = surroundFrameAt(recording, 100);
-  assert.deepEqual(inBetween.actor.position, [2, 1]);
-  assert.equal(inBetween.pose.x, 0.5);
-  assert.equal(inBetween.camera, 'front');
-  assert.equal(surroundFrameAt(recording, 300).camera, null);
-  assert.deepEqual(surroundFrameAt(recording, 300).actor.position, [2, 0]);
-  assert.equal(surroundFrameAt(recording, 400).actor, null);
-  assert.equal(surroundFrameAt({ frames: [first, frame(700, 0, null)] }, 350).pose.x, 0);
+  assert.equal(replayFrameAt(recording, 100), first);
+  assert.equal(replayFrameAt(recording, 300), missingCamera);
+  assert.equal(replayFrameAt(recording, 400), unknownActor);
 });

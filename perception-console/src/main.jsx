@@ -1,7 +1,7 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Activity, BatteryMedium, CircleDot, Focus, Gauge, Layers, MapPin, Maximize, Minus,
+  Activity, BatteryMedium, CircleDot, Crosshair, Focus, Gauge, Layers, MapPin, Maximize, Minus,
   Pause, Play, Plus, RotateCcw, TriangleAlert,
   Video, Waypoints,
 } from 'lucide-react';
@@ -10,7 +10,8 @@ import { CameraPreview } from './CameraPreview.jsx';
 import { DepthPreview } from './DepthPreview.jsx';
 import { replayFrameAt } from './replay-frame.js';
 import { ConsoleHeader } from './ConsoleHeader.jsx';
-import { consoleDestination } from './console-navigation.js';
+import { consoleDestination, doorwaySource, doorwayWorkspace } from './console-navigation.js';
+import { actorInRoute } from './surround-replay.js';
 import '../../design/robot-buildworks-theme.css';
 import './style.css';
 import './console.css';
@@ -25,6 +26,7 @@ const CameraTrial = lazy(() => import('./CameraTrial.jsx'));
 const CameraStudy = lazy(() => import('./CameraStudy.jsx'));
 const CameraRecognition = lazy(() => import('./CameraRecognition.jsx'));
 const SurroundReplay = lazy(() => import('./SurroundReplay.jsx'));
+const DoorwaySurround = lazy(() => import('./SurroundReplay.jsx').then(module => ({ default: module.DoorwaySurround })));
 const CameraTransport = lazy(() => import('./CameraTransport.jsx'));
 const LiveCamera = lazy(() => import('./LiveCamera.jsx'));
 const RgbdReplay = lazy(() => import('./RgbdReplay.jsx'));
@@ -51,12 +53,19 @@ function useScenario(config, scenario, replayMode) {
   useEffect(() => {
     setLive(null);
     setRecording(null);
-    if (!config) return;
     setState('connecting');
+    if (!config?.scenarios.some(option => option.id === scenario)) return;
     if (replayMode) {
       const controller = new AbortController();
       api(`replay?scenario=${scenario}`, controller.signal)
-        .then(result => { setRecording(result); setState('ready'); })
+        .then(result => {
+          if (scenario === doorwaySource && (result.scenario !== doorwaySource || result.sourceMode !== 'GAZEBO_DOORWAY'
+            || !Array.isArray(result.frames) || result.frames.length < 2 || !Number.isFinite(result.durationMs))) {
+            throw new Error('Invalid doorway recording');
+          }
+          setRecording(result);
+          setState('ready');
+        })
         .catch(error => { if (error.name !== 'AbortError') setState('offline'); });
       return () => controller.abort();
     }
@@ -90,7 +99,7 @@ function IconButton({ icon: Icon, label, onClick, disabled }) {
   </button>;
 }
 
-function WorldView({ profiles, environment, snapshot, view, setView, selected, transport, streamOnly, synchronized, slam }) {
+function WorldView({ profiles, environment, snapshot, view, setView, selected, transport, streamOnly, synchronized, slam, doorway }) {
   const canvas = useRef(null);
   const labels = useRef(null);
   const surface = useRef(null);
@@ -132,8 +141,8 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
     data-cloud-count={synchronized || stream ? snapshot?.cloud?.points.length : undefined}
     data-map-depth-count={mappedDepth ? snapshot?.mapDepth?.points.length ?? 0 : undefined}>
     <div className="panel-header world-header">
-      <h2>World view</h2>
-      <div className="world-view-actions">
+      <h2>{doorway ? 'Site map' : 'World view'}</h2>
+      {!doorway && <div className="world-view-actions">
         <div className="operator-switch" role="group" aria-label="Quick view">
           {quickViews.map(([id, label]) => <button key={id} type="button"
             aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}
@@ -145,7 +154,7 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
             {(streamOnly || slam) && <option value="depth">Front depth</option>}
           </select>
         </label>
-      </div>
+      </div>}
     </div>
     <div className="viewport" ref={surface} data-camera={imageView}>
       <div className="canvas-host" ref={canvas} />
@@ -177,6 +186,7 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
           {snapshot?.crossing?.anchor && <span><i className="ranged-return" /> Crossing target</span>}
           {stream && snapshot.objects?.items.length > 0 && view !== 'cloud' && <span><i className="ranged-return" /> Ranged detection</span>}
           {(view === 'follow' || view === 'bird') && synchronized && snapshot.actor && <span>Person · Simulator reference</span>}
+          {doorway && snapshot.actor && <span><i className="doorway-person-key" />Simulator person</span>}
           {(view === 'follow' || view === 'bird') && stream && snapshot.objects?.items.length > 0 && <span>Illustrative class models</span>}
           {snapshot?.provenance === 'GAZEBO' && <span><i className="history" /> Gazebo truth history</span>}
         </> : view === 'follow' ? <>
@@ -400,22 +410,29 @@ function Timeline({ recording, snapshot, replay, ready, playing, setPlaying, cur
 function App() {
   const [config, setConfig] = useState(null);
   const [setupError, setSetupError] = useState('');
-  const [scenario, setScenario] = useState('pedestrian');
+  const [scenario, setScenario] = useState(() =>
+    new URLSearchParams(location.search).get('source') === doorwaySource ? doorwaySource : 'pedestrian');
+  const doorway = scenario === doorwaySource;
   const [view, setView] = useState('follow');
-  const [focus, setFocus] = useState('world');
-  const [replay, setReplay] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const [focus, setFocus] = useState(() => {
+    if (!doorway) return 'world';
+    const requested = new URLSearchParams(location.search).get('view');
+    return ['surround', 'camera'].includes(requested) ? requested : 'map';
+  });
+  const [replay, setReplay] = useState(doorway);
+  const [playing, setPlaying] = useState(!doorway);
   const [frozen, setFrozen] = useState(null);
   const [cursor, setCursor] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState('');
-  const { live, recording, state } = useScenario(config, scenario, replay);
-  const replayFrame = recording?.scenario === scenario && (['GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(recording.sourceMode)
+  const { live, recording: loadedRecording, state } = useScenario(config, scenario, replay);
+  const recording = loadedRecording?.scenario === scenario ? loadedRecording : null;
+  const replayFrame = recording && (['GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(recording.sourceMode)
     ? replayFrameAt(recording, cursor) : recording.frames[Math.min(recording.frames.length - 1, Math.floor(cursor / recording.intervalMs))]);
   const active = playing ? live : frozen ?? live;
   const option = config?.scenarios.find(item => item.id === scenario);
-  const captured = option?.replayOnly;
-  const synchronized = option?.synchronized;
+  const captured = doorway || option?.replayOnly;
+  const synchronized = doorway || option?.synchronized;
   const crossing = Boolean(option?.crossing);
   const slam = crossing || option?.id === 'moving-slam';
   const snapshotOnly = option?.snapshotOnly;
@@ -429,6 +446,8 @@ function App() {
   const environment = config?.environments[option?.site];
   const ready = state === 'ready';
   const transport = setupError ? 'offline' : state;
+  const doorwayUnavailable = doorway && Boolean(config && (!option || transport === 'offline'));
+  const crossingFrame = useMemo(() => doorway ? recording?.frames.find(actorInRoute) : null, [doorway, recording]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -469,12 +488,19 @@ function App() {
     setPlaying(value);
   }
 
-  function resetTimeline(nextMode) {
-    setFocus('world');
+  function resetTimeline(nextMode, nextScenario = scenario) {
+    setFocus(nextScenario === doorwaySource ? 'map' : 'world');
     setCursor(0);
     setSelected('');
     setFrozen(null);
     setPlaying(!nextMode);
+  }
+
+  function switchDoorwayView(next) {
+    const url = new URL(location.href);
+    url.searchParams.set('view', next);
+    history.replaceState(null, '', url);
+    setFocus(next);
   }
 
   const mode = streamOnly ? (state === 'offline' ? 'stale' : snapshot?.mode?.toLowerCase() ?? 'connecting')
@@ -482,10 +508,13 @@ function App() {
   const modeLabel = { stale: 'Stale', live: 'Live ROS', connecting: 'Connecting',
     replay: synchronized ? 'Recorded simulation' : 'Recorded', simulation: 'Simulation' };
   const site = streamOnly ? snapshot?.site ?? 'Waiting for ROS'
-    : captured ? option.siteName ?? 'Small warehouse' : environment?.name ?? 'Waiting for source';
-  const timeline = !snapshotOnly && !streamOnly && <Timeline recording={recording} snapshot={snapshot}
+    : captured ? option?.siteName ?? (doorway ? 'Warehouse doorway' : 'Small warehouse') : environment?.name ?? 'Waiting for source';
+  const timeline = !snapshotOnly && !streamOnly && !doorwayUnavailable && <Timeline recording={recording} snapshot={snapshot}
     replay={replay} ready={ready} playing={playing} setPlaying={togglePlay} cursor={cursor} setCursor={setCursor}
     speed={speed} setSpeed={setSpeed} />;
+  const worldView = <WorldView key={scenario} profiles={config?.robotProfiles} environment={environment} snapshot={snapshot}
+    view={doorway ? 'occupancy' : view} setView={setView} selected={selected} transport={transport}
+    streamOnly={streamOnly} synchronized={synchronized} slam={slam} doorway={doorway} />;
   return <>
     <main className="console-screen console-page robot-console" data-paired={synchronized || undefined}>
       <div className="console-heading page-head">
@@ -502,14 +531,16 @@ function App() {
               const nextReplay = Boolean(next.replayOnly || (!next.streamOnly && !captured && replay));
               const url = new URL(location.href);
               url.searchParams.set('source', next.id);
+              url.searchParams.delete('view');
               history.replaceState(null, '', url);
               setScenario(next.id);
               setReplay(nextReplay);
               if (next.streamOnly || next.replayOnly || view === 'depth') setView(next.replayOnly && !next.snapshotOnly
                 && !next.synchronized ? 'occupancy' : 'follow');
-              resetTimeline(nextReplay);
+              resetTimeline(nextReplay, next.id);
             }}>
               {!config && <option>Loading…</option>}
+              {doorway && config && !option && <option value={doorwaySource} disabled>Doorway crossing</option>}
               {config && [['ROS', 'ROS stream'], ['Indoor', 'Indoor simulations'],
                 ['Outdoor', 'Outdoor simulations'], ['Recording', 'Recordings']].map(([group, label]) => {
                 const options = config.scenarios.filter(item =>
@@ -528,19 +559,37 @@ function App() {
         </div>
       </div>
       {setupError && <p className="setup-error" role="alert">Configuration unavailable. {setupError}. Reload after starting the bridge.</p>}
-      {synchronized && <div className="workspace-switch" role="group" aria-label="Workspace view">
+      {synchronized && !doorway && <div className="workspace-switch" role="group" aria-label="Workspace view">
         <button type="button" aria-pressed={focus === 'world'} onClick={() => setFocus('world')}>World</button>
         <button type="button" aria-pressed={focus === 'camera'} onClick={() => setFocus('camera')}>Camera</button>
       </div>}
-      <div className="workspace" data-synchronized={synchronized} data-slam={slam || undefined} data-focus={focus}>
+      {doorway ? doorwayUnavailable
+        ? <p className="setup-error" role="status">Doorway recording unavailable</p>
+        : <section className="operator-surface doorway-workspace" aria-label="Doorway workspace" data-workspace-view={focus}>
+          <div className="operator-dock doorway-viewbar">
+            <div className="operator-switch" role="group" aria-label="Workspace view">
+              {[['map', 'Map'], ['surround', 'Surround'], ['camera', 'Cameras']].map(([id, label]) =>
+                <button key={id} type="button" aria-pressed={focus === id} onClick={() => switchDoorwayView(id)}>{label}</button>)}
+            </div>
+            {crossingFrame && <button type="button" className="doorway-jump" onClick={() => {
+              setPlaying(false);
+              setCursor(crossingFrame.stampMs);
+            }}><Crosshair size={15} aria-hidden="true" /><span>Jump to crossing</span></button>}
+          </div>
+          {focus === 'map' && worldView}
+          {focus === 'surround' && (snapshot ? <Suspense fallback={<p className="doorway-workspace-status" role="status">Loading surround view…</p>}>
+            <DoorwaySurround frame={snapshot} />
+          </Suspense> : <p className="doorway-workspace-status" role="status">Waiting for recording</p>)}
+          {focus === 'camera' && <RecordedCamera snapshot={snapshot} slam={false} crossing={false} />}
+        </section>
+        : <div className="workspace" data-synchronized={synchronized} data-slam={slam || undefined} data-focus={focus}>
         <div className="robot-scene-deck">
-          <WorldView key={scenario} profiles={config?.robotProfiles} environment={environment} snapshot={snapshot}
-            view={view} setView={setView} selected={selected} transport={transport} streamOnly={streamOnly} synchronized={synchronized} slam={slam} />
+          {worldView}
           {!synchronized && timeline}
         </div>
         {synchronized ? <RecordedCamera snapshot={snapshot} slam={slam} crossing={crossing} />
           : <Inspector frame={snapshot} selected={selected} setSelected={setSelected} transport={transport} />}
-      </div>
+      </div>}
       {synchronized && timeline}
       <footer className="footer console-provenance"><span>{
         slam ? 'Gazebo recording · SLAM Toolbox map · ROS simulation time'
@@ -559,6 +608,9 @@ const pages = {
   '/cameras/study/recorded': CameraRecognition, '/cameras/scene': SurroundReplay,
   '/cameras/live': LiveCamera,
 };
+if (location.pathname === '/cameras/scene' && new URLSearchParams(location.search).get('source') === 'doorway') {
+  history.replaceState(null, '', doorwayWorkspace);
+}
 const pathname = window.location.pathname;
 const destination = consoleDestination(pathname);
 const Page = pages[pathname] ?? App;

@@ -173,9 +173,8 @@
 }
 .surround-play { color: #fff; background: var(--ink); }
 .surround-play:hover { background: #35444d; }
-.surround-reset, .surround-jump { color: var(--ink); background: var(--paper); }
-.surround-controls .surround-jump { padding-inline: 11px; color: var(--accent); font-weight: 620; }
-.surround-reset:hover, .surround-jump:hover { background: var(--surface); }
+.surround-reset { color: var(--ink); background: var(--paper); }
+.surround-reset:hover { background: var(--surface); }
 .surround-controls input { flex: 1; min-width: 35px; accent-color: var(--accent); margin-inline: 0; }
 .surround-time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .surround-empty { padding: 20px; background: var(--surface); color: var(--muted); }
@@ -185,10 +184,9 @@
   .surround-observation { min-height: 42px; padding: 7px 8px; }
   .surround-observation p { font-size: 12px; }
   .surround-toggle { min-width: 38px; min-height: 35px; padding-inline: 6px; }
-  .surround-toggle span, .surround-jump span { display: none; }
+  .surround-toggle span { display: none; }
   .surround-object-details > summary { font-size: 12px; gap: 4px; padding-inline: 4px; }
   .surround-camera { width: 140px; min-width: 0; }
   .surround-controls button, .surround-object-details > summary { min-width: 38px; }
-  .surround-controls .surround-jump { padding-inline: 6px; }
   .surround-time { font-size: 11px; }
 }

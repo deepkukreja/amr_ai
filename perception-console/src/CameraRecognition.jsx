@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download, Flag, Play } from 'lucide-react';
+import { doorwayWorkspace } from './console-navigation.js';
 import { qualityLabels, recognitionAnswers, recognitionCases, recognitionCsv, recognitionFps,
   recognitionSchedule, recognitionSources, scoreRecognition, summarizeRecognition } from './camera-recognition.js';
 import './camera-recognition.css';
@@ -256,7 +257,7 @@ function RecognitionReview({ session, clips }) {
         <footer>
           <span>{clip.reference}</span>
           {clip.id === 'doorway-crossing' && clip.source === 'gazebo' &&
-            <a href="/cameras/scene?source=doorway" target="_blank" rel="noopener">Open doorway replay in a new tab</a>}
+            <a href={doorwayWorkspace} target="_blank" rel="noopener">Open doorway replay in a new tab</a>}
         </footer>
       </div>
     </div>

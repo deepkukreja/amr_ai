@@ -6,10 +6,10 @@ Open **Cameras → Perception replay** for a view from above and behind the oran
 | --- | --- |
 | Drive replay | A simulation with a car, truck, bus, pedestrian, bicycle, motorcycle, scooter, auto-rickshaw, cones and a shared 3D animal model for the dog, cat and cow. The route and crossing timing match the campus replay. |
 | Campus service lane | A **campus simulation** with scripted traffic, a pedestrian, a dog, a cat, a cow and cones. A dark outline and a text status mark the time the pedestrian overlaps the shown route. |
-| Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
+| Doorway crossing | Opens the shared replay workspace with Map, Surround and Cameras on one timeline. **Jump to crossing** seeks to the first recorded route overlap. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
 
-**Play replay** and the slider control the replays. Bicycles, motorcycles and scooters share a 3D two-wheeler model in the surround view. Select the two-wheeler count in the scene to see the specific classes in **Objects**. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view.
+**Play replay** and the slider control Drive and Campus. Bicycles, motorcycles and scooters share a 3D two-wheeler model in the surround view. Select the two-wheeler count in the scene to see the specific classes in **Objects**. In the doorway workspace, select **Cameras** for the recorded video or turn on **LiDAR** in Surround. The ROS view has its own camera and LiDAR controls.
 
 The [website's AMR 100 page](https://robot-buildworks-website.rbw-site.workers.dev/vehicles/amr-100/) shows an orange-and-cream concept render. The local GLB at `src/local-assets/amr-100-homepage.glb` is its 3D counterpart, based on the compact three-wheel design study with exterior features from the website artwork. It uses metres, +X forward, +Y up, and the rear axle midpoint on the ground as its origin. The optional mesh group `AMR100_CargoBin` is visible in the campus simulation as an illustrated load. A pose marker appears when the model asset is unavailable or a frame describes a different robot.
 
@@ -30,7 +30,7 @@ The map is the doorway fixture map. Raised surfaces indicate occupied cells with
 
 ## Data contract
 
-Use the [doorway capture](doorway-replay.md) and set `RBW_DOORWAY_CAPTURE` to its `replay.json`. The bridge discovers the optional `fixture-truth.json` alongside it. Each actor position requires a matching Gazebo reference sample within 45 ms of the replay acquisition stamp and a rig position within 0.06 m of the captured pose. Unmatched references leave the actor unavailable. The renderer interpolates scene positions between adjacent valid samples no more than 300 ms apart. The camera and LiDAR keep their original acquisition stamps.
+Use the [doorway capture](doorway-replay.md) and set `RBW_DOORWAY_CAPTURE` to its `replay.json`. The bridge discovers the optional `fixture-truth.json` alongside it. Each actor position requires a matching Gazebo reference sample within 45 ms of the replay acquisition stamp and a rig position within 0.06 m of the captured pose. Unmatched references leave the actor unavailable. Map, Surround and Cameras read the latest recorded scene sample at or before the playhead. The camera and LiDAR keep their original acquisition stamps.
 
 The local capture has a six-frame camera gap starting at 18.0 s. The surround view continues from the recorded pose and LiDAR. The camera panel clears until the first restored frame at 19.2 s.
 

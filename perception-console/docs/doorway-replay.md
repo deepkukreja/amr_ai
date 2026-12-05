@@ -1,8 +1,8 @@
 # Synchronized doorway replay
 
-The [Perception replay](surround-replay.md) presents the crossing as an angled surround scene beside the recorded front camera. The robot view described below is also available for inspecting the raw layers.
+The **Doorway crossing** workspace opens from Robot view or from the source menu in [Perception replay](surround-replay.md). **Map** shows the fixture map, rig pose, scripted route and a marker for the Gazebo person reference. **Surround** shows the same scene from behind the robot with a person model and optional LiDAR returns. **Cameras** shows the recorded front camera and its calibrated route overlay. All three select the same recorded sample from one timeline.
 
-The **Doorway crossing** source puts the front camera beside a 3D follow view. Both panels use the same recorded frame. The vehicle is a D3 design profile positioned by the simulated sensor rig. The map comes from the authored Gazebo scene and the route is scripted. LiDAR returns and camera pixels come from Gazebo sensors, including the moving crossing model. Actor truth is kept in the verification data.
+The vehicle is a D3 design profile positioned by the simulated sensor rig. The map comes from the authored Gazebo scene. LiDAR returns and camera pixels come from Gazebo sensors. The displayed person position comes from the time-aligned simulator reference.
 
 The capture uses ROS simulation time. A LiDAR stamp anchors each scene frame, and the existing observer transforms its returns into map coordinates. The recorder resolves the rig pose at the same stamp and pairs the most recent camera image within 100 ms. CameraInfo and stamped TF support the projected route overlay. The replay preserves the map revision, the original acquisition stamps, and unknown cells. It looks up recorded frame times when seeking. During the injected camera gap, the camera panel clears while geometry continues advancing. [Gazebo Harmonic sensors](https://gazebosim.org/docs/harmonic/sensors/) · [ROS–Gazebo bridge](https://github.com/gazebosim/ros_gz/blob/jazzy/ros_gz_bridge/README.md)
 
@@ -19,6 +19,12 @@ RBW_PORT=4191 RBW_DOORWAY_CAPTURE=/absolute/path/to/doorway-capture/replay.json 
 ```
 
 Open `http://127.0.0.1:4191/?source=doorway-replay` or select the recording from **Source**. Use playback or scrub to the crossing. The two timeline markers mark camera loss and recovery. The input is discovered only when the configured capture validates.
+
+The browser benchmark checks view switching during pause and playback, the shared frame stamps, doorway links, and the missing-camera and missing-recording states.
+
+```sh
+node benchmarks/check-doorway-workspace.mjs /absolute/path/to/doorway-capture/replay.json
+```
 
 The capture directory contains the raw ROS bag, the compact browser replay, and the separate model-pose reference used by the verifier. The raw recording retains RGB and CameraInfo, LiDAR, TF, the fixture map and route, and the Gazebo clock. The verification script checks acquisition skew, the visible crossing model's color region against its expected projection, returns close to the model in map coordinates, and camera loss. The comparison to the nearest Gazebo model sample checks pose timing, with both estimates sourced from Gazebo. The fixture demonstrates replay alignment. SLAM, a Nav2-produced route for this scene, and model-based semantic detections require separate verification.
 
