@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const material = (color, roughness = 0.68) => new THREE.MeshStandardMaterial({ color, roughness });
 
@@ -291,30 +292,30 @@ function rickshaw(group, glass, rubber) {
   }
 }
 
-function animal(group, coat) {
-  const ellipsoid = (width, height, depth, x, y, z) => {
-    const shape = mesh(group, new THREE.SphereGeometry(1, 20, 14), coat, x, y, z);
-    shape.scale.set(width, height, depth);
-    return shape;
-  };
-  ellipsoid(0.136, 0.16, 0.319, 0, 0.43, 0.01);
-  ellipsoid(0.126, 0.151, 0.176, 0, 0.47, -0.207).rotation.x = -0.49;
-  ellipsoid(0.105, 0.116, 0.121, 0, 0.61, -0.313);
-  ellipsoid(0.078, 0.061, 0.131, 0, 0.55, -0.405);
-  const nose = mesh(group, new THREE.SphereGeometry(1, 14, 10), material('#59493e'), 0, 0.564, -0.505);
-  nose.scale.set(0.044, 0.031, 0.036);
-  for (const side of [-1, 1]) {
-    ellipsoid(0.043, 0.098, 0.035, side * 0.069, 0.69, -0.282).rotation.z = side * -0.34;
-    for (const z of [-0.18, 0.20]) {
-      const knee = [side * 0.10, 0.16, z + 0.026];
-      link(group, [side * 0.084, 0.43, z], knee, 0.054, coat, 0.033);
-      link(group, knee, [side * 0.107, 0.051, z - 0.008], 0.033, coat, 0.025);
-      ellipsoid(0.034, 0.031, 0.058, side * 0.108, 0.034, z - 0.027);
-    }
-  }
-  const tail = new THREE.CatmullRomCurve3([[0, 0.47, 0.28], [0.026, 0.51, 0.38], [0.065, 0.62, 0.46],
-    [0.05, 0.67, 0.50]].map(point => new THREE.Vector3(...point)));
-  mesh(group, new THREE.TubeGeometry(tail, 14, 0.025, 9), coat, 0, 0, 0);
+function animalMarker(group) {
+  const outline = new THREE.MeshBasicMaterial({ color: '#98643e', transparent: true, opacity: 0.70, depthWrite: false });
+  const footprint = mesh(group, new THREE.RingGeometry(0.473, 0.5, 48), outline, 0, 0.024, 0, false);
+  footprint.name = 'Animal footprint';
+  footprint.rotation.x = -Math.PI / 2;
+  footprint.visible = false;
+
+  const marker = new THREE.Group();
+  marker.name = 'Animal position';
+  group.add(marker);
+  mesh(marker, new THREE.CylinderGeometry(0.27, 0.30, 0.058, 32), material('#9e663c', 0.61), 0, 0.065, 0, false);
+  const face = mesh(marker, new THREE.CircleGeometry(0.245, 32),
+    new THREE.MeshBasicMaterial({ color: '#e8c9a0' }), 0, 0.096, 0, false);
+  face.rotation.x = -Math.PI / 2;
+
+  const pads = [
+    [0, 0.052, 0.091, 0.071],
+    [-0.103, -0.046, 0.031, 0.046], [-0.036, -0.096, 0.034, 0.047],
+    [0.036, -0.096, 0.034, 0.047], [0.103, -0.046, 0.031, 0.046],
+  ].map(([x, z, width, length]) => new THREE.CircleGeometry(1, 18)
+    .scale(width, length, 1).rotateX(-Math.PI / 2).translate(x, 0, z));
+  const glyph = mergeGeometries(pads);
+  pads.forEach(pad => pad.dispose());
+  mesh(marker, glyph, new THREE.MeshBasicMaterial({ color: '#68472d' }), 0, 0.098, 0, false);
 }
 
 export function makeObjectMesh(kind, personFactory) {
@@ -333,7 +334,7 @@ export function makeObjectMesh(kind, personFactory) {
   if (kind === 'car') car(group, paint, glass, rubber);
   else if (kind === 'bus') bus(group, paint, glass, rubber);
   else if (kind === 'truck') truck(group, paint, glass, rubber);
-  else if (kind === 'animal') animal(group, material('#9b775c', 0.76));
+  else if (kind === 'animal') animalMarker(group);
   else if (kind === 'bicycle') bicycle(group, rubber);
   else if (kind === 'scooter' || kind === 'motorcycle') poweredBike(group, kind, rubber);
   else if (kind === 'three-wheeler') rickshaw(group, glass, rubber);

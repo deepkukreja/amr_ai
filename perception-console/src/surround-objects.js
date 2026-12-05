@@ -22,8 +22,11 @@ export function sceneObjectKind(classId) {
 
 function sceneObject(item) {
   const kind = sceneObjectKind(item.classId);
+  if (kind === 'unknown') return { ...item, kind, label: 'Unclassified object' };
   const name = normalize(item.classId);
-  return { ...item, kind, label: kind === 'unknown' ? 'Unclassified object' : name[0].toUpperCase() + name.slice(1) };
+  const displayName = name[0].toUpperCase() + name.slice(1);
+  if (kind === 'animal') return { ...item, kind, label: 'Animal', species: name === 'animal' ? undefined : displayName };
+  return { ...item, kind, label: displayName };
 }
 
 export function rosSurroundFrame(world) {
@@ -31,7 +34,8 @@ export function rosSurroundFrame(world) {
   const { origin, resolution, yaw, width, height, cells } = world.occupancy;
   const valid = world.pose && layer?.frame === world.frame && layer.stampMs <= world.stampMs
     && world.stampMs - layer.stampMs <= 1000;
-  const sceneObjects = valid ? layer.items.map(sceneObject) : [];
+  const sceneObjects = valid ? layer.items.map(({ classId, position, rangeM, score }) =>
+    sceneObject({ classId, position, rangeM, score })) : [];
   return {
     ...world, sceneObjects,
     mapRevision: JSON.stringify([world.session, world.frame, origin, resolution, yaw, width, height, cells]),
@@ -47,7 +51,9 @@ const fixtureObjects = [
   { id: 'truck', classId: 'truck', x: 9.7, y: 3.55, yaw: 0 },
   { id: 'bus', classId: 'bus', x: 14.9, y: -2.55, yaw: Math.PI / 2 },
   { id: 'person', classId: 'person', x: 4.5, y: -1.90, yaw: Math.PI / 2, velocityY: 0.43 },
-  { id: 'dog', classId: 'dog', x: 2.5, y: -1.85, yaw: 0.22, velocityX: 0.10 },
+  { id: 'dog', classId: 'dog', x: 2.5, y: -1.85, yaw: 0.22, velocityX: 0.10, footprintM: [0.42, 0.94] },
+  { id: 'cat', classId: 'cat', x: 3.8, y: -2.60, yaw: 0.45, velocityX: 0.07, footprintM: [0.22, 0.52] },
+  { id: 'cow', classId: 'cow', x: 6.25, y: -3.42, yaw: 0.17, footprintM: [0.77, 2.10] },
   { id: 'bike', classId: 'bicycle', x: 7.6, y: -2.80, yaw: -0.62 },
   { id: 'motorcycle', classId: 'motorcycle', x: 8.3, y: 1.56, yaw: 0.33 },
   { id: 'scooter', classId: 'scooter', x: 2.10, y: 2.75, yaw: 0.46 },

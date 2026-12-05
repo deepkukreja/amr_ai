@@ -24,7 +24,7 @@ test('keeps class semantics distinct and keeps ambiguous labels unknown', () => 
 test('puts only fresh map-registered ranges on the ROS surround view', () => {
   const frame = rosSurroundFrame(acceptWorld(world));
   assert.deepEqual(frame.sceneObjects.map(item => [item.kind, item.label, item.position]), [
-    ['car', 'Car', [3.5, 2, 0.7]], ['animal', 'Dog', [1.2, 1.6, 0.3]],
+    ['car', 'Car', [3.5, 2, 0.7]], ['animal', 'Animal', [1.2, 1.6, 0.3]],
   ]);
   assert.equal(frame.objectStatus, 'available');
   for (const rejected of [{ ...layer, stampMs: 2900 }, { ...layer, frame: 'camera' }]) {
@@ -46,4 +46,22 @@ test('the traffic preview is a bounded synthetic scene with repeatable motion', 
   assert.notDeepEqual(start.sceneObjects.find(object => object.kind === 'person').position,
     later.sceneObjects.find(object => object.kind === 'person').position);
   assert.equal(trafficFrameAt(trafficDurationMs + 100).stampMs, trafficDurationMs);
+});
+
+test('uses a shared label and retains species and size only from their sources', () => {
+  const animals = trafficFrameAt(0).sceneObjects.filter(object => object.kind === 'animal');
+  assert.deepEqual(animals.map(({ label, species }) => [label, species]),
+    [['Animal', 'Dog'], ['Animal', 'Cat'], ['Animal', 'Cow']]);
+  const widths = Object.fromEntries(animals.map(({ species, footprintM }) => [species, footprintM[0]]));
+  assert.ok(widths.Cat < widths.Dog && widths.Dog < widths.Cow);
+
+  const items = [
+    { ...layer.items[1], footprintM: [0.5, 0.9] },
+    { ...layer.items[1], classId: 'animal' },
+    { ...layer.items[1], classId: 'unrecognized' },
+  ];
+  const frame = rosSurroundFrame(acceptWorld({ ...world, objects: { ...layer, items } }));
+  assert.deepEqual(frame.sceneObjects.map(({ label, species, footprintM }) => [label, species, footprintM]),
+    [['Animal', 'Dog', undefined], ['Animal', undefined, undefined], ['Unclassified object', undefined, undefined]]);
+  assert.equal(frame.sceneObjects[0].score, 0.6);
 });

@@ -4,7 +4,7 @@ Open **Cameras → Perception replay** for a view from behind the D3. **Mixed tr
 
 | Source | What drives the view |
 | --- | --- |
-| Mixed traffic | An **Indian street simulation** with scripted positions for a car, bus, truck, pedestrian, dog, bicycle, motorcycle, scooter, auto-rickshaw and cones. |
+| Mixed traffic | An **Indian street simulation** with scripted positions for traffic, a pedestrian, a dog, a cat, a cow and cones. |
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
 
@@ -38,3 +38,5 @@ Use the [ROS observer setup](ros-stream-plan.md#running-the-observer) with `--ob
 Class meshes use illustrative sizes and nominal orientation. Their horizontal locations come from the registered measurements. An unfamiliar or ambiguous label gets an unclassified marker. The existing [traffic and animals baseline](https://github.com/deepkukreja/amr_ai/commit/3d4e267f11d37726045ca0b40b742acf0e35d131) covers a broad vocabulary in camera images and reports motorcycles. The surround view uses scooter and auto-rickshaw shapes when the producer supplies those classes explicitly. To put the baseline detections into the live view, run the detector with calibrated depth and stamped transforms and verify it on representative indoor and outdoor captures. The synthetic stream check verifies class rendering and dropout, while detector accuracy is measured separately.
 
 The traffic silhouettes are original mesh models. Continuous surfaces and material regions define the bodywork, glazing, and wheel openings. Contact shadows and a feathered route sit on the same ground plane. These visual details help distinguish classes and convey relative position. Dimensions, orientation and shading in the object models remain illustrative.
+
+All animal classes share one position marker. Open the animal count below the scene to see the reported species and any detector class score. The mixed traffic scene supplies simulated footprints for the dog, cat and cow. ROS detections in the current interface supply positions and show the marker alone. The scene never uses a species label to estimate an animal's footprint.

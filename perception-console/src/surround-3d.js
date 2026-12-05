@@ -286,10 +286,12 @@ export function createSurroundScene(canvas) {
       const index = used.get(kind) ?? 0;
       let entry = pool[index];
       if (!entry) {
-        entry = makeObjectMesh(kind, makePerson);
-        const bounds = new THREE.Box3().setFromObject(entry);
-        const dimensions = bounds.getSize(new THREE.Vector3());
-        addContact(entry, shadow, dimensions.x + 0.38, dimensions.z + 0.58, (bounds.min.z + bounds.max.z) / 2);
+        entry = kind === 'animal' && pool.length ? pool[0].clone() : makeObjectMesh(kind, makePerson);
+        if (kind !== 'animal') {
+          const bounds = new THREE.Box3().setFromObject(entry);
+          const dimensions = bounds.getSize(new THREE.Vector3());
+          addContact(entry, shadow, dimensions.x + 0.38, dimensions.z + 0.58, (bounds.min.z + bounds.max.z) / 2);
+        }
         pool.push(entry);
         scene.add(entry);
       }
@@ -297,6 +299,13 @@ export function createSurroundScene(canvas) {
       entry.visible = true;
       entry.position.set(-position[1], 0, -position[0]);
       entry.rotation.y = yaw ?? 0;
+      if (kind === 'animal') {
+        const footprint = entry.getObjectByName('Animal footprint');
+        const marker = entry.getObjectByName('Animal position');
+        footprint.visible = Boolean(object.footprintM);
+        marker.position.y = footprint.visible ? 0.36 : 0.03;
+        if (footprint.visible) footprint.scale.set(...object.footprintM, 1);
+      }
       if (entry.userData.rig) stridePerson(entry.userData.rig, moving ? Math.sin(frame.stampMs / 155) : 0);
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));

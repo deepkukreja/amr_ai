@@ -137,7 +137,17 @@ export function paintSurround(canvas, frame, showReturns) {
     }
   }
   if (frame.actor) paintActor(context, frame.actor, project, scale, actorInRoute(frame));
-  for (const { kind, label, position } of frame.sceneObjects ?? []) {
+  for (const { kind, label, position, yaw = 0, footprintM } of frame.sceneObjects ?? []) {
+    if (kind === 'animal' && footprintM) {
+      const [width, length] = footprintM;
+      const outline = Array.from({ length: 28 }, (_, index) => {
+        const angle = index * Math.PI / 14;
+        const along = Math.cos(angle) * length / 2, sideways = Math.sin(angle) * width / 2;
+        return project(position[0] + along * Math.cos(yaw) - sideways * Math.sin(yaw),
+          position[1] + along * Math.sin(yaw) + sideways * Math.cos(yaw));
+      });
+      polygon(context, outline, null, '#f8bd77');
+    }
     const [x, y] = project(position[0], position[1]);
     disk(context, x, y, 5, 5, ['person', 'animal', 'cone'].includes(kind) ? '#f8bd77' : '#bfdae8');
     context.font = '12px sans-serif';

@@ -48,12 +48,27 @@ function SceneCanvas({ frame, showReturns }) {
   return <canvas key={String(flat)} ref={canvas} role="img" aria-label="Surround scene with robot, route and surrounding objects" />;
 }
 
+function AnimalDetails({ animals }) {
+  return <details className="surround-animal-details">
+    <summary>{animals.length === 1 ? '1 animal' : `${animals.length} animals`}</summary>
+    <ul aria-label="Animal details">
+      {animals.map(({ id, species, score, rangeM, footprintM }, index) => <li key={id ?? index}>
+        <strong>{species ?? 'Species unconfirmed'}</strong>
+        {species && Number.isFinite(score) && <span>{Math.round(score * 100)}% class score</span>}
+        {Number.isFinite(rangeM) && <span>{rangeM.toFixed(1)} m away</span>}
+        {footprintM && <span>{footprintM.map(value => value.toFixed(2)).join(' × ')} m simulated footprint</span>}
+      </li>)}
+    </ul>
+  </details>;
+}
+
 function SurroundStage({ frame, observation, inRoute = false, children }) {
   const [showReturns, setShowReturns] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
   const [actorX, actorY] = frame.actor?.position ?? [];
   const objects = frame.sceneObjects ?? [];
-  const labels = [...new Set(objects.map(object => object.label))];
+  const labels = [...new Set(objects.filter(object => object.kind !== 'animal').map(object => object.label))];
+  const animals = objects.filter(object => object.kind === 'animal');
 
   return <section className="surround-world" aria-label="Surround view" data-scene-frame={frame.stampMs}
       data-actor-x={actorX?.toFixed(3)} data-actor-y={actorY?.toFixed(3)} data-in-route={inRoute}
@@ -86,9 +101,12 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
         </div>
       </section>}
     </div>
-    {labels.length > 0 && <ul className="surround-objects" aria-label="Object classes">
-      {labels.map(label => <li key={label}>{label}</li>)}
-    </ul>}
+    {objects.length > 0 && <div className="surround-object-summary">
+      {labels.length > 0 && <ul className="surround-objects" aria-label="Object classes">
+        {labels.map(label => <li key={label}>{label}</li>)}
+      </ul>}
+      {animals.length > 0 && <AnimalDetails animals={animals} />}
+    </div>}
     {children}
   </section>;
 }
