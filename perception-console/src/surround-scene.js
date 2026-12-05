@@ -1,4 +1,4 @@
-import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
+import { actorInRoute, driveDisplayRoute, routeHalfWidthM } from './surround-replay.js';
 import { driveGround, drivePalette, driveRouteHalfWidthM, trafficSite } from './surround-objects.js';
 
 function polygon(context, points, fill, outline) {
@@ -143,7 +143,8 @@ export function paintSurround(canvas, frame, showReturns) {
   } else if (fixture) paintCampus(context, project);
   else paintMap(context, frame.occupancy, project);
 
-  const route = frame.nav?.planned ?? [];
+  const path = frame.nav?.planned ?? [];
+  const route = drive ? driveDisplayRoute(path) : path;
   if (route.length > 1) {
     if (drive) line(context, route.map(([x, y]) => project(x, y)), drivePalette.route, scale * driveRouteHalfWidthM * 2);
     else paintRoute(context, route, project, scale);

@@ -3,11 +3,19 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { block, makeObjectMesh, material, mesh } from './surround-meshes.js';
-import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
+import { actorInRoute, driveDisplayRoute, routeHalfWidthM } from './surround-replay.js';
 import { driveGround, drivePalette, driveRouteHalfWidthM, trafficSite } from './surround-objects.js';
 
 const sky = '#ededed';
-const driveVehiclePaint = { car: '#8e9ba7', bus: '#8c9aa7', truck: '#9aa1ab' };
+const driveVehiclePaint = {
+  car: '#8e9ba7',
+  bus: '#8c9aa7',
+  truck: '#9aa1ab',
+  bicycle: '#9caab4',
+  scooter: '#9ba9b3',
+  motorcycle: '#768899',
+  'three-wheeler': '#8d9ea8',
+};
 const exterior = Object.values(import.meta.glob('./local-assets/amr-100-homepage.glb', { eager: true, query: '?url', import: 'default' }))[0];
 
 function makePerson(scene) {
@@ -265,8 +273,9 @@ export function createSurroundScene(canvas) {
     lastRoute = planned;
     lastRouteWidth = halfWidth;
     const positions = [], colors = [];
-    const points = planned.filter(([x, y], index) => !index ||
-      Math.hypot(x - planned[index - 1][0], y - planned[index - 1][1]) >= 0.001);
+    const shown = drive ? driveDisplayRoute(planned) : planned;
+    const points = shown.filter(([x, y], index) => !index ||
+      Math.hypot(x - shown[index - 1][0], y - shown[index - 1][1]) >= 0.001);
     const normals = points.slice(1).map(([x, y], index) => {
       const dx = x - points[index][0], dy = y - points[index][1], length = Math.hypot(dx, dy);
       return [-dy / length, dx / length];

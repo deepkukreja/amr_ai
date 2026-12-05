@@ -82,6 +82,14 @@ test('Drive road and crossing markings align with the scripted path and pedestri
   assert.ok(crossing[0].side[0] < y && y < crossing.at(-1).side[1]);
 });
 
+test('the scripted AMR follows the route through its bend', () => {
+  const { pose, nav } = driveFrameAt(11000);
+  assert.equal(pose.x, 2.5);
+  assert.ok(Math.abs(pose.y + 0.105) < 0.001);
+  assert.ok(Math.abs(pose.yaw - Math.atan(-0.11)) < 0.001);
+  assert.deepEqual(nav.planned[0], [pose.x, pose.y, 0]);
+});
+
 test('uses a shared label and retains species and size only from their sources', () => {
   const animals = trafficFrameAt(0).sceneObjects.filter(object => object.kind === 'animal');
   assert.deepEqual(animals.map(({ label, species }) => [label, species]),

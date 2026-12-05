@@ -90,7 +90,7 @@ export const driveGround = [
   }),
 ];
 
-const trafficPlan = [[1, 0, 0], [2, -0.05, 0], [3, -0.16, 0], [4, -0.29, 0],
+const trafficPlan = [[0, 0, 0], [1, 0, 0], [2, -0.05, 0], [3, -0.16, 0], [4, -0.29, 0],
   [5.8, -0.44, 0], [7, -0.45, 0], [8.3, -0.45, 0], [11.8, -0.39, 0]];
 const fixtureObjects = [
   { id: 'car', classId: 'car', x: 5.5, y: 2.05, yaw: 0, velocityX: 0.18 },
@@ -113,16 +113,29 @@ const drivePlacement = {
   truck: { x: 14.4, y: 4.05 },
   bus: { y: -3.95, yaw: 0, velocityX: 0.26, velocityY: 0 },
   cow: { x: 11.3, y: -2.45 },
-  bike: { x: 9, y: -4.15 },
-  motorcycle: { x: 7.8, y: 4.2 },
-  scooter: { x: 3.45, y: 2.6 },
-  rickshaw: { x: 13, y: 1.85 },
+  bike: { x: 9, y: -4.02, yaw: -0.60 },
+  motorcycle: { x: 7.8, y: 4.02, yaw: 0.46 },
+  scooter: { x: 3.45, y: 2.48, yaw: 0.44 },
+  rickshaw: { x: 13, y: 1.85, yaw: 0.12 },
 };
+
+function trafficRouteYAt(x) {
+  const next = trafficPlan.findIndex(([ahead]) => ahead > x);
+  if (next === 0) return trafficPlan[0][1];
+  if (next < 0) return trafficPlan.at(-1)[1];
+  const [beforeX, beforeY] = trafficPlan[next - 1];
+  const [afterX, afterY] = trafficPlan[next];
+  return beforeY + (afterY - beforeY) * (x - beforeX) / (afterX - beforeX);
+}
 
 export function trafficFrameAt(cursor, presentation) {
   const stampMs = Math.max(0, Math.min(trafficDurationMs, cursor));
   const t = stampMs / 1000;
-  const pose = { x: Math.min(2.5, t * 0.30), y: 0, yaw: 0 };
+  const x = Math.min(2.5, t * 0.30);
+  const y = trafficRouteYAt(x);
+  const headingSpan = 0.30;
+  const yaw = Math.atan2(trafficRouteYAt(x + headingSpan) - trafficRouteYAt(x - headingSpan), headingSpan * 2);
+  const pose = { x, y, yaw };
   const objects = presentation === 'drive'
     ? fixtureObjects.map(object => ({ ...object, ...drivePlacement[object.id] }))
     : fixtureObjects;

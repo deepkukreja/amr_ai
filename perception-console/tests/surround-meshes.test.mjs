@@ -26,3 +26,17 @@ test('traffic vehicles have closed, grounded silhouettes with model-specific pro
     assert.ok(Math.abs(bounds.max.z - bounds.min.z - length) < 0.43, kind);
   }
 });
+
+test('two-wheelers and the auto-rickshaw honor the same body-paint finish as cars', () => {
+  const color = '#84939e';
+  const carPaint = makeObjectMesh('car', undefined, color).getObjectByName('Body shell').material[0];
+  for (const kind of ['bicycle', 'scooter', 'motorcycle', 'three-wheeler']) {
+    const model = makeObjectMesh(kind, undefined, color);
+    const paints = kind === 'bicycle' ? model.children.map(child => child.material)
+      : model.getObjectByName('Body shell').material;
+    const paint = paints.find(surface => surface.color.getHexString() === '84939e');
+    assert.ok(paint, kind + ' is missing the requested paint');
+    assert.equal(paint.roughness, carPaint.roughness, kind);
+    assert.equal(paint.metalness, carPaint.metalness, kind);
+  }
+});
