@@ -10,9 +10,11 @@ import { CameraPreview } from './CameraPreview.jsx';
 import { DepthPreview } from './DepthPreview.jsx';
 import { replayFrameAt } from './replay-frame.js';
 import { ConsoleHeader } from './ConsoleHeader.jsx';
+import { consoleDestination } from './console-navigation.js';
 import '../../design/robot-buildworks-theme.css';
 import './style.css';
 import './console.css';
+import './camera-workspace.css';
 
 const views = [
   ['follow', 'Follow'], ['bird', 'Bird’s-eye'], ['cloud', 'Point cloud'],
@@ -464,9 +466,8 @@ function App() {
     replay={replay} ready={ready} playing={playing} setPlaying={togglePlay} cursor={cursor} setCursor={setCursor}
     speed={speed} setSpeed={setSpeed} />;
   return <>
-    <ConsoleHeader page="robot" replayAvailable={Boolean(config?.rgbdReplay)} />
-    <main className="console-page robot-console" data-paired={synchronized || undefined}>
-      <div className="page-head">
+    <main className="console-screen console-page robot-console" data-paired={synchronized || undefined}>
+      <div className="console-heading page-head">
         <div>
           <h1>{slam ? option.label : synchronized ? 'Doorway replay' : 'Robot view'}</h1>
           <p className="console-context"><span>{site}</span><span aria-hidden="true">·</span>
@@ -534,7 +535,15 @@ const pages = {
   '/cameras/study/recorded': CameraRecognition, '/cameras/scene': SurroundReplay,
   '/cameras/live': LiveCamera,
 };
-const Page = pages[window.location.pathname] ?? App;
+const pathname = window.location.pathname;
+const destination = consoleDestination(pathname);
+const Page = pages[pathname] ?? App;
+document.title = `${destination.label} | Robot Buildworks`;
 createRoot(document.getElementById('root')).render(
-  <Suspense fallback={<main><p role="status">Loading console…</p></main>}><Page /></Suspense>,
+  <div className="console-shell">
+    <ConsoleHeader current={destination.path} />
+    <div id="console-content" tabIndex={-1}>
+      <Suspense fallback={<main className="console-screen"><p role="status">Loading console…</p></main>}><Page /></Suspense>
+    </div>
+  </div>,
 );

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ConsoleHeader } from './ConsoleHeader.jsx';
 import { captureEntrance, surveyViews } from './survey-data.js';
 import { createSurveyViewport } from './survey-renderer.js';
 import './survey.css';
@@ -62,9 +61,8 @@ export default function SurveyPilot() {
   const { samples, measurements, frame } = survey;
 
   return <>
-    <ConsoleHeader page="survey" />
-    <main className="survey console-page">
-      <div className="survey-heading">
+    <main className="console-screen survey console-page">
+      <div className="console-heading survey-heading">
         <div>
           <h1>Site survey</h1>
           <p>Warehouse entrance and loading yard · Simulated survey</p>

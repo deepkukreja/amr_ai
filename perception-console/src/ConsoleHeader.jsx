@@ -1,34 +1,39 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { ChevronDown } from 'lucide-react';
 import wordmark from './wordmark.webp';
+import { mainDestinations, toolDestinations } from './console-navigation.js';
 
-const destinations = [
-  ['replay', 'Replay', '/rgbd'],
-  ['robot', 'Robot view', '/?source=pedestrian'],
-  ['cameras', 'Cameras', '/cameras'],
-  ['survey', 'Site survey', '/survey'],
-];
+export function ConsoleHeader({ current }) {
+  const toolActive = toolDestinations.some(({ path }) => path === current);
 
-export function ConsoleHeader({ page, replayAvailable }) {
-  const [discoveredReplay, setDiscoveredReplay] = useState(false);
-  useEffect(() => {
-    if (replayAvailable !== undefined || page === 'replay') return;
-    const controller = new AbortController();
-    fetch('/api/v1/config', { signal: controller.signal })
-      .then(response => response.ok ? response.json() : null)
-      .then(config => setDiscoveredReplay(config?.version === 1 && Boolean(config.rgbdReplay)))
-      .catch(() => {});
-    return () => controller.abort();
-  }, [page, replayAvailable]);
-  const hasReplay = page === 'replay' || (replayAvailable ?? discoveredReplay);
+  function closeOnEscape(event) {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return;
+    event.preventDefault();
+    event.currentTarget.open = false;
+    event.currentTarget.firstElementChild.focus();
+  }
+
+  function closeOnBlur(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+  }
+
   return <header className="console-header">
+    <a className="console-skip" href="#console-content">Skip to content</a>
     <div className="console-header-inner">
-      <div className="brand">
-        <img className="brand-wordmark" src={wordmark} alt="Robot Buildworks" />
-      </div>
-      <nav className="console-nav" aria-label="Perception workspace">
-        {destinations.filter(([id]) => id !== 'replay' || hasReplay).map(([id, label, href]) =>
-          <a key={id} href={href} aria-current={page === id ? 'page' : undefined}>{label}</a>)}
+      <a className="console-brand" href="/" aria-label="Robot Buildworks home">
+        <img className="brand-wordmark" src={wordmark} alt="" />
+      </a>
+      <nav className="console-nav" aria-label="Operator console">
+        {mainDestinations.map(({ path, href, label }) =>
+          <a key={path} href={href ?? path} aria-current={current === path ? 'page' : undefined}>{label}</a>)}
       </nav>
+      <details className="console-tools" data-current={toolActive || undefined} onBlur={closeOnBlur} onKeyDown={closeOnEscape}>
+        <summary>Tools <ChevronDown size={15} aria-hidden="true" /></summary>
+        <nav className="console-tools-menu" aria-label="Console tools">
+          {toolDestinations.map(({ path, label }) =>
+            <a key={path} href={path} aria-current={current === path ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </details>
     </div>
   </header>;
 }

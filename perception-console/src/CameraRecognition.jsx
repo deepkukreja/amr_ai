@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download, Flag, Play } from 'lucide-react';
-import { CameraHeader } from './CameraHeader.jsx';
 import { qualityLabels, recognitionAnswers, recognitionCases, recognitionCsv, recognitionFps,
   recognitionSchedule, recognitionSources, scoreRecognition, summarizeRecognition } from './camera-recognition.js';
 import './camera-recognition.css';
@@ -238,10 +237,9 @@ export default function CameraRecognition() {
   const run = session && recognitionSchedule(pack.clips, session.sequence)[next];
 
   return <>
-    <CameraHeader />
-    <main className="recognition-page">
+    <main className="console-screen recognition-page">
       {!session && <section className="recognition-setup">
-        <h1>Recognition test</h1>
+        <div className="console-heading"><h1>Recognition test</h1></div>
         <p>Watch four short recordings. Mark a person, moving vehicle, or barrier as soon as it enters or blocks the route.</p>
         <p>Let clear clips finish and keep this tab visible.</p>
         {pack === undefined && <p role="status">Checking for recordings…</p>}

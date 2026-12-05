@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import { CameraHeader } from './CameraHeader.jsx';
+import { ArrowRight, Camera } from 'lucide-react';
 import { watchLiveCamera } from './live-camera.js';
 import './live-camera.css';
 
@@ -15,6 +14,11 @@ const sourceStatuses = {
   held: 'Image held',
   unverified: 'Source updates unverified',
 };
+const reviewLinks = [
+  ['/cameras/scene', 'Perception replay', 'See what surrounds the AMR and where its route leads.'],
+  ['/cameras/replay', 'Camera simulation', 'Try front, rear and side views on a simulated route.'],
+  ['/cameras/study/recorded', 'Recognition test', 'Identify hazards in recorded camera clips.'],
+];
 
 function CameraFeed({ camera, focused, showSource }) {
   const video = useRef(null);
@@ -67,37 +71,42 @@ export default function LiveCamera() {
   const multiCamera = cameras.length > 1;
   const testOnly = cameras.every(camera => camera.source === 'fixture');
   const mixedSources = multiCamera && cameras[0].source !== cameras[1].source;
-  return <>
-    <CameraHeader home />
-    <main className="live-camera">
-      <div className="live-camera-heading">
+  return <main className="console-screen live-camera">
+      <div className="console-heading">
         <div>
           <h1>Camera feeds</h1>
-          {cameras.length > 0 && <p>{testOnly ? 'Test footage streamed in real time' : 'Local robot video'}</p>}
+          {cameras.length > 0 && <p>{testOnly ? 'Test footage streamed in real time' : mixedSources ? 'Local feeds and test footage' : 'Local robot video'}</p>}
         </div>
-        <div className="live-camera-actions">
-          <a className="camera-action camera-action-secondary" href="/cameras/study/recorded">Recognition test</a>
-          <a className="camera-action" href="/cameras/scene">Perception replay <ArrowRight size={17} aria-hidden="true" /></a>
-        </div>
+        {cameras.length > 0 && <span className="live-camera-count">{cameras.length} {cameras.length === 1 ? 'feed' : 'feeds'} configured</span>}
       </div>
-      {multiCamera && <div className="live-camera-selector" role="group" aria-label="Focus camera">
-        {cameras.map(camera => <button key={camera.id} type="button" aria-pressed={camera.id === active}
-          onClick={() => setFocused(camera.id)}>{camera.label}</button>)}
-      </div>}
-      {cameras.length ? <div className="live-camera-feeds" data-multiple={multiCamera}>
-        {cameras.map(camera => <CameraFeed key={camera.id} camera={camera} focused={camera.id === active} showSource={mixedSources} />)}
-      </div> : <p className="live-camera-empty" role="status">{
-        loading ? 'Checking camera setup…' : error ? 'Camera setup could not be loaded. Reload the page to retry.'
-          : 'No camera feeds connected. You can still run the recorded test or open the simulator.'
-      }</p>}
-      <details className="camera-disclosure live-camera-tools">
-        <summary>Simulation and diagnostics <ChevronDown size={16} aria-hidden="true" /></summary>
-        <ul>
-          <li><a href="/cameras/replay">Camera simulation</a><span>Try camera layouts on a simulated route.</span></li>
-          <li><a href="/cameras/study">Layout comparison</a><span>Compare recognition across simulated layouts.</span></li>
-          <li><a href="/cameras/transport">Transport benchmark</a><span>Measure local video delivery.</span></li>
-        </ul>
-      </details>
-    </main>
-  </>;
+      <div className="live-camera-workspace">
+        <section className="live-camera-live" aria-labelledby="live-camera-title">
+          <div className="live-camera-toolbar">
+            <h2 id="live-camera-title">Live view</h2>
+            {multiCamera && <div className="live-camera-selector" role="group" aria-label="Focus camera">
+              {cameras.map(camera => <button key={camera.id} type="button" aria-pressed={camera.id === active}
+                onClick={() => setFocused(camera.id)}>{camera.label}</button>)}
+            </div>}
+          </div>
+          {cameras.length ? <div className="live-camera-feeds" data-multiple={multiCamera}>
+            {cameras.map(camera => <CameraFeed key={camera.id} camera={camera} focused={camera.id === active} showSource={mixedSources} />)}
+          </div> : <div className="live-camera-empty" role="status">
+            <Camera size={28} strokeWidth={1.5} aria-hidden="true" />
+            <strong>{loading ? 'Checking camera setup…' : error ? 'Camera setup unavailable' : 'No camera feeds connected'}</strong>
+            {error && <span>Reload the page to retry.</span>}
+          </div>}
+        </section>
+        <aside className="live-camera-review" aria-labelledby="camera-review-title">
+          <h2 id="camera-review-title">Replay and review</h2>
+          <ul>
+            {reviewLinks.map(([href, label, description]) => <li key={href}>
+              <a href={href}>
+                <span><strong>{label}</strong><small>{description}</small></span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            </li>)}
+          </ul>
+        </aside>
+      </div>
+    </main>;
 }

@@ -1,6 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Bike, Camera, ChevronDown, Crosshair, List, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from 'lucide-react';
-import { CameraHeader } from './CameraHeader.jsx';
 import { actorInRoute, surroundFrameAt } from './surround-replay.js';
 import { driveFrameAt, rosSurroundFrame, trafficDurationMs, trafficFrameAt } from './surround-objects.js';
 import { paintSurround } from './surround-scene.js';
@@ -311,10 +310,8 @@ export default function SurroundReplay() {
     window.history.replaceState(null, '', url);
   }
   const traffic = source === 'drive' || source === 'traffic';
-  return <div className="surround-shell">
-    <CameraHeader />
-    <main className="surround-page">
-      <div className="surround-heading">
+  return <main className="console-screen surround-page">
+      <div className="console-heading surround-heading">
         <div>
           <h1>{traffic ? 'AMR 100' : source === 'doorway' ? 'Doorway crossing' : 'Surround view'}</h1>
           {!traffic && <p>{source === 'doorway' ? 'Gazebo replay' : 'ROS · Read only'}</p>}
@@ -326,6 +323,5 @@ export default function SurroundReplay() {
       {traffic && <ReplayPlayer key={source} drive={source === 'drive'} />}
       {source === 'doorway' && <DoorwayReplay />}
       {source === 'ros' && <RosSurround />}
-    </main>
-  </div>;
+    </main>;
 }

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
-import { CameraHeader } from './CameraHeader.jsx';
 import { clipLengthMs } from './camera-trial.js';
 import { answers, layoutNames, makeSchedule, scoreRun, studyCases, studyCsv, studyLength, summarizeStudy } from './camera-study.js';
 import { ReplayFeeds, ReplayMap, useReplayViews } from './ReplayViews.jsx';
@@ -194,9 +193,8 @@ export default function CameraStudy() {
   }, [session]);
 
   return <>
-    <CameraHeader />
-    <main className="camera-trial camera-study">
-      <div className="trial-heading">
+    <main className="console-screen camera-trial camera-study">
+      <div className="console-heading trial-heading">
         <div><h1>Layout comparison</h1>
           <p className="mono">{session ? `Sequence ${session.sequence} · ${profileNames[session.profile]}` : 'Camera layouts'}</p>
         </div>

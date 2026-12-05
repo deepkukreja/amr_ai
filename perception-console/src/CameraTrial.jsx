@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
-import { CameraHeader } from './CameraHeader.jsx';
 import { cameraRig, clipLengthMs, clips } from './camera-trial.js';
 import { ReplayFeeds, ReplayMap, useReplayViews } from './ReplayViews.jsx';
 
@@ -65,9 +64,8 @@ export default function CameraTrial() {
   }
 
   return <>
-    <CameraHeader />
-    <main className="camera-trial console-page">
-      <div className="trial-heading">
+    <main className="console-screen camera-trial console-page">
+      <div className="console-heading trial-heading">
         <div><h1>Camera simulation</h1><p>{selectedClip.site} · Simulated replay</p></div>
         {clip === 'crossing' && <a className="camera-action camera-action-secondary" href="/cameras/scene">Review recorded crossing</a>}
       </div>

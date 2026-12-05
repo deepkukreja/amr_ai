@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Box, Camera as CameraIcon, Columns2, Maximize2, Pause, Play, RotateCcw, StepBack, StepForward, X } from 'lucide-react';
-import { ConsoleHeader } from './ConsoleHeader.jsx';
 import { createRgbdViewport } from './rgbd-renderer.js';
 import { worldPoint, worldTrack } from './rgbd-geometry.js';
 import './rgbd-replay.css';
@@ -269,9 +268,8 @@ export default function RgbdReplay() {
   }, [attempt]);
   const world = recording?.space === 'DATASET_WORLD';
   return <>
-    <ConsoleHeader page="replay" />
-    <main className="rgbd console-page">
-      <div className="rgbd-heading">
+    <main className="console-screen rgbd console-page">
+      <div className="console-heading rgbd-heading">
         <div><h1>RGB-D replay</h1><p>THUD++ Store Capture 2 · Recorded</p></div>
       </div>
       {recording ? <Player recording={recording} /> : <div className="rgbd-placeholder">

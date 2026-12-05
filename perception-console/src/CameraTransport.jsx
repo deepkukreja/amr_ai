@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CameraHeader } from './CameraHeader.jsx';
 import { cameraRig } from './camera-trial.js';
 import { transportCases } from './camera-transport-metrics.js';
 import { measureTransport } from './camera-transport.js';
@@ -101,9 +100,8 @@ export default function CameraTransport() {
   }
 
   return <>
-    <CameraHeader />
-    <main className="camera-trial camera-transport">
-      <div className="trial-heading">
+    <main className="console-screen camera-trial camera-transport">
+      <div className="console-heading trial-heading">
         <div><h1>Camera transport benchmark</h1><p className="mono">Local WebRTC · Simulated doorway crossing</p></div>
       </div>
       <section className="transport-panel" aria-label="Benchmark controls">
