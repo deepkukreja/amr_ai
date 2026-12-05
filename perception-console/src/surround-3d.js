@@ -11,9 +11,6 @@ const driveVehiclePaint = {
   car: '#8e9ba7',
   bus: '#8c9aa7',
   truck: '#9aa1ab',
-  bicycle: '#9caab4',
-  scooter: '#9ba9b3',
-  motorcycle: '#768899',
   'three-wheeler': '#8d9ea8',
 };
 const exterior = Object.values(import.meta.glob('./local-assets/amr-100-homepage.glb', { eager: true, query: '?url', import: 'default' }))[0];
@@ -336,7 +333,8 @@ export function createSurroundScene(canvas) {
     const used = new Map();
     for (const group of objectPool.values()) for (const entry of group) entry.visible = false;
     for (const object of pose ? frame.sceneObjects ?? [] : []) {
-      const { kind, position, yaw, moving } = object;
+      const { category, position, yaw, moving } = object;
+      const kind = category === 'two-wheeler' ? category : object.kind;
       if (!objectPool.has(kind)) objectPool.set(kind, []);
       const pool = objectPool.get(kind);
       const index = used.get(kind) ?? 0;
@@ -371,6 +369,7 @@ export function createSurroundScene(canvas) {
       }
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));
+    canvas.dataset.twoWheelerModels = String(used.get('two-wheeler') ?? 0);
     const path = frame.nav?.planned ?? [];
     updateRoute(path, drive);
     route.visible = Boolean(pose && path.length > 1);

@@ -158,7 +158,7 @@ export function paintSurround(canvas, frame, showReturns) {
     }
   }
   if (frame.actor) paintActor(context, frame.actor, project, scale, actorInRoute(frame));
-  for (const { kind, label, position, yaw = 0, footprintM, moving } of frame.sceneObjects ?? []) {
+  for (const { kind, category, label, position, yaw = 0, footprintM, moving } of frame.sceneObjects ?? []) {
     if (fixture && kind === 'person') {
       paintActor(context, { position, moving }, project, scale, frame.pedestrianCrossing, drive);
       continue;
@@ -175,12 +175,13 @@ export function paintSurround(canvas, frame, showReturns) {
     }
     const [x, y] = project(position[0], position[1]);
     const obstacle = ['person', 'animal', 'cone'].includes(kind);
-    const color = obstacle ? '#f5b37a' : '#bfdae8';
+    const twoWheeler = category === 'two-wheeler';
+    const color = twoWheeler ? '#96c4da' : obstacle ? '#f5b37a' : '#bfdae8';
     disk(context, x, y, 5, 5, color);
     context.font = '12px sans-serif';
     context.textAlign = 'center';
     context.fillStyle = '#f5f7f7';
-    context.fillText(label, x, y - 9);
+    context.fillText(twoWheeler ? 'Two-wheeler' : label, x, y - 9);
   }
   paintRobot(context, screen, scale, drive);
 }

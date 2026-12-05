@@ -327,6 +327,7 @@ const defaultVehiclePaint = {
   bicycle: '#547888',
   scooter: '#83a6a6',
   motorcycle: '#4c647a',
+  'two-wheeler': '#899aa7',
   'three-wheeler': '#638577',
 };
 
@@ -348,7 +349,7 @@ export function makeObjectMesh(kind, personFactory, vehiclePaint) {
   else if (kind === 'truck') truck(group, paint, glass, rubber);
   else if (kind === 'animal') animalMarker(group);
   else if (kind === 'bicycle') bicycle(group, paint, rubber);
-  else if (kind === 'scooter' || kind === 'motorcycle') poweredBike(group, kind, paint, rubber);
+  else if (kind === 'scooter' || kind === 'motorcycle' || kind === 'two-wheeler') poweredBike(group, kind, paint, rubber);
   else if (kind === 'three-wheeler') {
     const canopy = material(vehiclePaint ? '#5c6670' : '#c4aa68', 0.76);
     rickshaw(group, paint, glass, rubber, canopy);

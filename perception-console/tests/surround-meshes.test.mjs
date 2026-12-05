@@ -40,3 +40,14 @@ test('two-wheelers and the auto-rickshaw honor the same body-paint finish as car
     assert.equal(paint.metalness, carPaint.metalness, kind);
   }
 });
+
+test('the shared two-wheeler model has a raised chassis and two grounded wheels', () => {
+  const model = makeObjectMesh('two-wheeler');
+  assert.ok(model.getObjectByName('Body shell')?.isMesh);
+  const tires = model.children.filter(({ geometry }) =>
+    geometry.type === 'CylinderGeometry' && geometry.parameters.radiusTop > 0.2);
+  assert.equal(tires.length, 2);
+  const bounds = new THREE.Box3().setFromObject(model);
+  assert.ok(Math.abs(bounds.min.y) < 0.02);
+  assert.ok(bounds.max.y > 0.8);
+});
