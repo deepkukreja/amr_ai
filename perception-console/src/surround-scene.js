@@ -171,12 +171,12 @@ export function paintSurround(canvas, frame, showReturns) {
         return project(position[0] + along * Math.cos(yaw) - sideways * Math.sin(yaw),
           position[1] + along * Math.sin(yaw) + sideways * Math.cos(yaw));
       });
-      polygon(context, outline, null, drive ? '#906242' : '#f8bd77');
+      polygon(context, outline, null, drivePalette.person);
     }
     const [x, y] = project(position[0], position[1]);
-    const obstacle = ['person', 'animal', 'cone'].includes(kind);
+    const obstacle = ['person', 'cone'].includes(kind);
     const twoWheeler = category === 'two-wheeler';
-    const color = twoWheeler ? '#96c4da' : obstacle ? '#f5b37a' : '#bfdae8';
+    const color = kind === 'animal' ? drivePalette.person : twoWheeler ? '#96c4da' : obstacle ? '#f5b37a' : '#bfdae8';
     disk(context, x, y, 5, 5, color);
     context.font = '12px sans-serif';
     context.textAlign = 'center';

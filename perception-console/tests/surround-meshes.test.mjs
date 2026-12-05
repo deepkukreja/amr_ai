@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { makeObjectMesh } from '../src/surround-meshes.js';
+import { scenePalette } from '../src/scene-palette.js';
 
 test('traffic vehicles have closed, grounded silhouettes with model-specific proportions', () => {
   for (const [kind, length] of [['car', 3.7], ['bus', 5.5], ['truck', 4.9], ['scooter', 1.6], ['motorcycle', 1.75],
@@ -56,8 +57,11 @@ test('the common animal model is a grounded quadruped with a raised body', () =>
   const model = makeObjectMesh('animal-model');
   const body = model.getObjectByName('Animal body');
   assert.ok(body?.isMesh && body.geometry.index.count > 600);
+  assert.ok(body.material.color.equals(new THREE.Color(scenePalette.person)));
   const feet = model.children.filter(child => child.name === 'Animal foot');
   assert.equal(feet.length, 4);
+  const detailColor = new THREE.Color(scenePalette.modelDetail);
+  assert.ok(feet.every(foot => foot.material.color.equals(detailColor)));
   assert.equal(new Set(feet.map(foot => foot.position.x < 0)).size, 2);
   assert.equal(new Set(feet.map(foot => foot.position.z < 0)).size, 2);
   const bounds = new THREE.Box3().setFromObject(model);

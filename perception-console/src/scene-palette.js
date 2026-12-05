@@ -7,6 +7,7 @@ export const scenePalette = {
   crossing: '#b6c0c9',
   route: '#429cff',
   person: '#83919a',
+  modelDetail: '#505a63',
   hazard: '#ffad60',
   lidar: '#86d5e7',
   range: '#d6a4ff',

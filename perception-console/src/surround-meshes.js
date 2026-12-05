@@ -362,8 +362,8 @@ function taperedTube(points, startRadius, endRadius) {
 }
 
 function animalModel(group) {
-  const coat = material('#ad9b86', 0.82);
-  const details = material('#685a4f', 0.85);
+  const coat = material(scenePalette.person, 0.82);
+  const details = material(scenePalette.modelDetail, 0.85);
   const round = new THREE.SphereGeometry(1, 20, 12);
   mesh(group, animalBody(), coat, 0, 0, 0).name = 'Animal body';
   for (const side of [-1, 1]) {
@@ -388,7 +388,7 @@ function animalModel(group) {
 }
 
 function animalMarker(group) {
-  const outline = new THREE.MeshBasicMaterial({ color: '#98643e', transparent: true, opacity: 0.70, depthWrite: false });
+  const outline = new THREE.MeshBasicMaterial({ color: scenePalette.person, transparent: true, opacity: 0.70, depthWrite: false });
   const footprint = mesh(group, new THREE.RingGeometry(0.473, 0.5, 48), outline, 0, 0.024, 0, false);
   footprint.name = 'Animal footprint';
   footprint.rotation.x = -Math.PI / 2;
@@ -397,9 +397,9 @@ function animalMarker(group) {
   const marker = new THREE.Group();
   marker.name = 'Animal position';
   group.add(marker);
-  mesh(marker, new THREE.CylinderGeometry(0.27, 0.30, 0.058, 32), material('#9e663c', 0.61), 0, 0.065, 0, false);
+  mesh(marker, new THREE.CylinderGeometry(0.27, 0.30, 0.058, 32), material(scenePalette.modelDetail, 0.61), 0, 0.065, 0, false);
   const face = mesh(marker, new THREE.CircleGeometry(0.245, 32),
-    new THREE.MeshBasicMaterial({ color: '#e8c9a0' }), 0, 0.096, 0, false);
+    new THREE.MeshBasicMaterial({ color: scenePalette.crossing }), 0, 0.096, 0, false);
   face.rotation.x = -Math.PI / 2;
 
   const pads = [
@@ -410,7 +410,7 @@ function animalMarker(group) {
     .scale(width, length, 1).rotateX(-Math.PI / 2).translate(x, 0, z));
   const glyph = mergeGeometries(pads);
   pads.forEach(pad => pad.dispose());
-  mesh(marker, glyph, new THREE.MeshBasicMaterial({ color: '#68472d' }), 0, 0.098, 0, false);
+  mesh(marker, glyph, new THREE.MeshBasicMaterial({ color: scenePalette.modelDetail }), 0, 0.098, 0, false);
 }
 
 const defaultVehiclePaint = {
@@ -428,7 +428,7 @@ function makePerson(scene) {
   const body = new THREE.Group();
   person.add(body);
   const jacket = material(scenePalette.person);
-  const trousers = material('#505a63');
+  const trousers = material(scenePalette.modelDetail);
   const detail = material('#a5adb2');
   const shoes = material('#333c44');
   mesh(body, new THREE.SphereGeometry(1, 24, 14), jacket, 0, 1.20, 0).scale.set(0.18, 0.277, 0.125);
