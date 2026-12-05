@@ -8,7 +8,7 @@ Open **Cameras → Perception replay** for a view from behind the D3. **Mixed tr
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
 
-**Play replay** and the slider control the two replays. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view. The local build can use an exterior-only D3 GLB at `src/local-assets/d3-exterior.glb`, in metres with +X forward, +Y up, and the origin at the rear axle midpoint on the ground. The source checkout uses the existing metric D3 profile when the exterior export is absent. ROS robots without that model ID use a pose marker.
+**Play replay** and the slider control the two replays. Open **Objects** for class and species details. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view. The local build can use an exterior-only D3 GLB at `src/local-assets/d3-exterior.glb`, in metres with +X forward, +Y up, and the origin at the rear axle midpoint on the ground. The source checkout uses the existing metric D3 profile when the exterior export is absent. ROS robots without that model ID use a pose marker.
 
 | Operator question | What the display shows |
 | --- | --- |
@@ -39,4 +39,6 @@ Class meshes use illustrative sizes and nominal orientation. Their horizontal lo
 
 The traffic silhouettes are original mesh models. Continuous surfaces and material regions define the bodywork, glazing, and wheel openings. Contact shadows and a feathered route sit on the same ground plane. These visual details help distinguish classes and convey relative position. Dimensions, orientation and shading in the object models remain illustrative.
 
-All animal classes share one position marker. Open the animal count below the scene to see the reported species and any detector class score. The mixed traffic scene supplies simulated footprints for the dog, cat and cow. ROS detections in the current interface supply positions and show the marker alone. The scene never uses a species label to estimate an animal's footprint.
+All animal classes share one position marker. **Objects** shows the reported species and any detector class score. The mixed traffic scene supplies simulated footprints for the dog, cat and cow. ROS detections in the current interface supply positions and show the marker alone. The scene never uses a species label to estimate an animal's footprint.
+
+The local exterior GLB is 701,592 bytes. The browser reuses the traffic meshes as objects move, and opening the mixed traffic view starts a local simulation. Selecting a recording requests its prepared replay file from the bridge. The checked doorway capture was 3,674,823 bytes for 23.8 seconds of prepared data. Raw recording storage scales with bitrate and recording time. At a constant 2 Mb/s per camera, four cameras would produce about 3.6 GB of compressed video per hour. This example excludes LiDAR, depth and other sensor streams.

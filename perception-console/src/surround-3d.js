@@ -354,7 +354,7 @@ export function createSurroundScene(canvas) {
         viewHeight = height;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
-        camera.fov = camera.aspect < 1.05 ? 49 : 39;
+      camera.fov = camera.aspect < 0.72 ? 53 : camera.aspect < 1.05 ? 49 : 39;
         camera.updateProjectionMatrix();
       }
       updateScene(frame, showReturns);

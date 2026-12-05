@@ -2,12 +2,12 @@
 .surround-heading {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 6px 16px;
-  padding-block: clamp(18px, 2.6vw, 32px) 14px;
+  padding-block: clamp(14px, 2vw, 24px) 12px;
 }
-.surround-heading h1 { font-size: clamp(24px, 2.7vw, 38px); font-weight: 620; letter-spacing: -.038em; }
+.surround-heading h1 { font-size: clamp(23px, 2.5vw, 33px); font-weight: 620; letter-spacing: -.034em; }
 .surround-heading p { color: var(--muted); margin: 0; font-size: 13px; }
 .surround-source {
   max-width: 100%;
@@ -25,7 +25,7 @@
 .surround-canvas {
   position: relative;
   width: 100%;
-  height: clamp(340px, 68svh, 650px);
+  height: clamp(340px, calc(100svh - 214px), 720px);
   background: #edf1f3;
 }
 .surround-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -46,6 +46,13 @@
 .surround-observation > span { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #3b6d86; }
 .surround-observation[data-crossing="overlap"] { color: #632e17; background: #fff3e5f2; border-color: #d4a579; }
 .surround-observation[data-crossing="overlap"] > span { background: #a94f20; }
+.surround-world[data-source="TRAFFIC_FIXTURE"] .surround-observation {
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.surround-world[data-source="TRAFFIC_FIXTURE"] .surround-observation p { font-size: 13px; font-weight: 560; }
 .surround-layers {
   display: flex; flex: 0 0 auto;
   padding: 3px; gap: 2px;
@@ -70,54 +77,65 @@
 .surround-camera-frame { aspect-ratio: 5 / 3; display: grid; place-items: center; }
 .surround-camera-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .surround-camera-frame p { margin: 9px; text-align: center; font-size: 12px; line-height: 1.35; }
-.surround-object-summary {
+.surround-toolbar {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 18px;
-  padding: 10px clamp(12px, 1.7vw, 21px);
-  border-bottom: 1px solid var(--rule);
-  font-size: 13px;
+  align-items: center;
+  gap: clamp(4px, 1vw, 14px);
+  min-height: 56px;
+  padding: 7px clamp(8px, 1.7vw, 18px);
 }
 .surround-objects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 17px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 14px;
   margin: 0;
-  padding: 0;
+  padding: 11px 12px;
   color: var(--muted);
   list-style: none;
   font-size: 13px;
 }
 .surround-objects li { line-height: 1.35; }
-.surround-animal-details { position: relative; flex: 0 0 auto; margin-inline-start: auto; }
-.surround-animal-details summary {
+.surround-object-details { position: relative; flex: 0 0 auto; margin-inline-start: auto; }
+.surround-object-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 42px;
+  min-height: 42px;
+  padding-inline: 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   cursor: pointer;
   color: var(--accent);
+  font-size: 13px;
   font-weight: 620;
-  line-height: 1.6;
+  list-style: none;
 }
-.surround-animal-details ul {
+.surround-object-details summary::-webkit-details-marker { display: none; }
+.surround-object-details summary:hover, .surround-object-details[open] summary { background: var(--accent-soft); }
+.surround-object-panel {
   position: absolute;
   z-index: 2;
-  inset: auto 0 calc(100% + 11px) auto;
-  width: min(260px, calc(100vw - 44px));
+  inset: auto 0 calc(100% + 14px) auto;
+  width: min(275px, calc(100vw - 46px));
   box-sizing: border-box;
-  max-height: min(46svh, 320px);
+  max-height: min(55svh, 420px);
   overflow: auto;
-  margin: 0;
-  padding: 0 12px;
-  list-style: none;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   box-shadow: 0 5px 18px #2737441a;
 }
+.surround-objects + .surround-animal-details { border-top: 1px solid var(--rule); }
+.surround-animal-details { padding: 10px 12px 2px; font-size: 13px; }
+.surround-animal-details h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.surround-animal-details ul { margin: 0; padding: 0; list-style: none; }
 .surround-animal-details li { display: grid; gap: 2px; padding-block: 8px; }
 .surround-animal-details li + li { border-top: 1px solid var(--rule); }
 .surround-animal-details li span { color: var(--muted); font-size: 12px; }
-.surround-controls { display: flex; align-items: center; gap: clamp(5px, 1vw, 13px); padding: 10px clamp(8px, 1.7vw, 21px); }
+.surround-controls { flex: 1; min-width: 0; display: flex; align-items: center; gap: clamp(5px, 1vw, 13px); }
 .surround-controls button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-width: 42px; height: 42px; flex: 0 0 auto;
@@ -132,16 +150,16 @@
 .surround-time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .surround-empty { padding: 20px; background: var(--surface); color: var(--muted); }
 @media (max-width: 580px) {
-  .surround-object-summary { gap: 6px 10px; }
-  .surround-heading { align-items: center; padding-bottom: 12px; }
+  .surround-heading { gap: 4px 8px; padding-bottom: 10px; }
+  .surround-heading h1 { font-size: clamp(19px, 5.5vw, 24px); }
   .surround-source { padding-inline: 6px; font-size: 12px; }
-  .surround-canvas { height: clamp(280px, 61svh, 480px); }
+  .surround-canvas { height: clamp(280px, calc(100svh - 174px), 520px); }
   .surround-observation { min-height: 42px; padding: 7px 8px; }
   .surround-observation p { font-size: 12px; }
   .surround-toggle { min-width: 38px; min-height: 35px; padding-inline: 6px; }
-  .surround-toggle span, .surround-jump span { display: none; }
+  .surround-toggle span, .surround-jump span, .surround-object-details summary span { display: none; }
   .surround-camera { width: 140px; min-width: 0; }
-  .surround-controls button { min-width: 38px; }
+  .surround-controls button, .surround-object-details summary { min-width: 38px; }
   .surround-controls .surround-jump { padding-inline: 6px; }
   .surround-time { font-size: 11px; }
 }
