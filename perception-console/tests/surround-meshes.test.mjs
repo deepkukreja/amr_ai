@@ -51,3 +51,17 @@ test('the shared two-wheeler model has a raised chassis and two grounded wheels'
   assert.ok(Math.abs(bounds.min.y) < 0.02);
   assert.ok(bounds.max.y > 0.8);
 });
+
+test('the common animal model is a grounded quadruped with a raised body', () => {
+  const model = makeObjectMesh('animal-model');
+  const body = model.getObjectByName('Animal body');
+  assert.ok(body?.isMesh && body.geometry.index.count > 600);
+  const feet = model.children.filter(child => child.name === 'Animal foot');
+  assert.equal(feet.length, 4);
+  assert.equal(new Set(feet.map(foot => foot.position.x < 0)).size, 2);
+  assert.equal(new Set(feet.map(foot => foot.position.z < 0)).size, 2);
+  const bounds = new THREE.Box3().setFromObject(model);
+  assert.ok(Math.abs(bounds.min.y) < 0.012);
+  assert.ok(bounds.max.y > 0.55);
+  assert.ok(bounds.max.z - bounds.min.z > bounds.max.y);
+});

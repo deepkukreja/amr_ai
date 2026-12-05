@@ -334,15 +334,17 @@ export function createSurroundScene(canvas) {
     for (const group of objectPool.values()) for (const entry of group) entry.visible = false;
     for (const object of pose ? frame.sceneObjects ?? [] : []) {
       const { category, position, yaw, moving } = object;
-      const kind = category === 'two-wheeler' ? category : object.kind;
+      const modelAnimal = fixture && object.kind === 'animal' && Boolean(object.footprintM);
+      const kind = modelAnimal ? 'animal-model' : category === 'two-wheeler' ? category : object.kind;
       if (!objectPool.has(kind)) objectPool.set(kind, []);
       const pool = objectPool.get(kind);
       const index = used.get(kind) ?? 0;
       let entry = pool[index];
       if (!entry) {
-        entry = kind === 'animal' && pool.length ? pool[0].clone()
+        const sharedAnimal = (kind === 'animal' || kind === 'animal-model') && pool.length;
+        entry = sharedAnimal ? pool[0].clone()
           : makeObjectMesh(kind, makePerson, drive ? driveVehiclePaint[kind] : undefined);
-        if (kind !== 'animal') {
+        if (kind !== 'animal' && !sharedAnimal) {
           const bounds = new THREE.Box3().setFromObject(entry);
           const dimensions = bounds.getSize(new THREE.Vector3());
           addContact(entry, shadow, dimensions.x + 0.38, dimensions.z + 0.58, (bounds.min.z + bounds.max.z) / 2);
@@ -354,7 +356,11 @@ export function createSurroundScene(canvas) {
       entry.visible = true;
       entry.position.set(-position[1], 0, -position[0]);
       entry.rotation.y = yaw ?? 0;
-      if (kind === 'animal') {
+      if (modelAnimal) {
+        const [width, length] = object.footprintM;
+        const [modelWidth, modelLength] = entry.userData.footprintM;
+        entry.scale.set(width / modelWidth, length / modelLength, length / modelLength);
+      } else if (kind === 'animal') {
         const footprint = entry.getObjectByName('Animal footprint');
         const marker = entry.getObjectByName('Animal position');
         footprint.visible = Boolean(object.footprintM);
@@ -370,6 +376,7 @@ export function createSurroundScene(canvas) {
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));
     canvas.dataset.twoWheelerModels = String(used.get('two-wheeler') ?? 0);
+    canvas.dataset.animalModels = String(used.get('animal-model') ?? 0);
     const path = frame.nav?.planned ?? [];
     updateRoute(path, drive);
     route.visible = Boolean(pose && path.length > 1);

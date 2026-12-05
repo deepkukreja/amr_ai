@@ -296,6 +296,96 @@ function rickshaw(group, paint, glass, rubber, canopy) {
   }
 }
 
+function animalBody() {
+  // Head, neck and torso share one surface. Each section is [z, height, half-width, half-height].
+  const sections = [
+    [-0.49, 0.487, 0.038, 0.027], [-0.465, 0.491, 0.057, 0.041],
+    [-0.407, 0.522, 0.079, 0.063], [-0.345, 0.535, 0.086, 0.079],
+    [-0.278, 0.476, 0.086, 0.095], [-0.218, 0.424, 0.139, 0.139],
+    [-0.123, 0.418, 0.191, 0.145], [0.067, 0.424, 0.193, 0.127],
+    [0.218, 0.429, 0.176, 0.127], [0.317, 0.43, 0.124, 0.093],
+    [0.361, 0.432, 0.062, 0.050], [0.377, 0.441, 0.023, 0.021],
+  ];
+  const rings = sections.slice(0, -1).flatMap(([z], index) => {
+    const steps = Math.ceil((sections[index + 1][0] - z) / 0.033);
+    return Array.from({ length: steps }, (_, step) => interpolateStation(sections, index, step / steps));
+  });
+  rings.push(sections.at(-1));
+  const positions = [], indices = [], sides = 24;
+  for (const [z, y, halfWidth, halfHeight] of rings) {
+    for (let side = 0; side < sides; side++) {
+      const angle = side * Math.PI * 2 / sides;
+      positions.push(Math.cos(angle) * halfWidth, y + Math.sin(angle) * halfHeight, z);
+    }
+  }
+  for (let ring = 0; ring < rings.length - 1; ring++) {
+    for (let side = 0; side < sides; side++) {
+      const a = ring * sides + side, b = ring * sides + (side + 1) % sides;
+      indices.push(a, b, b + sides, a, b + sides, a + sides);
+    }
+  }
+  for (const ring of [0, rings.length - 1]) {
+    const [z, y] = rings[ring];
+    const center = positions.length / 3;
+    positions.push(0, y, z);
+    for (let side = 0; side < sides; side++) {
+      const a = ring * sides + side, b = ring * sides + (side + 1) % sides;
+      indices.push(center, ring === 0 ? b : a, ring === 0 ? a : b);
+    }
+  }
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  shape.setIndex(indices);
+  shape.computeVertexNormals();
+  return shape;
+}
+
+function taperedTube(points, startRadius, endRadius) {
+  const curve = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
+  const lengthSteps = 12, sideSteps = 10;
+  const shape = new THREE.TubeGeometry(curve, lengthSteps, startRadius, sideSteps);
+  const positions = shape.getAttribute('position');
+  const point = new THREE.Vector3();
+  for (let step = 0; step <= lengthSteps; step++) {
+    const amount = step / lengthSteps;
+    const center = curve.getPointAt(amount);
+    const radius = THREE.MathUtils.lerp(startRadius, endRadius, amount);
+    for (let side = 0; side <= sideSteps; side++) {
+      const index = step * (sideSteps + 1) + side;
+      point.fromBufferAttribute(positions, index).sub(center).multiplyScalar(radius / startRadius).add(center);
+      positions.setXYZ(index, point.x, point.y, point.z);
+    }
+  }
+  shape.computeVertexNormals();
+  return shape;
+}
+
+function animalModel(group) {
+  const coat = material('#ad9b86', 0.82);
+  const details = material('#685a4f', 0.85);
+  const round = new THREE.SphereGeometry(1, 20, 12);
+  mesh(group, animalBody(), coat, 0, 0, 0).name = 'Animal body';
+  for (const side of [-1, 1]) {
+    const ear = mesh(group, round, coat, side * 0.062, 0.595, -0.332);
+    ear.scale.set(0.027, 0.056, 0.031);
+    ear.rotation.z = -side * 0.39;
+    mesh(group, round, details, side * 0.071, 0.549, -0.4).scale.set(0.010, 0.012, 0.010);
+    for (const [z, bend] of [[-0.185, 0.024], [0.238, 0.063]]) {
+      const x = side * 0.132;
+      mesh(group, taperedTube([[x, 0.39, z], [x, 0.235, z + bend],
+        [x, 0.113, z + bend * 0.58], [x, 0.041, z - 0.018]], 0.072, 0.025), coat, 0, 0, 0);
+      const foot = mesh(group, round, details, x, 0.027, z - 0.022);
+      foot.name = 'Animal foot';
+      foot.scale.set(0.034, 0.027, 0.052);
+    }
+  }
+  mesh(group, round, details, 0, 0.491, -0.486).scale.set(0.041, 0.024, 0.020);
+  mesh(group, taperedTube([[0, 0.441, 0.338], [0.018, 0.454, 0.422],
+    [0.035, 0.416, 0.494], [0.042, 0.346, 0.548]], 0.038, 0.011), coat, 0, 0, 0);
+  const size = new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3());
+  group.userData.footprintM = [size.x, size.z];
+}
+
 function animalMarker(group) {
   const outline = new THREE.MeshBasicMaterial({ color: '#98643e', transparent: true, opacity: 0.70, depthWrite: false });
   const footprint = mesh(group, new THREE.RingGeometry(0.473, 0.5, 48), outline, 0, 0.024, 0, false);
@@ -333,6 +423,10 @@ const defaultVehiclePaint = {
 
 export function makeObjectMesh(kind, personFactory, vehiclePaint) {
   const group = new THREE.Group();
+  if (kind === 'animal-model') {
+    animalModel(group);
+    return group;
+  }
   if (kind === 'person') {
     const rig = personFactory(group);
     rig.marker.visible = false;

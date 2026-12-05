@@ -4,7 +4,7 @@ Open **Cameras → Perception replay** for a view from above and behind the oran
 
 | Source | What drives the view |
 | --- | --- |
-| Drive replay | A simulation with a car, truck, bus, pedestrian, bicycle, motorcycle, scooter, auto-rickshaw, cones and shared animal markers for the dog, cat and cow. The route and crossing timing match the campus replay. |
+| Drive replay | A simulation with a car, truck, bus, pedestrian, bicycle, motorcycle, scooter, auto-rickshaw, cones and a shared 3D animal model for the dog, cat and cow. The route and crossing timing match the campus replay. |
 | Campus service lane | A **campus simulation** with scripted traffic, a pedestrian, a dog, a cat, a cow and cones. A dark outline and a text status mark the time the pedestrian overlaps the shown route. |
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
@@ -42,6 +42,6 @@ Class meshes use illustrative sizes and nominal orientation. Their horizontal lo
 
 The traffic silhouettes are original mesh models. Continuous surfaces and material regions define the bodywork, glazing, and wheel openings. Contact shadows and a feathered route sit on the same ground plane. These visual details help distinguish classes and convey relative position. Dimensions, orientation and shading in the object models remain illustrative.
 
-All animal classes share one position marker. **Objects** shows the reported species and any detector class score. The mixed traffic scene supplies simulated footprints for the dog, cat and cow. ROS detections in the current interface supply positions and show the marker alone. The scene never uses a species label to estimate an animal's footprint.
+Drive and Campus use the same quadruped model for the dog, cat and cow. Each instance is sized to its simulated footprint, with an illustrative height. **Objects** shows the reported species and any detector class score. ROS detections supply positions and display a position marker.
 
 The browser loads the AMR 100 exterior as a static asset and reuses the traffic meshes as objects move. Opening the campus view starts a local simulation. The simulated lane markings and curbs are specific to that scene. Doorway and ROS views build their surroundings from their own occupancy maps. Selecting a recording requests its prepared replay file from the bridge. The checked doorway capture was 3,674,823 bytes for 23.8 seconds of prepared data. Raw recording storage scales with bitrate and recording time. At a constant 2 Mb/s per camera, four cameras would produce about 3.6 GB of compressed video per hour. This example excludes LiDAR, depth and other sensor streams.
