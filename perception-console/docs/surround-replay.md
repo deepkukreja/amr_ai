@@ -1,14 +1,15 @@
 # Perception replay
 
-Open **Cameras → Perception replay** for a monochrome view from behind AMR 100. **Campus service lane** starts with a simulated road, service lane, sidewalk and marked pedestrian crossing. The source selector also opens **Doorway crossing** and the read-only **ROS stream**.
+Open **Cameras → Perception replay** for a monochrome view from behind AMR 100. **Drive replay** keeps the robot centered against pale lane markings and a thin route trace. The scene source selector opens the fuller campus replay, the doorway recording, and the read-only ROS stream.
 
 | Source | What drives the view |
 | --- | --- |
+| Drive replay | A scripted car, pedestrian and cone share the AMR's approach to the crossing. The scene uses the same route and crossing timing as the campus replay. |
 | Campus service lane | A **campus simulation** with scripted traffic, a pedestrian, a dog, a cat, a cow and cones. A dark outline and a text status mark the time the pedestrian overlaps the shown route. |
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
 
-**Play replay** and the slider control the two replays. Open **Objects** for class and species details. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view.
+**Play replay** and the slider control the replays. Open **Objects** for class and species details. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view.
 
 The [website's AMR 100 page](https://robot-buildworks-website.rbw-site.workers.dev/vehicles/amr-100/) shows an orange-and-cream concept render. The local GLB at `src/local-assets/amr-100-homepage.glb` is its 3D counterpart, based on the compact three-wheel design study with exterior features from the website artwork. It uses metres, +X forward, +Y up, and the rear axle midpoint on the ground as its origin. The optional mesh group `AMR100_CargoBin` is visible in the campus simulation as an illustrated load. A pose marker appears when the model asset is unavailable or a frame describes a different robot.
 
@@ -23,7 +24,7 @@ The map is the doorway fixture map. Raised surfaces indicate occupied cells with
 ## References and design direction
 
 - **Waymo** documents a simplified rider display and an operator view with camera feeds, a spatial representation, and rewind. This replay uses those interaction principles in the Robot Buildworks console. [Rider screen](https://waymo.com/blog/2019/08/driven-by-waymo-designed-with-trust/) · [Fleet response](https://waymo.com/blog/2024/05/fleet-response/)
-- **Tesla** documents a view of detected objects and the road. The earlier Model Y display provides a reference for framing the vehicle from behind and emphasizing the route ahead. Tesla’s V15 announcement describes Reality View as a live generative rendering. [2020–24 Model Y display](https://www.tesla.com/ownersmanual/2020_2024_modely/en_gb/GUID-80B80D48-E3A9-4857-864B-F4CC9B56FD7E.html) · [Tesla V15 announcement](https://www.youtube.com/watch?v=eNBqkc7V1nU)
+- **Tesla** documents an earlier Model 3 display with a centered rear view of the car, a pale ground, lane markings and nearby vehicles. Drive replay uses that visual hierarchy with the AMR 100 model and scripted objects. [2017–23 Model 3 owner's manual](https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/Owners_Manual.pdf#page=15)
 - **Xiaomi** describes a world model for multi-view generation and closed-loop evaluation, anchored by 3D scene context. Its reconstruction component uses 3D Gaussians. That direction fits synthetic tests and site reconstruction. For operator evidence, show the measured inputs and explicitly label estimates. [Xiaomi Auto World Model 2.0](https://xiaomiautoworldmodel.github.io/CausalWorldModel/)
 - **Cartken** describes remote assistance for AMR edge cases across indoor and outdoor sites. **Nuro** describes visualization and context slicing for engineering inspection. Both motivate a short replay that lets a human check the same event from more than one view. [Cartken teleoperation](https://cartken.com/) · [Nuro Toolkit](https://www.nuro.ai/nuro-toolkit)
 

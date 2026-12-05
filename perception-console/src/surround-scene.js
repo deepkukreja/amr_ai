@@ -65,18 +65,19 @@ function paintCampus(context, project) {
   }
 }
 
-function paintRobot(context, point, scale) {
+function paintRobot(context, point, scale, drive) {
   disk(context, ...point(0, 0), scale * 0.31, scale * 0.21, '#162934');
+  context.lineWidth = 1.5;
   polygon(context, [point(0.34, 0, 0.08), point(-0.18, 0.22, 0.08), point(-0.18, -0.22, 0.08)],
-    '#8fc4e1', '#daebf5');
+    drive ? '#414141' : '#8fc4e1', drive ? '#fafafa' : '#daebf5');
 }
 
-function paintActor(context, actor, project, scale, crossing) {
+function paintActor(context, actor, project, scale, crossing, drive = false) {
   const [x, y] = actor.position;
   const at = (side, height) => project(x, y + side, height);
   const gait = actor.moving ? Math.sin(y * 7.8) * 0.14 : 0;
-  const outline = crossing ? '#f8bd77' : '#bfdae8';
-  const torso = crossing ? '#efae69' : '#b8d4df';
+  const outline = drive ? '#535353' : crossing ? '#f8bd77' : '#bfdae8';
+  const torso = drive ? (crossing ? '#444444' : '#707070') : crossing ? '#efae69' : '#b8d4df';
   const [groundX, groundY] = at(0, 0);
   disk(context, groundX, groundY, scale * 0.37, scale * 0.20, '#17232cc0', outline);
   context.lineCap = 'round';
@@ -121,7 +122,9 @@ export function paintSurround(canvas, frame, showReturns) {
   }
   const context = canvas.getContext('2d');
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-  context.fillStyle = '#1c2931';
+  const fixture = frame.provenance === 'TRAFFIC_FIXTURE';
+  const drive = fixture && frame.presentation === 'drive';
+  context.fillStyle = drive ? '#e3e3e3' : '#1c2931';
   context.fillRect(0, 0, width, height);
   const pose = frame?.pose;
   if (!pose) return;
@@ -132,13 +135,24 @@ export function paintSurround(canvas, frame, showReturns) {
     const dx = x - pose.x, dy = y - pose.y;
     return screen(dx * cosine + dy * sine, dx * sine - dy * cosine, z);
   };
-  const campus = frame.provenance === 'TRAFFIC_FIXTURE';
-  canvas.dataset.environment = campus ? 'campus' : frame.occupancy ? 'map' : 'unavailable';
-  if (campus) paintCampus(context, project);
+  canvas.dataset.environment = drive ? 'drive' : fixture ? 'campus' : frame.occupancy ? 'map' : 'unavailable';
+  if (drive) {
+    for (const side of trafficSite.serviceLane) {
+      line(context, [project(-15, side), project(25, side)], '#fafafa', 2);
+    }
+    for (let side = -2.34; side < 0.40; side += 0.37) {
+      const { crossingX, crossingHalfWidth } = trafficSite;
+      line(context, [project(crossingX - crossingHalfWidth, side),
+        project(crossingX + crossingHalfWidth, side)], '#fafafa', 3);
+    }
+  } else if (fixture) paintCampus(context, project);
   else paintMap(context, frame.occupancy, project);
 
   const route = frame.nav?.planned ?? [];
-  if (route.length > 1) paintRoute(context, route, project, scale);
+  if (route.length > 1) {
+    if (drive) line(context, route.map(([x, y]) => project(x, y)), '#9a9a9a', 2);
+    else paintRoute(context, route, project, scale);
+  }
   if (showReturns && frame.cloud) {
     const size = Math.max(1.15, scale / 44);
     context.fillStyle = '#a0dce0a0';
@@ -148,9 +162,9 @@ export function paintSurround(canvas, frame, showReturns) {
     }
   }
   if (frame.actor) paintActor(context, frame.actor, project, scale, actorInRoute(frame));
-  for (const { kind, label, position, yaw = 0, footprintM } of frame.sceneObjects ?? []) {
-    if (campus && kind === 'person') {
-      paintActor(context, { position }, project, scale, frame.pedestrianCrossing);
+  for (const { kind, label, position, yaw = 0, footprintM, moving } of frame.sceneObjects ?? []) {
+    if (fixture && kind === 'person') {
+      paintActor(context, { position, moving }, project, scale, frame.pedestrianCrossing, drive);
       continue;
     }
     if (kind === 'animal' && footprintM) {
@@ -164,11 +178,11 @@ export function paintSurround(canvas, frame, showReturns) {
       polygon(context, outline, null, '#f8bd77');
     }
     const [x, y] = project(position[0], position[1]);
-    disk(context, x, y, 5, 5, ['person', 'animal', 'cone'].includes(kind) ? '#f8bd77' : '#bfdae8');
+    disk(context, x, y, 5, 5, drive ? '#666666' : ['person', 'animal', 'cone'].includes(kind) ? '#f8bd77' : '#bfdae8');
     context.font = '12px sans-serif';
     context.textAlign = 'center';
-    context.fillStyle = '#f5f7f7';
+    context.fillStyle = drive ? '#414141' : '#f5f7f7';
     context.fillText(label, x, y - 9);
   }
-  paintRobot(context, screen, scale);
+  paintRobot(context, screen, scale, drive);
 }

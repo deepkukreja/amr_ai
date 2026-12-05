@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Crosshair, List, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from 'lucide-react';
 import { CameraHeader } from './CameraHeader.jsx';
 import { actorInRoute, surroundFrameAt } from './surround-replay.js';
-import { rosSurroundFrame, trafficDurationMs, trafficFrameAt } from './surround-objects.js';
+import { driveFrameAt, rosSurroundFrame, trafficDurationMs, trafficFrameAt } from './surround-objects.js';
 import { paintSurround } from './surround-scene.js';
 import { createSurroundScene } from './surround-3d.js';
 import './surround-replay.css';
@@ -127,20 +127,22 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
   </section>;
 }
 
-function ReplayPlayer({ recording }) {
+function ReplayPlayer({ recording, drive = false }) {
   const crossing = recording?.frames.find(actorInRoute);
   const crossingLead = crossing ? Math.max(0, crossing.stampMs - 1000) : 0;
   const [time, setTime] = useState(crossingLead);
   const [playing, setPlaying] = useState(false);
   const cursor = useRef(crossingLead);
   const durationMs = recording?.durationMs ?? trafficDurationMs;
-  const frame = recording ? surroundFrameAt(recording, time) : trafficFrameAt(time);
+  const simulatedFrameAt = drive ? driveFrameAt : trafficFrameAt;
+  const frame = recording ? surroundFrameAt(recording, time) : simulatedFrameAt(time);
   const inRoute = recording ? actorInRoute(frame) : frame.pedestrianCrossing;
   const observation = recording
     ? !frame.pose ? 'Robot position unavailable'
       : !frame.actor ? 'Person reference unavailable' : frame.nav?.planned?.length < 2 ? 'Scripted route unavailable'
       : inRoute ? 'Person crossing' : 'Person beside the route'
-    : inRoute ? 'Simulation · Pedestrian at the crossing' : 'Campus service lane simulation';
+    : inRoute ? 'Simulation · Pedestrian at the crossing'
+    : drive ? 'Driving simulation' : 'Campus service lane simulation';
 
   useEffect(() => {
     if (!playing) return;
@@ -256,6 +258,7 @@ function RosSurround() {
 }
 
 const sources = [
+  ['drive', 'Drive replay'],
   ['traffic', 'Campus service lane'],
   ['doorway', 'Doorway crossing'],
   ['ros', 'ROS stream'],
@@ -264,29 +267,30 @@ const sources = [
 export default function SurroundReplay() {
   const [source, setSource] = useState(() => {
     const value = new URLSearchParams(window.location.search).get('source');
-    return sources.some(([id]) => id === value) ? value : 'traffic';
+    return sources.some(([id]) => id === value) ? value : 'drive';
   });
   function changeSource(event) {
     const value = event.target.value;
     setSource(value);
     const url = new URL(window.location.href);
-    if (value === 'traffic') url.searchParams.delete('source');
+    if (value === 'drive') url.searchParams.delete('source');
     else url.searchParams.set('source', value);
     window.history.replaceState(null, '', url);
   }
+  const traffic = source === 'drive' || source === 'traffic';
   return <div className="surround-shell">
     <CameraHeader />
     <main className="surround-page">
       <div className="surround-heading">
         <div>
-          <h1>{source === 'traffic' ? 'AMR 100' : source === 'doorway' ? 'Doorway crossing' : 'Surround view'}</h1>
-          {source !== 'traffic' && <p>{source === 'doorway' ? 'Gazebo replay' : 'ROS · Read only'}</p>}
+          <h1>{traffic ? 'AMR 100' : source === 'doorway' ? 'Doorway crossing' : 'Surround view'}</h1>
+          {!traffic && <p>{source === 'doorway' ? 'Gazebo replay' : 'ROS · Read only'}</p>}
         </div>
         <select className="surround-source" aria-label="Scene source" value={source} onChange={changeSource}>
           {sources.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
-      {source === 'traffic' && <ReplayPlayer />}
+      {traffic && <ReplayPlayer key={source} drive={source === 'drive'} />}
       {source === 'doorway' && <DoorwayReplay />}
       {source === 'ros' && <RosSurround />}
     </main>

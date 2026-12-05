@@ -92,6 +92,29 @@ function makeTrafficGround() {
   return group;
 }
 
+function makeDrivingGround() {
+  const group = new THREE.Group();
+  const surface = new THREE.MeshBasicMaterial({ color: '#e3e3e3' });
+  const paint = new THREE.MeshBasicMaterial({ color: '#fafafa' });
+  const { crossingX, crossingHalfWidth, serviceLane } = trafficSite;
+  const plate = (start, end, left, right, elevation, material) => {
+    const mark = mesh(group, new THREE.PlaneGeometry(right - left, end - start), material,
+      -(left + right) / 2, elevation, -(start + end) / 2, false);
+    mark.rotation.x = -Math.PI / 2;
+  };
+  plate(-40, 60, -60, 60, -0.01, surface);
+  for (const side of serviceLane) {
+    plate(-15, 25, side - 0.023, side + 0.023, 0.008, paint);
+  }
+  for (let start = -10; start < 25; start += 2.4) {
+    plate(start, start + 1.1, 3.29, 3.34, 0.008, paint);
+  }
+  for (let side = -2.34; side < 0.40; side += 0.37) {
+    plate(crossingX - crossingHalfWidth, crossingX + crossingHalfWidth, side, side + 0.14, 0.008, paint);
+  }
+  return group;
+}
+
 function strips(occupancy, value) {
   const { width, height, cells } = occupancy;
   const rectangles = [];
@@ -175,7 +198,8 @@ export function createSurroundScene(canvas) {
   genericPose.rotation.x = -Math.PI / 2;
   scene.add(robot);
   const trafficGround = makeTrafficGround();
-  scene.add(trafficGround);
+  const drivingGround = makeDrivingGround();
+  scene.add(trafficGround, drivingGround);
   const avatar = makePerson(scene);
   addContact(avatar.person, shadow, 0.68, 0.64);
   const objectPool = new Map();
@@ -187,7 +211,7 @@ export function createSurroundScene(canvas) {
   const returns = new THREE.Points(new THREE.BufferGeometry(),
     new THREE.PointsMaterial({ color: '#325a70', size: 0.043, transparent: true, opacity: 0.72 }));
   scene.add(returns);
-  let mapRevision, lastRoute, lastCloud, lastFrame, lastReturns, model, cargoBin;
+  let mapRevision, lastRoute, lastRouteWidth, lastCloud, lastFrame, lastReturns, model, cargoBin;
   let requestedExterior = false;
   let disposed = false;
   let viewWidth, viewHeight;
@@ -240,9 +264,10 @@ export function createSurroundScene(canvas) {
     }
   }
 
-  function updateRoute(planned) {
-    if (planned === lastRoute) return;
+  function updateRoute(planned, halfWidth) {
+    if (planned === lastRoute && halfWidth === lastRouteWidth) return;
     lastRoute = planned;
+    lastRouteWidth = halfWidth;
     const positions = [], colors = [];
     const points = planned.filter(([x, y], index) => !index ||
       Math.hypot(x - planned[index - 1][0], y - planned[index - 1][1]) >= 0.001);
@@ -257,7 +282,7 @@ export function createSurroundScene(canvas) {
     const corners = normals.length ? points.map(([x, y], index) => {
       const [px, py] = normals[index - 1] ?? normals[0];
       const [nx, ny] = normals[index] ?? normals.at(-1);
-      const scale = routeHalfWidthM / Math.max(0.5, 1 + px * nx + py * ny);
+      const scale = halfWidth / Math.max(0.5, 1 + px * nx + py * ny);
       const a = (px + nx) * scale, b = (py + ny) * scale;
       return [[-y - b, 0.016, -x - a], [-y + b, 0.016, -x + a]];
     }) : [];
@@ -287,11 +312,13 @@ export function createSurroundScene(canvas) {
     const pose = frame.pose;
     const actor = frame.actor;
     const fixture = frame.provenance === 'TRAFFIC_FIXTURE';
+    const drive = fixture && frame.presentation === 'drive';
     const design = fixture || frame.provenance === 'GAZEBO_DOORWAY' ||
       ['d3-prototype', 'amr-100'].includes(frame.robot?.modelId);
     if (design && pose) loadExterior();
-    trafficGround.visible = fixture;
-    canvas.dataset.environment = fixture ? 'campus' : frame.occupancy ? 'map' : 'unavailable';
+    trafficGround.visible = fixture && !drive;
+    drivingGround.visible = drive;
+    canvas.dataset.environment = drive ? 'drive' : fixture ? 'campus' : frame.occupancy ? 'map' : 'unavailable';
     if (model) model.visible = design;
     if (cargoBin) cargoBin.visible = fixture;
     genericPose.visible = !(model?.visible);
@@ -336,7 +363,7 @@ export function createSurroundScene(canvas) {
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));
     const path = frame.nav?.planned ?? [];
-    updateRoute(path);
+    updateRoute(path, drive ? 0.05 : routeHalfWidthM);
     route.visible = Boolean(pose && path.length > 1);
     returns.visible = Boolean(showReturns && frame.cloud);
     if (returns.visible && lastCloud !== frame.cloud) {
@@ -361,14 +388,14 @@ export function createSurroundScene(canvas) {
     robot.position.set(x, 0, z);
     robot.rotation.y = pose.yaw;
     const narrow = viewWidth / viewHeight < 1.05;
-    const behind = fixture ? 5.5 : 3.85;
-    const offset = fixture ? (narrow ? 0.54 : 1.08) : (narrow ? 0.34 : 0.72);
-    const height = fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
-    const target = fixture ? 4.95 : 1.65;
+    const behind = drive ? 4.15 : fixture ? 5.5 : 3.85;
+    const offset = drive ? 0 : fixture ? (narrow ? 0.54 : 1.08) : (narrow ? 0.34 : 0.72);
+    const height = drive ? (narrow ? 3.9 : 3.2) : fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
+    const target = drive ? 2.45 : fixture ? 4.95 : 1.65;
     camera.position.set(x - behind * dx - offset * dz, height, z - behind * dz + offset * dx);
     camera.lookAt(x + dx * target, 0.12, z + dz * target);
-    scene.fog.near = fixture ? 11 : 7;
-    scene.fog.far = fixture ? 30 : 18;
+    scene.fog.near = drive ? 8 : fixture ? 11 : 7;
+    scene.fog.far = drive ? 25 : fixture ? 30 : 18;
   }
 
   function render(frame, showReturns) {

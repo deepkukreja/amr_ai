@@ -90,3 +90,19 @@ export function trafficFrameAt(cursor) {
     nav, sceneObjects, pedestrianCrossing,
   };
 }
+
+const driveObjects = new Set(['car', 'person', 'cone']);
+
+export function driveFrameAt(cursor) {
+  const frame = trafficFrameAt(cursor);
+  const sceneObjects = frame.sceneObjects.filter(object => driveObjects.has(object.id)).map(object => {
+    if (object.id !== 'car') return object;
+    const [x, y, z] = object.position;
+    return { ...object, position: [x + 2.4, y, z] };
+  });
+  return {
+    ...frame,
+    presentation: 'drive',
+    sceneObjects,
+  };
+}
