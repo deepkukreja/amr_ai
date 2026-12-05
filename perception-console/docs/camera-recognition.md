@@ -21,6 +21,8 @@ Assign sequences 1–8 before starting. Each sequence shows each clip once, two 
 
 Keep display size and viewing conditions consistent. Download one CSV per session before starting a new session or leaving the page. The export includes the recording-pack digest, sequence, clip source and view, quality, expected and selected answers, outcome, reaction time, player width in CSS pixels, and retries. Review retried exposures separately because the operator may have seen part of the clip. Compare outcomes for the same clip across sequences before aggregating. A four-clip pilot can verify the protocol and reveal failure cases. Deployment needs more clips and operator sessions, then measurements with live cameras and the intended network.
 
+After completing all four clips, use **Review clips** to see the expected and selected answers with the same video encode used in the session. **Go to scoring cue** pauses on the authored hazard onset. The doorway clip also links to the synchronized replay when exploring that recording in the console. Have participants finish their scored exposures before reviewing answers or rewatching clips.
+
 ## Prepare local media
 
 Use the two existing local inputs referenced above, Playwright with Edge or Chromium, and FFmpeg with libx264. The pack builder checks that the two recorded inputs match the reviewed files. It renders encodes via the existing recorded preview benchmark and checks that the frame counts agree. Keep the media and participant exports local.
@@ -33,6 +35,6 @@ node benchmarks/check-camera-recognition.mjs /path/to/output/pack
 RBW_CAMERA_RECOGNITION_DIR=/path/to/output/pack npm start
 ```
 
-The browser check completes two complementary sequences at desktop and phone widths with scripted answers. It checks timing and CSV fields, an early mark, a wrong answer, a miss, a clear clip, and a retry. These checks exercise the tool. Recognition outcomes require participant sessions.
+The browser check completes two complementary sequences at desktop and phone widths with scripted answers. It checks timing and CSV fields, an early mark, a wrong answer, a miss, a clear clip, a retry, and post-session playback and cue seeking on each assigned encode. These checks exercise the tool. Recognition outcomes require participant sessions.
 
 A replacement pack uses a `pack.json` with `version: 1` and four clips. Each clip has a unique slug `id`, a `view` of `front` or `rear`, a `source` of `fixture`, `gazebo`, or `dataset`, a source `reference`, a `frames` count, an `answer` of `person`, `vehicle`, `barrier`, or `null`, and a zero-based `onsetFrame` or `null` for clear clips. The two files for each clip are `<id>-full-260.mp4` and `<id>-preview-60.mp4`. Use matching 640 × 360 H.264 timelines at 15 fps. Recheck the cues on the common reference whenever source footage changes.

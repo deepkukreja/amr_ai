@@ -6,6 +6,12 @@ import './camera-recognition.css';
 
 const endpoint = '/api/v1/camera-recognition';
 
+async function loadClip(pack, clip, quality, signal) {
+  const response = await fetch(`${endpoint}/${pack}/${clip}/${quality}.mp4`, { signal });
+  if (!response.ok || response.headers.get('Content-Type') !== 'video/mp4') throw new Error('Video unavailable');
+  return response.blob();
+}
+
 function RecognitionRun({ run, ordinal, pack, onRecord, onRetry }) {
   const { clip, quality } = run;
   const video = useRef(null);
@@ -33,11 +39,8 @@ function RecognitionRun({ run, ordinal, pack, onRecord, onRetry }) {
   useEffect(() => {
     const controller = new AbortController();
     let objectUrl;
-    fetch(`${endpoint}/${pack}/${clip.id}/${quality}.mp4`, { signal: controller.signal })
-      .then(response => {
-        if (!response.ok || response.headers.get('Content-Type') !== 'video/mp4') throw new Error('Video unavailable');
-        return response.blob();
-      }).then(blob => {
+    loadClip(pack, clip.id, quality, controller.signal)
+      .then(blob => {
         if (controller.signal.aborted) return;
         objectUrl = URL.createObjectURL(blob);
         setUrl(objectUrl);
@@ -175,9 +178,94 @@ function RecognitionRun({ run, ordinal, pack, onRecord, onRetry }) {
   </section>;
 }
 
+const outcomeLabels = {
+  correct: 'Correct', incorrect: 'Wrong answer', early: 'Too early',
+  missed: 'Missed', 'false-alarm': 'False alarm', clear: 'Clear',
+};
+
+function cueTime(seconds) {
+  return seconds === null ? '—' : `${seconds.toFixed(2)} s`;
+}
+
+function ReviewPlayback({ pack, clip, quality }) {
+  const video = useRef(null);
+  const [url, setUrl] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(false);
+  const onset = clip.onsetFrame === null ? null : clip.onsetFrame / recognitionFps;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl;
+    loadClip(pack, clip.id, quality, controller.signal).then(blob => {
+      if (controller.signal.aborted) return;
+      objectUrl = URL.createObjectURL(blob);
+      setUrl(objectUrl);
+    }).catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pack, clip.id, quality]);
+
+  return <>
+    <div className="recognition-review-stage">
+      {!error && <video ref={video} src={url || undefined} controls playsInline muted
+        aria-label="Recorded clip playback" onLoadedMetadata={() => setReady(true)} onError={() => setError(true)} />}
+      {error && <p role="status">This recording is unavailable for playback.</p>}
+      {!error && !ready && <p role="status">Loading recording…</p>}
+    </div>
+    <div className="recognition-cue">
+      <span>{onset === null ? 'Clear route throughout' : `Scoring cue at ${cueTime(onset)}`}</span>
+      {onset !== null && <button type="button" className="camera-action camera-action-secondary" disabled={!ready || error}
+        onClick={() => {
+          video.current.pause();
+          video.current.currentTime = onset;
+        }}>Go to scoring cue</button>}
+    </div>
+  </>;
+}
+
+function RecognitionReview({ session, clips }) {
+  const [selected, setSelected] = useState(0);
+  const record = session.records[selected];
+  const clip = clips.find(candidate => candidate.id === record.clip);
+
+  return <section className="recognition-review operator-surface" aria-labelledby="recognition-review-title">
+    <div className="operator-panel-heading"><h2 id="recognition-review-title">Review clips</h2></div>
+    <div className="recognition-review-grid">
+      <ol className="recognition-review-list">
+        {session.records.map((item, index) => <li key={item.clip}>
+          <button type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>
+            <span>Clip {index + 1}</span>
+            <small data-outcome={item.outcome}>{outcomeLabels[item.outcome]}</small>
+          </button>
+        </li>)}
+      </ol>
+      <div className="recognition-review-detail">
+        <header>
+          <h3>{clip.view === 'front' ? 'Front camera' : 'Rear camera'}</h3>
+          <span>{qualityLabels[record.quality]}</span>
+        </header>
+        <ReviewPlayback key={record.clip} pack={session.pack} clip={clip} quality={record.quality} />
+        <dl className="recognition-review-facts">
+          <div><dt>Expected</dt><dd>{recognitionAnswers[clip.answer] ?? 'No hazard'}</dd></div>
+          <div><dt>Your answer</dt><dd>{recognitionAnswers[record.answer] ?? 'No mark'}</dd></div>
+          <div><dt>Time to mark</dt><dd>{cueTime(record.reactionMs === null ? null : record.reactionMs / 1000)}</dd></div>
+        </dl>
+        <footer>
+          <span>{clip.reference}</span>
+          {clip.id === 'doorway-crossing' && clip.source === 'gazebo' &&
+            <a href="/cameras/scene?source=doorway" target="_blank" rel="noopener">Open doorway replay in a new tab</a>}
+        </footer>
+      </div>
+    </div>
+  </section>;
+}
+
 function RecognitionResults({ session, clips, onReset }) {
   const heading = useRef(null);
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { heading.current?.focus(); }, []);
   function download() {
     const url = URL.createObjectURL(new Blob([recognitionCsv(session, clips)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
@@ -191,17 +279,18 @@ function RecognitionResults({ session, clips, onReset }) {
     <div className="recognition-results-heading">
       <div>
         <h1 ref={heading} tabIndex={-1}>Session results</h1>
-        <p>Compare each clip across sequences. Median time uses correct identifications.</p>
+        <p>Sequence {session.sequence} · {session.records.length} clips completed</p>
       </div>
       <div className="recognition-actions">
         <button type="button" className="camera-action" onClick={download}>
           <Download size={16} aria-hidden="true" /> Download CSV
         </button>
         <button type="button" className="camera-action camera-action-secondary" onClick={onReset}>New session</button>
-        <a className="camera-action camera-action-secondary" href="/cameras/scene">Review doorway crossing</a>
       </div>
     </div>
-    <div className="recognition-results-body">
+    <RecognitionReview session={session} clips={clips} />
+    <div className="recognition-results-body operator-surface">
+      <div className="operator-panel-heading"><h2>Results by encoding</h2></div>
       <table aria-label="Recognition outcomes by encoding">
         <thead><tr><th scope="col">Encoding</th><th scope="col">Correct</th><th scope="col">Incorrect</th>
           <th scope="col">Missed</th><th scope="col">Clear clips</th><th scope="col">Median time</th></tr></thead>
@@ -214,6 +303,7 @@ function RecognitionResults({ session, clips, onReset }) {
           <td data-label="Median time">{row.medianMs === null ? '—' : `${(row.medianMs / 1000).toFixed(2)} s`}</td>
         </tr>)}</tbody>
       </table>
+      <p>Median time uses correct identifications. Incorrect includes early marks.</p>
     </div>
   </section>;
 }

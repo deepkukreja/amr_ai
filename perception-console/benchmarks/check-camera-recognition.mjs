@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { createBridge } from '../server/bridge.mjs';
-import { recognitionSchedule } from '../src/camera-recognition.js';
+import { qualityLabels, recognitionAnswers, recognitionFps, recognitionSchedule } from '../src/camera-recognition.js';
 
 const packDir = process.argv[2];
 assert.ok(packDir, 'Usage: node benchmarks/check-camera-recognition.mjs PACK_DIRECTORY');
@@ -29,16 +29,17 @@ try {
     const width = sequence === 1 ? 1440 : 390;
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
+    const mediaRequests = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('request', request => {
+      if (request.url().startsWith(`${endpoint}/`) && request.url().endsWith('.mp4')) mediaRequests.push(request.url());
+    });
     await page.goto(`${origin}/cameras`);
     await page.getByRole('heading', { name: 'Camera feeds', exact: true }).waitFor({ timeout: 4000 });
-    const tools = page.locator('details').filter({ hasText: 'Simulation and diagnostics' });
+    const tools = page.getByRole('complementary', { name: 'Replay and review' });
     const replay = tools.getByRole('link', { name: 'Camera simulation' });
-    assert.equal(await replay.isVisible(), false);
-    await tools.locator('summary').click();
-    await replay.waitFor();
     assert.equal(await replay.getAttribute('href'), '/cameras/replay');
-    await page.getByRole('link', { name: 'Recognition test' }).click();
+    await tools.getByRole('link', { name: 'Recognition test' }).click();
     await page.getByRole('heading', { name: 'Recognition test', exact: true }).waitFor();
     assert.equal(await page.locator('main img').count(), 0);
     assert.equal(await page.getByLabel('Sequence').isVisible(), false);
@@ -96,9 +97,44 @@ try {
       assert.ok(Number(row[13]) > 0 && Number(row[13]) <= width);
       assert.equal(Number(row[14]), sequence === 1 && index === 0 ? 1 : 0);
     });
+    const review = page.getByRole('region', { name: 'Review clips' });
+    await review.waitFor({ timeout: 3000 });
+    for (const [index, { clip, quality }] of recognitionSchedule(pack.clips, sequence).entries()) {
+      const select = review.getByRole('button', { name: new RegExp(`^Clip ${index + 1}\\b`) });
+      await select.click();
+      assert.equal(await select.getAttribute('aria-pressed'), 'true');
+      const video = review.getByLabel('Recorded clip playback');
+      await video.waitFor();
+      await page.waitForFunction(() => document.querySelector('video')?.readyState >= 1);
+      assert.equal(mediaRequests.at(-1), `${endpoint}/${pack.id}/${clip.id}/${quality}.mp4`);
+      assert.equal(await video.evaluate(media => media.controls && media.paused), true);
+      assert.ok(await review.getByText(qualityLabels[quality], { exact: true }).count());
+      assert.ok(await review.getByText(clip.reference, { exact: true }).count());
+      assert.equal(await review.locator('dd').first().textContent(), clip.answer ? recognitionAnswers[clip.answer] : 'No hazard');
+      const cue = review.getByRole('button', { name: 'Go to scoring cue' });
+      if (clip.onsetFrame === null) assert.equal(await cue.count(), 0);
+      else {
+        await cue.click();
+        const target = clip.onsetFrame / recognitionFps;
+        await page.waitForFunction(time => {
+          const media = document.querySelector('video');
+          return media.paused && !media.seeking && media.readyState >= 2 && Math.abs(media.currentTime - time) < 0.07;
+        }, target);
+      }
+      if (clip.id === 'doorway-crossing') {
+        const doorway = review.getByRole('link', { name: 'Open doorway replay in a new tab' });
+        assert.equal(await doorway.getAttribute('href'), '/cameras/scene?source=doorway');
+        assert.equal(await doorway.getAttribute('target'), '_blank');
+      }
+    }
+    await page.setViewportSize({ width: 320, height: 760 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.getByRole('button', { name: 'New session' }).click();
+    await page.getByRole('button', { name: 'Start session' }).waitFor();
+    assert.equal(await review.count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     assert.deepEqual(errors, []);
-    results.push({ width, sequence, observations: analysis });
+    results.push({ width, sequence, observations: analysis, reviewed: 4, narrowWidth: 320 });
     await page.close();
   }
   console.log(JSON.stringify({ pack: pack.id, results }, null, 2));
