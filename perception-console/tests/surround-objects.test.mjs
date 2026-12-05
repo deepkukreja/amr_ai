@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acceptWorld } from '../server/ros-stream.mjs';
-import { sceneObjectKind, rosSurroundFrame, trafficFrameAt, trafficDurationMs, trafficSite, driveFrameAt } from '../src/surround-objects.js';
+import { sceneObjectKind, rosSurroundFrame, trafficFrameAt, trafficDurationMs, trafficSite, driveFrameAt, driveGround } from '../src/surround-objects.js';
 
 const stampMs = 4000;
 const layer = { stampMs, frame: 'map', items: [
@@ -66,6 +66,20 @@ test('the default drive replay includes every campus object and keeps the same r
   assert.equal(campus.sceneObjects.length, 13);
   assert.deepEqual(drive.nav, campus.nav);
   assert.equal(drive.pedestrianCrossing, true);
+});
+
+test('Drive road and crossing markings align with the scripted path and pedestrian', () => {
+  const frame = driveFrameAt(5200);
+  const within = ([x, y], { ahead: [start, end], side: [left, right] }) =>
+    x >= start && x <= end && y >= left && y <= right;
+  const pavement = driveGround.filter(band => band.surface === 'asphalt');
+  assert.ok(frame.nav.planned.every(point => pavement.some(band => within(point, band))));
+  assert.ok(frame.sceneObjects.every(({ position }) => pavement.some(band => within(position, band))));
+  const crossing = driveGround.filter(band => band.surface === 'crossing');
+  const [x, y] = frame.sceneObjects.find(object => object.id === 'person').position;
+  assert.ok(crossing.length > 4);
+  assert.ok(crossing.every(({ ahead: [start, end] }) => start < x && x < end));
+  assert.ok(crossing[0].side[0] < y && y < crossing.at(-1).side[1]);
 });
 
 test('uses a shared label and retains species and size only from their sources', () => {

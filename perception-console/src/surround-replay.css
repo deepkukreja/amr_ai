@@ -61,6 +61,9 @@
   background: transparent;
 }
 .surround-world[data-source="TRAFFIC_FIXTURE"] .surround-observation p { font-size: 13px; font-weight: 560; }
+.surround-world[data-presentation="drive"] .surround-canvas { background: #272e38; }
+.surround-world[data-presentation="drive"] .surround-observation[data-crossing="outside"] { color: #eef3f7; }
+.surround-world[data-presentation="drive"] .surround-observation > span { background: #86bff5; }
 .surround-layers {
   display: flex; flex: 0 0 auto;
   padding: 3px; gap: 2px;

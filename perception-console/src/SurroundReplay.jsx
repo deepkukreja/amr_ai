@@ -91,7 +91,8 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
 
   return <section className="surround-world" aria-label="Surround view" data-scene-frame={frame.stampMs}
       data-actor-x={actorX?.toFixed(3)} data-actor-y={actorY?.toFixed(3)} data-in-route={inRoute}
-      data-lidar={frame.cloud ? 'available' : 'unavailable'} data-source={frame.provenance}>
+      data-lidar={frame.cloud ? 'available' : 'unavailable'} data-source={frame.provenance}
+      data-presentation={frame.presentation}>
     <div className="surround-stage">
       <div className="surround-canvas"><SceneCanvas frame={frame} showReturns={showReturns} /></div>
       <div className="surround-overlay">

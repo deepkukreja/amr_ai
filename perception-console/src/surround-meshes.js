@@ -318,7 +318,7 @@ function animalMarker(group) {
   mesh(marker, glyph, new THREE.MeshBasicMaterial({ color: '#68472d' }), 0, 0.098, 0, false);
 }
 
-export function makeObjectMesh(kind, personFactory) {
+export function makeObjectMesh(kind, personFactory, vehiclePaint) {
   const group = new THREE.Group();
   if (kind === 'person') {
     const rig = personFactory(group);
@@ -327,7 +327,7 @@ export function makeObjectMesh(kind, personFactory) {
     return group;
   }
   const paint = new THREE.MeshStandardMaterial({
-    color: kind === 'bus' ? '#aabcc7' : '#c7d0d7', roughness: 0.38, metalness: 0.22,
+    color: vehiclePaint ?? (kind === 'bus' ? '#aabcc7' : '#c7d0d7'), roughness: 0.38, metalness: 0.22,
   });
   const glass = new THREE.MeshStandardMaterial({ color: '#283b47', roughness: 0.26, metalness: 0.33 });
   const rubber = material('#35414a', 0.83);

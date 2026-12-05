@@ -4,9 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { block, makeObjectMesh, material, mesh } from './surround-meshes.js';
 import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
-import { trafficSite } from './surround-objects.js';
+import { driveGround, drivePalette, driveRouteHalfWidthM, trafficSite } from './surround-objects.js';
 
 const sky = '#ededed';
+const driveVehiclePaint = { car: '#8e9ba7', bus: '#8c9aa7', truck: '#9aa1ab' };
 const exterior = Object.values(import.meta.glob('./local-assets/amr-100-homepage.glb', { eager: true, query: '?url', import: 'default' }))[0];
 
 function makePerson(scene) {
@@ -94,23 +95,16 @@ function makeTrafficGround() {
 
 function makeDrivingGround() {
   const group = new THREE.Group();
-  const surface = new THREE.MeshBasicMaterial({ color: '#e4e9ec' });
-  const paint = new THREE.MeshBasicMaterial({ color: '#fafafa' });
-  const { crossingX, crossingHalfWidth, serviceLane } = trafficSite;
-  const plate = (start, end, left, right, elevation, material) => {
-    const mark = mesh(group, new THREE.PlaneGeometry(right - left, end - start), material,
+  const surfaces = new Map();
+  const elevations = { background: -0.035, verge: -0.02, asphalt: -0.01, crossing: 0.005 };
+  for (const { ahead: [start, end], side: [left, right], surface } of driveGround) {
+    if (!surfaces.has(surface)) {
+      surfaces.set(surface, new THREE.MeshBasicMaterial({ color: drivePalette[surface], toneMapped: false }));
+    }
+    const elevation = elevations[surface] ?? 0.002;
+    const mark = mesh(group, new THREE.PlaneGeometry(right - left, end - start), surfaces.get(surface),
       -(left + right) / 2, elevation, -(start + end) / 2, false);
     mark.rotation.x = -Math.PI / 2;
-  };
-  plate(-40, 60, -60, 60, -0.01, surface);
-  for (const side of serviceLane) {
-    plate(-15, 25, side - 0.023, side + 0.023, 0.008, paint);
-  }
-  for (let start = -10; start < 25; start += 2.4) {
-    plate(start, start + 1.1, 3.29, 3.34, 0.008, paint);
-  }
-  for (let side = -2.34; side < 0.40; side += 0.37) {
-    plate(crossingX - crossingHalfWidth, crossingX + crossingHalfWidth, side, side + 0.14, 0.008, paint);
   }
   return group;
 }
@@ -208,6 +202,7 @@ export function createSurroundScene(canvas) {
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, vertexColors: true, depthWrite: false }));
   scene.add(route);
   const routeColor = new THREE.Color('#225c86');
+  const driveRouteColor = new THREE.Color(drivePalette.route);
   const returns = new THREE.Points(new THREE.BufferGeometry(),
     new THREE.PointsMaterial({ color: '#325a70', size: 0.043, transparent: true, opacity: 0.72 }));
   scene.add(returns);
@@ -264,7 +259,8 @@ export function createSurroundScene(canvas) {
     }
   }
 
-  function updateRoute(planned, halfWidth) {
+  function updateRoute(planned, drive) {
+    const halfWidth = drive ? driveRouteHalfWidthM : routeHalfWidthM;
     if (planned === lastRoute && halfWidth === lastRouteWidth) return;
     lastRoute = planned;
     lastRouteWidth = halfWidth;
@@ -277,12 +273,15 @@ export function createSurroundScene(canvas) {
     });
     const tint = index => {
       const ratio = index / (points.length - 1);
-      return [routeColor.r, routeColor.g, routeColor.b, Math.min(0.49, 0.21 + ratio * 4, (1 - ratio) * 2.75)];
+      const { r, g, b } = drive ? driveRouteColor : routeColor;
+      const alpha = drive ? Math.min(0.88, (1 - ratio) * 4) : Math.min(0.49, 0.21 + ratio * 4, (1 - ratio) * 2.75);
+      return [r, g, b, alpha];
     };
     const corners = normals.length ? points.map(([x, y], index) => {
       const [px, py] = normals[index - 1] ?? normals[0];
       const [nx, ny] = normals[index] ?? normals.at(-1);
-      const scale = halfWidth / Math.max(0.5, 1 + px * nx + py * ny);
+      const taper = drive ? Math.min(1, 0.12 + (points.length - 1 - index) * 0.37) : 1;
+      const scale = halfWidth * taper / Math.max(0.5, 1 + px * nx + py * ny);
       const a = (px + nx) * scale, b = (py + ny) * scale;
       return [[-y - b, 0.016, -x - a], [-y + b, 0.016, -x + a]];
     }) : [];
@@ -334,7 +333,8 @@ export function createSurroundScene(canvas) {
       const index = used.get(kind) ?? 0;
       let entry = pool[index];
       if (!entry) {
-        entry = kind === 'animal' && pool.length ? pool[0].clone() : makeObjectMesh(kind, makePerson);
+        entry = kind === 'animal' && pool.length ? pool[0].clone()
+          : makeObjectMesh(kind, makePerson, drive ? driveVehiclePaint[kind] : undefined);
         if (kind !== 'animal') {
           const bounds = new THREE.Box3().setFromObject(entry);
           const dimensions = bounds.getSize(new THREE.Vector3());
@@ -363,7 +363,7 @@ export function createSurroundScene(canvas) {
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));
     const path = frame.nav?.planned ?? [];
-    updateRoute(path, drive ? 0.07 : routeHalfWidthM);
+    updateRoute(path, drive);
     route.visible = Boolean(pose && path.length > 1);
     returns.visible = Boolean(showReturns && frame.cloud);
     if (returns.visible && lastCloud !== frame.cloud) {
@@ -388,14 +388,17 @@ export function createSurroundScene(canvas) {
     robot.position.set(x, 0, z);
     robot.rotation.y = pose.yaw;
     const narrow = viewWidth / viewHeight < 1.05;
-    const behind = drive ? (narrow ? 7.2 : 6.3) : fixture ? 5.5 : 3.85;
+    const behind = drive ? (narrow ? 7.0 : 8.1) : fixture ? 5.5 : 3.85;
     const offset = drive ? 0 : fixture ? (narrow ? 0.54 : 1.08) : (narrow ? 0.34 : 0.72);
-    const height = drive ? (narrow ? 5.5 : 4.4) : fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
-    const target = drive ? (narrow ? 4.7 : 5.4) : fixture ? 4.95 : 1.65;
+    const height = drive ? (narrow ? 7.9 : 7.75) : fixture ? (narrow ? 6.8 : 5.0) : (narrow ? 3.6 : 3.25);
+    const target = drive ? (narrow ? 4.6 : 6.5) : fixture ? 4.95 : 1.65;
     camera.position.set(x - behind * dx - offset * dz, height, z - behind * dz + offset * dx);
     camera.lookAt(x + dx * target, 0.12, z + dz * target);
-    scene.fog.near = drive ? 13 : fixture ? 11 : 7;
-    scene.fog.far = drive ? 34 : fixture ? 30 : 18;
+    const backdrop = drive ? drivePalette.background : sky;
+    renderer.setClearColor(backdrop);
+    scene.fog.color.set(backdrop);
+    scene.fog.near = drive ? 17 : fixture ? 11 : 7;
+    scene.fog.far = drive ? 36 : fixture ? 30 : 18;
   }
 
   function render(frame, showReturns) {

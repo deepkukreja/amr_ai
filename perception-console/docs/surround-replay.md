@@ -1,6 +1,6 @@
 # Perception replay
 
-Open **Cameras → Perception replay** for a view from behind the orange-and-cream AMR 100. **Drive replay** keeps the robot centered against pale lane markings and a thin blue route trace. The scene source selector opens the campus view with its curbs and sidewalks, the doorway recording, and the read-only ROS stream.
+Open **Cameras → Perception replay** for a view from above and behind the orange-and-cream AMR 100. **Drive replay** shows a blue planned path on a slate road with lane boundaries, a pedestrian crossing and a side junction. The scene source selector opens the campus view with its curbs and sidewalks, the doorway recording, and the read-only ROS stream.
 
 | Source | What drives the view |
 | --- | --- |
@@ -24,7 +24,7 @@ The map is the doorway fixture map. Raised surfaces indicate occupied cells with
 ## References and design direction
 
 - **Waymo** documents a simplified rider display and an operator view with camera feeds, a spatial representation, and rewind. This replay uses those interaction principles in the Robot Buildworks console. [Rider screen](https://waymo.com/blog/2019/08/driven-by-waymo-designed-with-trust/) · [Fleet response](https://waymo.com/blog/2024/05/fleet-response/)
-- **Tesla** documents an earlier Model 3 display with a centered rear view of the car, a pale ground, lane markings and nearby vehicles. Drive replay uses that visual hierarchy with the AMR 100 model and scripted objects. [2017–23 Model 3 owner's manual](https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/Owners_Manual.pdf#page=15)
+- **Tesla FSD v14** uses a raised view of the vehicle, simplified road geometry and a blue path. Drive replay applies that visual hierarchy to the AMR 100, with its color, replay controls and scripted objects. [Pre-Reality View reference](https://www.notateslaapp.com/news/5068/how-teslas-fsd-v15-reality-view-actually-works-video/)
 - **Xiaomi** describes a world model for multi-view generation and closed-loop evaluation, anchored by 3D scene context. Its reconstruction component uses 3D Gaussians. That direction fits synthetic tests and site reconstruction. For operator evidence, show the measured inputs and explicitly label estimates. [Xiaomi Auto World Model 2.0](https://xiaomiautoworldmodel.github.io/CausalWorldModel/)
 - **Cartken** describes remote assistance for AMR edge cases across indoor and outdoor sites. **Nuro** describes visualization and context slicing for engineering inspection. Both motivate a short replay that lets a human check the same event from more than one view. [Cartken teleoperation](https://cartken.com/) · [Nuro Toolkit](https://www.nuro.ai/nuro-toolkit)
 

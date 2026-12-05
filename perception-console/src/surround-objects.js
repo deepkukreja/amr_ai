@@ -54,6 +54,42 @@ export const trafficSite = Object.freeze({
   walkway: [-4.45, -1.18],
   junction: [14.3, 19.6],
 });
+
+export const drivePalette = {
+  background: '#272e38',
+  verge: '#404954',
+  asphalt: '#323b46',
+  edge: '#747e8a',
+  lane: '#99a5b2',
+  crossing: '#b6c0c9',
+  route: '#429cff',
+};
+export const driveRouteHalfWidthM = 0.29;
+
+const driveRoadWidth = [-5.3, 6.2];
+const driveRoadLength = [-40, 33];
+export const driveGround = [
+  { ahead: [-45, 52], side: [-35, 35], surface: 'background' },
+  { ahead: driveRoadLength, side: [-6.5, 7.4], surface: 'verge' },
+  { ahead: driveRoadLength, side: driveRoadWidth, surface: 'asphalt' },
+  { ahead: trafficSite.junction, side: [-18, driveRoadWidth[0]], surface: 'asphalt' },
+  { ahead: driveRoadLength, side: [6.16, 6.22], surface: 'edge' },
+  ...[[driveRoadLength[0], trafficSite.junction[0]], [trafficSite.junction[1], driveRoadLength[1]]]
+    .map(ahead => ({ ahead, side: [-5.33, -5.27], surface: 'edge' })),
+  ...trafficSite.serviceLane.map(side =>
+    ({ ahead: driveRoadLength, side: [side - 0.022, side + 0.022], surface: 'edge' })),
+  ...Array.from({ length: 20 }, (_, index) => {
+    const start = -20 + index * 2.5;
+    return { ahead: [start, start + 1.14], side: [3.28, 3.34], surface: 'lane' };
+  }),
+  ...Array.from({ length: 10 }, (_, index) => {
+    const side = -3.2 + index * 0.37;
+    const { crossingX, crossingHalfWidth } = trafficSite;
+    return { ahead: [crossingX - crossingHalfWidth, crossingX + crossingHalfWidth],
+      side: [side, side + 0.16], surface: 'crossing' };
+  }),
+];
+
 const trafficPlan = [[1, 0, 0], [2, -0.05, 0], [3, -0.16, 0], [4, -0.29, 0],
   [5.8, -0.44, 0], [7, -0.45, 0], [8.3, -0.45, 0], [11.8, -0.39, 0]];
 const fixtureObjects = [

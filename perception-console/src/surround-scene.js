@@ -1,5 +1,5 @@
 import { actorInRoute, routeHalfWidthM } from './surround-replay.js';
-import { trafficSite } from './surround-objects.js';
+import { driveGround, drivePalette, driveRouteHalfWidthM, trafficSite } from './surround-objects.js';
 
 function polygon(context, points, fill, outline) {
   context.beginPath();
@@ -123,7 +123,7 @@ export function paintSurround(canvas, frame, showReturns) {
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   const fixture = frame.provenance === 'TRAFFIC_FIXTURE';
   const drive = fixture && frame.presentation === 'drive';
-  context.fillStyle = drive ? '#e4e9ec' : '#1c2931';
+  context.fillStyle = drive ? drivePalette.background : '#1c2931';
   context.fillRect(0, 0, width, height);
   const pose = frame?.pose;
   if (!pose) return;
@@ -136,20 +136,16 @@ export function paintSurround(canvas, frame, showReturns) {
   };
   canvas.dataset.environment = drive ? 'drive' : fixture ? 'campus' : frame.occupancy ? 'map' : 'unavailable';
   if (drive) {
-    for (const side of trafficSite.serviceLane) {
-      line(context, [project(-15, side), project(25, side)], '#fafafa', 2);
-    }
-    for (let side = -2.34; side < 0.40; side += 0.37) {
-      const { crossingX, crossingHalfWidth } = trafficSite;
-      line(context, [project(crossingX - crossingHalfWidth, side),
-        project(crossingX + crossingHalfWidth, side)], '#fafafa', 3);
+    for (const { ahead: [start, end], side: [left, right], surface } of driveGround) {
+      polygon(context, [project(start, left), project(end, left), project(end, right), project(start, right)],
+        drivePalette[surface]);
     }
   } else if (fixture) paintCampus(context, project);
   else paintMap(context, frame.occupancy, project);
 
   const route = frame.nav?.planned ?? [];
   if (route.length > 1) {
-    if (drive) line(context, route.map(([x, y]) => project(x, y)), '#457995', 2);
+    if (drive) line(context, route.map(([x, y]) => project(x, y)), drivePalette.route, scale * driveRouteHalfWidthM * 2);
     else paintRoute(context, route, project, scale);
   }
   if (showReturns && frame.cloud) {
@@ -178,11 +174,11 @@ export function paintSurround(canvas, frame, showReturns) {
     }
     const [x, y] = project(position[0], position[1]);
     const obstacle = ['person', 'animal', 'cone'].includes(kind);
-    const color = drive ? (obstacle ? '#98613e' : '#576b79') : obstacle ? '#f8bd77' : '#bfdae8';
+    const color = obstacle ? '#f5b37a' : '#bfdae8';
     disk(context, x, y, 5, 5, color);
     context.font = '12px sans-serif';
     context.textAlign = 'center';
-    context.fillStyle = drive ? '#414141' : '#f5f7f7';
+    context.fillStyle = '#f5f7f7';
     context.fillText(label, x, y - 9);
   }
   paintRobot(context, screen, scale, drive);
