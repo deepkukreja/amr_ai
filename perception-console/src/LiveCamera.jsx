@@ -15,7 +15,7 @@ const sourceStatuses = {
   unverified: 'Source updates unverified',
 };
 const reviewLinks = [
-  ['/cameras/scene', 'Perception replay', 'See what surrounds the AMR and where its route leads.'],
+  ['/cameras/scene', 'Perception replay', 'Review simulated traffic, the recorded doorway crossing, or ROS detections.'],
   ['/cameras/replay', 'Camera simulation', 'Try front, rear and side views on a simulated route.'],
   ['/cameras/study/recorded', 'Recognition test', 'Identify hazards in recorded camera clips.'],
 ];

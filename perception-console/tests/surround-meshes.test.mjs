@@ -29,9 +29,9 @@ test('traffic vehicles have closed, grounded silhouettes with model-specific pro
 
 test('two-wheelers and the auto-rickshaw honor the same body-paint finish as cars', () => {
   const color = '#84939e';
-  const carPaint = makeObjectMesh('car', undefined, color).getObjectByName('Body shell').material[0];
+  const carPaint = makeObjectMesh('car', color).getObjectByName('Body shell').material[0];
   for (const kind of ['bicycle', 'scooter', 'motorcycle', 'three-wheeler']) {
-    const model = makeObjectMesh(kind, undefined, color);
+    const model = makeObjectMesh(kind, color);
     const paints = kind === 'bicycle' ? model.children.map(child => child.material)
       : model.getObjectByName('Body shell').material;
     const paint = paints.find(surface => surface.color.getHexString() === '84939e');

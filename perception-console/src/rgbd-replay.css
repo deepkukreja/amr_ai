@@ -71,7 +71,7 @@
 }
 .rgbd-grid .panel-header h2 { font-size: 16px; }
 .rgbd-scene, .rgbd-camera { position: relative; }
-.rgbd-scene { flex: 1; min-height: clamp(300px, 24vw, 375px); background: #182731; }
+.rgbd-scene { flex: 1; min-height: clamp(300px, 24vw, 375px); background: var(--scene-background); }
 .rgbd-grid[data-layout="depth"] .rgbd-scene { min-height: clamp(360px, 49dvh, 610px); }
 .rgbd-camera { background: #141e25; width: 100%; }
 .rgbd-camera img, .rgbd-camera svg, .rgbd-viewport {

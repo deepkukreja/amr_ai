@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { scenePalette } from './scene-palette.js';
 
 export const material = (color, roughness = 0.68) => new THREE.MeshStandardMaterial({ color, roughness });
 
@@ -421,14 +422,60 @@ const defaultVehiclePaint = {
   'three-wheeler': '#638577',
 };
 
-export function makeObjectMesh(kind, personFactory, vehiclePaint) {
+function makePerson(scene) {
+  const person = new THREE.Group();
+  scene.add(person);
+  const body = new THREE.Group();
+  person.add(body);
+  const jacket = material(scenePalette.person);
+  const trousers = material('#505a63');
+  const detail = material('#a5adb2');
+  const shoes = material('#333c44');
+  mesh(body, new THREE.SphereGeometry(1, 24, 14), jacket, 0, 1.20, 0).scale.set(0.18, 0.277, 0.125);
+  mesh(body, new THREE.SphereGeometry(1, 20, 12), trousers, 0, 0.94, 0).scale.set(0.146, 0.111, 0.108);
+  mesh(body, new THREE.SphereGeometry(0.103, 20, 14), detail, 0, 1.585, -0.012).scale.set(0.94, 1.15, 0.97);
+  mesh(body, new THREE.CylinderGeometry(0.063, 0.067, 0.12, 14), detail, 0, 1.45, 0);
+  const limbs = [-1, 1].map(side => {
+    const leg = new THREE.Group();
+    leg.position.set(side * 0.085, 0.91, 0);
+    body.add(leg);
+    mesh(leg, new THREE.CapsuleGeometry(0.065, 0.31, 5, 12), trousers, 0, -0.17, 0);
+    const shin = new THREE.Group();
+    shin.position.y = -0.37;
+    leg.add(shin);
+    mesh(shin, new THREE.CapsuleGeometry(0.053, 0.39, 5, 12), trousers, 0, -0.219, 0);
+    block(shin, 0.112, 0.075, 0.23, 0.028, shoes, 0, -0.50, -0.049);
+    const arm = new THREE.Group();
+    arm.position.set(side * 0.155, 1.37, 0);
+    arm.rotation.z = side * 0.18;
+    body.add(arm);
+    mesh(arm, new THREE.CapsuleGeometry(0.049, 0.23, 4, 10), jacket, 0, -0.163, 0);
+    mesh(arm, new THREE.CapsuleGeometry(0.039, 0.12, 4, 10), detail, 0, -0.355, -0.027);
+    return { leg, shin, arm, side };
+  });
+  const marker = mesh(person, new THREE.RingGeometry(0.27, 0.303, 64),
+    new THREE.MeshBasicMaterial({ color: scenePalette.hazard, side: THREE.DoubleSide, toneMapped: false }), 0, 0.045, 0, false);
+  marker.rotation.x = -Math.PI / 2;
+  return { person, body, limbs, marker };
+}
+
+export function stridePerson(rig, phase) {
+  rig.body.position.y = Math.abs(phase) * 0.018;
+  for (const { leg, shin, arm, side } of rig.limbs) {
+    leg.rotation.x = side * phase * 0.36;
+    shin.rotation.x = Math.max(0, side * phase) * 0.28;
+    arm.rotation.x = -side * phase * 0.46;
+  }
+}
+
+export function makeObjectMesh(kind, vehiclePaint) {
   const group = new THREE.Group();
   if (kind === 'animal-model') {
     animalModel(group);
     return group;
   }
   if (kind === 'person') {
-    const rig = personFactory(group);
+    const rig = makePerson(group);
     rig.marker.visible = false;
     group.userData.rig = rig;
     return group;
@@ -454,11 +501,23 @@ export function makeObjectMesh(kind, personFactory, vehiclePaint) {
     mesh(group, new THREE.CylinderGeometry(0.035, 0.146, 0.43, 20), orange, 0, 0.239, 0);
     mesh(group, new THREE.CylinderGeometry(0.081, 0.111, 0.095, 20), paint, 0, 0.219, 0);
   } else if (kind === 'forklift') {
-    block(group, 0.91, 0.78, 1.42, 0.11, material('#a67c5a'), 0, 0.54, 0.12);
+    const lift = material('#a59688', 0.58);
+    block(group, 0.83, 0.42, 1.31, 0.08, lift, 0, 0.36, 0.12);
+    block(group, 0.82, 0.35, 0.47, 0.08, lift, 0, 0.62, 0.52);
+    block(group, 0.38, 0.11, 0.35, 0.05, rubber, 0, 0.82, 0.22);
+    block(group, 0.84, 0.08, 0.73, 0.025, rubber, 0, 1.65, 0.08).name = 'Overhead guard';
+    const mast = new THREE.Group();
+    mast.name = 'Lift mast';
+    group.add(mast);
     for (const side of [-1, 1]) {
-      block(group, 0.09, 1.53, 0.10, 0.02, rubber, side * 0.33, 0.86, -0.61);
-      block(group, 0.13, 0.06, 0.70, 0.018, rubber, side * 0.33, 0.15, -0.91);
+      for (const z of [-0.25, 0.41]) {
+        block(group, 0.06, 1.07, 0.07, 0.018, rubber, side * 0.37, 1.09, z);
+      }
+      block(mast, 0.09, 1.53, 0.11, 0.02, rubber, side * 0.28, 0.86, -0.58);
+      block(mast, 0.125, 0.056, 0.69, 0.018, rubber, side * 0.26, 0.085, -0.91)
+        .name = side < 0 ? 'Left fork' : 'Right fork';
     }
+    block(mast, 0.69, 0.22, 0.08, 0.022, rubber, 0, 0.44, -0.66);
     wheels(group, 0.76, [-0.41, 0.50], 0.21, rubber);
   } else {
     const width = kind === 'barrier' ? 1.5 : 0.59;

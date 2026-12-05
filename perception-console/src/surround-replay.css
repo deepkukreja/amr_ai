@@ -15,7 +15,7 @@
   position: relative;
   width: 100%;
   height: clamp(320px, calc(100svh - 242px), 720px);
-  background: #ededed;
+  background: var(--scene-background);
 }
 .surround-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .surround-scene-category {

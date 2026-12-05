@@ -1,4 +1,5 @@
 import { actorInRoute } from './surround-replay.js';
+export { scenePalette as drivePalette } from './scene-palette.js';
 
 const classes = {
   person: ['person', 'pedestrian', 'rider'],
@@ -34,17 +35,21 @@ function sceneObject(item) {
   return { ...classified, label: displayName };
 }
 
-export function rosSurroundFrame(world) {
+export function rangedSceneObjects(world) {
   const layer = world.objects;
-  const { origin, resolution, yaw, width, height, cells } = world.occupancy;
   const valid = world.pose && layer?.frame === world.frame && layer.stampMs <= world.stampMs
     && world.stampMs - layer.stampMs <= 1000;
-  const sceneObjects = valid ? layer.items.map(({ classId, position, rangeM, score }) =>
-    sceneObject({ classId, position, rangeM, score })) : [];
+  return valid ? layer.items.map(({ classId, position, rangeM, score }) =>
+    sceneObject({ classId, position, rangeM, score })) : null;
+}
+
+export function rosSurroundFrame(world) {
+  const objects = rangedSceneObjects(world);
+  const { origin, resolution, yaw, width, height, cells } = world.occupancy;
   return {
-    ...world, sceneObjects,
+    ...world, sceneObjects: objects ?? [],
     mapRevision: JSON.stringify([world.session, world.frame, origin, resolution, yaw, width, height, cells]),
-    objectStatus: !valid ? 'unavailable' : sceneObjects.length ? 'available' : 'empty',
+    objectStatus: !objects ? 'unavailable' : objects.length ? 'available' : 'empty',
   };
 }
 
@@ -58,15 +63,6 @@ export const trafficSite = Object.freeze({
   junction: [14.3, 19.6],
 });
 
-export const drivePalette = {
-  background: '#272e38',
-  verge: '#404954',
-  asphalt: '#323b46',
-  edge: '#747e8a',
-  lane: '#99a5b2',
-  crossing: '#b6c0c9',
-  route: '#429cff',
-};
 export const driveRouteHalfWidthM = 0.29;
 
 const driveRoadWidth = [-5.3, 6.2];

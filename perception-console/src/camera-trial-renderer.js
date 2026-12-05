@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { delta } from '../server/environments.mjs';
 import { makeRobot } from './scene.js';
 import { cameraPose, sampleClip } from './camera-trial.js';
+import { makeObjectMesh, stridePerson } from './surround-meshes.js';
 
 const width = 768;
 const height = 432;
@@ -75,14 +76,7 @@ export function createTrialRenderer(onLost) {
   const robot = makeRobot(delta);
   scene.add(robot);
   const cargo = box(0.12, 0, 0.39, 0.69, 0.70, 0.31, '#6b818b', robot);
-  const person = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.36, 4, 10), surface('#dd9740'));
-  body.position.y = 1.16;
-  person.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), surface('#a57155'));
-  head.position.y = 1.62;
-  person.add(head);
-  const legs = [-1, 1].map(side => box(side * 0.10, 0, 0.08, 0.13, 0.13, 0.82, '#364555', person));
+  const person = makeObjectMesh('person');
   scene.add(person);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -108,8 +102,8 @@ export function createTrialRenderer(onLost) {
     person.visible = Boolean(state.person);
     if (state.person) {
       person.position.set(state.person.x, 0, -state.person.y);
-      person.rotation.y = Math.PI / 2;
-      legs.forEach((leg, i) => { leg.rotation.x = Math.sin(stampMs / 150) * (i ? -0.27 : 0.27); });
+      person.rotation.y = Math.PI;
+      stridePerson(person.userData.rig, Math.sin(stampMs / 155));
     }
     return state.robot;
   }
@@ -125,6 +119,7 @@ export function createTrialRenderer(onLost) {
     }
     if (!locations.has(target)) locations.set(target, target.getContext('2d', { alpha: false }));
     locations.get(target).drawImage(renderer.domElement, 0, 0, w, h, 0, 0, w, h);
+    target.dataset.personModel = person.visible ? 'shared' : 'unavailable';
   }
 
   return {

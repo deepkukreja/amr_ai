@@ -35,7 +35,7 @@ function paintMap(context, occupancy, project) {
     origin[0] + resolution * (column * cos - row * sin),
     origin[1] + resolution * (column * sin + row * cos),
   );
-  for (const [occupancyValue, color] of [[0, '#293b44'], [100, '#55646a']]) {
+  for (const [occupancyValue, color] of [[0, drivePalette.free], [100, drivePalette.occupied]]) {
     context.beginPath();
     cells.forEach((value, index) => {
       if (value !== occupancyValue) return;
@@ -56,12 +56,12 @@ function paintCampus(context, project) {
   const band = (from, to, [left, right], color) => polygon(context, [
     project(from, left), project(to, left), project(to, right), project(from, right),
   ], color);
-  band(-10, junction[0], road, '#4e4e4e');
-  band(-10, junction[0], serviceLane, '#5a5a5a');
-  band(-10, junction[0], walkway, '#727272');
-  band(...junction, [-13, 14], '#4e4e4e');
+  band(-10, junction[0], road, drivePalette.asphalt);
+  band(-10, junction[0], serviceLane, drivePalette.free);
+  band(-10, junction[0], walkway, drivePalette.verge);
+  band(...junction, [-13, 14], drivePalette.asphalt);
   for (let side = -3.62; side < 0.30; side += 0.42) {
-    band(crossingX - crossingHalfWidth, crossingX + crossingHalfWidth, [side, side + 0.24], '#a4a4a4');
+    band(crossingX - crossingHalfWidth, crossingX + crossingHalfWidth, [side, side + 0.24], drivePalette.crossing);
   }
 }
 
@@ -76,7 +76,7 @@ function paintActor(context, actor, project, scale, crossing, drive = false) {
   const at = (side, height) => project(x, y + side, height);
   const gait = actor.moving ? Math.sin(y * 7.8) * 0.14 : 0;
   const outline = drive ? (crossing ? '#985021' : '#3e535f') : crossing ? '#f8bd77' : '#bfdae8';
-  const torso = drive ? (crossing ? '#a2613a' : '#5e747e') : crossing ? '#efae69' : '#b8d4df';
+  const torso = drivePalette.person;
   const [groundX, groundY] = at(0, 0);
   disk(context, groundX, groundY, scale * 0.37, scale * 0.20, '#17232cc0', outline);
   context.lineCap = 'round';
@@ -104,11 +104,11 @@ function paintRoute(context, route, project, scale) {
     context.lineTo(...project(startX - offsetX, startY - offsetY));
     context.closePath();
   });
-  context.fillStyle = '#68a6c637';
+  context.fillStyle = `${drivePalette.route}37`;
   context.fill();
   context.lineCap = 'round';
   context.lineJoin = 'round';
-  line(context, route.map(([x, y]) => project(x, y)), '#85bbd5', Math.max(1.5, scale * 0.036));
+  line(context, route.map(([x, y]) => project(x, y)), drivePalette.route, Math.max(1.5, scale * 0.036));
 }
 
 export function paintSurround(canvas, frame, showReturns) {
@@ -123,7 +123,7 @@ export function paintSurround(canvas, frame, showReturns) {
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   const fixture = frame.provenance === 'TRAFFIC_FIXTURE';
   const drive = fixture && frame.presentation === 'drive';
-  context.fillStyle = drive ? drivePalette.background : '#1c2931';
+  context.fillStyle = drivePalette.background;
   context.fillRect(0, 0, width, height);
   const pose = frame?.pose;
   if (!pose) return;

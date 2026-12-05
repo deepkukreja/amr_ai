@@ -3,6 +3,7 @@ import {
   PerspectiveCamera, Points, PointsMaterial, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { worldPoint, worldTrack } from './rgbd-geometry.js';
+import { scenePalette } from './scene-palette.js';
 
 export function createRgbdViewport(host, onLost, worldFrames, sitePoints) {
   const renderer = new WebGLRenderer({ antialias: true });
@@ -12,7 +13,7 @@ export function createRgbdViewport(host, onLost, worldFrames, sitePoints) {
   host.appendChild(canvas);
 
   const scene = new Scene();
-  scene.background = new Color(0x151d26);
+  scene.background = new Color(scenePalette.background);
   const perspective = new PerspectiveCamera(44, 1, 0.1, 60);
   const follow = new PerspectiveCamera(54, 1, 0.1, 60);
   perspective.position.set(6.0, 5.8, 4.9);
@@ -26,7 +27,7 @@ export function createRgbdViewport(host, onLost, worldFrames, sitePoints) {
   const cloud = new Points(new BufferGeometry(),
     new PointsMaterial({ color: 0xb3cfd9, size: 3, sizeAttenuation: false }));
   const ranges = new Points(new BufferGeometry(),
-    new PointsMaterial({ color: 0xffad60, size: 10, sizeAttenuation: false, depthTest: false,
+    new PointsMaterial({ color: scenePalette.hazard, size: 10, sizeAttenuation: false, depthTest: false,
       depthWrite: false, transparent: true }));
   ranges.renderOrder = 2;
   const origin = new Points(new BufferGeometry(),

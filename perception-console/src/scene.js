@@ -2,12 +2,16 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { amrExterior } from './amr-exterior.js';
+import { scenePalette } from './scene-palette.js';
+import { makeObjectMesh, stridePerson } from './surround-meshes.js';
+import { rangedSceneObjects, sceneObjectKind } from './surround-objects.js';
+import { actorInRoute } from './surround-replay.js';
 
 const world = ([x, y, z]) => new THREE.Vector3(x, z, -y);
 const standard = (color, roughness = 0.73, metalness = 0.14) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
 const wheelGeometry = new THREE.CylinderGeometry(1, 1, 1, 24);
-const colors = { rack: '#54606c', beam: '#88664f', steel: '#6b8090', pallet: '#796c5e', cyan: '#41dcf7', amber: '#ffad56' };
+const colors = { rack: '#58636e', beam: '#646e78', pallet: '#716d68', cyan: scenePalette.lidar, amber: scenePalette.hazard };
 const hasMap = frame => ['GAZEBO', 'NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(frame?.provenance);
 const hasRegisteredRoute = frame => ['NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
 
@@ -41,7 +45,7 @@ function makeEnvironment(scene, environment) {
   if (!environment) return { racks, walls, guideGrid };
   const [minX, minY, maxX, maxY] = environment.bounds;
   const outdoor = environment.setting === 'Outdoor';
-  box(scene, (minX + maxX) / 2, -0.055, -(minY + maxY) / 2, maxX - minX, 0.1, maxY - minY, standard(outdoor ? '#404a51' : '#414952'));
+  box(scene, (minX + maxX) / 2, -0.055, -(minY + maxY) / 2, maxX - minX, 0.1, maxY - minY, standard(outdoor ? scenePalette.verge : scenePalette.asphalt));
   if (environment.structures.some(shape => shape.kind === 'rack')) {
     const width = maxY - minY;
     box(walls, (minX + maxX) / 2, 4.12, 0, maxX - minX, 0.14, width, standard('#424c56'));
@@ -66,10 +70,10 @@ function makeEnvironment(scene, environment) {
     const [length, depth, height] = shape.size;
     const z = -y;
     if (shape.kind === 'wall') {
-      box(walls, x, height / 2, z, length, height, depth, standard('#263b50'));
+      box(walls, x, height / 2, z, length, height, depth, standard('#3c4550'));
       if (length < 1) {
-        box(walls, x - 0.18, 1.4, 0, 0.07, 2.75, 2.65, standard('#173044'));
-        for (let h = 0.2; h < 2.75; h += 0.15) box(walls, x - 0.231, h, 0, 0.025, 0.035, 2.58, standard('#3a5064'));
+        box(walls, x - 0.18, 1.4, 0, 0.07, 2.75, 2.65, standard('#323a43'));
+        for (let h = 0.2; h < 2.75; h += 0.15) box(walls, x - 0.231, h, 0, 0.025, 0.035, 2.58, standard('#48545e'));
       }
       continue;
     }
@@ -111,7 +115,7 @@ function makeEnvironment(scene, environment) {
   batch(racks, bins.pallets, standard(colors.pallet));
   batch(racks, bins.crates, standard('#515f6a'));
   batch(racks, bins.gray, standard('#737c84'));
-  batch(racks, bins.guards, standard('#bd8645'));
+  batch(racks, bins.guards, standard('#8d8172'));
   const stripe = new THREE.MeshBasicMaterial({ color: outdoor ? '#d6b96f' : '#aeb9c4', transparent: true, opacity: 0.56 });
   for (const y of outdoor ? [-3.6, 3.8] : [-2.6, 2.6]) {
     for (let x = minX + 1; x < maxX - 3; x += 1.9) box(scene, x, 0.01, -y, 0.96, 0.008, outdoor ? 0.065 : 0.031, stripe);
@@ -188,8 +192,7 @@ export function makeRobot(geometry) {
 }
 
 const materials = {
-  person: standard('#b6d994'), personDark: standard('#306d94'), face: standard('#cdb299'),
-  lift: standard('#d3934a'), frame: standard('#324857'), cargo: standard('#819cae'), pallet: standard(colors.pallet),
+  frame: standard('#465563'), cargo: standard('#81919d'), pallet: standard(colors.pallet),
 };
 
 function makeTrack(track) {
@@ -204,32 +207,18 @@ function makeTrack(track) {
   group.add(border);
   const model = new THREE.Group();
   group.add(model);
-  if (track.label === 'Person') {
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.34, 4, 9), materials.person);
-    body.position.y = 1.13;
-    model.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), materials.face);
-    head.position.y = 1.58;
-    model.add(head);
-    for (const side of [-1, 1]) {
-      box(model, side * 0.055, 0.44, side * 0.105, 0.14, 0.8, 0.13, materials.personDark).rotation.z = side * 0.13;
-      box(model, 0, 1.08, side * 0.19, 0.11, 0.42, 0.09, materials.person).rotation.x = side * 0.13;
-    }
-  } else if (track.label === 'Forklift') {
-    box(model, 0.18, 0.34, 0, 0.95, 0.53, 0.78, materials.lift);
-    box(model, 0.14, 0.67, 0, 0.66, 0.2, 0.72, materials.lift);
-    box(model, 0.17, 1.50, 0, 0.69, 0.08, 0.73, materials.frame);
-    for (const side of [-1, 1]) {
-      box(model, -0.10, 1.07, side * 0.31, 0.059, 0.84, 0.07, materials.frame);
-      box(model, 0.44, 1.07, side * 0.31, 0.059, 0.84, 0.07, materials.frame);
-      box(model, -0.52, 0.88, side * 0.22, 0.09, 1.56, 0.09, materials.frame);
-      box(model, -0.65, 0.12, side * 0.22, 0.29, 0.045, 0.08, materials.frame);
-      const tire = new THREE.Mesh(wheelGeometry, materials.frame);
-      tire.rotation.x = Math.PI / 2;
-      tire.position.set(0.43, 0.21, side * 0.37);
-      tire.scale.set(0.21, 0.14, 0.21);
-      model.add(tire);
-    }
+  const kind = sceneObjectKind(track.label);
+  let rig;
+  if (kind === 'person' || kind === 'forklift') {
+    const shape = makeObjectMesh(kind);
+    rig = shape.userData.rig;
+    const bounds = new THREE.Box3().setFromObject(rig?.body ?? shape).getSize(new THREE.Vector3());
+    if (rig) shape.scale.setScalar(height / bounds.y);
+    else shape.scale.set(width / bounds.x, height / bounds.y, length / bounds.z);
+    shape.rotation.y = -Math.PI / 2;
+    model.add(shape);
+  } else if (kind === 'unknown') {
+    box(model, 0, height / 2, 0, length, height, width, materials.frame);
   } else {
     box(model, 0, height * 0.51, 0, length * 0.95, height * 0.83, width * 0.94, materials.cargo);
     box(model, 0, height * 0.94, 0, length, 0.048, width, materials.cargo);
@@ -238,7 +227,7 @@ function makeTrack(track) {
       box(model, side * length * 0.37, height * 0.53, 0, 0.06, height * 0.82, width * 0.97, materials.frame);
     }
   }
-  group.userData = { label: track.label, geometry, material, border, model };
+  group.userData = { label: track.label, geometry, material, border, model, rig };
   return group;
 }
 
@@ -300,15 +289,15 @@ export function createScene(host, labels, environment, profiles) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.97;
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D environment');
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
-  const background = environment?.setting === 'Outdoor' ? '#485560' : '#242d37';
+  const background = scenePalette.background;
   scene.background = new THREE.Color(background);
   scene.fog = new THREE.Fog(background, 17, 42);
-  scene.add(new THREE.HemisphereLight('#f4f6f9', '#59616d', 2.15));
-  const key = new THREE.DirectionalLight('#f5f5f2', 2.0);
+  scene.add(new THREE.HemisphereLight('#fafafa', '#929292', 1.75));
+  const key = new THREE.DirectionalLight('#fcfcfc', 1.74);
   key.position.set(-3, 10, 5);
   scene.add(key);
   const backdrop = new THREE.Group();
@@ -367,7 +356,7 @@ export function createScene(host, labels, environment, profiles) {
     color: '#49dfff', map: dot, alphaTest: 0.4, size: 0.17,
   }));
   const routeRibbon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
-    color: '#58a8e9', side: THREE.DoubleSide, transparent: true, opacity: 0.67, depthWrite: false, toneMapped: false,
+    color: scenePalette.route, side: THREE.DoubleSide, transparent: true, opacity: 0.67, depthWrite: false, toneMapped: false,
   }));
   routeRibbon.visible = false;
   routeRibbon.renderOrder = 2;
@@ -378,14 +367,14 @@ export function createScene(host, labels, environment, profiles) {
   const prediction = route('#e7f0fa', true);
   const heading = route('#e7f0fa', false);
   const cloud = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
-    color: '#5be8ff', map: dot, alphaTest: 0.4, size: 0.065, transparent: true, opacity: 0.65, toneMapped: false,
+    color: scenePalette.lidar, map: dot, alphaTest: 0.4, size: 0.065, transparent: true, opacity: 0.65, toneMapped: false,
   }));
   const mapDepth = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
     color: '#ffc287', map: dot, alphaTest: 0.4, size: 3.5, sizeAttenuation: false,
     transparent: true, opacity: 0.82, toneMapped: false,
   }));
   const ranged = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
-    color: '#d6a4ff', map: dot, alphaTest: 0.4, size: 11, sizeAttenuation: false, fog: false,
+    color: scenePalette.range, map: dot, alphaTest: 0.4, size: 11, sizeAttenuation: false, fog: false,
   }));
   const grid = new THREE.InstancedMesh(boxGeometry, new THREE.MeshBasicMaterial({ vertexColors: false, transparent: true, opacity: 0.86 }), 4096);
   grid.frustumCulled = false;
@@ -405,8 +394,12 @@ export function createScene(host, labels, environment, profiles) {
   let lastPose;
   let renderedOccupancy;
   const tracks = new Map();
+  let reference;
+  const rangedModels = new THREE.Group();
+  const rangedPool = { person: [], forklift: [] };
+  scene.add(rangedModels);
   const occupancyColors = { '-1': new THREE.Color('#202d45'), 0: new THREE.Color('#286b78'), 100: new THREE.Color('#c47842') };
-  const planMapColors = { '-1': new THREE.Color('#151d26'), 0: new THREE.Color('#3b4856'), 100: new THREE.Color('#73818f') };
+  const planMapColors = { '-1': new THREE.Color('#151d26'), 0: new THREE.Color(scenePalette.free), 100: new THREE.Color(scenePalette.occupied) };
   const matrix = new THREE.Matrix4();
 
   function reset() {
@@ -482,6 +475,9 @@ export function createScene(host, labels, environment, profiles) {
     heading.visible = !followSimulation && !recorded && Boolean(frame?.robot.pose);
     mapDepth.visible = Boolean(frame?.mapDepth) && ['follow', 'cloud', 'debug'].includes(mode);
     ranged.visible = Boolean(frame?.crossing?.anchor || (frame?.objects?.items.length && mode !== 'cloud'));
+    const showModels = mode === 'follow' || mode === 'bird';
+    rangedModels.visible = showModels;
+    if (reference) reference.visible = Boolean(showModels && frame?.robot.pose && frame.actor);
     for (const { mesh } of tracks.values()) {
       mesh.visible = mode !== 'cloud';
       mesh.userData.model.visible = !['occupancy', 'debug', 'semantic'].includes(mode);
@@ -496,7 +492,8 @@ export function createScene(host, labels, environment, profiles) {
     mesh.userData.geometry.dispose();
     mesh.userData.material.dispose();
     mesh.traverse(child => {
-      if (child.geometry && child.geometry !== boxGeometry && child.geometry !== wheelGeometry && child !== mesh.userData.border) child.geometry.dispose();
+      if (child.geometry && child.geometry !== boxGeometry && child !== mesh.userData.border) child.geometry.dispose();
+      if (child.isMesh && !Object.values(materials).includes(child.material)) child.material.dispose();
     });
     tag.remove();
     tracks.delete(id);
@@ -550,10 +547,35 @@ export function createScene(host, labels, environment, profiles) {
     cloud.material.opacity = replay ? 0.91 : 0.65;
     setPoints(cloud, (frame.cloud?.points ?? []).map(world));
     setPoints(mapDepth, (frame.mapDepth?.points ?? []).map(world));
+    const actor = frame.provenance === 'GAZEBO_DOORWAY' && pose && frame.actor;
+    if (actor) {
+      if (!reference) {
+        reference = makeObjectMesh('person');
+        scene.add(reference);
+      }
+      reference.position.copy(world([...actor.position, 0]));
+      reference.rotation.y = -Math.PI;
+      reference.userData.rig.marker.visible = actorInRoute(frame);
+    }
+    const objects = frame.provenance === 'ROS_STREAM' ? rangedSceneObjects(frame) ?? [] : [];
+    for (const kind of Object.keys(rangedPool)) {
+      const pool = rangedPool[kind];
+      const matches = objects.filter(object => object.kind === kind);
+      for (const shape of pool) shape.visible = false;
+      matches.forEach(({ position: [x, y] }, index) => {
+        if (!pool[index]) {
+          pool[index] = makeObjectMesh(kind);
+          pool[index].rotation.y = -Math.PI / 2;
+          rangedModels.add(pool[index]);
+        }
+        pool[index].visible = true;
+        pool[index].position.copy(world([x, y, 0]));
+      });
+    }
     const target = frame.crossing?.anchor;
     ranged.material.size = target ? 16 : 11;
     setPoints(ranged, target ? [world(target.position)]
-      : (frame.objects?.items ?? []).map(({ position: [x, y] }) => world([x, y, 0.08])));
+      : objects.map(({ position: [x, y] }) => world([x, y, 0.08])));
     const seen = new Set();
     for (const track of frame.tracks) {
       seen.add(track.id);
@@ -568,14 +590,27 @@ export function createScene(host, labels, environment, profiles) {
       }
       const item = tracks.get(track.id);
       item.mesh.position.copy(world(track.position));
+      const [vx, vy] = track.velocity;
+      const moving = Math.hypot(vx, vy) > 0.12;
+      if (moving && item.mesh.userData.rig) item.mesh.rotation.y = Math.atan2(vy, vx);
+      if (item.mesh.userData.rig) stridePerson(item.mesh.userData.rig, moving && track.status === 'observed'
+        ? Math.sin(frame.stampMs / 155) : 0);
       item.mesh.userData.material.opacity = track.status === 'observed' ? 0.82 : 0.29;
       item.track = track;
-      item.tag.textContent = `${track.label} · ${track.id}`;
       item.tag.dataset.kind = track.label.toLowerCase();
       item.tag.dataset.status = track.status;
     }
     for (const id of tracks.keys()) if (!seen.has(id)) removeTrack(id);
     updateMode();
+    host.dataset.personModels = String(
+      [...tracks.values()].filter(({ mesh }) => mesh.visible && mesh.userData.model.visible && mesh.userData.rig).length
+      + Number(Boolean(reference?.visible))
+      + (rangedModels.visible ? rangedPool.person.filter(model => model.visible).length : 0)
+    );
+    host.dataset.forkliftModels = String(
+      [...tracks.values()].filter(({ mesh }) => mesh.visible && mesh.userData.model.visible && mesh.userData.label === 'Forklift').length
+      + (rangedModels.visible ? rangedPool.forklift.filter(model => model.visible).length : 0)
+    );
   }
 
   function resize() {
@@ -603,7 +638,9 @@ export function createScene(host, labels, environment, profiles) {
       position.y += track.size[2] + 0.22;
       position.project(camera);
       tag.hidden = !mesh.visible || position.z > 1 || position.z < -1 || Math.abs(position.x) > 0.93 || Math.abs(position.y) > 0.91
-        || (position.y < -0.70 && id !== selected);
+        || (position.y < -0.70 && id !== selected) || (mode === 'follow' && track.label === 'Unknown' && id !== selected);
+      const label = mode === 'follow' && id !== selected ? track.label : `${track.label} · ${id}`;
+      if (tag.textContent !== label) tag.textContent = label;
       tag.style.left = `${(position.x + 1) * 50}%`;
       tag.style.top = `${(1 - position.y) * 50}%`;
       tag.dataset.selected = String(id === selected);

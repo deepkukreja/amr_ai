@@ -1,6 +1,7 @@
 :root {
   --console-paper: #faf8f5;
   --console-stage: #151d26;
+  --scene-background: #272e38;
   --console-bar: #232d36;
   --console-ivory: #f4f6f7;
   --console-stroke: #c9cdd0;
@@ -15,6 +16,15 @@ html, body { background: var(--console-paper); }
 
 .console-shell { min-height: 100svh; }
 .console-header { position: relative; z-index: 10; background: var(--console-stage); color: var(--console-ivory); }
+.robot-console [data-view="follow"] .scene-label[data-selected="false"] {
+  background: var(--console-stage);
+  border-color: #8795a0;
+  color: var(--console-ivory);
+  font-family: var(--font);
+}
+.robot-console [data-view="follow"] .scene-label[data-selected="false"][data-kind="forklift"] {
+  color: var(--orange);
+}
 .console-skip { position: absolute; inset: 8px auto auto 8px; padding: 10px 14px; color: var(--ink); background: white; }
 .console-skip:not(:focus) { clip-path: inset(50%); }
 #console-content:focus { outline: none; }

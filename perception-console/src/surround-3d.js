@@ -3,11 +3,12 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { amrExterior } from './amr-exterior.js';
-import { block, makeObjectMesh, material, mesh } from './surround-meshes.js';
+import { makeObjectMesh, material, mesh, stridePerson } from './surround-meshes.js';
 import { actorInRoute, driveDisplayRoute, routeHalfWidthM } from './surround-replay.js';
-import { driveGround, drivePalette, driveRouteHalfWidthM, trafficSite } from './surround-objects.js';
+import { driveGround, driveRouteHalfWidthM, trafficSite } from './surround-objects.js';
+import { scenePalette } from './scene-palette.js';
 
-const sky = '#ededed';
+const sky = scenePalette.background;
 const driveVehiclePaint = {
   car: '#8e9ba7',
   bus: '#8c9aa7',
@@ -15,60 +16,14 @@ const driveVehiclePaint = {
   'three-wheeler': '#8d9ea8',
 };
 
-function makePerson(scene) {
-  const person = new THREE.Group();
-  scene.add(person);
-  const body = new THREE.Group();
-  person.add(body);
-  const jacket = material('#797979');
-  const trousers = material('#4e4e4e');
-  const detail = material('#949494');
-  const shoes = material('#3e3e3e');
-  mesh(body, new THREE.SphereGeometry(1, 24, 14), jacket, 0, 1.20, 0).scale.set(0.18, 0.277, 0.125);
-  mesh(body, new THREE.SphereGeometry(1, 20, 12), trousers, 0, 0.94, 0).scale.set(0.146, 0.111, 0.108);
-  mesh(body, new THREE.SphereGeometry(0.103, 20, 14), detail, 0, 1.585, -0.012).scale.set(0.94, 1.15, 0.97);
-  mesh(body, new THREE.CylinderGeometry(0.063, 0.067, 0.12, 14), detail, 0, 1.45, 0);
-  const limbs = [-1, 1].map(side => {
-    const leg = new THREE.Group();
-    leg.position.set(side * 0.085, 0.91, 0);
-    body.add(leg);
-    mesh(leg, new THREE.CapsuleGeometry(0.065, 0.31, 5, 12), trousers, 0, -0.17, 0);
-    const shin = new THREE.Group();
-    shin.position.y = -0.37;
-    leg.add(shin);
-    mesh(shin, new THREE.CapsuleGeometry(0.053, 0.29, 5, 12), trousers, 0, -0.18, 0);
-    block(shin, 0.112, 0.075, 0.23, 0.028, shoes, 0, -0.45, -0.049);
-    const arm = new THREE.Group();
-    arm.position.set(side * 0.155, 1.37, 0);
-    arm.rotation.z = side * 0.18;
-    body.add(arm);
-    mesh(arm, new THREE.CapsuleGeometry(0.049, 0.23, 4, 10), jacket, 0, -0.163, 0);
-    mesh(arm, new THREE.CapsuleGeometry(0.039, 0.12, 4, 10), detail, 0, -0.355, -0.027);
-    return { leg, shin, arm, side };
-  });
-  const marker = mesh(person, new THREE.RingGeometry(0.27, 0.303, 64),
-    new THREE.MeshBasicMaterial({ color: '#a75b23', side: THREE.DoubleSide }), 0, 0.017, 0, false);
-  marker.rotation.x = -Math.PI / 2;
-  return { person, body, limbs, jacket, detail, marker };
-}
-
-function stridePerson(rig, phase) {
-  rig.body.position.y = Math.abs(phase) * 0.018;
-  for (const { leg, shin, arm, side } of rig.limbs) {
-    leg.rotation.x = side * phase * 0.36;
-    shin.rotation.x = Math.max(0, side * phase) * 0.28;
-    arm.rotation.x = -side * phase * 0.46;
-  }
-}
-
 function makeTrafficGround() {
   const group = new THREE.Group();
-  const verge = material('#d5d5d5', 0.95);
-  const asphalt = material('#a4a4a4', 0.96);
-  const service = material('#bababa', 0.96);
-  const walk = material('#cecece', 0.92);
-  const curb = material('#adadad', 0.88);
-  const paint = new THREE.MeshBasicMaterial({ color: '#f3f3f3' });
+  const verge = material(scenePalette.verge, 0.95);
+  const asphalt = material(scenePalette.asphalt, 0.96);
+  const service = material(scenePalette.free, 0.96);
+  const walk = material(scenePalette.verge, 0.92);
+  const curb = material(scenePalette.edge, 0.88);
+  const paint = new THREE.MeshBasicMaterial({ color: scenePalette.crossing });
   const pavement = ([fromX, toX], [fromY, toY], top, height, surface) =>
     mesh(group, new THREE.BoxGeometry(toY - fromY, height, toX - fromX), surface,
       -(fromY + toY) / 2, top - height / 2, -(fromX + toX) / 2, false);
@@ -104,7 +59,7 @@ function makeDrivingGround() {
   const elevations = { background: -0.035, verge: -0.02, asphalt: -0.01, crossing: 0.005 };
   for (const { ahead: [start, end], side: [left, right], surface } of driveGround) {
     if (!surfaces.has(surface)) {
-      surfaces.set(surface, new THREE.MeshBasicMaterial({ color: drivePalette[surface], toneMapped: false }));
+      surfaces.set(surface, new THREE.MeshBasicMaterial({ color: scenePalette[surface], toneMapped: false }));
     }
     const elevation = elevations[surface] ?? 0.002;
     const mark = mesh(group, new THREE.PlaneGeometry(right - left, end - start), surfaces.get(surface),
@@ -184,8 +139,8 @@ export function createSurroundScene(canvas) {
   const camera = new THREE.PerspectiveCamera(42, 1, 0.08, 48);
   const map = new THREE.Group();
   scene.add(map);
-  const floor = material('#d2d2d2', 0.91);
-  const obstacles = material('#ababab', 0.76);
+  const floor = material(scenePalette.free, 0.91);
+  const obstacles = material(scenePalette.occupied, 0.76);
   const robot = new THREE.Group();
   const contact = contactTexture();
   const shadow = new THREE.MeshBasicMaterial({
@@ -199,17 +154,18 @@ export function createSurroundScene(canvas) {
   const trafficGround = makeTrafficGround();
   const drivingGround = makeDrivingGround();
   scene.add(trafficGround, drivingGround);
-  const avatar = makePerson(scene);
+  const reference = makeObjectMesh('person');
+  const avatar = reference.userData.rig;
+  scene.add(reference);
   addContact(avatar.person, shadow, 0.68, 0.64);
   const objectPool = new Map();
   const routeGeometry = new THREE.BufferGeometry();
   const route = new THREE.Mesh(routeGeometry,
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, vertexColors: true, depthWrite: false }));
   scene.add(route);
-  const routeColor = new THREE.Color('#225c86');
-  const driveRouteColor = new THREE.Color(drivePalette.route);
+  const routeColor = new THREE.Color(scenePalette.route);
   const returns = new THREE.Points(new THREE.BufferGeometry(),
-    new THREE.PointsMaterial({ color: '#325a70', size: 0.043, transparent: true, opacity: 0.72 }));
+    new THREE.PointsMaterial({ color: scenePalette.lidar, size: 0.043, transparent: true, opacity: 0.72 }));
   scene.add(returns);
   let mapRevision, lastRoute, lastRouteWidth, lastCloud, lastFrame, lastReturns, model, cargoBin;
   let requestedExterior = false;
@@ -279,7 +235,7 @@ export function createSurroundScene(canvas) {
     });
     const tint = index => {
       const ratio = index / (points.length - 1);
-      const { r, g, b } = drive ? driveRouteColor : routeColor;
+      const { r, g, b } = routeColor;
       const alpha = drive ? Math.min(0.88, (1 - ratio) * 4) : Math.min(0.49, 0.21 + ratio * 4, (1 - ratio) * 2.75);
       return [r, g, b, alpha];
     };
@@ -343,7 +299,7 @@ export function createSurroundScene(canvas) {
       if (!entry) {
         const sharedAnimal = (kind === 'animal' || kind === 'animal-model') && pool.length;
         entry = sharedAnimal ? pool[0].clone()
-          : makeObjectMesh(kind, makePerson, drive ? driveVehiclePaint[kind] : undefined);
+          : makeObjectMesh(kind, drive ? driveVehiclePaint[kind] : undefined);
         if (kind !== 'animal' && !sharedAnimal) {
           const bounds = new THREE.Box3().setFromObject(entry);
           const dimensions = bounds.getSize(new THREE.Vector3());
@@ -370,13 +326,14 @@ export function createSurroundScene(canvas) {
       if (entry.userData.rig) {
         const rig = entry.userData.rig;
         rig.marker.visible = fixture && frame.pedestrianCrossing;
-        rig.jacket.color.set(rig.marker.visible ? '#b3622a' : '#697f86');
         stridePerson(rig, moving ? Math.sin(frame.stampMs / 155) : 0);
       }
     }
     canvas.dataset.objectCount = String([...used.values()].reduce((sum, count) => sum + count, 0));
     canvas.dataset.twoWheelerModels = String(used.get('two-wheeler') ?? 0);
     canvas.dataset.animalModels = String(used.get('animal-model') ?? 0);
+    canvas.dataset.personModels = String((used.get('person') ?? 0) + Number(Boolean(pose && actor)));
+    canvas.dataset.forkliftModels = String(used.get('forklift') ?? 0);
     const path = frame.nav?.planned ?? [];
     updateRoute(path, drive);
     route.visible = Boolean(pose && path.length > 1);
@@ -394,7 +351,6 @@ export function createSurroundScene(canvas) {
       avatar.person.position.set(-y, 0, -x);
       avatar.person.rotation.y = -Math.PI / 2;
       avatar.marker.visible = crossing;
-      avatar.jacket.color.set(crossing ? '#454545' : '#797979');
       stridePerson(avatar, actor.moving ? Math.sin(y * 7.8) : 0);
     }
     if (!pose) return;
@@ -409,9 +365,6 @@ export function createSurroundScene(canvas) {
     const target = drive ? (narrow ? 4.6 : 6.5) : fixture ? 4.95 : 1.65;
     camera.position.set(x - behind * dx - offset * dz, height, z - behind * dz + offset * dx);
     camera.lookAt(x + dx * target, 0.12, z + dz * target);
-    const backdrop = drive ? drivePalette.background : sky;
-    renderer.setClearColor(backdrop);
-    scene.fog.color.set(backdrop);
     scene.fog.near = drive ? 17 : fixture ? 11 : 7;
     scene.fog.far = drive ? 36 : fixture ? 30 : 18;
   }

@@ -1,0 +1,15 @@
+export const scenePalette = {
+  background: '#272e38',
+  verge: '#404954',
+  asphalt: '#323b46',
+  edge: '#747e8a',
+  lane: '#99a5b2',
+  crossing: '#b6c0c9',
+  route: '#429cff',
+  person: '#83919a',
+  hazard: '#ffad60',
+  lidar: '#86d5e7',
+  range: '#d6a4ff',
+  free: '#3b4856',
+  occupied: '#73818f',
+};

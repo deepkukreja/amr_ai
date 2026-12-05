@@ -176,8 +176,14 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
           {mappedDepth && snapshot?.mapDepth && (view === 'follow' || showCloud) && <span><i className="depth-returns" /> RGB-D depth</span>}
           {snapshot?.crossing?.anchor && <span><i className="ranged-return" /> Crossing target</span>}
           {stream && snapshot.objects?.items.length > 0 && view !== 'cloud' && <span><i className="ranged-return" /> Ranged detection</span>}
+          {(view === 'follow' || view === 'bird') && synchronized && snapshot.actor && <span>Person · Simulator reference</span>}
+          {(view === 'follow' || view === 'bird') && stream && snapshot.objects?.items.length > 0 && <span>Illustrative class models</span>}
           {snapshot?.provenance === 'GAZEBO' && <span><i className="history" /> Gazebo truth history</span>}
-        </> : view === 'follow' ? <span><i className="plan-ribbon" /> Planned route</span> : <>
+        </> : view === 'follow' ? <>
+          <span><i className="plan-ribbon" /> Planned route</span>
+          {environment?.structures.some(shape => shape.kind === 'rack') && <span>Authored racks</span>}
+          {snapshot.tracks.length > 0 && <span>Simulated tracks</span>}
+        </> : <>
           <span><i className="planned" /> Planned route</span>
           <span><i className="local" /> Local trajectory</span>
           <span><i className="predicted" /> Steering prediction</span>

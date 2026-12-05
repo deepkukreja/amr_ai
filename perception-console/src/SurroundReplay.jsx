@@ -143,7 +143,7 @@ function SurroundStage({ frame, observation, inRoute = false, children }) {
       </button>}
       {showCamera && <section className="surround-camera" aria-labelledby="surround-camera-title" data-camera-stamp={frame.camera?.stampMs}>
         <header className="surround-panel-header">
-          <h2 id="surround-camera-title">Front camera</h2>
+          <h2 id="surround-camera-title">{frame.provenance === 'GAZEBO_DOORWAY' ? 'Recorded front camera' : 'Front camera'}</h2>
         </header>
         <div className="surround-camera-frame">
           {frame.camera ? <img alt="Front camera at the scene time"
@@ -172,7 +172,7 @@ function ReplayPlayer({ recording, drive = false }) {
   const observation = recording
     ? !frame.pose ? 'Robot position unavailable'
       : !frame.actor ? 'Person reference unavailable' : frame.nav?.planned?.length < 2 ? 'Scripted route unavailable'
-      : inRoute ? 'Person crossing' : 'Person beside the route'
+      : inRoute ? 'Simulator reference · Person crossing' : 'Simulator reference · Person beside the route'
     : inRoute ? 'Simulation · Pedestrian at the crossing'
     : drive ? 'Driving simulation' : 'Campus service lane simulation';
 
@@ -285,7 +285,7 @@ function RosSurround() {
   const observation = !frame ? status : !frame.pose ? 'Robot position unavailable'
     : frame.objectStatus === 'unavailable' ? '3D detections unavailable'
     : frame.objectStatus === 'empty' ? 'No objects reported'
-    : simulated ? 'ROS simulation · Ranged objects' : 'ROS · Ranged detections';
+    : simulated ? 'ROS simulation · Illustrative class models' : 'ROS ranged detections · Illustrative class models';
   return <SurroundStage frame={frame ?? idleFrame} observation={observation} />;
 }
 
