@@ -69,44 +69,49 @@ export default function CameraTrial() {
         <div><h1>Camera simulation</h1><p>{selectedClip.site} · Simulated replay</p></div>
         {clip === 'crossing' && <a className="camera-action camera-action-secondary" href="/cameras/scene">Review recorded crossing</a>}
       </div>
-      <div className="trial-toolbar">
-        <div className="trial-layout-switch" role="group" aria-label="Camera layout">
-          {layouts.map(([id, label]) => <button key={id} type="button" aria-pressed={layout === id}
-            onClick={() => chooseLayout(id)}>{label}</button>)}
-        </div>
-        <label>Maneuver<select value={clip} onChange={event => chooseClip(event.target.value)}>
-          {clips.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-        </select></label>
-      </div>
-      {renderError && <p className="trial-error" role="alert">{renderError}</p>}
-      <section className="trial-player" aria-label="Replay controls">
-        <button type="button" className="icon-button" aria-label={playing ? 'Pause replay' : 'Play replay'}
-          onClick={togglePlayback} disabled={!ready || Boolean(renderError)}>
-          {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
-        </button>
-        <button type="button" className="icon-button" aria-label="Restart replay" onClick={() => seek(0)}>
-          <RotateCcw size={16} aria-hidden="true" />
-        </button>
-        <input type="range" min="0" max={clipLengthMs} step="100" value={Math.round(time / 100) * 100}
-          aria-label="Replay time" aria-valuetext={formatTime(time)}
-          onChange={event => { setPlaying(false); seek(Number(event.target.value)); }} />
-        <span className="trial-time mono">{formatTime(time)} / {formatTime(clipLengthMs)}</span>
-      </section>
-      <ReplayFeeds layout={layout} focused={focused} link={link} time={time} replay={replay} onFocus={focus} />
-      <div className="trial-footer">
-        <section className="trial-controls" aria-label="Link controls">
-          <div className="trial-link-controls">
-            <label>Delivery profile<select value={link} onChange={event => setLink(event.target.value)}>
-              <option value="normal">Normal</option><option value="constrained">Constrained</option>
+      <div className="trial-workspace">
+        <div className="operator-surface trial-deck">
+          <div className="trial-toolbar operator-dock">
+            <div className="operator-switch" role="group" aria-label="Camera layout">
+              {layouts.map(([id, label]) => <button key={id} type="button" aria-pressed={layout === id}
+                onClick={() => chooseLayout(id)}>{label}</button>)}
+            </div>
+            <label>Maneuver<select value={clip} onChange={event => chooseClip(event.target.value)}>
+              {clips.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select></label>
-            <label>Interrupt feed<select value={interrupted} onChange={event => setInterrupted(event.target.value)}>
-              <option value="">None</option>
-              {ids.map(id => <option key={id} value={id}>{cameraRig[id].label}</option>)}
-            </select></label>
-            <span className="trial-link-note">Frame age advances during playback.</span>
           </div>
-        </section>
-        <ReplayMap replay={replay} />
+          {renderError && <p className="trial-error" role="alert">{renderError}</p>}
+          <ReplayFeeds layout={layout} focused={focused} link={link} time={time} replay={replay} onFocus={focus} />
+          <section className="trial-player" aria-label="Replay controls">
+            <button type="button" className="icon-button" aria-label={playing ? 'Pause replay' : 'Play replay'}
+              onClick={togglePlayback} disabled={!ready || Boolean(renderError)}>
+              {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+            </button>
+            <button type="button" className="icon-button" aria-label="Restart replay" onClick={() => seek(0)}>
+              <RotateCcw size={16} aria-hidden="true" />
+            </button>
+            <input type="range" min="0" max={clipLengthMs} step="100" value={Math.round(time / 100) * 100}
+              aria-label="Replay time" aria-valuetext={formatTime(time)}
+              onChange={event => { setPlaying(false); seek(Number(event.target.value)); }} />
+            <span className="trial-time mono">{formatTime(time)} / {formatTime(clipLengthMs)}</span>
+          </section>
+        </div>
+        <aside className="operator-surface trial-sidecar" aria-label="Map and delivery">
+          <div className="operator-panel-heading"><h2>Route and delivery</h2></div>
+          <ReplayMap replay={replay} />
+          <section className="trial-controls" aria-label="Link controls">
+            <div className="trial-link-controls">
+              <label>Delivery profile<select value={link} onChange={event => setLink(event.target.value)}>
+                <option value="normal">Normal</option><option value="constrained">Constrained</option>
+              </select></label>
+              <label>Interrupt feed<select value={interrupted} onChange={event => setInterrupted(event.target.value)}>
+                <option value="">None</option>
+                {ids.map(id => <option key={id} value={id}>{cameraRig[id].label}</option>)}
+              </select></label>
+              <span className="trial-link-note">Frame age advances during playback.</span>
+            </div>
+          </section>
+        </aside>
       </div>
     </main>
   </>;

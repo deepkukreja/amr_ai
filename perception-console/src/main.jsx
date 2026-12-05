@@ -15,10 +15,10 @@ import '../../design/robot-buildworks-theme.css';
 import './style.css';
 import './console.css';
 import './camera-workspace.css';
+import './operator-workspace.css';
 
-const views = [
-  ['follow', 'Follow'], ['bird', 'Bird’s-eye'], ['cloud', 'Point cloud'],
-  ['semantic', 'Semantic'], ['occupancy', 'Occupancy'], ['camera', 'Front camera'], ['debug', 'Debug'],
+const additionalViews = [
+  ['bird', 'Bird’s-eye'], ['cloud', 'Point cloud'], ['semantic', 'Semantic'], ['debug', 'Debug'],
 ];
 const SurveyPilot = lazy(() => import('./SurveyPilot.jsx'));
 const CameraTrial = lazy(() => import('./CameraTrial.jsx'));
@@ -124,19 +124,28 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
   const nav2 = snapshot?.provenance === 'NAV2_PLAN' || stream;
   const mappedDepth = stream || slam;
   const pose = snapshot?.robot.pose;
-  return <section className="panel world-panel" aria-label="World view" data-plan={nav2 || synchronized}
+  const quickViews = [['follow', 'Follow'], ['occupancy', 'Map'], ...(!synchronized ? [['camera', 'Camera']] : [])];
+  const quickViewActive = quickViews.some(([id]) => id === view);
+  return <section className="panel world-panel" aria-label="World view" data-view={view} data-plan={nav2 || synchronized}
     data-source-stamp={synchronized ? snapshot?.sourceStampMs : undefined}
     data-crossing-anchor={snapshot?.crossing?.anchor ? 'visible' : undefined}
     data-cloud-count={synchronized || stream ? snapshot?.cloud?.points.length : undefined}
     data-map-depth-count={mappedDepth ? snapshot?.mapDepth?.points.length ?? 0 : undefined}>
     <div className="panel-header world-header">
       <h2>World view</h2>
-      <label className="view-control"><span>View</span>
-        <select aria-label="Visualization mode" value={view} onChange={event => setView(event.target.value)}>
-          {views.filter(([id]) => !synchronized || id !== 'camera').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-          {(streamOnly || slam) && <option value="depth">Front depth</option>}
-        </select>
-      </label>
+      <div className="world-view-actions">
+        <div className="operator-switch" role="group" aria-label="Quick view">
+          {quickViews.map(([id, label]) => <button key={id} type="button"
+            aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}
+        </div>
+        <label className="view-control"><span>View</span>
+          <select aria-label="Visualization mode" value={quickViewActive ? '' : view} onChange={event => setView(event.target.value)}>
+            <option value="" disabled>More views</option>
+            {additionalViews.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            {(streamOnly || slam) && <option value="depth">Front depth</option>}
+          </select>
+        </label>
+      </div>
     </div>
     <div className="viewport" ref={surface} data-camera={imageView}>
       <div className="canvas-host" ref={canvas} />
@@ -168,7 +177,7 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
           {snapshot?.crossing?.anchor && <span><i className="ranged-return" /> Crossing target</span>}
           {stream && snapshot.objects?.items.length > 0 && view !== 'cloud' && <span><i className="ranged-return" /> Ranged detection</span>}
           {snapshot?.provenance === 'GAZEBO' && <span><i className="history" /> Gazebo truth history</span>}
-        </> : <>
+        </> : view === 'follow' ? <span><i className="plan-ribbon" /> Planned route</span> : <>
           <span><i className="planned" /> Planned route</span>
           <span><i className="local" /> Local trajectory</span>
           <span><i className="predicted" /> Steering prediction</span>
@@ -231,12 +240,15 @@ function RecordedCamera({ snapshot, slam, crossing }) {
 
 function RobotStatus({ frame }) {
   const robot = frame?.robot;
+  const displayName = robot?.modelId === 'd3-prototype' ? 'AMR 100' : robot?.name;
   return <section className="inspector">
-    <div className="panel-header"><h2>Robot state</h2><span className="caption mono">{robot?.name ?? '—'}</span></div>
+    <div className="panel-header"><h2>Robot state</h2><span className="robot-name">{displayName ?? 'Unavailable'}</span></div>
+    <dl className="robot-readings">
+      <div><dt><Gauge /> Speed</dt><dd>{robot?.speed != null ? <>{robot.speed.toFixed(2)} <small>m/s</small></> : '—'}</dd></div>
+      <div><dt><BatteryMedium /> Battery</dt><dd>{robot?.battery != null ? <>{robot.battery.toFixed(0)}<small>%</small></> : '—'}</dd></div>
+    </dl>
     <dl>
-      <div><dt><Gauge /> Speed</dt><dd>{robot?.speed != null ? `${robot.speed.toFixed(2)} m/s` : '—'}</dd></div>
       <div><dt><CircleDot /> Steering</dt><dd>{robot?.steering != null ? `${radToDeg(robot.steering).toFixed(1)}°` : '—'}</dd></div>
-      <div><dt><BatteryMedium /> Battery</dt><dd>{robot?.battery != null ? `${robot.battery.toFixed(0)}%` : '—'}</dd></div>
       <div><dt><MapPin /> Localization</dt><dd className={robot?.localization.status === 'uncertain' ? 'warning-text' : 'data-text'}>
         {robot?.localization.varianceM2 != null ? <><span className="capitalized">{robot.localization.status}</span> <small>{robot.localization.varianceM2.toFixed(3)} m²</small></>
           : frame?.provenance === 'ROS_STREAM' ? robot.localization.status : '—'}
@@ -255,12 +267,12 @@ function TrackList({ frame, selected, setSelected }) {
       <table className="object-table">
         <thead><tr><th>ID</th><th>Class</th><th>Range</th><th>Speed</th></tr></thead>
         <tbody>{tracks.map(track => {
-          const { x, y } = frame.robot.pose;
-          const range = Math.hypot(track.position[0] - x, track.position[1] - y);
+          const pose = frame.robot.pose;
+          const range = pose && Math.hypot(track.position[0] - pose.x, track.position[1] - pose.y);
           return <tr key={track.id} data-selected={selected === track.id} data-coasting={track.status === 'coasting'}>
             <td><button type="button" aria-pressed={selected === track.id} onClick={() => setSelected(selected === track.id ? '' : track.id)}>{track.id}</button></td>
             <td className={track.label === 'Forklift' ? 'warning-text' : track.label === 'Unknown' ? '' : 'data-text'}>{track.label}</td>
-            <td>{range.toFixed(1)} m</td><td>{Math.hypot(...track.velocity).toFixed(2)}</td>
+            <td>{range == null ? '—' : `${range.toFixed(1)} m`}</td><td>{Math.hypot(...track.velocity).toFixed(2)}</td>
           </tr>;
         })}</tbody>
       </table>
@@ -322,7 +334,10 @@ function Inspector({ frame, selected, setSelected, transport }) {
   const ranged = frame?.provenance === 'ROS_STREAM';
   const objectCount = ranged ? frame.objects?.items.length ?? 0 : frame?.tracks.length ?? 0;
   return <aside className="panel side-rail" aria-label="Robot telemetry" data-offline={transport === 'offline'}>
-    <div className="inspector-switch" aria-label="Robot information">
+    <div className="operator-panel-heading"><h2>Telemetry</h2><span data-offline={transport === 'offline'}>
+      <i className="small-dot" />{transport === 'offline' ? 'Disconnected' : frame ? 'Frame available' : 'Waiting'}
+    </span></div>
+    <div className="inspector-switch" role="group" aria-label="Robot information">
       {['Overview', 'Objects', 'Diagnostics'].map(section => <button key={section} type="button" aria-pressed={tab === section}
         onClick={() => setTab(section)}>{section}{
           section === 'Objects' && objectCount > 0 ? ` ${objectCount}` : section === 'Diagnostics' && faults > 0 ? ` ${faults}` : ''
@@ -470,8 +485,8 @@ function App() {
       <div className="console-heading page-head">
         <div>
           <h1>{slam ? option.label : synchronized ? 'Doorway replay' : 'Robot view'}</h1>
-          <p className="console-context"><span>{site}</span><span aria-hidden="true">·</span>
-            <span data-mode={mode}>{modeLabel[mode]}</span></p>
+          <p className="console-context"><span>{site}</span>
+            <span className="operator-status" data-mode={mode}><i className="small-dot" />{modeLabel[mode]}</span></p>
         </div>
         <div className="source-controls">
           <div className="console-source">
@@ -512,12 +527,15 @@ function App() {
         <button type="button" aria-pressed={focus === 'camera'} onClick={() => setFocus('camera')}>Camera</button>
       </div>}
       <div className="workspace" data-synchronized={synchronized} data-slam={slam || undefined} data-focus={focus}>
-        <WorldView key={scenario} profiles={config?.robotProfiles} environment={environment} snapshot={snapshot}
-          view={view} setView={setView} selected={selected} transport={transport} streamOnly={streamOnly} synchronized={synchronized} slam={slam} />
+        <div className="robot-scene-deck">
+          <WorldView key={scenario} profiles={config?.robotProfiles} environment={environment} snapshot={snapshot}
+            view={view} setView={setView} selected={selected} transport={transport} streamOnly={streamOnly} synchronized={synchronized} slam={slam} />
+          {!synchronized && timeline}
+        </div>
         {synchronized ? <RecordedCamera snapshot={snapshot} slam={slam} crossing={crossing} />
           : <Inspector frame={snapshot} selected={selected} setSelected={setSelected} transport={transport} />}
       </div>
-      {timeline}
+      {synchronized && timeline}
       <footer className="footer console-provenance"><span>{
         slam ? 'Gazebo recording · SLAM Toolbox map · ROS simulation time'
           : synchronized ? 'Gazebo RGB, LiDAR and rig pose · Fixture map'

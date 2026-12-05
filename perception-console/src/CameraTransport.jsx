@@ -104,16 +104,23 @@ export default function CameraTransport() {
       <div className="console-heading trial-heading">
         <div><h1>Camera transport benchmark</h1><p className="mono">Local WebRTC · Simulated doorway crossing</p></div>
       </div>
-      <section className="transport-panel" aria-label="Benchmark controls">
-        <p>Compare two feeds, four equal feeds, and four feeds with front prioritized at a total encoder cap of 720 kb/s.
-          Keep this tab in view for about 50 seconds.</p>
-        <div className="transport-controls">
-          {profile
-            ? <button type="button" className="transport-button" onClick={() => running.current?.abort()}>Stop benchmark</button>
-            : <button type="button" className="transport-button" onClick={run}>Run benchmark</button>}
-          <span role="status">{profile ? `${profile.label} · ${status}` : status}</span>
+      <section className="operator-surface tool-setup" aria-label="Benchmark controls">
+        <div className="tool-brief">
+          <h2>Delivery profiles</h2>
+          <p>Each profile shares a total encoder budget of 720 kb/s.</p>
+          <ul>{transportCases.map(item => <li key={item.id}>{item.label}</li>)}</ul>
         </div>
-        {error && <p className="trial-error" role="alert">{error}</p>}
+        <div className="tool-controls">
+          <h2>Benchmark run</h2>
+          <p>Keep this tab in view for about 50 seconds.</p>
+          <div className="transport-controls">
+            {profile
+              ? <button type="button" className="transport-button" onClick={() => running.current?.abort()}>Stop benchmark</button>
+              : <button type="button" className="transport-button" onClick={run}>Run benchmark</button>}
+            <span role="status">{profile ? `${profile.label} · ${status}` : status}</span>
+          </div>
+          {error && <p className="trial-error" role="alert">{error}</p>}
+        </div>
       </section>
       <div className="transport-videos" hidden={!profile}>
         {directions.map(id => <section className="transport-feed" key={id} data-feed={id}

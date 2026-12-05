@@ -316,12 +316,19 @@ export default function SurroundReplay() {
           <h1>{traffic ? 'AMR 100' : source === 'doorway' ? 'Doorway crossing' : 'Surround view'}</h1>
           {!traffic && <p>{source === 'doorway' ? 'Gazebo replay' : 'ROS · Read only'}</p>}
         </div>
-        <select className="surround-source" aria-label="Scene source" value={source} onChange={changeSource}>
-          {sources.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-        </select>
       </div>
-      {traffic && <ReplayPlayer key={source} drive={source === 'drive'} />}
-      {source === 'doorway' && <DoorwayReplay />}
-      {source === 'ros' && <RosSurround />}
+      <div className="operator-surface replay-deck">
+        <div className="operator-dock">
+          <h2>Surround view</h2>
+          <label className="replay-source-label"><span>Source</span>
+            <select className="surround-source" aria-label="Scene source" value={source} onChange={changeSource}>
+              {sources.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+        {traffic && <ReplayPlayer key={source} drive={source === 'drive'} />}
+        {source === 'doorway' && <DoorwayReplay />}
+        {source === 'ros' && <RosSurround />}
+      </div>
     </main>;
 }

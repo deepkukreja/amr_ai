@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { amrExterior } from './amr-exterior.js';
 
 const world = ([x, y, z]) => new THREE.Vector3(x, z, -y);
 const standard = (color, roughness = 0.73, metalness = 0.14) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
 const wheelGeometry = new THREE.CylinderGeometry(1, 1, 1, 24);
-const colors = { rack: '#466385', beam: '#b16a3d', steel: '#6b8090', pallet: '#8e7356', cyan: '#41dcf7', amber: '#ffad56' };
+const colors = { rack: '#54606c', beam: '#88664f', steel: '#6b8090', pallet: '#796c5e', cyan: '#41dcf7', amber: '#ffad56' };
 const hasMap = frame => ['GAZEBO', 'NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(frame?.provenance);
 const hasRegisteredRoute = frame => ['NAV2_PLAN', 'ROS_STREAM', 'GAZEBO_DOORWAY'].includes(frame?.provenance);
 
@@ -32,26 +34,28 @@ function makeEnvironment(scene, environment) {
   const racks = new THREE.Group();
   const walls = new THREE.Group();
   scene.add(racks, walls);
-  if (!environment) return { racks, walls };
+  const guideGrid = new THREE.LineSegments(new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({ color: '#718798', transparent: true, opacity: 0.25 }));
+  guideGrid.visible = false;
+  scene.add(guideGrid);
+  if (!environment) return { racks, walls, guideGrid };
   const [minX, minY, maxX, maxY] = environment.bounds;
   const outdoor = environment.setting === 'Outdoor';
-  box(scene, (minX + maxX) / 2, -0.055, -(minY + maxY) / 2, maxX - minX, 0.1, maxY - minY, standard(outdoor ? '#344453' : '#223348'));
+  box(scene, (minX + maxX) / 2, -0.055, -(minY + maxY) / 2, maxX - minX, 0.1, maxY - minY, standard(outdoor ? '#404a51' : '#414952'));
   if (environment.structures.some(shape => shape.kind === 'rack')) {
     const width = maxY - minY;
-    box(walls, (minX + maxX) / 2, 4.12, 0, maxX - minX, 0.14, width, standard('#26384e'));
-    const fixture = standard('#546979');
-    const emitter = new THREE.MeshBasicMaterial({ color: '#b1e8ff', toneMapped: false });
+    box(walls, (minX + maxX) / 2, 4.12, 0, maxX - minX, 0.14, width, standard('#424c56'));
+    const fixture = standard('#626d75');
+    const emitter = new THREE.MeshBasicMaterial({ color: '#e2ebf1', toneMapped: false });
     for (let x = minX + 3; x < maxX - 3; x += 4) {
       box(walls, x, 3.97, 0, 0.13, 0.16, width, fixture);
       box(walls, x, 3.83, 0, 0.17, 0.036, 1.61, emitter);
     }
   }
-  const grid = new THREE.BufferGeometry();
   const lines = [];
   for (let x = minX; x <= maxX; x += 0.25) lines.push(x, 0.003, -minY, x, 0.003, -maxY);
   for (let y = minY; y <= maxY; y += 0.25) lines.push(minX, 0.003, -y, maxX, 0.003, -y);
-  grid.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-  scene.add(new THREE.LineSegments(grid, new THREE.LineBasicMaterial({ color: '#427e99', transparent: true, opacity: 0.34 })));
+  guideGrid.geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
   const bins = { posts: [], beams: [], crates: [], gray: [], pallets: [], guards: [] };
   const fixtures = {
     container: standard('#4d7185'), barrier: standard('#697780'), bollard: standard('#ce9147'),
@@ -105,14 +109,14 @@ function makeEnvironment(scene, environment) {
   batch(racks, bins.posts, standard(colors.rack));
   batch(racks, bins.beams, standard(colors.beam));
   batch(racks, bins.pallets, standard(colors.pallet));
-  batch(racks, bins.crates, standard('#4b657a'));
-  batch(racks, bins.gray, standard('#697f91'));
+  batch(racks, bins.crates, standard('#515f6a'));
+  batch(racks, bins.gray, standard('#737c84'));
   batch(racks, bins.guards, standard('#bd8645'));
-  const stripe = new THREE.MeshBasicMaterial({ color: outdoor ? '#d6b96f' : '#3d879e', transparent: true, opacity: outdoor ? 0.7 : 0.4 });
+  const stripe = new THREE.MeshBasicMaterial({ color: outdoor ? '#d6b96f' : '#aeb9c4', transparent: true, opacity: 0.56 });
   for (const y of outdoor ? [-3.6, 3.8] : [-2.6, 2.6]) {
     for (let x = minX + 1; x < maxX - 3; x += 1.9) box(scene, x, 0.01, -y, 0.96, 0.008, outdoor ? 0.065 : 0.031, stripe);
   }
-  return { racks, walls };
+  return { racks, walls, guideGrid };
 }
 
 export function makeRobot(geometry) {
@@ -296,20 +300,20 @@ export function createScene(host, labels, environment, profiles) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.38;
+  renderer.toneMappingExposure = 1.08;
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D environment');
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
-  const background = environment?.setting === 'Outdoor' ? '#344f68' : '#151d26';
+  const background = environment?.setting === 'Outdoor' ? '#485560' : '#242d37';
   scene.background = new THREE.Color(background);
   scene.fog = new THREE.Fog(background, 17, 42);
-  scene.add(new THREE.HemisphereLight('#c9e8ff', '#253750', 2.15));
-  const key = new THREE.DirectionalLight('#e1efff', 2.0);
+  scene.add(new THREE.HemisphereLight('#f4f6f9', '#59616d', 2.15));
+  const key = new THREE.DirectionalLight('#f5f5f2', 2.0);
   key.position.set(-3, 10, 5);
   scene.add(key);
   const backdrop = new THREE.Group();
   scene.add(backdrop);
-  const { racks, walls } = makeEnvironment(backdrop, environment);
+  const { racks, walls, guideGrid } = makeEnvironment(backdrop, environment);
   const chassis = new Map();
   const poseMarker = new THREE.Group();
   const headingShape = new THREE.Shape();
@@ -339,13 +343,31 @@ export function createScene(host, labels, environment, profiles) {
     chassis.set(id, robot);
     scene.add(robot);
   }
+  let exterior;
+  let disposed = false;
+  const amr = chassis.get('d3-prototype');
+  if (amrExterior && amr) {
+    const fallback = amr.children.filter(child => !child.isLineLoop);
+    new GLTFLoader().load(amrExterior, ({ scene: asset }) => {
+      if (disposed) {
+        disposeMeshes(asset);
+        return;
+      }
+      const bin = asset.getObjectByName('AMR100_CargoBin');
+      if (bin) bin.visible = false;
+      for (const part of fallback) part.visible = false;
+      exterior = asset;
+      amr.add(exterior);
+      if (amr.visible) host.dataset.robotModel = 'amr-100';
+    }, undefined, () => {});
+  }
 
   const dot = dotTexture();
   const planned = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
     color: '#49dfff', map: dot, alphaTest: 0.4, size: 0.17,
   }));
   const routeRibbon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
-    color: '#32ddcf', side: THREE.DoubleSide, transparent: true, opacity: 0.52, depthWrite: false, toneMapped: false,
+    color: '#58a8e9', side: THREE.DoubleSide, transparent: true, opacity: 0.67, depthWrite: false, toneMapped: false,
   }));
   routeRibbon.visible = false;
   routeRibbon.renderOrder = 2;
@@ -414,8 +436,8 @@ export function createScene(host, labels, environment, profiles) {
       controls.target.copy(center).lerp(last, 0.36).setY(0.18);
       camera.position.copy(center).addScaledVector(bearing, -3.0).addScaledVector(side, 1.85).setY(3.6);
     } else {
-      controls.target.copy(center).add(new THREE.Vector3(3.4, 0.52, -0.28));
-      camera.position.copy(center).add(new THREE.Vector3(-3.65, 2.52, 1.06));
+      controls.target.copy(center).add(new THREE.Vector3(2.5, 0.14, 0));
+      camera.position.copy(center).add(new THREE.Vector3(-4.7, 3.8, 0.25));
     }
     controls.update();
   }
@@ -444,16 +466,26 @@ export function createScene(host, labels, environment, profiles) {
 
   function updateMode() {
     const recorded = hasMap(frame);
+    const followSimulation = !recorded && mode === 'follow';
     backdrop.visible = !recorded;
     racks.visible = mode !== 'occupancy' && mode !== 'cloud' && mode !== 'semantic';
     walls.visible = mode === 'follow';
+    guideGrid.visible = mode === 'bird' || mode === 'debug';
     grid.visible = mode === 'occupancy' || recorded;
-    cloud.visible = Boolean(frame?.cloud) && ['follow', 'cloud', 'debug'].includes(mode);
+    cloud.visible = Boolean(frame?.cloud) && !followSimulation && ['follow', 'cloud', 'debug'].includes(mode);
+    const plannedPath = frame?.nav.planned.length > 1;
+    routeRibbon.visible = plannedPath && (followSimulation || hasRegisteredRoute(frame));
+    planned.visible = plannedPath && !routeRibbon.visible;
+    local.visible = !followSimulation && frame?.nav.local.length > 1;
+    history.visible = !followSimulation && frame?.nav.history.length > 1;
+    prediction.visible = !followSimulation && frame?.nav.prediction.length > 1;
+    heading.visible = !followSimulation && !recorded && Boolean(frame?.robot.pose);
     mapDepth.visible = Boolean(frame?.mapDepth) && ['follow', 'cloud', 'debug'].includes(mode);
     ranged.visible = Boolean(frame?.crossing?.anchor || (frame?.objects?.items.length && mode !== 'cloud'));
     for (const { mesh } of tracks.values()) {
       mesh.visible = mode !== 'cloud';
       mesh.userData.model.visible = !['occupancy', 'debug', 'semantic'].includes(mode);
+      mesh.userData.border.visible = !followSimulation;
     }
     if (grid.visible && frame) updateOccupancy(frame.occupancy);
   }
@@ -489,6 +521,7 @@ export function createScene(host, labels, environment, profiles) {
     const robot = chassis.get(frame.robot.modelId);
     for (const model of chassis.values()) model.visible = Boolean(position) && model === robot;
     poseMarker.visible = Boolean(position) && !robot;
+    host.dataset.robotModel = position ? (robot ? (robot === amr && exterior ? 'amr-100' : 'profile') : 'pose-marker') : 'unavailable';
     if (position) {
       lastPose = position;
       poseMarker.position.copy(position).setY(0.12);
@@ -500,11 +533,10 @@ export function createScene(host, labels, environment, profiles) {
       }
     }
     updateRoute(planned, registeredRoute ? [] : frame.nav.planned, 0.042);
+    updateRibbon(routeRibbon, frame.nav.planned);
     if (registeredRoute) {
-      updateRibbon(routeRibbon, frame.nav.planned);
       updateRoute(planCenter, frame.nav.planned, 0.059);
     } else {
-      routeRibbon.visible = false;
       planCenter.visible = false;
     }
     updateRoute(local, frame.nav.local, 0.025);
@@ -591,18 +623,28 @@ export function createScene(host, labels, environment, profiles) {
       controls.update();
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(animation);
       observer.disconnect();
       controls.dispose();
       for (const id of tracks.keys()) removeTrack(id);
-      scene.traverse(object => {
-        if (object.geometry && object.geometry !== boxGeometry && object.geometry !== wheelGeometry) object.geometry.dispose();
-        if (object.material && !Object.values(materials).includes(object.material)) object.material.dispose();
-        if (object.isInstancedMesh) object.dispose();
-      });
+      disposeMeshes(scene);
       dot.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     },
   };
+}
+
+function disposeMeshes(root) {
+  const geometries = new Set(), surfaces = new Set();
+  root.traverse(object => {
+    if (object.geometry && object.geometry !== boxGeometry && object.geometry !== wheelGeometry) geometries.add(object.geometry);
+    for (const surface of [].concat(object.material ?? [])) {
+      if (!Object.values(materials).includes(surface)) surfaces.add(surface);
+    }
+    if (object.isInstancedMesh) object.dispose();
+  });
+  for (const geometry of geometries) geometry.dispose();
+  for (const surface of surfaces) surface.dispose();
 }

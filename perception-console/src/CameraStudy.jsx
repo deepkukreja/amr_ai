@@ -200,19 +200,24 @@ export default function CameraStudy() {
         </div>
         <span className="mode-badge" data-mode="replay"><span className="small-dot" /> Simulated replay</span>
       </div>
-      {!session && <section className="study-panel study-setup">
-        <h2>Compare three camera layouts</h2>
-        <p>Watch nine 12-second replays. Mark the hazard as soon as you can identify it, then choose what you saw. Unmarked hazards count as missed.</p>
-        <div className="study-form">
-          <label>Sequence<select value={sequence} onChange={event => setSequence(Number(event.target.value))}>
-            {[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>{value}</option>)}
-          </select></label>
-          <label>Delivery profile<select value={profile} onChange={event => setProfile(event.target.value)}>
-            {Object.entries(profileNames).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-          </select></label>
+      {!session && <section className="operator-surface tool-setup" aria-label="Layout comparison setup">
+        <div className="tool-brief">
+          <h2>Compare three camera layouts</h2>
+          <p>Watch nine 12-second replays. Mark the hazard as soon as you can identify it, then choose what you saw. Unmarked hazards count as missed.</p>
         </div>
-        <button type="button" className="study-primary"
-          onClick={() => setSession({ id: crypto.randomUUID(), sequence, profile, records: [] })}>Begin comparison</button>
+        <div className="tool-controls">
+          <h2>Session setup</h2>
+          <div className="study-form">
+            <label>Sequence<select value={sequence} onChange={event => setSequence(Number(event.target.value))}>
+              {[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>{value}</option>)}
+            </select></label>
+            <label>Delivery profile<select value={profile} onChange={event => setProfile(event.target.value)}>
+              {Object.entries(profileNames).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select></label>
+          </div>
+          <button type="button" className="study-primary"
+            onClick={() => setSession({ id: crypto.randomUUID(), sequence, profile, records: [] })}>Begin comparison</button>
+        </div>
       </section>}
       {active && <CameraStudyRun key={records} run={schedule[records]} ordinal={records + 1} profile={session.profile}
         onRecord={record => setSession(current => ({ ...current, records: [...current.records, record] }))} />}

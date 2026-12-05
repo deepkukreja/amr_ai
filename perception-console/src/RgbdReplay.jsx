@@ -211,10 +211,10 @@ function Player({ recording }) {
     setRequest(position);
   }
 
-  return <>
-    <div className="rgbd-toolbar">
+  return <div className="operator-surface rgbd-workbench">
+    <div className="rgbd-toolbar operator-dock">
       <span className="rgbd-toolbar-label" aria-hidden="true">Layout</span>
-      <div className="rgbd-layouts" role="group" aria-label="Replay layout">
+      <div className="rgbd-layouts operator-switch" role="group" aria-label="Replay layout">
         {layouts.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={layout === id}
           onClick={() => setLayout(id)}><Icon size={16} aria-hidden="true" />{label}</button>)}
       </div>
@@ -249,7 +249,7 @@ function Player({ recording }) {
         <small>Frame {frame?.index ?? '—'} / {frames[last].index}</small>
       </span>
     </section>
-  </>;
+  </div>;
 }
 
 export default function RgbdReplay() {

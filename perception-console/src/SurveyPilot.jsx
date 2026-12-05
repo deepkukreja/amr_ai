@@ -68,26 +68,28 @@ export default function SurveyPilot() {
           <p>Warehouse entrance and loading yard · Simulated survey</p>
         </div>
       </div>
-      <div className="survey-toolbar">
-        <div className="survey-controls" role="group" aria-label="Survey viewpoint">
-          {surveyViews.map(item => <button key={item.name} type="button"
-            aria-pressed={view === item} onClick={() => setView(item)}>{item.name}</button>)}
+      <div className="operator-surface survey-workbench">
+        <div className="survey-toolbar operator-dock">
+          <div className="operator-switch" role="group" aria-label="Survey viewpoint">
+            {surveyViews.map(item => <button key={item.name} type="button"
+              aria-pressed={view === item} onClick={() => setView(item)}>{item.name}</button>)}
+          </div>
+          <div className="operator-switch" role="group" aria-label="Renderer">
+            {comparisonModes.map(([id, name]) => <button key={id} type="button"
+              aria-pressed={mode === id} onClick={() => setMode(id)}>{name}</button>)}
+          </div>
         </div>
-        <div className="survey-controls" role="group" aria-label="Renderer">
-          {comparisonModes.map(([id, name]) => <button key={id} type="button"
-            aria-pressed={mode === id} onClick={() => setMode(id)}>{name}</button>)}
+        <div className="survey-grid" data-mode={mode}>
+          {mode !== 'splats' && <SurveyView key="points" mode="points" view={view} samples={samples} />}
+          {mode !== 'points' && <SurveyView key="splats" mode="splats" view={view} samples={samples} />}
         </div>
+        <dl className="survey-facts">
+          <div><dt>Shared samples</dt><dd>{samples.length.toLocaleString('en-US')}</dd></div>
+          <div><dt>RGB-D viewpoints</dt><dd>{measurements.captures}</dd></div>
+          <div><dt>Voxel spacing</dt><dd>{measurements.voxelSizeM * 100} cm</dd></div>
+          <div><dt>Map frame</dt><dd><code>{frame}</code></dd></div>
+        </dl>
       </div>
-      <div className="survey-grid">
-        {mode !== 'splats' && <SurveyView key="points" mode="points" view={view} samples={samples} />}
-        {mode !== 'points' && <SurveyView key="splats" mode="splats" view={view} samples={samples} />}
-      </div>
-      <dl className="survey-facts">
-        <div><dt>Shared samples</dt><dd>{samples.length.toLocaleString('en-US')}</dd></div>
-        <div><dt>RGB-D viewpoints</dt><dd>{measurements.captures}</dd></div>
-        <div><dt>Voxel spacing</dt><dd>{measurements.voxelSizeM * 100} cm</dd></div>
-        <div><dt>Map frame</dt><dd><code>{frame}</code></dd></div>
-      </dl>
     </main>
   </>;
 }

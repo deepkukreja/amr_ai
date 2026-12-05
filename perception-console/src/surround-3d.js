@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { amrExterior } from './amr-exterior.js';
 import { block, makeObjectMesh, material, mesh } from './surround-meshes.js';
 import { actorInRoute, driveDisplayRoute, routeHalfWidthM } from './surround-replay.js';
 import { driveGround, drivePalette, driveRouteHalfWidthM, trafficSite } from './surround-objects.js';
@@ -13,7 +14,6 @@ const driveVehiclePaint = {
   truck: '#9aa1ab',
   'three-wheeler': '#8d9ea8',
 };
-const exterior = Object.values(import.meta.glob('./local-assets/amr-100-homepage.glb', { eager: true, query: '?url', import: 'default' }))[0];
 
 function makePerson(scene) {
   const person = new THREE.Group();
@@ -228,9 +228,9 @@ export function createSurroundScene(canvas) {
   }
 
   function loadExterior() {
-    if (!exterior || requestedExterior) return;
+    if (!amrExterior || requestedExterior) return;
     requestedExterior = true;
-    new GLTFLoader().load(exterior, asset => {
+    new GLTFLoader().load(amrExterior, asset => {
       if (disposed) {
         release(asset.scene);
         return;

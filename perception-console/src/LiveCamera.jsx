@@ -80,10 +80,10 @@ export default function LiveCamera() {
         {cameras.length > 0 && <span className="live-camera-count">{cameras.length} {cameras.length === 1 ? 'feed' : 'feeds'} configured</span>}
       </div>
       <div className="live-camera-workspace">
-        <section className="live-camera-live" aria-labelledby="live-camera-title">
-          <div className="live-camera-toolbar">
+        <section className="live-camera-live operator-surface" aria-labelledby="live-camera-title">
+          <div className="live-camera-toolbar operator-dock">
             <h2 id="live-camera-title">Live view</h2>
-            {multiCamera && <div className="live-camera-selector" role="group" aria-label="Focus camera">
+            {multiCamera && <div className="operator-switch" role="group" aria-label="Focus camera">
               {cameras.map(camera => <button key={camera.id} type="button" aria-pressed={camera.id === active}
                 onClick={() => setFocused(camera.id)}>{camera.label}</button>)}
             </div>}
@@ -96,8 +96,8 @@ export default function LiveCamera() {
             {error && <span>Reload the page to retry.</span>}
           </div>}
         </section>
-        <aside className="live-camera-review" aria-labelledby="camera-review-title">
-          <h2 id="camera-review-title">Replay and review</h2>
+        <aside className="live-camera-review operator-surface" aria-labelledby="camera-review-title">
+          <div className="operator-panel-heading"><h2 id="camera-review-title">Replay and review</h2></div>
           <ul>
             {reviewLinks.map(([href, label, description]) => <li key={href}>
               <a href={href}>

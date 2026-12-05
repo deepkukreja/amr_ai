@@ -391,7 +391,6 @@ main.console-screen {
   }
   .workspace-switch button[aria-pressed="true"] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 690; }
   .robot-console .workspace[data-synchronized="true"] { display: block; }
-  .robot-console .workspace[data-synchronized="true"][data-focus="camera"] > .world-panel,
   .robot-console .workspace[data-synchronized="true"][data-focus="world"] > .doorway-camera { display: none; }
   .robot-console .workspace[data-synchronized="true"] .doorway-camera { border-left: 0; }
   .robot-console .workspace[data-synchronized="true"] .viewport { min-height: clamp(252px, calc(100svh - 380px), 510px); }
