@@ -21,6 +21,17 @@ test('keeps class semantics distinct and keeps ambiguous labels unknown', () => 
   ['person', 'car', 'bus', 'truck', 'animal', 'animal', 'bicycle', 'motorcycle', 'scooter', 'three-wheeler',
     'forklift', 'cone', 'unknown', 'unknown']);
 });
+
+test('groups two-wheelers by category and retains the specific class in both sources', () => {
+  const items = ['cycle', 'motorbike', 'moped', 'auto-rickshaw'].map(classId => ({ ...layer.items[0], classId }));
+  const ros = rosSurroundFrame(acceptWorld({ ...world, objects: { ...layer, items } }));
+  assert.deepEqual(ros.sceneObjects.map(({ kind, category }) => [kind, category]), [
+    ['bicycle', 'two-wheeler'], ['motorcycle', 'two-wheeler'], ['scooter', 'two-wheeler'],
+    ['three-wheeler', 'three-wheeler'],
+  ]);
+  assert.deepEqual(driveFrameAt(0).sceneObjects.filter(({ category }) => category === 'two-wheeler')
+    .map(({ label }) => label), ['Bicycle', 'Motorcycle', 'Scooter']);
+});
 test('puts only fresh map-registered ranges on the ROS surround view', () => {
   const frame = rosSurroundFrame(acceptWorld(world));
   assert.deepEqual(frame.sceneObjects.map(item => [item.kind, item.label, item.position]), [

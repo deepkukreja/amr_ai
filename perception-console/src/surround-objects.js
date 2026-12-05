@@ -16,6 +16,7 @@ const classes = {
   pallet: ['pallet', 'cart', 'pallet jack', 'box'],
 };
 const kinds = new Map(Object.entries(classes).flatMap(([kind, names]) => names.map(name => [name, kind])));
+const twoWheelerKinds = new Set(['bicycle', 'motorcycle', 'scooter']);
 const normalize = label => label.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
 
 export function sceneObjectKind(classId) {
@@ -24,11 +25,13 @@ export function sceneObjectKind(classId) {
 
 function sceneObject(item) {
   const kind = sceneObjectKind(item.classId);
-  if (kind === 'unknown') return { ...item, kind, label: 'Unclassified object' };
+  const category = twoWheelerKinds.has(kind) ? 'two-wheeler' : kind;
+  const classified = { ...item, kind, category };
+  if (kind === 'unknown') return { ...classified, label: 'Unclassified object' };
   const name = normalize(item.classId);
   const displayName = name[0].toUpperCase() + name.slice(1);
-  if (kind === 'animal') return { ...item, kind, label: 'Animal', species: name === 'animal' ? undefined : displayName };
-  return { ...item, kind, label: displayName };
+  if (kind === 'animal') return { ...classified, label: 'Animal', species: name === 'animal' ? undefined : displayName };
+  return { ...classified, label: displayName };
 }
 
 export function rosSurroundFrame(world) {

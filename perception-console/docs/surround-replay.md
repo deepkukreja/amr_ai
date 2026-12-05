@@ -9,7 +9,7 @@ Open **Cameras → Perception replay** for a view from above and behind the oran
 | Doorway crossing | A Gazebo recording with the captured robot pose, front camera and map-registered LiDAR. The pedestrian is a Gazebo reference. **Jump to crossing** returns to the approach. |
 | ROS stream | The current map, pose, path and ranged detections accepted by the existing observer. It reports when the source or 3D detections are unavailable. |
 
-**Play replay** and the slider control the replays. Open **Objects** for class and species details. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view.
+**Play replay** and the slider control the replays. Open **Objects** for class and species details. Expand **Two-wheelers** to see the bicycle, motorcycle and scooter classes present in the scene. Turn on **Camera** or **LiDAR** to inspect those inputs in the doorway or ROS view.
 
 The [website's AMR 100 page](https://robot-buildworks-website.rbw-site.workers.dev/vehicles/amr-100/) shows an orange-and-cream concept render. The local GLB at `src/local-assets/amr-100-homepage.glb` is its 3D counterpart, based on the compact three-wheel design study with exterior features from the website artwork. It uses metres, +X forward, +Y up, and the rear axle midpoint on the ground as its origin. The optional mesh group `AMR100_CargoBin` is visible in the campus simulation as an illustrated load. A pose marker appears when the model asset is unavailable or a frame describes a different robot.
 

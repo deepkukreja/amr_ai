@@ -107,7 +107,7 @@
 }
 .surround-objects li { line-height: 1.35; }
 .surround-object-details { position: relative; flex: 0 0 auto; margin-inline-start: auto; }
-.surround-object-details summary {
+.surround-object-details > summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,8 +123,8 @@
   font-weight: 620;
   list-style: none;
 }
-.surround-object-details summary::-webkit-details-marker { display: none; }
-.surround-object-details summary:hover, .surround-object-details[open] summary { background: var(--accent-soft); }
+.surround-object-details > summary::-webkit-details-marker { display: none; }
+.surround-object-details > summary:hover, .surround-object-details[open] > summary { background: var(--accent-soft); }
 .surround-object-panel {
   position: absolute;
   z-index: 2;
@@ -139,7 +139,24 @@
   border-radius: var(--radius);
   box-shadow: 0 5px 18px #2737441a;
 }
-.surround-objects + .surround-animal-details { border-top: 1px solid var(--rule); }
+.surround-object-panel > * + * { border-top: 1px solid var(--rule); }
+.surround-two-wheelers summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding-inline: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 650;
+}
+.surround-two-wheelers summary::-webkit-details-marker { display: none; }
+.surround-two-wheelers summary:hover { background: var(--surface); }
+.surround-two-wheelers summary:focus-visible { outline-offset: -2px; }
+.surround-group-count { margin-inline-start: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.surround-two-wheelers[open] summary svg { transform: rotate(180deg); }
+.surround-two-wheelers .surround-objects { padding-top: 0; }
 .surround-animal-details { padding: 10px 12px 2px; font-size: 13px; }
 .surround-animal-details h2 { margin: 0; font-size: 13px; font-weight: 650; }
 .surround-animal-details ul { margin: 0; padding: 0; list-style: none; }
@@ -169,9 +186,9 @@
   .surround-observation p { font-size: 12px; }
   .surround-toggle { min-width: 38px; min-height: 35px; padding-inline: 6px; }
   .surround-toggle span, .surround-jump span { display: none; }
-  .surround-object-details summary { font-size: 12px; gap: 4px; padding-inline: 4px; }
+  .surround-object-details > summary { font-size: 12px; gap: 4px; padding-inline: 4px; }
   .surround-camera { width: 140px; min-width: 0; }
-  .surround-controls button, .surround-object-details summary { min-width: 38px; }
+  .surround-controls button, .surround-object-details > summary { min-width: 38px; }
   .surround-controls .surround-jump { padding-inline: 6px; }
   .surround-time { font-size: 11px; }
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Crosshair, List, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from 'lucide-react';
+import { Camera, ChevronDown, Crosshair, List, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from 'lucide-react';
 import { CameraHeader } from './CameraHeader.jsx';
 import { actorInRoute, surroundFrameAt } from './surround-replay.js';
 import { driveFrameAt, rosSurroundFrame, trafficDurationMs, trafficFrameAt } from './surround-objects.js';
@@ -50,8 +50,11 @@ function SceneCanvas({ frame, showReturns }) {
 
 function ObjectDetails({ objects }) {
   const summary = useRef(null);
-  const labels = [...new Set(objects.filter(object => object.kind !== 'animal').map(object => object.label))];
-  const animals = objects.filter(object => object.kind === 'animal');
+  const labels = [...new Set(objects
+    .filter(({ category }) => category !== 'animal' && category !== 'two-wheeler').map(({ label }) => label))];
+  const twoWheelers = objects.filter(({ category }) => category === 'two-wheeler');
+  const twoWheelerLabels = [...new Set(twoWheelers.map(({ label }) => label))];
+  const animals = objects.filter(({ category }) => category === 'animal');
 
   function closeOnEscape(event) {
     if (event.key !== 'Escape' || !event.currentTarget.open) return;
@@ -68,6 +71,16 @@ function ObjectDetails({ objects }) {
       {labels.length > 0 && <ul className="surround-objects" aria-label="Object classes">
         {labels.map(label => <li key={label}>{label}</li>)}
       </ul>}
+      {twoWheelers.length > 0 && <details className="surround-two-wheelers">
+        <summary>
+          <span>Two-wheelers</span>
+          <span className="surround-group-count">{twoWheelers.length}</span>
+          <ChevronDown size={15} aria-hidden="true" />
+        </summary>
+        <ul className="surround-objects" aria-label="Two-wheeler classes">
+          {twoWheelerLabels.map(label => <li key={label}>{label}</li>)}
+        </ul>
+      </details>}
       {animals.length > 0 && <section className="surround-animal-details">
         <h2>{animals.length === 1 ? '1 animal' : `${animals.length} animals`}</h2>
         <ul aria-label="Animal details">
