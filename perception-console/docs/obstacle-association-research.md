@@ -115,4 +115,25 @@ The camera-only notes identify all three qualified waste receptacles. The model 
 
 The median detector time was 9.44 s on the test laptop's four-thread CPU configuration. A timed comparison with operators remains unmeasured. The camera-only descriptions are the case selector's review. The present data supports work on associating the same surface across consecutive observations and withholding a marker when several surfaces compete. Indian vendor carts and loose construction debris still need suitable recorded range and camera examples.
 
+### Confirming a marker across consecutive frames
+
+The replay now confirms a camera marker only after three consecutive observations of the same source and target. A missing frame, missing pose, incompatible measurement or changed track resets the confirmation. The displayed points come from the latest acquisition. For a stationary surface in the recorded store, a manually seeded depth patch is registered into the dataset world. Each frame projects that patch back into the current view. The current range must agree within 12 cm on at least 65% of the projected pixels, with at least 12 samples. Nearer depth on 35% or more of the projected pixels marks the older surface as occluded. These thresholds are replay settings.
+
+| Replay case | Observed result |
+| --- | --- |
+| Shelf during an approach, frames 94–107 | The surface agreed in 13 frames. Eleven displayed a confirmed marker. The last frame lost enough of the projected patch to withhold it. |
+| Shelf with a foreground pedestrian, frames 207–223 | Four frames confirmed before the occlusion. The marker was withheld on all three frames where the publisher's person mask covered most of the projected shelf patch. A baseline using any valid depth would have displayed a marker in two of those three frames. |
+| Carton stack during a turn, frames 231–242 | Four frames agreed with the stationary patch, and two confirmed. Agreement dropped, then the patch left the view. The marker was withheld for the rest of the window. |
+| Moving person in recorded Gazebo | Five of seven supported projections confirmed. The first appeared 400 ms after the first supported projection at the replay's 5 Hz camera rate. |
+
+In the recorded shelf sequence, an injected missing depth frame removed a confirmed marker. It took three fresh samples to regain confirmation. An injected missing pose removed the recovered marker again. In the scripted replan, the range-derived obstruction stayed matched during camera loss, and isolated camera returns never accumulated enough support for a marker. The delay and lower coverage are the trade-off for confirmation in the operator image. Navigation's stop/replan logic is exercised by the separate guarded Gazebo benchmark.
+
+```sh
+bench=perception-console/benchmarks
+python -B -m unittest discover -s "$bench" -p test_temporal_obstruction.py
+python -B "$bench/check_temporal_obstruction.py" "$THUD_RGBD_ZIP" "$DOORWAY_CAPTURE" "$OUTPUT_DIR"
+```
+
+The scorer writes the consecutive-frame outcomes, injected fault states and marked camera review locally. The real store replay uses frame indices and publisher optical poses. The seeded patch method covers static surfaces and the moving-object trial uses the existing Gazebo range tracker. Automatic target selection and outdoor tracking still need separate evaluation. The selected A2D2 stills are too far apart to evaluate this gate at camera rate. [Store pose validation](foreground-depth-evaluation.md) · [Doorway recording](doorway-replay.md)
+
 **Expand sensor and scene coverage after the replay baselines.** JRDB gives indoor and outdoor mobile-robot camera and LiDAR sequences for checking pedestrian tracking and calibration. IDD-3D provides camera and LiDAR for Indian road scenes. First inspect a permitted subset for usable frame pairs and examples of vendor equipment or construction materials. Collect separate annotations when those objects lack labels. Each source has its own sensor height and field of view, so validate low and overhanging obstacles on the intended AMR. [JRDB dataset](https://jrdb.erc.monash.edu.au/dataset/) · [IDD-3D dataset and paper](https://idd3d.github.io/)
