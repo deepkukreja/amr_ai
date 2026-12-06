@@ -122,14 +122,14 @@ def verify_weights(folder, digest):
             raise ValueError(f"Unexpected model checksum in {folder}")
 
 
-def detect_cases(cases, folder, torch):
+def detect_cases(cases, folder, torch, phrases=PHRASES):
     from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
 
     verify_weights(folder, DINO_HASH)
     processor = AutoProcessor.from_pretrained(folder, local_files_only=True)
     model = AutoModelForZeroShotObjectDetection.from_pretrained(folder, local_files_only=True).eval()
-    prompt = ". ".join(PHRASES) + "."
-    labels = PHRASES | PARTIAL_PHRASES
+    prompt = ". ".join(phrases) + "."
+    labels = PARTIAL_PHRASES | phrases
     for case in cases:
         start = perf_counter()
         inputs = processor(

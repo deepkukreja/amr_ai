@@ -1,0 +1,146 @@
+[
+  {
+    "id": "industrial-waste-container",
+    "scene": "20180807_145028",
+    "frame": 67939,
+    "expected_label": "bin",
+    "annotation_color": "ff0080",
+    "seed_px": [
+      1428,
+      731
+    ],
+    "sha256": {
+      "rgb": "d148e57c473622c60987b0072e281dc70c472215697879cafbbccc618c0c3452",
+      "time": "2ae67cb9154d6318b895e3ca86852f9d97df50d7eb7c4f46f9479d7ea8b0a4ca",
+      "lidar": "6c561dd9f8b833b008f7566e93e729ff313c62fa1d2eeab77320b866627aa25a",
+      "labels": "1c8e6736a32bde5569089f8272003e1ce28433a846e5b279805a80664f7c3dae"
+    },
+    "camera_review": "Large rectangular waste container in the service yard"
+  },
+  {
+    "id": "street-bin",
+    "scene": "20180810_142822",
+    "frame": 40204,
+    "expected_label": "bin",
+    "annotation_color": "ff0080",
+    "seed_px": [
+      242,
+      931
+    ],
+    "sha256": {
+      "rgb": "95cdc5a92c5f1b57654ddeb157236d7a570d5ca2c518284207ff290b5b46d1a6",
+      "time": "abd7fc000e5bccb9473f0bd64e3757181b8f24af0aa7acd38c9560e3e75e7b1a",
+      "lidar": "9aedac87adb1c19fa9b2720820b1058ba623eaf8612e5d7328c46868ead7f47a",
+      "labels": "c460494008e57ca36936c113706cab40c57b60aa2c7f34a58df004d0d8923724"
+    },
+    "camera_review": "Small cylindrical waste bin near the curb"
+  },
+  {
+    "id": "waste-container",
+    "scene": "20181204_154421",
+    "frame": 65006,
+    "expected_label": "bin",
+    "annotation_color": "ff0080",
+    "seed_px": [
+      1532,
+      808
+    ],
+    "sha256": {
+      "rgb": "a1007e1dda582cd7c0e182dd03000cbc2d1530ef7f9cf3dfbdd86c995fe5d6aa",
+      "time": "82b699e371ccb13a2bbf13d1f591bf7bfc14053abfe4583214753257cf6adab2",
+      "lidar": "818808176178afa986f25c3a8b3d3c683eff37a3e3b36aae9c939a9ce1b2d7e7",
+      "labels": "c1b172bd0d32c7ea52a5a0fee7965b0b25c5d2424262a9c1841d85461156a242"
+    },
+    "camera_review": "Large roadside collection container beside two other containers"
+  },
+  {
+    "id": "roadside-containers",
+    "scene": "20181107_132730",
+    "frame": 2553,
+    "expected_label": null,
+    "annotation_color": "ff0080",
+    "seed_px": [
+      1582,
+      720
+    ],
+    "sha256": {
+      "rgb": "61b1ab670f1c4f4c02e178439032eb54f8a5ca57763ce7a50caab63de6e9453f",
+      "time": "882b81fe5ecde4886c2319d0ec0f543933791304118272ebcc253df8cf788404",
+      "lidar": "c0ffcd7707a748c4b5e5bb46fefa3fea6f9261a5e9fe13f34c551e41d2fe8f07",
+      "labels": "7829c11d3c0fef4726132e840610fbcc1fb7866e59228a97b065e9ac23749dd1"
+    },
+    "camera_review": "Foreground fencing overlaps the construction equipment"
+  },
+  {
+    "id": "concrete-divider",
+    "scene": "20181204_135952",
+    "frame": 73235,
+    "expected_label": "barrier",
+    "annotation_color": "b97a57",
+    "seed_px": [
+      721,
+      853
+    ],
+    "sha256": {
+      "rgb": "5e522630dbcc829611dc5786025963285863dfc5b49e581f9f3336330cdff91b",
+      "time": "05b317ea5f04941dbc77364b9eb900739ccb90fc54a3b15b5729a365d3d21590",
+      "lidar": "906865966adaf3a87d109bb2c76e7f122051d02b8061a62fbd6c4db0629a0ab5",
+      "labels": "bda111c870d666d8126a8d5cb948af0570f180b9217e718f6feee02294e0143f"
+    },
+    "camera_review": "Concrete divider is visible; the chosen image region has no nearby matched LiDAR return"
+  },
+  {
+    "id": "distant-roadside-item",
+    "scene": "20180925_124435",
+    "frame": 43637,
+    "expected_label": null,
+    "annotation_color": "ff0080",
+    "seed_px": [
+      1818,
+      690
+    ],
+    "sha256": {
+      "rgb": "f2f0eaaa0ac20f56994f45f5adc8c7240013ab734537d3e00abe7bfd8763eb5e",
+      "time": "9f3994f2ec375b54139a6ac4b424b10c73e723c3499aeedc0a0c1be98006ae02",
+      "lidar": "308113211926cb594290c26f64a3a82774257059ba9e85547bda3eee26fdd87d",
+      "labels": "7b19354bff789c868ae1b49f631129a07c1c658fe65ad368a1672572f02f8f3d"
+    },
+    "camera_review": "Small object amid bicycles and street furniture; type unclear"
+  },
+  {
+    "id": "roadwork-base-plates",
+    "scene": "20180810_142822",
+    "frame": 40204,
+    "expected_label": "materials",
+    "annotation_color": "ff0080",
+    "camera_review": "Stack of roadwork sign bases beside the bin",
+    "seed_px": [
+      96,
+      994
+    ],
+    "sha256": {
+      "rgb": "95cdc5a92c5f1b57654ddeb157236d7a570d5ca2c518284207ff290b5b46d1a6",
+      "time": "abd7fc000e5bccb9473f0bd64e3757181b8f24af0aa7acd38c9560e3e75e7b1a",
+      "lidar": "9aedac87adb1c19fa9b2720820b1058ba623eaf8612e5d7328c46868ead7f47a",
+      "labels": "c460494008e57ca36936c113706cab40c57b60aa2c7f34a58df004d0d8923724"
+    }
+  },
+  {
+    "id": "town-concrete-barrier",
+    "scene": "20181016_082154",
+    "frame": 11880,
+    "expected_label": "barrier",
+    "annotation_color": "b97a57",
+    "camera_review": "Road barrier on the left next to a parked vehicle",
+    "seed_px": [
+      324,
+      864
+    ],
+    "sha256": {
+      "rgb": "a45b6c52f51022110a6cdfc782f0edfff12c41fca28b4d1d70fbf4237a1f5b6c",
+      "time": "24f1d714915647cd48ff87a9d3529cab360454a368a43abfd9d4061719eafddf",
+      "lidar": "3b0974e82b79891074945a1c2c3bb47a25b8105847fb867635fb9ca9c66ea046",
+      "labels": "0082c5ff3ed5e02eb92b8f1f9b7bc2f6378a32110bd67a033fc9f95a552223e8"
+    }
+  }
+]

@@ -88,4 +88,31 @@ The benchmark ran on the Ryzen 7 7840HS with four PyTorch CPU threads and Transf
 
 Use the tracked obstruction and its marked camera frame as the operator evidence. Keep these semantic models in offline evaluation. Further candidates should be scored on different events with real imagery and synchronized range data for unfamiliar obstructions. Matching the right object in the image is one check. Naming it accurately, returning promptly and helping an operator make a correct decision are further checks.
 
+### Outdoor camera-only comparison
+
+The outdoor review uses eight camera and LiDAR frame pairs from seven A2D2 driving sequences. Each case pins the original RGB image, camera timestamp JSON, registered LiDAR file and semantic annotation by SHA-256. The loader uses the source-projected pixel coordinates and requires the same front camera channel. It searches near a manually selected seed for three distinct return pixels in a local 0.70 m neighborhood. Each used return must be within 100 ms of the frame stamp. These are selected still frames from an automotive recording. A marked object may sit beside the lane, and the recording supplies neither an AMR obstruction event nor an AMR path. [Audi dataset and terms](https://a2d2-dataset.github.io/) · [Sensor paper](https://arxiv.org/abs/2004.06320)
+
+Camera-only review notes were frozen with the selection before running Grounding DINO. The reference semantic region is used to score the selected range points and label, and stays outside detector inference. The review compares the same full camera frame and measured marker with a version that adds a tentative name. A qualified case has at least 65% of its selected return pixels on the annotated component. A correct hint also requires the expected coarse label and a detection box with at least 0.20 IoU against the reference box. The reference regions include the publisher's broad `Obstacles / trash` and `Road blocks` labels.
+
+```sh
+bench=perception-console/benchmarks
+python -B -m unittest discover -s "$bench" -p test_real_obstruction_review.py
+python -B "$bench/real_obstruction_review.py" "$bench/a2d2-obstruction-cases.json" \
+  "$A2D2_INPUT_DIR" "$OUTPUT_DIR" --download --model "$DINO_SNAPSHOT"
+```
+
+The optional download retrieves only the pinned originals. The optional model argument runs the already verified Grounding DINO-T snapshot on CPU with one fixed outdoor vocabulary. The local output contains the independent comparison sheets and per-case measurement evidence. Source images and annotated views stay local.
+
+| Outdoor result | Observed count |
+| --- | ---: |
+| Reference-supported marked objects | 3/8 |
+| Measured marker with weak agreement on the selected object | 3/8 |
+| No nearby return for the selected region | 2/8 |
+| Model suggestions attached | 2/8 |
+| Attached suggestions meeting the target and name criteria | 0/8 |
+
+The camera-only notes identify all three qualified waste receptacles. The model added the broader term “container” to the industrial waste receptacle and withheld names for the other two. It also suggested “person” near the distant roadside item. Only a third of the measured pixels there hit the reference region, so that suggestion could describe a neighbor. A concrete-divider image had a plausible raw barrier proposal, and the lack of nearby range evidence prevented attachment. The roadwork base plates had 55% agreement with the selected region because the measured group included nearby surfaces.
+
+The median detector time was 9.44 s on the test laptop's four-thread CPU configuration. A timed comparison with operators remains unmeasured. The camera-only descriptions are the case selector's review. The present data supports work on associating the same surface across consecutive observations and withholding a marker when several surfaces compete. Indian vendor carts and loose construction debris still need suitable recorded range and camera examples.
+
 **Expand sensor and scene coverage after the replay baselines.** JRDB gives indoor and outdoor mobile-robot camera and LiDAR sequences for checking pedestrian tracking and calibration. IDD-3D provides camera and LiDAR for Indian road scenes. First inspect a permitted subset for usable frame pairs and examples of vendor equipment or construction materials. Collect separate annotations when those objects lack labels. Each source has its own sensor height and field of view, so validate low and overhanging obstacles on the intended AMR. [JRDB dataset](https://jrdb.erc.monash.edu.au/dataset/) · [IDD-3D dataset and paper](https://idd3d.github.io/)

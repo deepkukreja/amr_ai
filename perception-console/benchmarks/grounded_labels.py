@@ -27,7 +27,7 @@ SUPPORT_FRACTION = 0.65
 COMPETING_SCORE_GAP = 0.08
 
 
-def choose_hint(key, packet, returns, image_size, mask=None):
+def choose_hint(key, packet, returns, image_size, mask=None, allowed_labels=CLASSES):
     """Suggest a label only for a fresh same-track result with spatial support."""
     if key is None or packet.get("key") != key or len(returns) < 3:
         return {"state": "unavailable"}
@@ -46,7 +46,7 @@ def choose_hint(key, packet, returns, image_size, mask=None):
     for detection in packet["detections"]:
         label, score = detection["label"], detection["score"]
         box = np.asarray(detection["box"], dtype=float)
-        if (label not in CLASSES or not np.isfinite(score) or not DETECTION_FLOOR <= score <= 1
+        if (label not in allowed_labels or not np.isfinite(score) or not DETECTION_FLOOR <= score <= 1
                 or box.shape != (4,) or not np.isfinite(box).all()):
             continue
         left, top, right, bottom = np.clip(box, 0, [width, height, width, height])
