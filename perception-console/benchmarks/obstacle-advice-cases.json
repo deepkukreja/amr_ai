@@ -1,0 +1,83 @@
+[
+  {
+    "id": "vendor-hyderabad",
+    "expected": "vendor_cart",
+    "image": "vendor-hyderabad.jpg",
+    "sha256": "ff1a86012f72b810ae21509a05ab39eae60d05f070737812c532fbf89b096300",
+    "source": "Hyderabad fruit vendor pushing a cart in rain, Srinayan Puppala (CC BY-SA 2.0)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fruit_vendor_pushing_his_cart_during_rains_in_Hyderabad.jpg"
+  },
+  {
+    "id": "vendor-footpath",
+    "expected": "vendor_cart",
+    "image": "vendor-footpath.jpg",
+    "sha256": "afe86cdd22a9f333e8c8f224e29aebf75eda1e28a684cbb6f438cf9b6174fe3d",
+    "source": "Vendor on Roboflow Universe (CC BY 4.0); roadside cart under umbrella in India",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cart_on_footpath_in_India.jpg"
+  },
+  {
+    "id": "materials-bricks",
+    "expected": "construction_materials",
+    "image": "materials-bricks.jpg",
+    "sha256": "c6700820c32ada6e2ca4df20275acafe6b472ddafddd20fd5d90bf35a313131c",
+    "source": "Recovered brick stacks in Trichy, Gabriel Fredrick Sindahnai (CC BY-SA 4.0)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Stacked_bricks.jpg"
+  },
+  {
+    "id": "materials-rubble",
+    "expected": "construction_materials",
+    "image": "materials-rubble.jpg",
+    "sha256": "cc382cc64b16a3e4f55aad0738db09700c81e2f328240394f9c14529b5a5f1e9",
+    "source": "Broken concrete blocks (CC0)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Pile_of_Broken_Concrete_Block_Rubble.jpg"
+  },
+  {
+    "id": "pallet-aisle",
+    "expected": "pallet",
+    "image": "site1-33110.jpg",
+    "sha256": "9bcfb9894494b3cf2e5e83fae2f47a2fe9da65fab182e98b9793bed2afbef343",
+    "source": "LOCO site 1 sample 33110 from the local equipment dataset, wooden pallet in the foreground"
+  },
+  {
+    "id": "pallet-stack",
+    "expected": "pallet",
+    "image": "site1-33337.jpg",
+    "sha256": "cbc0cba4139ae6414eecf278f3e4abd73a691c1bb7535e98fddbe684f1e96b80",
+    "source": "LOCO site 1 sample 33337 from the local equipment dataset, close side view of wooden pallets"
+  },
+  {
+    "id": "person-doorway",
+    "expected": "person",
+    "image": "doorway-crossing-03.jpg",
+    "sha256": "d7472c4e812daed3e2582abb7845b28d2b1692339e46cf83372d68023ff2493b",
+    "source": "Gazebo doorway crossing, full-260 encode, third sample at 1 fps"
+  },
+  {
+    "id": "person-forecourt",
+    "expected": "person",
+    "image": "forecourt-crossing-04.jpg",
+    "sha256": "5afc79294d703864e4d65c0da5810c280f54a179d4136fbb6b14412979718bb0",
+    "source": "JAAD video_0004 forecourt crossing, full-260 encode, fourth sample at 1 fps; pedestrian left of center"
+  },
+  {
+    "id": "clear-aisle",
+    "expected": "unknown",
+    "image": "clear-view-04.jpg",
+    "sha256": "6ebb85211e89588b0ffb440e89e26577a3f5dffb09f2ddad86ec3af541bbd005",
+    "source": "Rendered dock clear-view, full-260 encode, fourth sample at 1 fps; no principal target"
+  },
+  {
+    "id": "outside-taxonomy",
+    "expected": "unknown",
+    "image": "forecourt-crossing-01.jpg",
+    "sha256": "7ffb3f9dad9cc63125a622a925e7fe216c36cf40e4363c3046b362e8ed88533d",
+    "source": "JAAD video_0004 forecourt, first sample at 1 fps; vehicles outside the prompt classes and no principal pedestrian"
+  },
+  {
+    "id": "covered-camera",
+    "expected": "unknown",
+    "image": "covered-camera.png",
+    "sha256": "563eadee3a03e79e272146c400fac80f65dfc3a3a74609ff09f886a3c1db652f",
+    "source": "Generated uniform RGB (32, 32, 32), 640 by 480; no visible detail"
+  }
+]

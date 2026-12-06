@@ -18,6 +18,35 @@ Compare a compact candidate such as [SmolVLM-256M-Instruct](https://huggingface.
 
 The first integration should be read-only. A result contains an event ID, capture timestamp, source, model revision and either a short description or an unavailable state. Drop mismatched, late or malformed results. Bench the model on the intended compute budget before running it alongside navigation.
 
+### Offline CPU pilot
+
+The [runner](../benchmarks/benchmark_obstacle_advice.py) tested the same [11 stills](../benchmarks/obstacle-advice-cases.json) with the general YOLO26s detector and a pinned [SmolVLM-256M-Instruct snapshot](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/tree/d039ab0d4b9311b617e8ffec1d06c8464364aeb3). Two cases each feature a vendor cart, building materials, pallets and a person. The controls cover an empty-looking aisle, a scene with vehicles outside the prompt's vocabulary, and a covered camera. Reference labels were chosen before inference. The two forecourt stills are from the same clip. The pallet stills come from the same LOCO site. The pilot uses curated images, recorded fixture frames and a generated control, so the counts describe these cases only.
+
+Each model was loaded from a local file and run separately in WSL on an AMD Ryzen 7 7840HS with four PyTorch CPU threads. The runner verifies the image checksums, resizes the longest edge to at most 640 pixels, and passes only image pixels to the detector and to each fixed prompt. SmolVLM uses one view per frame, float32 inference and deterministic decoding. An initial run with default image tiling was stopped after more than two minutes without a scored case. The first prompt asks for one of five exact labels, with invalid responses recorded as rejected outputs. The second asks for a short operator description. The general detector uses a 0.25 confidence threshold. Its taxonomy includes people, and it can also report surrounding vehicles and other supported objects. Vendors' carts, pallets and construction materials have no corresponding classes in that checkpoint.
+
+Use an existing local model environment with Python 3.11 or later, PyTorch 2.11.0, Transformers 5.17.0, Pillow 12.3.0 and Ultralytics 8.4.156. Obtain the pinned model snapshot and place the original image files and matching local frames listed in the manifest in the input directory. The manifest links the four public photos and records the source clips and the generated camera control. The published benchmark contains metadata, and the images and weights are stored separately.
+
+```sh
+runner=perception-console/benchmarks/benchmark_obstacle_advice.py
+cases=perception-console/benchmarks/obstacle-advice-cases.json
+python "$runner" detector --model "$YOLO_WEIGHTS" --manifest "$cases" --images "$CASES_DIR" --out detector.json
+python "$runner" vlm --model "$SMOLVLM_SNAPSHOT" --manifest "$cases" --images "$CASES_DIR" --out vlm.json
+```
+
+| Local CPU worker | Median inference | 95th percentile | Peak process RSS |
+| --- | ---: | ---: | ---: |
+| YOLO26s detection | 0.42 s | 0.62 s | 0.95 GiB |
+| SmolVLM fixed label | 3.30 s | 3.53 s | 2.18 GiB for both SmolVLM prompts |
+| SmolVLM operator caption | 3.50 s | 3.76 s | Same process |
+
+Timings exclude model loading and the warm-up calls. The 95th percentile is the slowest of 11 samples. The weight files used were 20.4 MB for YOLO and 513 MB for SmolVLM. The SmolVLM file matched the published SHA-256 `74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e`. Transformers emitted a padding-token configuration warning and completed every case.
+
+The fixed prompt returned `Unknown.` on all 11 cases. The strict parser rejected the trailing punctuation in every result. Treating these outputs as abstentions still gives zero correct identifications across the eight positive cases. The operator caption said “Unsure” six times and produced five unsupported robot descriptions. These included calling the roadside vendor scene “Robot.” and the pallet stack “A robot operator.” The general detector found the real forecourt pedestrian and people in both vendor scenes. It missed the simulated pedestrian and reported a boat in the forecourt control.
+
+After the frozen runs, a diagnostic reused the same frames and asked “Can you describe this image?” With the same 24-token limit, it described rain in Hyderabad and construction materials at the brick site. It omitted both vendor carts, called one pallet stack a wooden crate, and invented a person in the uniform covered-camera image. Several descriptions ended mid-sentence. This same-set check showed that prompt wording changed both the useful details and the mistakes.
+
+Keep the obstacle display and original camera frame as the operator's default. The intended combination is a tracked obstruction from geometry and an optional description of the matched camera crop. Evaluate future descriptions on new events with a clear operator benefit over camera-only review, measure wrong or invented details and abstention, and test event association and latency on the intended compute. Keep geometry, stop and motion decisions under the existing local stack.
+
 ## Gazebo verification
 
 Use a built [guarded simulation checkout](https://github.com/deepkukreja/robot-buildworks-simulation/tree/4406eaa1d865d2c42740c13c8a1b68d7d2bf310d) and its warehouse map. The trials used ROS 2 Jazzy and Gazebo Harmonic with camera processing disabled. Use unused loopback domains and run the trials sequentially.
