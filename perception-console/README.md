@@ -31,6 +31,7 @@ The [RGB-D detection replay](docs/rgbd-detection-replay.md) shows person detecti
 
 - [System architecture and project inventory](docs/system-architecture.md)
 - [Integration contracts and ROS topics](docs/integration-contracts.md)
+- [Unclassified obstacles and optional camera explanations](docs/unclassified-obstacles.md)
 - [Indoor/outdoor operator-view research](docs/operator-view-research.md)
 - [Development status and acceptance gaps](docs/development-status.md)
 - [Recorded Nav2 plan view and ROS capture](docs/nav2-plan-view.md)
