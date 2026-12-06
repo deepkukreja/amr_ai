@@ -47,6 +47,36 @@ After the frozen runs, a diagnostic reused the same frames and asked “Can you 
 
 Keep the obstacle display and original camera frame as the operator's default. The intended combination is a tracked obstruction from geometry and an optional description of the matched camera crop. Evaluate future descriptions on new events with a clear operator benefit over camera-only review, measure wrong or invented details and abstention, and test event association and latency on the intended compute. Keep geometry, stop and motion decisions under the existing local stack.
 
+### Camera crops from measured depth
+
+The follow-up replay used eight points selected before inference in THUD++ Store Capture 2. The seed selects the nearest measured point from the existing optical cloud within 25 native pixels. The runner projects the 3D point onto the original RGB image with the recording's camera intrinsics. It requires the same capture, optical frame and sample for RGB, point and depth. A 9 × 9 depth patch must contain at least 20 measurements, and its median must agree with the point to within 0.15 m. Accepted points produce a roughly 1.1 × 1.4 m crop at the measured depth, clipped to the image. These are replay settings. The seed selection substitutes for an event producer in this experiment. [THUD++ dataset](https://zenodo.org/records/18459791)
+
+The paired run sends the unmarked full RGB and the crop independently to the same pinned SmolVLM snapshot, with the neutral caption prompt, a 24-token limit and the same four-thread CPU configuration. The full view remains available in the replay when the depth check cannot make a crop. The operator comparison is a single review of the visible targets using the full frame and projected point. Time saved and operator agreement require a separate trial.
+
+```sh
+bench=perception-console/benchmarks
+python -B -m unittest discover -s "$bench" -p test_obstacle_crops.py
+python -B "$bench/obstacle_crops.py" "$THUD_RGBD_ZIP" "$DENSE_RGBD_REPLAY" "$OUTPUT_DIR" \
+  --model "$SMOLVLM_SNAPSHOT"
+```
+
+Use the RGB-D world exporter to prepare the dense replay. The crop runner writes full images, accepted crops and local geometry and caption reports. Keep captured imagery and weights out of the repository. [RGB-D world exporter](../benchmarks/record_rgbd_world.py)
+
+Six points produced crops. The selected produce display and the last person lacked a cloud point within the seed radius. For the six pairs, a caption counted as a hit when it explicitly named the target type. A product mention alone did not count for stacked boxes, and a store description alone did not count for a person.
+
+| Target in paired frames | Full RGB named target | Measured crop named target |
+| --- | ---: | ---: |
+| Person | 0/4 | 2/4 |
+| Shelving with products | 1/1 | 1/1 |
+| Stacked boxes | 0/1 | 0/1 |
+| Total | 1/6 | 3/6 |
+
+Median inference was 4.79 s on the full views and 4.96 s on the crops. All six paired targets were identifiable in the original frame with the projected point during the single camera-only review. The model missed one person even in a clear crop and described the full frame as a subway platform. Results come from one indoor sequence and one model. They measure target mentions, regardless of other possible errors in a caption.
+
+Replay fault checks rejected a point from the previous sample, depth from another optical stream, a depth dropout and a point behind the observed surface. An intentionally selected different foreground surface in the same frame passed. Depth corroboration supports the projection, and the event producer must still associate the point with the intended obstruction.
+
+Use the marked full camera view as the baseline for operator review. The crop can focus a future model on the right area. Before using its captions, test a model on distinct events and measure whether the operator learns something sooner than from the marked frame alone. Include correctly and incorrectly associated points, missing depth, outdoor vendor equipment and construction materials with registered sensor data.
+
 ## Gazebo verification
 
 Use a built [guarded simulation checkout](https://github.com/deepkukreja/robot-buildworks-simulation/tree/4406eaa1d865d2c42740c13c8a1b68d7d2bf310d) and its warehouse map. The trials used ROS 2 Jazzy and Gazebo Harmonic with camera processing disabled. Use unused loopback domains and run the trials sequentially.

@@ -51,7 +51,7 @@ def load_cases(manifest, images_dir):
         yield case, image
 
 
-def load_vlm(model_path):
+def load_vlm(model_path, caption_prompt=CAPTION_PROMPT):
     import torch
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
@@ -65,7 +65,7 @@ def load_vlm(model_path):
             add_generation_prompt=True,
             tokenize=False,
         )
-        for name, prompt in (("label", LABEL_PROMPT), ("caption", CAPTION_PROMPT))
+        for name, prompt in (("label", LABEL_PROMPT), ("caption", caption_prompt))
     }
 
     @torch.inference_mode()
