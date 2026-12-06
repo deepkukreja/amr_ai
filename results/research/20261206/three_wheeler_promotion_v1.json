@@ -1,0 +1,688 @@
+{
+  "source_revision": "f9e0a43dcb47c92afd1209de5a35cd5af19438f4",
+  "inputs_sha256": {
+    "manifest.json": "a6dfb5673660cfce0b5bca6cbd58f3d9b5f822b138b34bd97f7255688eb32821",
+    "reviews.json": "a9293be8913e1db9ffcd9712e40d091fac4cd59bb13c5e50bd451f023cb71880",
+    "fit.json": "ea7a44e7307b7f7958f0ddc0891b5cd265c30f2852e6754c5fe499c87313f356",
+    "provenance.json": "914b9f8b628f506c1dd18f5ecbb3411a7987fec5e3204a93583e3cfd944f098e"
+  },
+  "model_sha256": {
+    "coco_yolo26s": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "research_crop_head": "57614c4f862b8b7460b2a20e2305713270ef33bd5fe74afbc352f01776879bdd"
+  },
+  "coco_ids": {
+    "2": "car",
+    "7": "truck",
+    "5": "bus"
+  },
+  "target": "three_wheeler",
+  "target_positive_clips": 9,
+  "settings": {
+    "detector": {
+      "imgsz": 960,
+      "conf": 0.25,
+      "iou": 0.7,
+      "nms": true,
+      "max_det": 300,
+      "augment": false,
+      "batch": 1,
+      "profile": "traffic_animals",
+      "selected_coco_ids": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        15,
+        16,
+        19
+      ],
+      "quantize": null
+    },
+    "embed": {
+      "imgsz": 256,
+      "embed": [
+        9
+      ],
+      "rect": false,
+      "verbose": false
+    },
+    "fit": {
+      "seed": 20261204,
+      "steps": 250,
+      "lr": 0.03,
+      "weight_decay": 0.001
+    },
+    "threshold_candidates": [
+      0.95,
+      0.9,
+      0.85,
+      0.8,
+      0.7,
+      0.6,
+      0.5
+    ],
+    "threshold": 0.6,
+    "minimum_height": 0.06,
+    "minimum_truth": 5,
+    "minimum_target_clips": 3,
+    "min_sampled_route_distance_m": 150,
+    "min_sequence_gap_ms": 120000
+  },
+  "environment": {
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.156",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "split": {
+    "train": {
+      "clips": 18,
+      "frames": 18,
+      "crop_labels": {
+        "autorickshaw": 4,
+        "car": 7,
+        "truck": 7
+      }
+    },
+    "tuning": {
+      "clips": 13,
+      "frames": 13,
+      "crop_labels": {
+        "autorickshaw": 4,
+        "car": 4,
+        "truck": 5
+      }
+    },
+    "holdout": {
+      "clips": 22,
+      "frames": 22,
+      "crop_labels": {}
+    }
+  },
+  "split_pairs": {
+    "train/tuning": {
+      "clip_pairs_checked": 234,
+      "min_sampled_distance_m": 911.6,
+      "min_time_gap_ms": 121000
+    },
+    "train/holdout": {
+      "clip_pairs_checked": 396,
+      "min_sampled_distance_m": 320.3,
+      "min_time_gap_ms": 366000
+    },
+    "tuning/holdout": {
+      "clip_pairs_checked": 286,
+      "min_sampled_distance_m": 248.8,
+      "min_time_gap_ms": 301000
+    }
+  },
+  "tuning_accepts": {
+    "autorickshaw": 4
+  },
+  "devices": {
+    "cpu": {
+      "coco": {
+        "reviewed_frames": 22,
+        "scored_frames": 22,
+        "matching_iou": 0.5,
+        "ignore_prediction_area": 0.5,
+        "classes": {
+          "car": {
+            "frames": 22,
+            "tp": 38,
+            "fp": 26,
+            "fn": 13,
+            "ignored": 8,
+            "truth": 51,
+            "precision": 0.59375,
+            "recall": 0.7450980392156863,
+            "unmatched_per_frame": 1.1818181818181819
+          },
+          "truck": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 19,
+            "fn": 0,
+            "ignored": 2,
+            "truth": 6,
+            "precision": 0.24,
+            "recall": 1.0,
+            "unmatched_per_frame": 0.8636363636363636
+          },
+          "bus": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 7,
+            "fn": 1,
+            "ignored": 5,
+            "truth": 7,
+            "precision": 0.46153846153846156,
+            "recall": 0.8571428571428571,
+            "unmatched_per_frame": 0.3181818181818182
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "frames": 11,
+              "tp": 9,
+              "fp": 17,
+              "fn": 9,
+              "ignored": 3,
+              "truth": 18,
+              "precision": 0.34615384615384615,
+              "recall": 0.5,
+              "unmatched_per_frame": 1.5454545454545454
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 2,
+              "fp": 10,
+              "fn": 0,
+              "ignored": 2,
+              "truth": 2,
+              "precision": 0.16666666666666666,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.9090909090909091
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 1,
+              "fp": 1,
+              "fn": 0,
+              "ignored": 2,
+              "truth": 1,
+              "precision": 0.5,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.09090909090909091
+            }
+          },
+          "daytime": {
+            "car": {
+              "frames": 11,
+              "tp": 29,
+              "fp": 9,
+              "fn": 4,
+              "ignored": 5,
+              "truth": 33,
+              "precision": 0.7631578947368421,
+              "recall": 0.8787878787878788,
+              "unmatched_per_frame": 0.8181818181818182
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 4,
+              "fp": 9,
+              "fn": 0,
+              "ignored": 0,
+              "truth": 4,
+              "precision": 0.3076923076923077,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.8181818181818182
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 5,
+              "fp": 6,
+              "fn": 1,
+              "ignored": 3,
+              "truth": 6,
+              "precision": 0.45454545454545453,
+              "recall": 0.8333333333333334,
+              "unmatched_per_frame": 0.5454545454545454
+            }
+          }
+        }
+      },
+      "candidate": {
+        "reviewed_frames": 22,
+        "scored_frames": 22,
+        "matching_iou": 0.5,
+        "ignore_prediction_area": 0.5,
+        "classes": {
+          "car": {
+            "frames": 22,
+            "tp": 37,
+            "fp": 20,
+            "fn": 14,
+            "ignored": 8,
+            "truth": 51,
+            "precision": 0.6491228070175439,
+            "recall": 0.7254901960784313,
+            "unmatched_per_frame": 0.9090909090909091
+          },
+          "truck": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 9,
+            "fn": 0,
+            "ignored": 1,
+            "truth": 6,
+            "precision": 0.4,
+            "recall": 1.0,
+            "unmatched_per_frame": 0.4090909090909091
+          },
+          "bus": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 7,
+            "fn": 1,
+            "ignored": 5,
+            "truth": 7,
+            "precision": 0.46153846153846156,
+            "recall": 0.8571428571428571,
+            "unmatched_per_frame": 0.3181818181818182
+          },
+          "three_wheeler": {
+            "frames": 22,
+            "tp": 11,
+            "fp": 6,
+            "fn": 8,
+            "ignored": 1,
+            "truth": 19,
+            "precision": 0.6470588235294118,
+            "recall": 0.5789473684210527,
+            "unmatched_per_frame": 0.2727272727272727
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "frames": 11,
+              "tp": 9,
+              "fp": 14,
+              "fn": 9,
+              "ignored": 3,
+              "truth": 18,
+              "precision": 0.391304347826087,
+              "recall": 0.5,
+              "unmatched_per_frame": 1.2727272727272727
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 2,
+              "fp": 5,
+              "fn": 0,
+              "ignored": 1,
+              "truth": 2,
+              "precision": 0.2857142857142857,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.45454545454545453
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 1,
+              "fp": 1,
+              "fn": 0,
+              "ignored": 2,
+              "truth": 1,
+              "precision": 0.5,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.09090909090909091
+            },
+            "three_wheeler": {
+              "frames": 11,
+              "tp": 5,
+              "fp": 3,
+              "fn": 4,
+              "ignored": 1,
+              "truth": 9,
+              "precision": 0.625,
+              "recall": 0.5555555555555556,
+              "unmatched_per_frame": 0.2727272727272727
+            }
+          },
+          "daytime": {
+            "car": {
+              "frames": 11,
+              "tp": 28,
+              "fp": 6,
+              "fn": 5,
+              "ignored": 5,
+              "truth": 33,
+              "precision": 0.8235294117647058,
+              "recall": 0.8484848484848485,
+              "unmatched_per_frame": 0.5454545454545454
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 4,
+              "fp": 4,
+              "fn": 0,
+              "ignored": 0,
+              "truth": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.36363636363636365
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 5,
+              "fp": 6,
+              "fn": 1,
+              "ignored": 3,
+              "truth": 6,
+              "precision": 0.45454545454545453,
+              "recall": 0.8333333333333334,
+              "unmatched_per_frame": 0.5454545454545454
+            },
+            "three_wheeler": {
+              "frames": 11,
+              "tp": 6,
+              "fp": 3,
+              "fn": 4,
+              "ignored": 0,
+              "truth": 10,
+              "precision": 0.6666666666666666,
+              "recall": 0.6,
+              "unmatched_per_frame": 0.2727272727272727
+            }
+          }
+        }
+      },
+      "target_localized_by_coco": {
+        "night": 6,
+        "daytime": 10
+      },
+      "decision": {
+        "decision": "retain",
+        "reasons": [
+          "daytime car coverage or false positives regressed",
+          "target requires at least one match and zero counted false positives"
+        ]
+      },
+      "median_detector_inference_ms": 829.9931349756662
+    },
+    "0": {
+      "coco": {
+        "reviewed_frames": 22,
+        "scored_frames": 22,
+        "matching_iou": 0.5,
+        "ignore_prediction_area": 0.5,
+        "classes": {
+          "car": {
+            "frames": 22,
+            "tp": 38,
+            "fp": 26,
+            "fn": 13,
+            "ignored": 8,
+            "truth": 51,
+            "precision": 0.59375,
+            "recall": 0.7450980392156863,
+            "unmatched_per_frame": 1.1818181818181819
+          },
+          "truck": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 19,
+            "fn": 0,
+            "ignored": 2,
+            "truth": 6,
+            "precision": 0.24,
+            "recall": 1.0,
+            "unmatched_per_frame": 0.8636363636363636
+          },
+          "bus": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 7,
+            "fn": 1,
+            "ignored": 5,
+            "truth": 7,
+            "precision": 0.46153846153846156,
+            "recall": 0.8571428571428571,
+            "unmatched_per_frame": 0.3181818181818182
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "frames": 11,
+              "tp": 9,
+              "fp": 17,
+              "fn": 9,
+              "ignored": 3,
+              "truth": 18,
+              "precision": 0.34615384615384615,
+              "recall": 0.5,
+              "unmatched_per_frame": 1.5454545454545454
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 2,
+              "fp": 10,
+              "fn": 0,
+              "ignored": 2,
+              "truth": 2,
+              "precision": 0.16666666666666666,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.9090909090909091
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 1,
+              "fp": 1,
+              "fn": 0,
+              "ignored": 2,
+              "truth": 1,
+              "precision": 0.5,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.09090909090909091
+            }
+          },
+          "daytime": {
+            "car": {
+              "frames": 11,
+              "tp": 29,
+              "fp": 9,
+              "fn": 4,
+              "ignored": 5,
+              "truth": 33,
+              "precision": 0.7631578947368421,
+              "recall": 0.8787878787878788,
+              "unmatched_per_frame": 0.8181818181818182
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 4,
+              "fp": 9,
+              "fn": 0,
+              "ignored": 0,
+              "truth": 4,
+              "precision": 0.3076923076923077,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.8181818181818182
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 5,
+              "fp": 6,
+              "fn": 1,
+              "ignored": 3,
+              "truth": 6,
+              "precision": 0.45454545454545453,
+              "recall": 0.8333333333333334,
+              "unmatched_per_frame": 0.5454545454545454
+            }
+          }
+        }
+      },
+      "candidate": {
+        "reviewed_frames": 22,
+        "scored_frames": 22,
+        "matching_iou": 0.5,
+        "ignore_prediction_area": 0.5,
+        "classes": {
+          "car": {
+            "frames": 22,
+            "tp": 37,
+            "fp": 20,
+            "fn": 14,
+            "ignored": 8,
+            "truth": 51,
+            "precision": 0.6491228070175439,
+            "recall": 0.7254901960784313,
+            "unmatched_per_frame": 0.9090909090909091
+          },
+          "truck": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 9,
+            "fn": 0,
+            "ignored": 1,
+            "truth": 6,
+            "precision": 0.4,
+            "recall": 1.0,
+            "unmatched_per_frame": 0.4090909090909091
+          },
+          "bus": {
+            "frames": 22,
+            "tp": 6,
+            "fp": 7,
+            "fn": 1,
+            "ignored": 5,
+            "truth": 7,
+            "precision": 0.46153846153846156,
+            "recall": 0.8571428571428571,
+            "unmatched_per_frame": 0.3181818181818182
+          },
+          "three_wheeler": {
+            "frames": 22,
+            "tp": 11,
+            "fp": 6,
+            "fn": 8,
+            "ignored": 1,
+            "truth": 19,
+            "precision": 0.6470588235294118,
+            "recall": 0.5789473684210527,
+            "unmatched_per_frame": 0.2727272727272727
+          }
+        },
+        "lighting": {
+          "night": {
+            "car": {
+              "frames": 11,
+              "tp": 9,
+              "fp": 14,
+              "fn": 9,
+              "ignored": 3,
+              "truth": 18,
+              "precision": 0.391304347826087,
+              "recall": 0.5,
+              "unmatched_per_frame": 1.2727272727272727
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 2,
+              "fp": 5,
+              "fn": 0,
+              "ignored": 1,
+              "truth": 2,
+              "precision": 0.2857142857142857,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.45454545454545453
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 1,
+              "fp": 1,
+              "fn": 0,
+              "ignored": 2,
+              "truth": 1,
+              "precision": 0.5,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.09090909090909091
+            },
+            "three_wheeler": {
+              "frames": 11,
+              "tp": 5,
+              "fp": 3,
+              "fn": 4,
+              "ignored": 1,
+              "truth": 9,
+              "precision": 0.625,
+              "recall": 0.5555555555555556,
+              "unmatched_per_frame": 0.2727272727272727
+            }
+          },
+          "daytime": {
+            "car": {
+              "frames": 11,
+              "tp": 28,
+              "fp": 6,
+              "fn": 5,
+              "ignored": 5,
+              "truth": 33,
+              "precision": 0.8235294117647058,
+              "recall": 0.8484848484848485,
+              "unmatched_per_frame": 0.5454545454545454
+            },
+            "truck": {
+              "frames": 11,
+              "tp": 4,
+              "fp": 4,
+              "fn": 0,
+              "ignored": 0,
+              "truth": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "unmatched_per_frame": 0.36363636363636365
+            },
+            "bus": {
+              "frames": 11,
+              "tp": 5,
+              "fp": 6,
+              "fn": 1,
+              "ignored": 3,
+              "truth": 6,
+              "precision": 0.45454545454545453,
+              "recall": 0.8333333333333334,
+              "unmatched_per_frame": 0.5454545454545454
+            },
+            "three_wheeler": {
+              "frames": 11,
+              "tp": 6,
+              "fp": 3,
+              "fn": 4,
+              "ignored": 0,
+              "truth": 10,
+              "precision": 0.6666666666666666,
+              "recall": 0.6,
+              "unmatched_per_frame": 0.2727272727272727
+            }
+          }
+        }
+      },
+      "target_localized_by_coco": {
+        "night": 6,
+        "daytime": 10
+      },
+      "decision": {
+        "decision": "retain",
+        "reasons": [
+          "daytime car coverage or false positives regressed",
+          "target requires at least one match and zero counted false positives"
+        ]
+      },
+      "median_detector_inference_ms": 29.904847004218027
+    }
+  },
+  "cpu_cuda_parity": {
+    "coco": {
+      "unmatched_cpu": 1,
+      "unmatched_cuda": 1,
+      "matched": 135,
+      "match_iou": 0.99,
+      "max_detector_score_delta": 0.003078162670135498,
+      "max_normalized_coordinate_delta": 0.0003654211759567261
+    },
+    "candidate": {
+      "unmatched_cpu": 1,
+      "unmatched_cuda": 1,
+      "matched": 135,
+      "match_iou": 0.99,
+      "max_detector_score_delta": 0.003078162670135498,
+      "max_normalized_coordinate_delta": 0.0003654211759567261
+    }
+  }
+}
