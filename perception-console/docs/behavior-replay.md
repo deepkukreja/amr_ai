@@ -39,6 +39,38 @@ The context retains site, declared mission and destination, front camera, LiDAR 
 
 For a substituted capture the replay shows its validated observations with unknown mission and destination. Without the exact guarded result the verified guarded capture still plays with unknown supervisor outcome and no assistance event.
 
+## Receiving-to-Storage run replay
+
+The behavior page also accepts the [Slam named-route fixture record](https://github.com/deepkukreja/robot-buildworks-simulation/blob/f3a24c8/docs/receiving_to_storage.md). Start an isolated preview with one or both paths set. Each path points to the corresponding run's `integration.json` or the same published JSON evidence.
+
+```sh
+export RBW_WAREHOUSE_NOMINAL="/absolute/path/to/nominal/integration.json"
+export RBW_WAREHOUSE_FROZEN="/absolute/path/to/frozen/integration.json"
+npm ci
+npm run build
+RBW_PORT=4202 npm start
+```
+
+Open [State-aware replay](http://127.0.0.1:4202/behavior-replay). Use **Goal admission**, **Recorded outcome**, **Stale scan** and **Input restored** to inspect the supported events. The page shows one operator assistance event when an accepted run aborts after a recorded stale-scan inhibit, or returns the known local-inhibit or status-loss abort. The recovery step preserves the interrupted mission and the historical assistance event. A fixture that ends before a guarded result keeps that result unknown and retains its recorded verification outcome.
+
+The accepted producer revision is `f3a24c8` and its evidence schema is `schema_version: 1`. The adapter checks the following fields from a single run.
+
+| Evidence | Fields used |
+| --- | --- |
+| Identity | `run_id`, `mission_id` formed from `route.id:run_id`, `case`, `fixture_sha256`, site and map hashes, guarded profile and revision hash |
+| Route | `route.from` Receiving at (0, 0, 0), `route.to` Storage at (2, 0, 0), control `map` frame |
+| Goal | `goal.action` and `goal.id`, request, admission and terminal fields |
+| Fault and recovery | `sensor.injected_fault` and its fixture time, `supervisor.first_inhibit`, and the explicit `verification.checks.restored_input_did_not_reacquire_or_resume` result |
+| Stop evidence | `verification.passed`, `stop.zero_after_fault_wall_s`, `stop.standstill_after_fault_wall_s` and `stop.standstill_gate_passed` |
+
+The timeline orders the submitted goal, admission, fault, inhibit and result by fixture monotonic time within one run. It distinguishes message source stamps from the fixture's observed ROS simulation time. V1 provides explicit recovery evidence without a recovery timestamp. The page shows recovery after the timed events, with time unknown. The range-control capture supplies no time-aligned camera or localization state for these events. The supervisor's stale-scan report is retained as unknown LiDAR health with stale evidence. The guarded action's `SCAN_OCCLUSION_STALE` terminal reason and the supervisor's `SCAN_STALE` health reason are displayed independently. The panel keeps unscored zero or standstill measurements unknown alongside the producer's gate result.
+
+```sh
+node benchmarks/check-warehouse-behavior.mjs "$RBW_WAREHOUSE_NOMINAL" "$RBW_WAREHOUSE_FROZEN"
+```
+
+The benchmark checks the matching run profiles, separate goal identities, a successful nominal goal, a frozen-scan abort, automatic assistance, recovery, the shared reply and operator reason, and replay reset. It uses a private loopback bridge and the same Playwright settings as the legacy replay check below.
+
 ## Verification
 
 ```sh

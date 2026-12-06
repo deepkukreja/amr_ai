@@ -75,10 +75,14 @@ export function reduceBehavior(previous, { provenance, mission, frame, cursorMs 
 const wording = {
   en: {
     going: place => `I'm headed to ${place}.`,
+    planned: place => `The planned destination is ${place}. Goal admission is unknown.`,
+    rejected: place => `The planned destination was ${place}. The guarded action rejected the goal.`,
+    completed: place => `I reached ${place}. The guarded goal succeeded.`,
     interrupted: place => `I was headed to ${place}. The mission is interrupted.`,
     unknownDestination: 'My destination is unknown.',
     unknownReason: 'The reason for stopping is unknown in this recording.',
     reason: 'The supervisor stopped the mission because of a local inhibit or loss of the status signal.',
+    scanOcclusionReason: 'The guarded action aborted because its scan-occlusion status was stale.',
     noEvents: 'No recent events are available.',
     prompt: 'You can ask “Where are you going?”, “Why did you stop?”, or “What happened just now?”',
     events: {
@@ -87,14 +91,27 @@ const wording = {
       'obstruction-confirmed': 'A route obstruction was confirmed. Its identity is unknown.',
       'mission-interrupted': 'The mission was interrupted by the supervisor.',
       'assistance-requested': 'The mission was interrupted. I requested operator assistance.',
+      'goal-requested': 'The guarded goal was requested.',
+      'goal-accepted': 'The guarded action accepted the goal.',
+      'goal-rejected': 'The guarded action rejected the goal.',
+      'scan-frozen': 'The fixture froze the LiDAR scan input.',
+      'scan-stale': 'The supervisor reported stale LiDAR scan data.',
+      'mission-completed': 'The guarded goal succeeded.',
+      'mission-canceled': 'The guarded goal was canceled.',
+      'input-restored': 'Scan input was restored. The mission remained idle.',
+      'result-unavailable': 'The fixture ended. The guarded action result is unknown.',
     },
   },
   hi: {
     going: place => `मेरी मंज़िल ${place} है।`,
+    planned: place => `तय मंज़िल ${place} है। लक्ष्य की मंज़ूरी की जानकारी उपलब्ध नहीं है।`,
+    rejected: place => `तय मंज़िल ${place} थी। सुपरवाइज़र ने लक्ष्य अस्वीकार किया।`,
+    completed: place => `मैं ${place} पहुँच गया हूँ। लक्ष्य पूरा हो गया।`,
     interrupted: place => `मेरी मंज़िल ${place} थी। मिशन बीच में रुक गया है।`,
     unknownDestination: 'मुझे अपनी मंज़िल की जानकारी नहीं है।',
     unknownReason: 'इस रिकॉर्डिंग में रुकने का कारण उपलब्ध नहीं है।',
     reason: 'सुपरवाइज़र ने मिशन रोक दिया। स्थानीय रोक लगी या स्थिति का सिग्नल नहीं मिला।',
+    scanOcclusionReason: 'स्कैन में रुकावट की स्थिति का डेटा पुराना था, इसलिए नेविगेशन रुक गया।',
     noEvents: 'हाल की घटनाओं की जानकारी उपलब्ध नहीं है।',
     prompt: 'पूछिए “आप कहाँ जा रहे हैं?”, “आप क्यों रुके?” या “अभी क्या हुआ?”',
     events: {
@@ -103,14 +120,27 @@ const wording = {
       'obstruction-confirmed': 'रास्ते में रुकावट की पुष्टि हुई। उसकी पहचान मालूम नहीं है।',
       'mission-interrupted': 'सुपरवाइज़र ने मिशन रोक दिया।',
       'assistance-requested': 'मिशन रुक गया। मैंने ऑपरेटर से मदद माँगी है।',
+      'goal-requested': 'सुपरवाइज़र से लक्ष्य का अनुरोध किया गया।',
+      'goal-accepted': 'सुपरवाइज़र ने लक्ष्य स्वीकार किया।',
+      'goal-rejected': 'सुपरवाइज़र ने लक्ष्य अस्वीकार किया।',
+      'scan-frozen': 'सिमुलेशन में LiDAR स्कैन की नई जानकारी रोक दी गई।',
+      'scan-stale': 'सुपरवाइज़र ने बताया कि LiDAR स्कैन का डेटा पुराना है।',
+      'mission-completed': 'लक्ष्य पूरा हो गया।',
+      'mission-canceled': 'लक्ष्य रद्द कर दिया गया।',
+      'input-restored': 'स्कैन फिर मिलने लगा। मिशन रुका रहा।',
+      'result-unavailable': 'सिमुलेशन खत्म हुआ। लक्ष्य के नतीजे की जानकारी उपलब्ध नहीं है।',
     },
   },
   hinglish: {
     going: place => `Mujhe ${place} jaana hai.`,
+    planned: place => `Planned destination ${place} hai. Goal accept hua ya nahi, pata nahi hai.`,
+    rejected: place => `Planned destination ${place} thi. Supervisor ne goal reject kiya.`,
+    completed: place => `Main ${place} pahunch gaya. Goal complete ho gaya.`,
     interrupted: place => `Mujhe ${place} jaana tha. Mission ruk gaya hai.`,
     unknownDestination: 'Abhi destination ki jaankari nahi hai.',
     unknownReason: 'Is recording mein rukne ka reason pata nahi hai.',
     reason: 'Supervisor ne mission rok diya. Ya to local inhibit laga ya status signal nahi mila.',
+    scanOcclusionReason: 'Scan-occlusion status stale tha, isliye guarded action abort ho gaya.',
     noEvents: 'Koi recent event available nahi hai.',
     prompt: 'Poochhiye “Tum kahan ja rahe ho?”, “Aap kyun ruke?” ya “Abhi kya hua?”',
     events: {
@@ -119,6 +149,15 @@ const wording = {
       'obstruction-confirmed': 'Route par obstruction confirm hua. Uski pehchaan pata nahi hai.',
       'mission-interrupted': 'Supervisor ne mission rok diya.',
       'assistance-requested': 'Mission ruk gaya. Maine operator se help maangi hai.',
+      'goal-requested': 'Guarded goal ki request bheji gayi.',
+      'goal-accepted': 'Supervisor ne goal accept kiya.',
+      'goal-rejected': 'Supervisor ne goal reject kiya.',
+      'scan-frozen': 'Simulation ne LiDAR scan input freeze kiya.',
+      'scan-stale': 'Supervisor ne bataya ki LiDAR scan data stale hai.',
+      'mission-completed': 'Guarded goal complete ho gaya.',
+      'mission-canceled': 'Guarded goal cancel ho gaya.',
+      'input-restored': 'Scan input wapas aa gaya. Mission resume nahi hua.',
+      'result-unavailable': 'Simulation khatam ho gaya. Guarded action ka result pata nahi hai.',
     },
   },
 };
@@ -147,7 +186,12 @@ const intents = new Map(Object.entries(questions).flatMap(([lang, entries]) =>
   Object.entries(entries).flatMap(([intent, aliases]) => aliases.map(alias => [normalize(alias), { lang, intent }]))));
 
 export function supervisorExplanation(record, lang = 'en') {
-  return record?.supervisor ? wording[lang].reason : wording[lang].unknownReason;
+  const copy = wording[lang];
+  if (record?.supervisor?.reason === 'LOCAL_INHIBIT_OR_STATUS_LOSS') return copy.reason;
+  if (record?.supervisor?.reason === 'SCAN_OCCLUSION_STALE') return copy.scanOcclusionReason;
+  if (record?.supervisor?.status === 4) return copy.completed(record.mission.destination[lang]);
+  if (record?.healthReason === 'SCAN_STALE') return copy.events['scan-stale'];
+  return copy.unknownReason;
 }
 
 export function behaviorEventText(event, lang = 'en') {
@@ -161,7 +205,11 @@ export function answerQuestion(record, question) {
   let text = copy.prompt;
   if (intent === 'destination') {
     const place = record?.mission?.destination[lang];
-    text = place ? (record.mission.phase === 'interrupted' ? copy.interrupted(place) : copy.going(place)) : copy.unknownDestination;
+    const phase = record?.mission?.phase;
+    const response = {
+      planned: copy.planned, rejected: copy.rejected, interrupted: copy.interrupted, completed: copy.completed,
+    }[phase] ?? copy.going;
+    text = place ? response(place) : copy.unknownDestination;
   } else if (intent === 'reason') {
     text = supervisorExplanation(record, lang);
   } else if (intent === 'recent') {

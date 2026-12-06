@@ -16,6 +16,7 @@ import { crossingSlam, loadSlamRecording, movingSlam } from './slam-replay.mjs';
 import { liveCameraSlots } from './live-camera.mjs';
 import { loadRecognitionPack } from './camera-recognition.mjs';
 import { loadBehaviorReplay } from './behavior-replay.mjs';
+import { loadWarehouseBehavior } from './warehouse-behavior.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -35,6 +36,8 @@ export function createBridge({
   slamFile = process.env.RBW_SLAM_CAPTURE,
   crossingFile = process.env.RBW_CROSSING_CAPTURE,
   guardedOutcomeFile = process.env.RBW_GUARDED_CROSSING_OUTCOME,
+  warehouseNominalFile = process.env.RBW_WAREHOUSE_NOMINAL,
+  warehouseFrozenFile = process.env.RBW_WAREHOUSE_FROZEN,
   cameraWhep = process.env.RBW_CAMERA_WHEP,
   cameraSource = process.env.RBW_CAMERA_SOURCE,
   cameraSourceProgress = process.env.RBW_CAMERA_SOURCE_PROGRESS === '1',
@@ -72,7 +75,18 @@ export function createBridge({
     if (error.code !== 'ENOENT') console.warn('Crossing target capture unavailable:', error.message);
     return null;
   });
-  const behaviorReplay = loadBehaviorReplay(capturedDoorway, capturedCrossing, guardedOutcomeFile);
+  const warehouseRuns = Promise.all([[warehouseNominalFile, 'nominal'], [warehouseFrozenFile, 'frozen']]
+    .map(([path, label]) => loadWarehouseBehavior(path, label).catch(error => {
+      if (error.code !== 'ENOENT') console.warn('Warehouse run unavailable:', error.message);
+      return null;
+    })));
+  const behaviorReplay = Promise.all([
+    loadBehaviorReplay(capturedDoorway, capturedCrossing, guardedOutcomeFile), warehouseRuns,
+  ]).then(([legacy, runs]) => {
+    const distinct = runs[0] && runs[1] && runs[0].samples[0].provenance.session === runs[1].samples[0].provenance.session
+      ? [] : runs.filter(Boolean);
+    return { ...legacy, recordings: [...legacy.recordings, ...distinct] };
+  });
   const capturedRgbd = loadRgbdReplay(rgbdFile)
     .then(recording => {
       if (!recording) return null;

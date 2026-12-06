@@ -4,6 +4,17 @@ import './behavior-replay.css';
 
 const seconds = stampMs => `${(stampMs / 1000).toFixed(3)} s`;
 const languages = { en: 'en', hi: 'hi', hinglish: 'hi-Latn' };
+const phaseLabels = {
+  planned: 'Planned', requested: 'Requested', accepted: 'Accepted', rejected: 'Rejected',
+  interrupted: 'Interrupted', completed: 'Completed', canceled: 'Canceled',
+};
+const terminalLabels = { 4: 'SUCCEEDED', 5: 'CANCELED', 6: 'ABORTED' };
+
+function eventTime(event) {
+  if (event.sourceStampMs !== null) return `${seconds(event.sourceStampMs)} ROS sim source`;
+  if (event.simObservedMs != null) return `${seconds(event.simObservedMs)} ROS sim observed by fixture`;
+  return event.wallMs != null ? 'Fixture monotonic time only' : 'Recorded event · timestamp unavailable';
+}
 
 function SensorStatus({ observation }) {
   if (observation.state === 'observed') return <>Observed · {seconds(observation.stampMs)} ROS sim</>;
@@ -18,7 +29,7 @@ function OperatorStatus({ sample }) {
     <dl className="behavior-facts">
       <dt>Site</dt><dd>{site ?? 'Unknown'}</dd>
       <dt>Mission</dt><dd>{mission?.name ?? 'Unknown'}
-        {mission?.phase === 'interrupted' && ' · Interrupted'}</dd>
+        {phaseLabels[mission?.phase] && ` · ${phaseLabels[mission.phase]}`}</dd>
       <dt>Destination</dt><dd>{mission?.destination.en ?? 'Unknown'}</dd>
       <dt>Front camera</dt><dd><SensorStatus observation={sensors.camera} /></dd>
       <dt>LiDAR</dt><dd><SensorStatus observation={sensors.lidar} /></dd>
@@ -26,6 +37,15 @@ function OperatorStatus({ sample }) {
       <dt>Route obstruction</dt><dd>{obstruction.state === 'confirmed' ? 'Confirmed · identity unknown' : 'Unknown'}</dd>
       <dt>Supervisor outcome</dt><dd>{supervisorExplanation(sample)}
         {supervisor && <code>{supervisor.reason}</code>}</dd>
+      {sample.healthReason && <><dt>Supervisor health</dt><dd><code>{sample.healthReason}</code></dd></>}
+      {sample.verification && <><dt>Fixture checks</dt><dd>{sample.verification.passed ? 'Passed' : 'Failed'}
+        {sample.verification.standstillPassed === false && ' · Standstill gate did not pass'}</dd></>}
+      {sample.verification?.faultInjected && <>
+        <dt>Drive output zero</dt><dd>{sample.verification.zeroAfterFaultS === null
+          ? 'Unknown' : `${sample.verification.zeroAfterFaultS.toFixed(3)} s after freeze`}</dd>
+        <dt>Wheel standstill</dt><dd>{sample.verification.standstillAfterFaultS === null
+          ? 'Unknown' : `${sample.verification.standstillAfterFaultS.toFixed(3)} s after freeze`}</dd>
+      </>}
     </dl>
     <div role="status" className={assistance ? 'behavior-assistance' : undefined}>
       {assistance && <><strong>Operator assistance requested</strong>
@@ -34,23 +54,27 @@ function OperatorStatus({ sample }) {
     <h3>Recent events</h3>
     {recentEvents.length ? <ol className="behavior-events">{recentEvents.map(event =>
       <li key={event.id}>{behaviorEventText(event)}
-        <small>{event.sourceStampMs === null ? 'Recorded outcome · timestamp unavailable' : `${seconds(event.sourceStampMs)} ROS sim`}</small></li>,
+        <small>{eventTime(event)}</small></li>,
     )}</ol> : <p>No recent events.</p>}
     <details className="behavior-provenance">
       <summary>Recording provenance</summary>
       <dl className="behavior-facts">
-        <dt>Recording</dt><dd><a href={`/?source=${provenance.id}`}>{provenance.id}</a></dd>
+        <dt>Recording</dt><dd>{provenance.goalId !== undefined ? provenance.id : <a href={`/?source=${provenance.id}`}>{provenance.id}</a>}</dd>
         <dt>Environment</dt><dd>{provenance.environment}</dd>
         <dt>World source</dt><dd>{provenance.source} · {provenance.clock}</dd>
         <dt>Session</dt><dd><code>{provenance.session}</code></dd>
         <dt>World frame</dt><dd>{provenance.mapFrame}</dd>
-        <dt>Acquisition</dt><dd>{sample.sourceStampMs === null ? 'Unknown' : seconds(sample.sourceStampMs)}</dd>
+        <dt>Acquisition</dt><dd>{sample.sourceStampMs === null ? 'Unknown' : `${seconds(sample.sourceStampMs)} ROS sim source`}</dd>
+        {provenance.goalId && <><dt>Goal ID</dt><dd><code>{provenance.goalId}</code></dd></>}
+        {provenance.fixtureSha256 && <><dt>Fixture SHA-256</dt><dd><code>{provenance.fixtureSha256}</code></dd>
+          <dt>Profile SHA-256</dt><dd><code>{provenance.profileSha256}</code></dd></>}
         <dt>Capture SHA-256</dt><dd><code>{provenance.captureSha256}</code></dd>
         <dt>Mission source</dt><dd>{mission?.origin ?? 'Unknown'}</dd>
+        {provenance.goalId !== undefined && <><dt>Mission ID</dt><dd><code>{mission.id}</code></dd></>}
         {mission?.destination.pose && <><dt>Goal pose</dt><dd>
           {mission.destination.pose.xM} m, {mission.destination.pose.yM} m, {mission.destination.pose.yawRad} rad in {mission.destination.pose.frame}
         </dd></>}
-        {supervisor && <><dt>Outcome source</dt><dd>{supervisor.source} · ABORTED ({supervisor.status}) · error {supervisor.errorCode}
+        {supervisor && <><dt>Outcome source</dt><dd>{supervisor.source} · {terminalLabels[supervisor.status]} ({supervisor.status}) · error {supervisor.errorCode}
           <code>{supervisor.sha256}</code></dd></>}
       </dl>
     </details>
@@ -68,9 +92,16 @@ function Playback({ recording }) {
   const milestones = [
     ['First confirmed obstruction', samples.findIndex(item => item.obstruction.state === 'confirmed')],
     ['Camera loss', samples.findIndex(item => item.recentEvents.some(event => event.kind === 'camera-lost'))],
+    ['Goal admission', samples.findIndex(item => ['goal-accepted', 'goal-rejected'].includes(item.event))],
+    ['Stale scan', samples.findIndex(item => item.event === 'scan-stale')],
     ['Recorded outcome', samples.findIndex(item => item.supervisor)],
+    ['Input restored', samples.findIndex(item => item.event === 'input-restored')],
   ].filter(([, index]) => index >= 0);
-  const positionText = sample.supervisor ? 'Recorded outcome · time unknown' : `${seconds(sample.cursorMs)} into recording`;
+  let positionText = `${seconds(sample.cursorMs)} into recording`;
+  if (sample.phaseTime === 'fixture-monotonic') positionText = `${seconds(sample.cursorMs)} after request · fixture clock`;
+  if (sample.phaseTime === 'untimed') positionText = sample.event === 'input-restored'
+    ? 'Recorded recovery · time unknown' : 'Fixture result · time unknown';
+  if (sample.supervisor && !sample.phaseTime) positionText = 'Recorded outcome · time unknown';
   useEffect(() => {
     if (!playing || !next) return;
     const timer = setTimeout(() => {
