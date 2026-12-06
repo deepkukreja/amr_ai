@@ -22,6 +22,8 @@ try {
   const recorded = await (await fetch(endpoint)).json();
   const crossing = recorded.frames.find(frame => frame.camera && frame.cloud && actorInRoute(frame));
   const gap = recorded.frames.find(frame => !frame.camera && frame.cloud && frame.actor);
+  const confirmed = recorded.frames.find(frame => frame.obstruction?.state === 'confirmed');
+  const tentative = recorded.frames.find(frame => frame.stampMs < confirmed?.stampMs && frame.obstruction?.state === 'tentative');
   assert.ok(crossing && gap);
   browser = await chromium.launch({ channel: process.env.RBW_CHROMIUM_CHANNEL || 'msedge', args: ['--enable-unsafe-swiftshader'] });
   const results = [];
@@ -42,6 +44,8 @@ try {
     const map = page.getByRole('region', { name: 'World view', exact: true });
     const surround = page.getByRole('region', { name: 'Surround view', exact: true });
     const camera = page.getByRole('region', { name: 'Recorded camera', exact: true });
+    const evidence = page.getByRole('status', { name: 'Obstruction evidence' });
+    const marker = camera.locator('[data-obstruction-box] rect');
     assert.equal(await map.getAttribute('data-source-stamp'), String(crossing.sourceStampMs));
     assert.equal(await map.getAttribute('data-view'), 'occupancy');
     await map.getByText('Simulator person', { exact: true }).waitFor();
@@ -61,9 +65,36 @@ try {
         await page.screenshot({ path: resolve(screenshots, `doorway-${label.toLowerCase()}-${width}.png`) });
       }
     }
+    if (confirmed) {
+      assert.ok(tentative);
+      await seek.fill(String(tentative.stampMs));
+      await evidence.getByText('Confirming obstruction', { exact: true }).waitFor();
+      assert.equal(await marker.count(), 0);
+      await seek.fill(String(confirmed.stampMs));
+      await evidence.getByText('Obstruction confirmed', { exact: true }).waitFor();
+      await marker.waitFor();
+      assert.equal(await camera.getAttribute('data-camera-stamp'), String(confirmed.obstruction.marker.stampMs));
+      const [left, top, right, bottom] = confirmed.obstruction.marker.box;
+      for (const [attribute, value] of Object.entries({ x: left, y: top, width: right - left, height: bottom - top })) {
+        assert.equal(Number(await marker.getAttribute(attribute)), value);
+      }
+      if (screenshots) await page.screenshot({ path: resolve(screenshots, `doorway-obstruction-${width}.png`) });
+      for (const label of ['Map', 'Surround', 'Cameras']) {
+        await select(label).click();
+        await evidence.getByText('Obstruction confirmed', { exact: true }).waitFor();
+        assert.equal(await seek.inputValue(), String(confirmed.stampMs));
+      }
+      await marker.waitFor();
+      await seek.fill(String(tentative.stampMs));
+      await evidence.getByText('Confirming obstruction', { exact: true }).waitFor();
+      assert.equal(await marker.count(), 0);
+    }
     assert.equal(recordings, 1);
     await seek.fill(String(gap.stampMs));
     await camera.getByText('Front camera unavailable', { exact: true }).waitFor();
+    const gapStatus = confirmed ? 'No obstruction observed by LiDAR' : 'Obstruction evidence unavailable';
+    await evidence.getByText(gapStatus, { exact: true }).waitFor();
+    assert.equal(await marker.count(), 0);
     assert.equal(await camera.locator('img').count(), 0);
     await select('Surround').click();
     await surround.locator('canvas[data-person-models="1"]').waitFor();
@@ -94,7 +125,8 @@ try {
       await select('Surround').waitFor();
     }
     assert.deepEqual(errors, []);
-    results.push({ width, crossing: crossing.sourceStampMs, cameraGap: gap.sourceStampMs, singleRecordingRequest: true });
+    results.push({ width, crossing: crossing.sourceStampMs, cameraGap: gap.sourceStampMs, singleRecordingRequest: true,
+      confirmedObstruction: confirmed?.sourceStampMs ?? null });
     await page.close();
   }
   const page = await browser.newPage();
@@ -107,7 +139,8 @@ try {
   await page.goto(origin + source);
   await page.getByText('Doorway recording unavailable', { exact: true }).waitFor();
   assert.equal(await page.getByRole('slider', { name: 'Seek recording' }).count(), 0);
-  console.log(JSON.stringify({ origin, results, missingRecording: true }, null, 2));
+  console.log(JSON.stringify({ origin, results, missingRecording: true,
+    confirmedFrames: recorded.frames.filter(frame => frame.obstruction?.state === 'confirmed').length }, null, 2));
 } finally {
   await browser?.close();
   if (bridge) await new Promise(resolve => bridge.close(resolve));

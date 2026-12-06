@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { doorwayRecording } from '../server/doorway-replay.mjs';
+import { createHash } from 'node:crypto';
+import { doorwayRecording, loadDoorwayRecording } from '../server/doorway-replay.mjs';
 import { replayFrameAt } from '../src/replay-frame.js';
 import { createBridge } from '../server/bridge.mjs';
 import { writeFile, mkdtemp, rm } from 'node:fs/promises';
@@ -89,6 +90,52 @@ test('the read-only bridge discovers a valid capture and serves its timed replay
     assert.equal((await fetch(root + '/world?scenario=doorway-replay')).status, 400);
   } finally {
     await new Promise(resolve => bridge.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('confirmed obstruction evidence is bound to the original capture and exact camera frame', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'rbw-doorway-evidence-'));
+  const path = join(dir, 'replay.json');
+  const source = JSON.stringify(capture([sample(1000, 1), sample(1200, 2), sample(1400, 3), sample(1600, 4, null)]));
+  const packet = {
+    version: 1,
+    captureSha256: createHash('sha256').update(source).digest('hex'),
+    frames: [
+      { stampMs: 1000, state: 'tentative', streak: 1 },
+      { stampMs: 1200, state: 'tentative', streak: 2 },
+      { stampMs: 1400, state: 'confirmed', streak: 3,
+        marker: { stampMs: 1400, frame: 'front_optical', boundsPx: [0, 0, 1, 2] } },
+      { stampMs: 1600, state: 'unavailable', streak: 0 },
+    ],
+  };
+  try {
+    await writeFile(path, source);
+    const writeEvidence = value => writeFile(join(dir, 'obstruction-evidence.json'), JSON.stringify(value));
+    await writeEvidence(packet);
+    const { frames } = await loadDoorwayRecording(path);
+    assert.deepEqual(frames.map(frame => frame.obstruction?.state), ['tentative', 'tentative', 'confirmed', 'unavailable']);
+    assert.deepEqual(frames[2].obstruction.marker, { stampMs: 1400, box: [0, 0, 0.5, 1] });
+    assert.equal(frames[3].camera, null);
+    assert.ok(frames[3].cloud);
+
+    for (const invalidMarker of [
+      { ...packet.frames[2].marker, stampMs: 1200 },
+      { ...packet.frames[2].marker, frame: 'rear_optical' },
+      { ...packet.frames[2].marker, boundsPx: [0, 0, 3, 2] },
+    ]) {
+      await writeEvidence({ ...packet, frames: [packet.frames[0], packet.frames[1],
+        { ...packet.frames[2], marker: invalidMarker }, packet.frames[3]] });
+      const invalid = (await loadDoorwayRecording(path)).frames[2];
+      assert.equal(invalid.obstruction?.marker ?? null, null);
+      assert.ok(invalid.camera);
+    }
+
+    await writeEvidence({ ...packet, captureSha256: '0'.repeat(64) });
+    const mismatched = await loadDoorwayRecording(path);
+    assert.ok(mismatched.frames.every(frame => !frame.obstruction));
+    assert.ok(mismatched.frames[2].camera);
+  } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });

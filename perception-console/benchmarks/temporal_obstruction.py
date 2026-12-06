@@ -36,6 +36,14 @@ class MarkerConfirmation:
         return {"state": "confirmed", "streak": self.streak, "pixels": evidence["pixels"]}
 
 
+def confirm_projection(gate, sample, source, row):
+    camera = row["camera"]
+    key = (source, row["event_id"], *row["track_ids"], camera.get("frame"))
+    evidence = ({"state": "measured", "pixels": camera["pixels"]}
+                if camera["state"] == "projected" else {"state": camera["state"]})
+    return gate.observe(sample, row["stamp_ms"], key, evidence)
+
+
 def make_surface_patch(depth_mm, pose, k, seed):
     """Lift a small registered depth patch into the dataset world frame."""
     x, y = seed

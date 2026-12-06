@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-export function CameraPreview({ camera, expanded, open, label = 'Front camera', pathLabel = 'Calibrated path', targetBox }) {
+export function CameraPreview({ camera, expanded, open, label = 'Front camera', pathLabel = 'Calibrated path', targetBox, obstructionBox }) {
   const canvas = useRef(null);
   useEffect(() => {
     if (!camera) return;
@@ -25,6 +25,7 @@ export function CameraPreview({ camera, expanded, open, label = 'Front camera', 
   }, [camera]);
 
   if (!camera) return expanded ? <p className="viewport-message" role="status">Front camera unavailable</p> : null;
+  const box = obstructionBox ?? targetBox;
   return <div className={expanded ? 'camera-preview camera-expanded' : 'camera-preview camera-inset'}>
     <div className="camera-preview-title">
       {expanded ? <span>{label}</span> : <button type="button" onClick={open}>Open front camera</button>}
@@ -33,9 +34,10 @@ export function CameraPreview({ camera, expanded, open, label = 'Front camera', 
     <div className="camera-picture" style={{ aspectRatio: camera.width / camera.height, '--camera-ratio': camera.width / camera.height }}>
       <img alt="Front camera frame" src={`data:image/jpeg;base64,${camera.jpeg}`} />
       <canvas ref={canvas} width={camera.width} height={camera.height} aria-hidden="true" />
-      {targetBox && <svg className="crossing-box" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"
-        data-crossing-box="">
-        <rect x={targetBox[0]} y={targetBox[1]} width={targetBox[2] - targetBox[0]} height={targetBox[3] - targetBox[1]} />
+      {box && <svg className={obstructionBox ? 'crossing-box obstruction-box' : 'crossing-box'}
+        viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"
+        data-obstruction-box={obstructionBox ? '' : undefined} data-crossing-box={obstructionBox ? undefined : ''}>
+        <rect x={box[0]} y={box[1]} width={box[2] - box[0]} height={box[3] - box[1]} />
       </svg>}
     </div>
   </div>;

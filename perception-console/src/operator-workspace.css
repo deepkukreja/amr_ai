@@ -174,7 +174,7 @@
 .camera-transport .tool-setup { margin-bottom: 14px; }
 
 .doorway-workspace {
-  --doorway-view-height: clamp(340px, calc(100svh - 385px), 650px);
+  --doorway-view-height: clamp(320px, calc(100svh - 417px), 650px);
   background: var(--console-stage);
 }
 .doorway-viewbar { gap: 6px 12px; flex-wrap: wrap; border-bottom: 1px solid #44505c; }
@@ -192,6 +192,30 @@
 }
 .doorway-jump:hover { background: #344453; }
 .doorway-viewbar button:focus-visible { outline-color: #a7d4f6; }
+.doorway-evidence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-bottom: 1px solid #44505c;
+  background: var(--console-bar);
+  color: var(--console-ivory);
+  font-size: 13px;
+}
+.doorway-evidence::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9aaab8;
+  content: "";
+}
+.doorway-evidence:is([data-state="tentative"], [data-state="ambiguous"])::before { background: #f0d39c; }
+.doorway-evidence[data-state="confirmed"]::before { background: var(--orange); }
+.doorway-workspace .obstruction-box rect {
+  stroke: var(--orange);
+  filter: drop-shadow(0 0 1.5px #10191e);
+}
 .doorway-workspace :is(.world-panel, .surround-world, .doorway-camera) { border: 0; border-radius: 0; }
 .robot-console .doorway-workspace .viewport,
 .doorway-workspace .surround-canvas { height: var(--doorway-view-height); min-height: 0; }
@@ -224,7 +248,7 @@
 }
 
 @media (max-width: 780px) {
-  .doorway-workspace { --doorway-view-height: clamp(260px, calc(100svh - 382px), 480px); }
+  .doorway-workspace { --doorway-view-height: clamp(240px, calc(100svh - 414px), 480px); }
   .doorway-viewbar { padding: 8px; }
   .doorway-jump { margin-left: auto; }
   .replay-deck .surround-canvas { height: clamp(245px, calc(100svh - 297px), 520px); }

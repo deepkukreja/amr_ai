@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from check_obstruction_replay import score_doorway, score_two_objects
 from foreground_depth import PERSON_BGR, decode, member
 from rgbd_pose_registration import read_intrinsics, read_pose
-from temporal_obstruction import MarkerConfirmation, make_surface_patch, measure_surface, project_surface
+from temporal_obstruction import MarkerConfirmation, confirm_projection, make_surface_patch, measure_surface, project_surface
 
 
 STORE_CASES = (
@@ -135,10 +135,7 @@ def score_tracked_markers(report, source):
     rows = []
     for index, row in enumerate(report["frames"]):
         camera = row["camera"]
-        key = (source, row["event_id"], *row["track_ids"], camera.get("frame"))
-        evidence = ({"state": "measured", "pixels": camera["pixels"]}
-                    if camera["state"] == "projected" else {"state": camera["state"]})
-        result = gate.observe(index, row["stamp_ms"], key, evidence)
+        result = confirm_projection(gate, index, source, row)
         rows.append({
             "stamp_ms": row["stamp_ms"], "range_state": row["state"], "event_id": row["event_id"],
             "track_ids": row["track_ids"], "camera_state": camera["state"], "marker_state": result["state"],

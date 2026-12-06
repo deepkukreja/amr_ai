@@ -224,11 +224,13 @@ function WorldView({ profiles, environment, snapshot, view, setView, selected, t
 function RecordedCamera({ snapshot, slam, crossing }) {
   const camera = snapshot?.camera;
   const target = snapshot?.crossing;
+  const marker = snapshot?.obstruction?.marker;
+  const obstructionBox = marker?.stampMs === camera?.stampMs ? marker?.box : undefined;
   const skew = camera && snapshot.cloud ? Math.abs(camera.stampMs - snapshot.cloud.stampMs) : null;
   return <section className="panel doorway-camera" aria-label="Recorded camera" data-camera-stamp={camera?.stampMs}>
     {camera
       ? <CameraPreview key={camera.stampMs} camera={camera} expanded label="Front camera"
-        pathLabel={slam ? null : 'Calibrated route overlay'} targetBox={target?.box} />
+        pathLabel={slam ? null : 'Calibrated route overlay'} targetBox={target?.box} obstructionBox={obstructionBox} />
       : <>
         <div className="camera-preview-title">Front camera</div>
         <div className="doorway-camera-gap" role="status">{snapshot ? 'Front camera unavailable' : 'Waiting for recording'}</div>
@@ -252,6 +254,19 @@ function RecordedCamera({ snapshot, slam, crossing }) {
       <span>{camera ? `Camera / LiDAR skew ${snapshot.sourceStampMs - camera.stampMs} ms` : 'Camera frame missing'}</span>
     </div>)}
   </section>;
+}
+
+const obstructionStatusCopy = {
+  tentative: 'Confirming obstruction',
+  confirmed: 'Obstruction confirmed',
+  not_observed: 'No obstruction observed by LiDAR',
+  ambiguous: 'Obstruction uncertain',
+};
+
+function DoorwayEvidence({ snapshot }) {
+  const state = snapshot?.obstruction?.state ?? 'unavailable';
+  const message = snapshot ? obstructionStatusCopy[state] ?? 'Obstruction evidence unavailable' : 'Waiting for recording';
+  return <div className="doorway-evidence" role="status" aria-label="Obstruction evidence" data-state={state}>{message}</div>;
 }
 
 function RobotStatus({ frame }) {
@@ -576,6 +591,7 @@ function App() {
               setCursor(crossingFrame.stampMs);
             }}><Crosshair size={15} aria-hidden="true" /><span>Jump to crossing</span></button>}
           </div>
+          <DoorwayEvidence snapshot={snapshot} />
           {focus === 'map' && worldView}
           {focus === 'surround' && (snapshot ? <Suspense fallback={<p className="doorway-workspace-status" role="status">Loading surround view…</p>}>
             <DoorwaySurround frame={snapshot} />

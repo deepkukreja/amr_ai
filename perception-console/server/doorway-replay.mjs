@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { acceptWorld } from './ros-stream.mjs';
@@ -6,6 +7,7 @@ export const doorwayReplay = { id: 'doorway-replay', label: 'Doorway crossing', 
 const maxCaptureBytes = 24 * 1024 * 1024;
 const maxSkewMs = 100;
 const referenceSkewMs = 45;
+const unconfirmedStates = new Set(['ambiguous', 'insufficient_support', 'not_observed', 'unavailable']);
 
 function referenceSamples(fixture) {
   const poses = fixture?.poses;
@@ -16,7 +18,22 @@ function referenceSamples(fixture) {
   return poses;
 }
 
-export function doorwayRecording(capture, fixture) {
+function frameObstruction(row, stampMs, camera, cloud) {
+  if (!row || row.stampMs !== stampMs) return null;
+  const { state, streak, marker } = row;
+  if (unconfirmedStates.has(state) && streak === 0) return { state, streak };
+  if (camera?.stampMs !== stampMs || cloud?.stampMs !== stampMs) return null;
+  if (state === 'tentative' && (streak === 1 || streak === 2)) return { state, streak };
+  if (state !== 'confirmed' || !Number.isInteger(streak) || streak < 3 || streak > 240
+    || marker?.stampMs !== camera.stampMs || marker.frame !== camera.frame
+    || !Array.isArray(marker.boundsPx) || marker.boundsPx.length !== 4 || !marker.boundsPx.every(Number.isFinite)) return null;
+  const [left, top, right, bottom] = marker.boundsPx;
+  const { width, height } = camera;
+  if (left < 0 || top < 0 || right <= left || bottom <= top || right > width || bottom > height) return null;
+  return { state, streak, marker: { stampMs, box: [left / width, top / height, right / width, bottom / height] } };
+}
+
+export function doorwayRecording(capture, fixture, evidenceFrames) {
   const { version, mapRevision, frames: samples } = capture ?? {};
   if (version !== 1 || typeof mapRevision !== 'string' || !mapRevision.trim()
     || !Array.isArray(samples) || samples.length < 2 || samples.length > 240) {
@@ -28,7 +45,7 @@ export function doorwayRecording(capture, fixture) {
   let previousSequence = -1;
   const references = first?.frame === 'map' ? referenceSamples(fixture) : [];
   let referenceIndex = 0;
-  const frames = samples.map(sample => {
+  const frames = samples.map((sample, index) => {
     const frame = acceptWorld(sample);
     if (!frame || frame.mode !== 'SIMULATION' || frame.clock !== 'ROS_SIM' || frame.source !== 'ROS_SENSOR_FIXTURE'
       || frame.session !== first.session || frame.frame !== first.frame || frame.site !== first.site
@@ -54,6 +71,7 @@ export function doorwayRecording(capture, fixture) {
       ...frame, provenance: 'GAZEBO_DOORWAY', scenario: doorwayReplay.id,
       stampMs: frame.stampMs - first.stampMs, sourceStampMs: frame.stampMs, mapRevision, occupancy: first.occupancy,
       pose, camera: registeredCamera, cloud, plan, actor, depth: null, objects: null,
+      obstruction: frameObstruction(evidenceFrames?.[index], frame.stampMs, registeredCamera, cloud),
       robot: { ...frame.robot, pose, localization: { status: pose ? 'Gazebo rig pose' : 'unavailable' } },
       nav: { ...frame.nav, state: plan ? 'Scripted route' : 'Route unavailable', planned: plan?.points ?? [] },
     };
@@ -70,14 +88,25 @@ export function doorwayRecording(capture, fixture) {
 
 export async function loadDoorwayRecording(path) {
   if (!path) return null;
-  const [capture, fixture] = await Promise.all([
+  const [bytes, fixture, evidence] = await Promise.all([
     readCapture(path, maxCaptureBytes),
-    readCapture(join(dirname(path), 'fixture-truth.json'), 1024 * 1024).catch(error => {
-      if (error.code !== 'ENOENT') console.warn('Doorway actor reference unavailable:', error.message);
-      return null;
-    }),
+    readOptional(join(dirname(path), 'fixture-truth.json'), 1024 * 1024, 'actor reference'),
+    readOptional(join(dirname(path), 'obstruction-evidence.json'), 128 * 1024, 'obstruction evidence'),
   ]);
-  return doorwayRecording(capture, fixture);
+  const capture = JSON.parse(bytes);
+  const evidenceFrames = evidence?.version === 1 && Array.isArray(evidence.frames)
+    && evidence.frames.length === capture?.frames?.length
+    && evidence.captureSha256 === createHash('sha256').update(bytes).digest('hex') ? evidence.frames : null;
+  return doorwayRecording(capture, fixture, evidenceFrames);
+}
+
+async function readOptional(path, maxBytes, label) {
+  try {
+    return JSON.parse(await readCapture(path, maxBytes));
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.warn(`Doorway ${label} unavailable:`, error.message);
+    return null;
+  }
 }
 
 async function readCapture(path, maxBytes) {
@@ -85,7 +114,7 @@ async function readCapture(path, maxBytes) {
   try {
     const info = await file.stat();
     if (!info.isFile() || info.size > maxBytes) throw new Error('Doorway capture is too large');
-    return JSON.parse(await file.readFile('utf8'));
+    return await file.readFile();
   } finally {
     await file.close();
   }
