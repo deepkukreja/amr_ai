@@ -40,6 +40,25 @@ When a person stands beside a vendor cart, the event should identify the cart's 
 
 For each event compare the current point-only baseline with the geometry track. Count correctly matched, wrong, ambiguous and unavailable events together. Also count track ID swaps and report how quickly usable evidence appears. Compare wrong associations at similar coverage, so simply rejecting more cases cannot win. Fixture checks should exercise correct associations where evidence is present, abstention for the prepared ambiguous cases, and loss of the camera without loss of the range-derived event.
 
+### First replay results
+
+The read-only observer groups measured returns, tests their overlap with the path and assigns group IDs across frames. It stores the path at event onset, so a replacement path cannot redirect an existing marker to a new object. It rejects competing associations and only projects a single supported group into an exact-stamp camera frame. Nearer LiDAR returns in the same image cells can suppress a projected marker. The box in the image encloses measured support, which can cover only part of the visible object.
+
+| Replay | Observed result |
+| --- | --- |
+| Recorded Gazebo doorway, 120 samples | The actor matched in all 6 unambiguous crossing samples and kept one track ID. The seventh marker was in the scoring boundary band. All 7 projected markers overlapped the visible jacket. The other 113 samples had no match, including 3 temporarily unavailable samples after loss of the tracked obstruction. |
+| Scripted range fixture, 13 samples | The static obstruction matched in all 6 single-blocker samples, with one event and track ID across the scripted replan. The observer reported ambiguity in 5 samples while two objects blocked the original route, unavailability in 1 range dropout and no observed blocker in the approach sample. Camera dropout and staleness removed the marker while the range track remained. |
+
+The nearest-return comparison selects a point only on reference blockage samples. It selected the crossing actor in 6 of 6 doorway samples and the closer off-path distractor in all 6 single-blocker fixture samples. These cases exercise a known failure mode. They provide no estimate of its frequency in the field. The replay uses a 0.45 m path radius, a flat-ground height filter and a fixture-specific calibrated camera model.
+
+```sh
+bench=perception-console/benchmarks
+python -B -m unittest discover -s "$bench" -p test_obstruction_tracks.py
+python -B "$bench/check_obstruction_replay.py" "$DOORWAY_CAPTURE" "$OUTPUT_DIR"
+```
+
+Use the doorway capture directory containing `replay.json` and `fixture-truth.json`. The scorer reads the simulator actor poses after the observer has produced its results. It writes a local report and marked camera contact sheet. The scripted case supplies range points and camera metadata, with no rendered camera pixels. The replacement route and sensor gaps are test inputs. [Association runner](../benchmarks/check_obstruction_replay.py)
+
 **Second milestone: show a useful hint.** Reuse the same events to compare the marked full frame, the geometry crop or mask, and the marked frame with a tentative Grounding DINO label. Use different clips to tune thresholds and assess results. Measure wrong labels, abstention, time to a correct operator decision and regressions with stale or deliberately swapped inputs. Keep full images available for context. Measure on the intended compute before any live use.
 
 **Expand sensor and scene coverage after the replay baselines.** JRDB gives indoor and outdoor mobile-robot camera and LiDAR sequences for checking pedestrian tracking and calibration. IDD-3D provides camera and LiDAR for Indian road scenes. First inspect a permitted subset for usable frame pairs and examples of vendor equipment or construction materials. Collect separate annotations when those objects lack labels. Each source has its own sensor height and field of view, so validate low and overhanging obstacles on the intended AMR. [JRDB dataset](https://jrdb.erc.monash.edu.au/dataset/) · [IDD-3D dataset and paper](https://idd3d.github.io/)
