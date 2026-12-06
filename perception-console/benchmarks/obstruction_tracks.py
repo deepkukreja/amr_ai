@@ -156,6 +156,7 @@ class ObstructionReplay:
         return {
             "state": "projected", "frame": camera["frame"], "stamp_ms": self.stamp,
             "bounds_px": [*low.tolist(), *high.tolist()], "support": len(supported),
+            "pixels": np.asarray(supported).round(2).tolist(),
         }
 
     def result(self, state, groups=(), camera=None):

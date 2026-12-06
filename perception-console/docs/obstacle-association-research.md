@@ -61,4 +61,31 @@ Use the doorway capture directory containing `replay.json` and `fixture-truth.js
 
 **Second milestone: show a useful hint.** Reuse the same events to compare the marked full frame, the geometry crop or mask, and the marked frame with a tentative Grounding DINO label. Use different clips to tune thresholds and assess results. Measure wrong labels, abstention, time to a correct operator decision and regressions with stale or deliberately swapped inputs. Keep full images available for context. Measure on the intended compute before any live use.
 
+### Offline grounded-label comparison
+
+The offline comparison uses the top text-guided detection in the full image, then tests which detection can be attached to the measured obstruction. A second gate tests whether a SAM 2.1 Tiny mask supports the same box. The mask is prompted by measured pixels and receives no label text. The label packet must match the session, clock, event, track, camera, acquisition stamp and original image digest. A suggestion needs a box that contains at least 65% of the projected point pixels. The optional mask must cover those measured points and overlap the box. Near-tied suggestions for different labels remain ambiguous.
+
+The frozen set has two tracked frames from a separate run of the Gazebo doorway, six hand-seeded registered RGB-D frames from THUD++ Store Capture 1, and five image-only controls from the earlier stills pilot. The images with a vendor cart or construction material have no registered ranging data. Those images exercise the visual vocabulary and should yield no attached hint. For scoring, a target hit requires the expected coarse label and at least 0.20 box overlap by intersection over union with the reference region. Store labels and regions were reviewed before inference. Repeated scenes and the two frames of one simulated actor limit conclusions to this pilot.
+
+```sh
+bench=perception-console/benchmarks
+python -B -m unittest discover -s "$bench" -p test_grounded_labels.py
+python -B "$bench/check_grounded_labels.py" "$DOORWAY_PASS_3" "$THUD_RGBD_ZIP" \
+  "$PILOT_PHOTOS" "$DINO_SNAPSHOT" "$OUTPUT_DIR" --sam "$SAM_SNAPSHOT"
+```
+
+Use the original image inputs from the previous pilot and the pinned snapshots below. The benchmark checks the photo and model hashes. It runs on CPU in the existing Transformers environment and writes detections, outcomes and local marked evidence frames. The label decision stays in replay. [Grounding DINO-T snapshot](https://huggingface.co/IDEA-Research/grounding-dino-tiny/tree/a2bb814dd30d776dcf7e30523b00659f4f141c71) · [SAM 2.1 Tiny snapshot](https://huggingface.co/facebook/sam2.1-hiera-tiny/tree/de431c4043854a71d8101e17995dfe596bf101a5)
+
+| Method on the eight frames with measured support | Correct target and label | Other or unusable suggestion | Withheld |
+| --- | ---: | ---: | ---: |
+| Top full-image detection | 2 | 6 | 0 |
+| Measured-point gate | 2 | 2 | 4 |
+| Measured-point and SAM mask gate | 2 | 2 | 4 |
+
+Both gates retained the two correct real-store pedestrian labels and withheld the other four store suggestions. Both accepted a cart label on the tracked simulated pedestrian in each Gazebo frame. The boxes and masks were placed on the visible actor. The semantic error survived spatial agreement. Among the five image-only controls, a compatible cart proposal overlapped the annotated target in one of the two vendor photos. Neither construction photo had a matching label and region. The covered-camera control produced a box proposal. All five controls stayed unavailable for attachment because they had no measured support. The runner rejected stale and swapped-track packets for all eight supported cases.
+
+The benchmark ran on the Ryzen 7 7840HS with four PyTorch CPU threads and Transformers 5.17.0. Median Grounding DINO inference and postprocessing were 10.30 s over 13 frames. SAM added a median of 4.45 s over 8 frames, with 15.62 s median for the combined inference on those 8 frames. Transformers issued a checkpoint-type warning when loading the SAM video checkpoint into the image model. The image predictor completed all eight masks.
+
+Use the tracked obstruction and its marked camera frame as the operator evidence. Keep these semantic models in offline evaluation. Further candidates should be scored on different events with real imagery and synchronized range data for unfamiliar obstructions. Matching the right object in the image is one check. Naming it accurately, returning promptly and helping an operator make a correct decision are further checks.
+
 **Expand sensor and scene coverage after the replay baselines.** JRDB gives indoor and outdoor mobile-robot camera and LiDAR sequences for checking pedestrian tracking and calibration. IDD-3D provides camera and LiDAR for Indian road scenes. First inspect a permitted subset for usable frame pairs and examples of vendor equipment or construction materials. Collect separate annotations when those objects lack labels. Each source has its own sensor height and field of view, so validate low and overhanging obstacles on the intended AMR. [JRDB dataset](https://jrdb.erc.monash.edu.au/dataset/) · [IDD-3D dataset and paper](https://idd3d.github.io/)
