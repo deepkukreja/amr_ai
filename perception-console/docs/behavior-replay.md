@@ -53,7 +53,7 @@ RBW_PORT=4202 npm start
 
 Open [State-aware replay](http://127.0.0.1:4202/behavior-replay). Use **Goal admission**, **Recorded outcome**, **Stale scan** and **Input restored** to inspect the supported events. The page shows one operator assistance event when an accepted run aborts after a recorded stale-scan inhibit, or returns the known local-inhibit or status-loss abort. The recovery step preserves the interrupted mission and the historical assistance event. A fixture that ends before a guarded result keeps that result unknown and retains its recorded verification outcome.
 
-The accepted producer revision is `f3a24c8` and its evidence schema is `schema_version: 1`. The adapter checks the following fields from a single run.
+The adapter accepts `schema_version: 1` records from producer `f3a24c8` and its [nominal abort correction `baf7faf7`](https://github.com/deepkukreja/robot-buildworks-simulation/blob/baf7faf7edca250c5de7dfb082223282c99e00ba/docs/receiving_to_storage.md). It checks the following fields from a single run.
 
 | Evidence | Fields used |
 | --- | --- |
@@ -62,6 +62,7 @@ The accepted producer revision is `f3a24c8` and its evidence schema is `schema_v
 | Goal | `goal.action` and `goal.id`, request, admission and terminal fields |
 | Fault and recovery | `sensor.injected_fault` and its fixture time, `supervisor.first_inhibit`, and the explicit `verification.checks.restored_input_did_not_reacquire_or_resume` result |
 | Stop evidence | `verification.passed`, `stop.zero_after_fault_wall_s`, `stop.standstill_after_fault_wall_s` and `stop.standstill_gate_passed` |
+| Arrival and settlement | Successful scored `goal.arrival_truth`, and separate optional terminal-settle samples in `goal.truth_at_terminal_settle`, `supervisor.at_terminal_settle` and `stop.at_terminal_settle` |
 
 The timeline orders the submitted goal, admission, fault, inhibit and result by fixture monotonic time within one run. It distinguishes message source stamps from the fixture's observed ROS simulation time. V1 provides explicit recovery evidence without a recovery timestamp. The page shows recovery after the timed events, with time unknown. The range-control capture supplies no time-aligned camera or localization state for these events. The supervisor's stale-scan report is retained as unknown LiDAR health with stale evidence. The guarded action's `SCAN_OCCLUSION_STALE` terminal reason and the supervisor's `SCAN_STALE` health reason are displayed independently. The panel keeps unscored zero or standstill measurements unknown alongside the producer's gate result.
 
@@ -70,6 +71,12 @@ node benchmarks/check-warehouse-behavior.mjs "$RBW_WAREHOUSE_NOMINAL" "$RBW_WARE
 ```
 
 The benchmark checks the matching run profiles, separate goal identities, a successful nominal goal, a frozen-scan abort, automatic assistance, recovery, the shared reply and operator reason, and replay reset. It uses a private loopback bridge and the same Playwright settings as the legacy replay check below.
+
+For a nominal abort, **Stale scan** shows an in-goal supervisor observation even when the fixture injected no fault. The shared explanation retains the action's result and the panel displays the independent supervisor health reason. **Terminal settle** displays time since result receipt for each observed sample, with each source or observed simulation timestamp labeled. Abort arrival remains unknown. The following benchmark uses the corrected published nominal abort and a frozen-profile trace that failed at startup.
+
+```sh
+node benchmarks/check-warehouse-abort.mjs /absolute/path/to/nominal_abort.json /absolute/path/to/startup/integration.json
+```
 
 ## Verification
 

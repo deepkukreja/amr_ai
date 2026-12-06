@@ -8,6 +8,16 @@ const pose = (value, expected) => Array.isArray(value) && value.length === 3
   && value.every((coordinate, index) => coordinate === expected[index]);
 const unknown = evidence => ({ state: 'unknown', evidence, stampMs: null });
 
+function timing(sample, terminal) {
+  if (!seconds(sample?.wall_monotonic_s) || sample.wall_monotonic_s < terminal.wall_monotonic_s) return null;
+  return {
+    wallMs: milliseconds(sample.wall_monotonic_s),
+    sourceStampMs: milliseconds(sample.sim_source_s),
+    simObservedMs: milliseconds(sample.sim_observed_s),
+    afterTerminalMs: milliseconds(sample.wall_monotonic_s - terminal.wall_monotonic_s),
+  };
+}
+
 function validate(input, expectedCase) {
   const { route, site, profile, goal, supervisor, sensor, verification } = input ?? {};
   if (input?.schema_version !== 1 || !['nominal', 'frozen'].includes(expectedCase) || input.case !== expectedCase
@@ -66,16 +76,36 @@ export function warehouseBehavior(input, sha256, expectedCase) {
   if (goal.admission) record(goal.admission.accepted ? 'goal-accepted' : 'goal-rejected', 'admission', goal.admission);
   const faultAt = sensor.fault_wall_monotonic_s;
   const inhibit = supervisor.first_inhibit;
-  const validFault = expectedCase === 'frozen' && goal.admission?.accepted && seconds(faultAt)
+  const validFault = expectedCase === 'frozen' && goal.admission?.accepted === true && seconds(faultAt)
     && faultAt >= goal.admission.wall_monotonic_s && (!goal.terminal || faultAt <= goal.terminal.wall_monotonic_s);
-  const stale = validFault && inhibit?.inhibited === true && inhibit.state === 'INHIBITED' && inhibit.health_reason === 'SCAN_STALE'
-    && seconds(inhibit.wall_monotonic_s) && inhibit.wall_monotonic_s >= faultAt
+  const inhibitStart = validFault ? faultAt : goal.admission?.wall_monotonic_s;
+  const observedInhibit = goal.admission?.accepted === true && inhibit?.inhibited === true
+    && inhibit.state === 'INHIBITED' && typeof inhibit.health_reason === 'string'
+    && /^[A-Z0-9_]{1,96}$/.test(inhibit.health_reason)
+    && seconds(inhibit.wall_monotonic_s) && inhibit.wall_monotonic_s >= inhibitStart
+    && (validFault || goal.terminal && goal.terminal.status !== 4)
     && (!goal.terminal || inhibit.wall_monotonic_s <= goal.terminal.wall_monotonic_s);
+  const stale = observedInhibit && inhibit.health_reason === 'SCAN_STALE';
   if (validFault) record('scan-frozen', 'fault', { wall_monotonic_s: faultAt, sim_observed_s: sensor.fault_sim_observed_s });
-  if (stale) record('scan-stale', 'inhibit', inhibit, { reason: inhibit.health_reason });
+  if (observedInhibit) record(stale ? 'scan-stale' : 'supervisor-inhibit', 'inhibit', inhibit, { reason: inhibit.health_reason });
+  let arrival = null;
+  let terminalSettle = null;
   if (goal.terminal) {
     const kinds = { 4: 'mission-completed', 5: 'mission-canceled', 6: 'mission-interrupted' };
     record(kinds[goal.terminal.status], 'terminal', goal.terminal, { reason: goal.terminal.reason });
+    if (goal.terminal.status === 4 && goal.arrival_score?.passed === true) arrival = timing(goal.arrival_truth, goal.terminal);
+    const settle = {
+      wheel: timing(input.stop?.at_terminal_settle, goal.terminal),
+      pose: timing(goal.truth_at_terminal_settle, goal.terminal),
+      supervisor: timing(supervisor.at_terminal_settle, goal.terminal),
+    };
+    const latest = Object.values(settle).filter(Boolean).sort((a, b) => b.wallMs - a.wallMs)[0];
+    if (latest) {
+      terminalSettle = settle;
+      record('terminal-settle', 'settle', { wall_monotonic_s: latest.wallMs / 1000,
+        sim_source_s: latest.sourceStampMs === null ? null : latest.sourceStampMs / 1000,
+        sim_observed_s: latest.simObservedMs === null ? null : latest.simObservedMs / 1000 });
+    }
   }
   if (!goal.terminal && goal.admission?.accepted !== false) record('result-unavailable', 'fixture-end', null);
   if (stale && goal.terminal && verification.checks?.restored_input_did_not_reacquire_or_resume === true) {
@@ -97,7 +127,11 @@ export function warehouseBehavior(input, sha256, expectedCase) {
     if (key === 'admission') phase = goal.admission.accepted ? 'accepted' : 'rejected';
     if (key === 'inhibit') {
       healthReason = event.reason;
-      lidar = unknown('stale');
+      if (stale) lidar = unknown('stale');
+    }
+    if (key === 'settle' && terminalSettle.supervisor && supervisor.at_terminal_settle.inhibited === false) {
+      healthReason = null;
+      lidar = unknown('missing');
     }
     if (key === 'terminal') {
       const { status, error_code, reason } = goal.terminal;
@@ -121,6 +155,8 @@ export function warehouseBehavior(input, sha256, expectedCase) {
       sensors: { camera: unknown('missing'), localization: unknown('missing'), lidar },
       obstruction: { state: 'unknown', identity: 'unknown', evidence: 'missing' },
       supervisor: result, assistance, recentEvents: recentEvents.slice(-5),
+      arrival: result ? arrival : null,
+      terminalSettle: key === 'settle' ? terminalSettle : null,
       verification: (result || key === 'fixture-end' || phase === 'rejected') ? { passed: verification.passed, faultInjected: validFault,
         standstillPassed: input.stop?.standstill_gate_passed === true ? true : input.stop?.standstill_gate_passed === false ? false : null,
         zeroAfterFaultS: seconds(input.stop?.zero_after_fault_wall_s) ? input.stop.zero_after_fault_wall_s : null,

@@ -118,16 +118,39 @@ test('an incomplete fixture keeps the planned destination and reports unknown go
   assert.equal(last.supervisor, null);
   assert.equal(last.assistance, null);
   assert.equal(last.verification.passed, false);
+  assert.equal(last.verification.faultInjected, false);
   assert.equal(last.recentEvents.at(-1).kind, 'result-unavailable');
   assert.match(answerQuestion(last, 'Where are you going?').text, /planned.*Storage.*unknown/);
 });
 
-test('the known local inhibit or status-loss abort requests help on a nominal run too', async () => {
+test('a nominal abort retains the independent stale-scan report, and settlement is an observation', async () => {
   const { warehouseBehavior } = await load();
   const run = nominal();
   run.goal.terminal = { ...run.goal.terminal, status: 6, error_code: 60002, reason: 'LOCAL_INHIBIT_OR_STATUS_LOSS' };
-  const last = warehouseBehavior(run, sha('e'), 'nominal').samples.at(-1);
+  run.supervisor.first_inhibit = { state: 'INHIBITED', inhibited: true, health_reason: 'SCAN_STALE',
+    wall_monotonic_s: 1507.5, sim_observed_s: 27.2 };
+  run.goal.truth_at_terminal_settle = { wall_monotonic_s: 1509, sim_source_s: 28.3, x: 0, y: 0, yaw: 0 };
+  run.supervisor.at_terminal_settle = { wall_monotonic_s: 1509.1, sim_observed_s: 28.4,
+    inhibited: false, state: 'IDLE', control_reason: 'INHIBIT_CLEARED' };
+  run.stop = { at_terminal_settle: { wall_monotonic_s: 1508.6, sim_source_s: 28, speed: 0.0007, turn: 0 } };
+  const { samples } = warehouseBehavior(run, sha('e'), 'nominal');
+  const terminal = samples.find(sample => sample.event === 'mission-interrupted');
+  assert.equal(terminal.healthReason, 'SCAN_STALE');
+  assert.equal(terminal.recentEvents.find(event => event.kind === 'scan-stale').simObservedMs, 27200);
+  assert.equal(terminal.sensors.lidar.state, 'unknown');
+  assert.equal(terminal.arrival, null);
+  assert.match(answerQuestion(terminal, 'Why did you stop?').text, /local inhibit or loss of the status signal/);
+  const last = samples.at(-1);
+  assert.equal(last.event, 'terminal-settle');
   assert.equal(last.mission.phase, 'interrupted');
   assert.equal(last.healthReason, null);
   assert.equal(last.assistance.reason, 'LOCAL_INHIBIT_OR_STATUS_LOSS');
+  assert.equal(last.recentEvents.filter(event => event.kind === 'assistance-requested').length, 1);
+  assert.equal(last.terminalSettle.wheel.sourceStampMs, 28000);
+  assert.equal(last.terminalSettle.wheel.afterTerminalMs, 600);
+  assert.equal(last.terminalSettle.supervisor.simObservedMs, 28400);
+  assert.equal(last.terminalSettle.supervisor.sourceStampMs, null);
+  assert.ok(samples.every(sample => sample.arrival === null && sample.event !== 'input-restored'));
+  run.supervisor.first_inhibit.wall_monotonic_s = 1509;
+  assert.ok(warehouseBehavior(run, sha('e'), 'nominal').samples.every(sample => sample.healthReason === null));
 });

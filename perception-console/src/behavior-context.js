@@ -100,6 +100,8 @@ const wording = {
       'mission-canceled': 'The guarded goal was canceled.',
       'input-restored': 'Scan input was restored. The mission remained idle.',
       'result-unavailable': 'The fixture ended. The guarded action result is unknown.',
+      'supervisor-inhibit': 'The supervisor reported a motion inhibit.',
+      'terminal-settle': 'The fixture recorded terminal-settle observations.',
     },
   },
   hi: {
@@ -129,6 +131,8 @@ const wording = {
       'mission-canceled': 'लक्ष्य रद्द कर दिया गया।',
       'input-restored': 'स्कैन फिर मिलने लगा। मिशन रुका रहा।',
       'result-unavailable': 'सिमुलेशन खत्म हुआ। लक्ष्य के नतीजे की जानकारी उपलब्ध नहीं है।',
+      'supervisor-inhibit': 'सुपरवाइज़र ने गति पर रोक की सूचना दी।',
+      'terminal-settle': 'सिमुलेशन ने लक्ष्य खत्म होने के बाद की स्थिति दर्ज की।',
     },
   },
   hinglish: {
@@ -158,6 +162,8 @@ const wording = {
       'mission-canceled': 'Guarded goal cancel ho gaya.',
       'input-restored': 'Scan input wapas aa gaya. Mission resume nahi hua.',
       'result-unavailable': 'Simulation khatam ho gaya. Guarded action ka result pata nahi hai.',
+      'supervisor-inhibit': 'Supervisor ne motion inhibit report kiya.',
+      'terminal-settle': 'Simulation ne goal khatam hone ke baad ki readings record ki.',
     },
   },
 };

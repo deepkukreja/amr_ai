@@ -9,6 +9,7 @@ const phaseLabels = {
   interrupted: 'Interrupted', completed: 'Completed', canceled: 'Canceled',
 };
 const terminalLabels = { 4: 'SUCCEEDED', 5: 'CANCELED', 6: 'ABORTED' };
+const settleLabels = { wheel: 'Wheel odometry', pose: 'Gazebo pose', supervisor: 'Supervisor status' };
 
 function eventTime(event) {
   if (event.sourceStampMs !== null) return `${seconds(event.sourceStampMs)} ROS sim source`;
@@ -40,6 +41,8 @@ function OperatorStatus({ sample }) {
       {sample.healthReason && <><dt>Supervisor health</dt><dd><code>{sample.healthReason}</code></dd></>}
       {sample.verification && <><dt>Fixture checks</dt><dd>{sample.verification.passed ? 'Passed' : 'Failed'}
         {sample.verification.standstillPassed === false && ' · Standstill gate did not pass'}</dd></>}
+      {sample.verification && supervisor && <><dt>Arrival</dt>
+        <dd>{sample.arrival ? `Observed · ${eventTime(sample.arrival)}` : 'Unknown'}</dd></>}
       {sample.verification?.faultInjected && <>
         <dt>Drive output zero</dt><dd>{sample.verification.zeroAfterFaultS === null
           ? 'Unknown' : `${sample.verification.zeroAfterFaultS.toFixed(3)} s after freeze`}</dd>
@@ -47,6 +50,15 @@ function OperatorStatus({ sample }) {
           ? 'Unknown' : `${sample.verification.standstillAfterFaultS.toFixed(3)} s after freeze`}</dd>
       </>}
     </dl>
+    {sample.terminalSettle && <section aria-label="Terminal-settle observations">
+      <h3>Terminal-settle observations</h3>
+      <ul className="behavior-events">
+        {Object.entries(sample.terminalSettle).filter(([, observation]) => observation).map(([key, observation]) =>
+          <li key={key}>{settleLabels[key]} · {seconds(observation.afterTerminalMs)} after action result receipt
+            <small>{eventTime(observation)}</small>
+          </li>)}
+      </ul>
+    </section>}
     <div role="status" className={assistance ? 'behavior-assistance' : undefined}>
       {assistance && <><strong>Operator assistance requested</strong>
         <p>Please review the supervisor status before starting another goal.</p></>}
@@ -95,6 +107,7 @@ function Playback({ recording }) {
     ['Goal admission', samples.findIndex(item => ['goal-accepted', 'goal-rejected'].includes(item.event))],
     ['Stale scan', samples.findIndex(item => item.event === 'scan-stale')],
     ['Recorded outcome', samples.findIndex(item => item.supervisor)],
+    ['Terminal settle', samples.findIndex(item => item.event === 'terminal-settle')],
     ['Input restored', samples.findIndex(item => item.event === 'input-restored')],
   ].filter(([, index]) => index >= 0);
   let positionText = `${seconds(sample.cursorMs)} into recording`;
