@@ -300,7 +300,7 @@ export function createSurroundScene(canvas) {
         const sharedAnimal = (kind === 'animal' || kind === 'animal-model') && pool.length;
         entry = sharedAnimal ? pool[0].clone()
           : makeObjectMesh(kind, drive ? driveVehiclePaint[kind] : undefined);
-        if (kind !== 'animal' && !sharedAnimal) {
+        if (kind !== 'animal' && kind !== 'unknown' && !sharedAnimal) {
           const bounds = new THREE.Box3().setFromObject(entry);
           const dimensions = bounds.getSize(new THREE.Vector3());
           addContact(entry, shadow, dimensions.x + 0.38, dimensions.z + 0.58, (bounds.min.z + bounds.max.z) / 2);
@@ -310,7 +310,7 @@ export function createSurroundScene(canvas) {
       }
       used.set(kind, index + 1);
       entry.visible = true;
-      entry.position.set(-position[1], 0, -position[0]);
+      entry.position.set(-position[1], kind === 'unknown' ? position[2] : 0, -position[0]);
       entry.rotation.y = yaw ?? 0;
       if (modelAnimal) {
         const [width, length] = object.footprintM;

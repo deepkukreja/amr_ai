@@ -173,10 +173,11 @@ export function paintSurround(canvas, frame, showReturns) {
       });
       polygon(context, outline, null, drivePalette.person);
     }
-    const [x, y] = project(position[0], position[1]);
+    const [x, y] = project(position[0], position[1], kind === 'unknown' ? position[2] : 0);
     const obstacle = ['person', 'cone'].includes(kind);
     const twoWheeler = category === 'two-wheeler';
-    const color = kind === 'animal' ? drivePalette.person : twoWheeler ? '#96c4da' : obstacle ? '#f5b37a' : '#bfdae8';
+    const color = kind === 'unknown' ? drivePalette.range
+      : kind === 'animal' ? drivePalette.person : twoWheeler ? '#96c4da' : obstacle ? '#f5b37a' : '#bfdae8';
     disk(context, x, y, 5, 5, color);
     context.font = '12px sans-serif';
     context.textAlign = 'center';

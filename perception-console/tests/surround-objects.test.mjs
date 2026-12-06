@@ -51,7 +51,7 @@ test('the traffic preview is a bounded synthetic scene with repeatable motion', 
   const start = trafficFrameAt(0);
   const later = trafficFrameAt(1000);
   assert.equal(start.provenance, 'TRAFFIC_FIXTURE');
-  for (const kind of ['car', 'bus', 'truck', 'person', 'animal', 'bicycle', 'motorcycle', 'scooter', 'three-wheeler', 'cone']) {
+  for (const kind of ['car', 'bus', 'truck', 'person', 'animal', 'bicycle', 'motorcycle', 'scooter', 'three-wheeler']) {
     assert.ok(start.sceneObjects.some(object => object.kind === kind));
   }
   assert.notDeepEqual(start.sceneObjects.find(object => object.kind === 'person').position,
@@ -74,7 +74,8 @@ test('the default drive replay includes every campus object and keeps the same r
   assert.equal(drive.presentation, 'drive');
   assert.deepEqual(drive.sceneObjects.map(({ id, kind, species }) => [id, kind, species]),
     campus.sceneObjects.map(({ id, kind, species }) => [id, kind, species]));
-  assert.equal(campus.sceneObjects.length, 13);
+  assert.equal(campus.sceneObjects.length, 11);
+  assert.ok(campus.sceneObjects.every(({ kind }) => kind !== 'cone'));
   assert.deepEqual(drive.nav, campus.nav);
   assert.equal(drive.pedestrianCrossing, true);
 });
@@ -111,10 +112,13 @@ test('uses a shared label and retains species and size only from their sources',
   const items = [
     { ...layer.items[1], footprintM: [0.5, 0.9] },
     { ...layer.items[1], classId: 'animal' },
-    { ...layer.items[1], classId: 'unrecognized' },
+    { ...layer.items[1], classId: 'street vendor cart' },
+    { ...layer.items[0], classId: 'construction materials' },
   ];
   const frame = rosSurroundFrame(acceptWorld({ ...world, objects: { ...layer, items } }));
   assert.deepEqual(frame.sceneObjects.map(({ label, species, footprintM }) => [label, species, footprintM]),
-    [['Animal', 'Dog', undefined], ['Animal', undefined, undefined], ['Unclassified object', undefined, undefined]]);
+    [['Animal', 'Dog', undefined], ['Animal', undefined, undefined], ['Unclassified object', undefined, undefined],
+      ['Unclassified object', undefined, undefined]]);
+  assert.deepEqual(frame.sceneObjects.slice(2).map(({ position }) => position), [layer.items[1].position, layer.items[0].position]);
   assert.equal(frame.sceneObjects[0].score, 0.6);
 });

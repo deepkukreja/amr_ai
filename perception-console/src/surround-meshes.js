@@ -470,6 +470,11 @@ export function stridePerson(rig, phase) {
 
 export function makeObjectMesh(kind, vehiclePaint) {
   const group = new THREE.Group();
+  if (kind === 'unknown') {
+    mesh(group, new THREE.SphereGeometry(0.10, 16, 10),
+      new THREE.MeshBasicMaterial({ color: scenePalette.range, toneMapped: false }), 0, 0, 0, false);
+    return group;
+  }
   if (kind === 'animal-model') {
     animalModel(group);
     return group;

@@ -4,6 +4,15 @@ import * as THREE from 'three';
 import { makeObjectMesh } from '../src/surround-meshes.js';
 import { scenePalette } from '../src/scene-palette.js';
 
+test('an unclassified position report uses a marker instead of an estimated obstacle volume', () => {
+  const marker = makeObjectMesh('unknown');
+  assert.equal(marker.children.length, 1);
+  const [point] = marker.children;
+  assert.equal(point.geometry.type, 'SphereGeometry');
+  assert.equal(point.castShadow, false);
+  assert.ok(point.material.color.equals(new THREE.Color(scenePalette.range)));
+});
+
 test('traffic vehicles have closed, grounded silhouettes with model-specific proportions', () => {
   for (const [kind, length] of [['car', 3.7], ['bus', 5.5], ['truck', 4.9], ['scooter', 1.6], ['motorcycle', 1.75],
     ['three-wheeler', 2.25]]) {

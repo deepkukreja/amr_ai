@@ -103,8 +103,6 @@ const fixtureObjects = [
   { id: 'motorcycle', classId: 'motorcycle', x: 7.3, y: 4.14, yaw: 0.15 },
   { id: 'scooter', classId: 'scooter', x: 2.4, y: 3.01, yaw: 0.38 },
   { id: 'rickshaw', classId: 'auto rickshaw', x: 11.5, y: 2.03, yaw: 0, velocityX: 0.07 },
-  { id: 'cone', classId: 'traffic cone', x: 5.55, y: 0.64, yaw: 0 },
-  { id: 'cone-2', classId: 'traffic cone', x: 6.58, y: 0.64, yaw: 0 },
 ];
 
 const drivePlacement = {
