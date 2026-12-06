@@ -2,6 +2,8 @@
 
 The robot uses measured free space and obstacles to decide where it can move. An optional small vision-language model can look at the camera image when the robot is held and describe what may be blocking it. The operator sees the scene description beside the robot's reported status and may use it to decide whether to wait, arrange clearance or assist.
 
+The next replay milestone uses prior work on range clustering, tracking and image association to connect the measured obstruction to the right camera region. [Research and implementation plan](obstacle-association-research.md)
+
 | Job | Input and output |
 | --- | --- |
 | Mark obstacles and plan | Registered LiDAR or depth updates the navigation costmap. Nav2 can propose a path around the blockage when the known free space fits the loaded footprint and turning envelope. |
