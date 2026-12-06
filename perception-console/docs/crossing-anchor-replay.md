@@ -6,7 +6,9 @@ The fixture uses the largest orange connected component as its input mask. The R
 
 ## Verified simulation
 
-The replay has 52 frames over 8.414 s. The jacket moved 4.35 m laterally. The guarded goal was accepted and then canceled by the existing supervisor with `LOCAL_INHIBIT_OR_STATUS_LOSS`. Gazebo odometry measured 0.423 m of robot displacement and a final stationary pose in the captured interval. Nine scored frames had robot speed at or above 0.05 m/s.
+The replay has 52 frames over 8.414 s. The jacket moved 4.35 m laterally. Gazebo odometry measured 0.423 m of robot displacement and a final stationary pose in the captured interval. Nine scored frames had robot speed at or above 0.05 m/s.
+
+The guarded goal was accepted. The saved ROS action result was `ABORTED` (status `6`, error `60002`) with the combined reason `LOCAL_INHIBIT_OR_STATUS_LOSS`. The saved result leaves the outcome timestamp and the specific trigger unknown. [ROS 2 Jazzy action status definitions](https://github.com/ros2/rcl_interfaces/blob/jazzy/action_msgs/msg/GoalStatus.msg)
 
 All 52 jacket points were scored against the recorded Gazebo model poses, using a single stationary robot pose to align SLAM and Gazebo world coordinates. The distance to the jacket box surface was 0.80 cm median and 1.10 cm at the 95th percentile. The experiment measures simulated geometric placement with a color mask.
 
