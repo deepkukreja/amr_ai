@@ -94,10 +94,11 @@ export async function loadDoorwayRecording(path) {
     readOptional(join(dirname(path), 'obstruction-evidence.json'), 128 * 1024, 'obstruction evidence'),
   ]);
   const capture = JSON.parse(bytes);
+  const captureSha256 = createHash('sha256').update(bytes).digest('hex');
   const evidenceFrames = evidence?.version === 1 && Array.isArray(evidence.frames)
     && evidence.frames.length === capture?.frames?.length
-    && evidence.captureSha256 === createHash('sha256').update(bytes).digest('hex') ? evidence.frames : null;
-  return doorwayRecording(capture, fixture, evidenceFrames);
+    && evidence.captureSha256 === captureSha256 ? evidence.frames : null;
+  return { ...doorwayRecording(capture, fixture, evidenceFrames), captureSha256 };
 }
 
 async function readOptional(path, maxBytes, label) {

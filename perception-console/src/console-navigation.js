@@ -14,6 +14,7 @@ export const toolDestinations = [
   { path: '/cameras/transport', label: 'Transport benchmark' },
   { path: '/rgbd', label: 'RGB-D replay' },
   { path: '/survey', label: 'Site survey' },
+  { path: '/behavior-replay', label: 'State-aware replay' },
 ];
 
 const destinations = [...mainDestinations, ...toolDestinations];

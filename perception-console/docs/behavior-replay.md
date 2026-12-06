@@ -1,0 +1,60 @@
+# State-aware replay
+
+Open **Tools → State-aware replay** in the perception console. Select a recording, play it or scrub to an observation, and type a status question. The operator panel and replies use the same current context. The replay bridge serves the context through `GET /api/v1/behavior-replay`. The page answers questions locally and records assistance in the replay operator panel.
+
+## Run with the existing captures
+
+Set `captures` to the shared AMR workspace's local `outputs` directory. From `perception-console/` run the following commands. They use the saved Gazebo artifacts and need no running ROS graph.
+
+```sh
+npm ci
+npm run build
+captures=/absolute/path/to/amr/outputs
+export RBW_DOORWAY_CAPTURE="$captures/doorway_replay_20261129/pass-4/replay.json"
+export RBW_CROSSING_CAPTURE="$captures/crossing_slam/pass1/crossing-replay.json"
+export RBW_GUARDED_CROSSING_OUTCOME="$captures/crossing_slam/pass1/goal.log"
+RBW_PORT=4201 npm start
+```
+
+Open [the replay](http://127.0.0.1:4201/behavior-replay). The source recordings need to be present locally. The Doorway loader also reads and verifies the optional sibling `obstruction-evidence.json`.
+
+| Intent | English | हिन्दी | Hinglish |
+| --- | --- | --- | --- |
+| Destination | Where are you going? | आप कहाँ जा रहे हैं? | Tum kahan ja rahe ho? |
+| Explanation | Why did you stop? | आप क्यों रुके? | Aap kyun ruke? |
+| Recent events | What happened just now? | अभी क्या हुआ? | Abhi kya hua? |
+
+The typed interface recognizes a fixed set of phrasings for those three intents. If the operator asks why the robot is waiting, the reply uses the same explanation as the stop question. The **Recorded outcome** step shows the guarded interruption, and playback reaches this step on its own.
+
+## What the recordings establish
+
+| Recording | World snapshot | Mission or event evidence |
+| --- | --- | --- |
+| [Doorway crossing](doorway-replay.md), pass 4 | V1, `ROS_SENSOR_FIXTURE`, `ROS_SIM`, `map`, capture SHA-256 `696e2960c8dcace879c9c67cedca4bd42a340de9f4b03eb576136c4b761819bb` | Scripted fixture route with a replay destination label. The obstruction sidecar is bound to the capture, camera and LiDAR acquisition. An unclassified obstruction is first confirmed at 18,800 ms ROS sim. Camera loss and recovery occur at 24,200 ms and 25,400 ms. |
+| [Guarded crossing](crossing-anchor-replay.md), pass 1 | V1, `ROS_MONITOR`, `ROS_SIM`, `perception_map`, capture SHA-256 `9adae3bd65517f8baca03155f6cf6028f16dafeba653307aa6838119ef35ebe0` | The local `capture.sh` requested a crossing waypoint at (1.4 m, 0.2 m, 0.35 rad) in the control `map` frame. The companion `goal.log` returned accepted, ROS status 6 (`ABORTED`), error 60002 and `LOCAL_INHIBIT_OR_STATUS_LOSS`. Its SHA-256 is `d3e95cc1939b380eed9fbe45dbe9f48fcdd5375fcb55b5c2f373511b316da4f5`. |
+
+The guarded navigation adapter returns 60002 if its local health check fails while a goal is active. This code covers a local inhibit or loss of the status signal. The goal helper logs the result fields without the goal ID or acquisition time. The replay checks both file digests, presents the result after the 52 timed samples, and leaves its time and sensor health at interruption unknown. The two recordings use independent simulation sessions. [Guarded adapter source](https://github.com/deepkukreja/robot-buildworks-simulation/blob/4406eaa1d865d2c42740c13c8a1b68d7d2bf310d/src/control/rlai_motion_supervisor/rlai_motion_supervisor/nav_adapter.py) · [Guarded goal helper](https://github.com/deepkukreja/robot-buildworks-simulation/blob/4406eaa1d865d2c42740c13c8a1b68d7d2bf310d/src/control/rlai_motion_supervisor/scripts/send_guarded_goal.py)
+
+The context retains site, declared mission and destination, front camera, LiDAR and localization evidence, obstruction, supervisor outcome, assistance and the last five events. It accepts recorded observations against the source clock. The replay allows a 250 ms snapshot age and a 100 ms sensor acquisition age. Missing, stale and untimed observations are unknown. A fresh unrelated observation can stay available during a camera outage. Unconfirmed obstruction evidence leaves occupancy unresolved. The mission and event history are scoped by recording, capture digest, session and mission. Seeking reconstructs the history up to the selected sample. Resetting starts at the first sample. The recorded abort creates one assistance event for that incident during playback, independently of questions.
+
+For a substituted capture the replay shows its validated observations with unknown mission and destination. Without the exact guarded result the verified guarded capture still plays with unknown supervisor outcome and no assistance event.
+
+## Verification
+
+```sh
+npm test
+npm run build
+node benchmarks/check-behavior-replay.mjs \
+  "$RBW_DOORWAY_CAPTURE" "$RBW_CROSSING_CAPTURE" "$RBW_GUARDED_CROSSING_OUTCOME"
+```
+
+The browser benchmark requires Playwright and defaults to Microsoft Edge. Set `RBW_PLAYWRIGHT_MODULE` to the installed package if it is outside the checkout and `RBW_CHROMIUM_CHANNEL` to use another installed Chromium channel. It runs a fresh loopback bridge, tests the real recording pair at desktop and phone widths, and prints a JSON receipt with the replies and event evidence.
+
+## Offline speech on Jetson Orin NX 16 GB
+
+1. Add push-to-talk input to this replay behind the existing typed intent interface. Start with consented, locally stored 16 kHz mono WAV fixtures for all three intents in English, Hindi and Hinglish. Include Devanagari and Roman-script transcripts for the same Hindi phrases, code-switching, machinery noise, silence and unrelated speech. Use the same snapshot when comparing typed and transcribed answers.
+2. Build a pinned `whisper.cpp` revision for Jetson and benchmark multilingual `base` at `q5_0` first. Compare `small` only if recognition needs improvement. Sweep explicit `en` and `hi` language hints and automatic detection on the code-switched fixtures. Keep transcription in the original language. Score intent accuracy, false intents on noise or silence, end-of-utterance latency and peak memory. Compare CPU and CUDA alongside the normal perception, camera, LiDAR, SLAM and Nav2 load. Capture Jetson power, clocks, thermals and memory on the actual carrier. [Whisper CLI](https://github.com/ggml-org/whisper.cpp/tree/master/examples/cli) · [Multilingual and quantized models](https://github.com/ggml-org/whisper.cpp/tree/master/models) · [NVIDIA Jetson documentation](https://developer.nvidia.com/embedded/develop/documentation)
+3. Use the current deterministic reply templates and the same reason and event IDs to select local playback. Start with pre-rendered Hindi and English clips and recorded Hinglish variants for the finite replay answer set. Review spoken place names and code-switches with bilingual listeners. Evaluate local bilingual synthesis when destinations and answers extend beyond that set. Log fixture ID, transcript, intent, selected response and latency during tests. Keep the text reply visible.
+4. In a later isolated Gazebo increment, resolve a spoken destination to an unambiguous configured site and `map` waypoint. Confirm the resolved destination with the operator for the first simulation trial. Submit the confirmed request through the existing guarded `navigate_to_pose` action and preflight with a freshly stamped goal. Exercise one approved goal and rejection for an ambiguous alias, stale status or an unavailable supervisor. The adapter validates the request, uses the normal control lease, owns cancellation and sends the terminal outcome back to the behavior context. Motion and recovery stay supervisor-owned.
+
+The replay milestone verifies typed behavior on saved Gazebo evidence. The speech runtime, board resource budget, live operator delivery and the later spoken destination simulation still need verification.

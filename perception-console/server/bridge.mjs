@@ -15,6 +15,7 @@ import { loadRgbdReplay } from './rgbd-replay.mjs';
 import { crossingSlam, loadSlamRecording, movingSlam } from './slam-replay.mjs';
 import { liveCameraSlots } from './live-camera.mjs';
 import { loadRecognitionPack } from './camera-recognition.mjs';
+import { loadBehaviorReplay } from './behavior-replay.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -33,6 +34,7 @@ export function createBridge({
   rgbdFile = process.env.RBW_RGBD_CAPTURE,
   slamFile = process.env.RBW_SLAM_CAPTURE,
   crossingFile = process.env.RBW_CROSSING_CAPTURE,
+  guardedOutcomeFile = process.env.RBW_GUARDED_CROSSING_OUTCOME,
   cameraWhep = process.env.RBW_CAMERA_WHEP,
   cameraSource = process.env.RBW_CAMERA_SOURCE,
   cameraSourceProgress = process.env.RBW_CAMERA_SOURCE_PROGRESS === '1',
@@ -70,6 +72,7 @@ export function createBridge({
     if (error.code !== 'ENOENT') console.warn('Crossing target capture unavailable:', error.message);
     return null;
   });
+  const behaviorReplay = loadBehaviorReplay(capturedDoorway, capturedCrossing, guardedOutcomeFile);
   const capturedRgbd = loadRgbdReplay(rgbdFile)
     .then(recording => {
       if (!recording) return null;
@@ -93,6 +96,7 @@ export function createBridge({
     }
     if (request.method !== 'GET') return json(response, 405, { error: 'Read-only bridge' });
     const uri = new URL(request.url, 'http://127.0.0.1');
+    if (uri.pathname === '/api/v1/behavior-replay') return json(response, 200, await behaviorReplay);
     if (uri.pathname === '/' && !uri.search && (await capturedRgbd)?.space === 'DATASET_WORLD') {
       response.writeHead(302, { Location: '/rgbd', 'Cache-Control': 'no-store' });
       return response.end();
@@ -198,7 +202,7 @@ export function createBridge({
       return;
     }
     const isPage = ['/', '/survey', '/rgbd', '/cameras', '/cameras/replay', '/cameras/study', '/cameras/study/recorded', '/cameras/scene',
-      '/cameras/transport', '/cameras/live'].includes(uri.pathname);
+      '/cameras/transport', '/cameras/live', '/behavior-replay'].includes(uri.pathname);
     const asset = isPage ? 'index.html' : /^\/assets\/[\w.-]+$/.test(uri.pathname) ? uri.pathname.slice(1) : null;
     if (asset) {
       const path = join(files, asset);

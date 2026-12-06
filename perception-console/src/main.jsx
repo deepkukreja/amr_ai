@@ -30,6 +30,7 @@ const DoorwaySurround = lazy(() => import('./SurroundReplay.jsx').then(module =>
 const CameraTransport = lazy(() => import('./CameraTransport.jsx'));
 const LiveCamera = lazy(() => import('./LiveCamera.jsx'));
 const RgbdReplay = lazy(() => import('./RgbdReplay.jsx'));
+const BehaviorReplay = lazy(() => import('./BehaviorReplay.jsx'));
 const radToDeg = radians => radians * 180 / Math.PI;
 const hasCapturedMap = frame => ['GAZEBO', 'NAV2_PLAN', 'GAZEBO_DOORWAY', 'GAZEBO_SLAM'].includes(frame?.provenance);
 const clock = (milliseconds = 0) => {
@@ -622,7 +623,7 @@ const pages = {
   '/survey': SurveyPilot, '/rgbd': RgbdReplay, '/cameras': LiveCamera, '/cameras/replay': CameraTrial,
   '/cameras/study': CameraStudy, '/cameras/transport': CameraTransport,
   '/cameras/study/recorded': CameraRecognition, '/cameras/scene': SurroundReplay,
-  '/cameras/live': LiveCamera,
+  '/cameras/live': LiveCamera, '/behavior-replay': BehaviorReplay,
 };
 if (location.pathname === '/cameras/scene' && new URLSearchParams(location.search).get('source') === 'doorway') {
   history.replaceState(null, '', doorwayWorkspace);

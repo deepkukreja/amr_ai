@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { acceptWorld } from './ros-stream.mjs';
 
@@ -74,7 +75,11 @@ export async function loadSlamRecording(path, source) {
   try {
     const info = await file.stat();
     if (!info.isFile() || info.size > maxBytes) throw new Error('Moving SLAM capture is too large');
-    return slamRecording(JSON.parse(await file.readFile('utf8')), source);
+    const bytes = await file.readFile();
+    return {
+      ...slamRecording(JSON.parse(bytes), source),
+      captureSha256: createHash('sha256').update(bytes).digest('hex'),
+    };
   } finally {
     await file.close();
   }

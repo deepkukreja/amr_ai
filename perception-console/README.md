@@ -23,6 +23,8 @@ The route replay entry appears only when the local route evidence is present. Th
 
 The [synchronized doorway replay](docs/doorway-replay.md) displays recorded Gazebo camera frames beside the time-aligned LiDAR, fixture map and rig pose. Point `RBW_DOORWAY_CAPTURE` at the validated `replay.json` before starting the bridge.
 
+The [state-aware replay](docs/behavior-replay.md) uses the Doorway recording and a separate guarded crossing trial to show mission context, typed replies in English, Hindi and Hinglish, and operator assistance.
+
 Robot view and Perception replay use the same 3D person and forklift models. The camera simulation uses the same person model for its scripted crossing. In the warehouse scenarios, racks come from the authored site layout and the simulated sensors report tracks for actors they can observe. The doorway replay uses the time-aligned Gazebo person reference. In ROS, the class models are illustrations at reported map positions. The depth replay displays the recorded image boxes and depth samples.
 
 The [RGB-D detection replay](docs/rgbd-detection-replay.md) shows person detections and sampled camera-relative depth from a real indoor recording. Set `RBW_RGBD_CAPTURE` and open `/rgbd` to use that pilot.
