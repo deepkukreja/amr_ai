@@ -59,3 +59,19 @@ The process announces “Bench armed” in the terminal. From the intended opera
 The Windows device format probe accepted 48 kHz mono PCM16 for the AMD Microphone Array (WASAPI index 9) and Realtek speaker (WASAPI index 8). Those indexes describe this host. The probe checked format availability. A willing participant and an independent listening check are still needed to establish actual microphone capture and audible playback.
 
 Run a separate quiet trial with `--assist-after 10`, keep the microphone area quiet, and leave the terminal controls untouched. Expect one audible assistance request and one JSONL event with the interrupted run’s identity. Press Ctrl+C to stop the local bench. See the saved and unit tests for replay-history and duplicate delivery controls.
+
+## Physical audio diagnosis
+
+The first physical receipt recorded the assistance incident on Realtek WASAPI output 8 at 48 kHz. The listener reported stutter. The receipt recorded the time the host called the speaker write and did not include its PCM or a recording of the acoustic output. A later retry logged a recognized greeting and a spoken guidance response after the status question was misheard.
+
+The device-free diagnostic reproduced the cached 16 kHz PCM byte for byte. Native eSpeak at 22.05 kHz, the cached 16 kHz PCM, and the 48 kHz speaker-rate reconstruction all had a quiet interval of 310 ms beginning near 1.44 s and another of 300 ms beginning near 3.61 s. This used 10 ms windows with peak below 104 on the signed 16-bit scale. All three lasted about 6.492 s. Round-trip 48 to 16 kHz sample correlation was 0.999999993 over the common frames. The intervals were already present before resampling. The audible result remains to be compared with the reconstructed file.
+
+```sh
+python -B benchmarks/diagnose_assistance_audio.py "$live_receipt_dir" "$saved_receipt_dir" "$new_diagnostic_dir"
+```
+
+For the original run, pass the local `outputs/milestone_integration/owner-review/hands-free-physical-1` and `work/hands-free-bench/saved-verified` directories. The command accepts the same `--ffmpeg` and `--wsl-espeak-root` options as the bench. It saves the reconstructed 48 kHz WAV and an analysis receipt. It opens no physical audio streams.
+
+For a later consenting quiet retry, use the physical command above with output 8 and append `--assist-after 10 --save-output-wavs`. This saves the exact synthesized PCM buffer submitted to the speaker. It also logs its hash, sample rate and frame count, PortAudio latency and write-underflow flag, host timing through stream open, write and drain, and any playback error. These are host-side observations. The blocking write flag has the scope of the PortAudio call and alone cannot establish smooth acoustic output. The retry stores synthesized output only. Microphone diagnostics record PCM peak, RMS and saturation counts, segmentation and padding lengths, overflow, cutoff reason and the remaining follow-up window. They retain no microphone samples and do not change recognition or intent matching.
+
+Match the submitted buffer hash with the diagnostic reference, then listen to that exact WAV in an independent local player and compare it with the bench playback at the same speaker and volume. Have the listener mark the times where it sounds interrupted. With separate consent, record the speaker from a second device in a quiet trial so extra gaps can be aligned to the input waveform. If both versions sound the same, the waveform and synthesizer cadence are the next comparison. Extra interruptions in the bench output call for a device and stream trace. The previous receipt alone cannot classify the audible stutter.

@@ -1,9 +1,12 @@
+import hashlib
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-from hands_free_bench import Conversation, Segmenter
+from hands_free_bench import Conversation, PlaybackFailure, Segmenter, pcm_level, play_speaker_pcm, read_wav
 
 
 SPEECH = b"\x00\x10" * 3200
@@ -86,13 +89,14 @@ class BenchTests(unittest.TestCase):
 
     def test_playback_failure_does_not_duplicate_an_operator_event(self):
         def speaker(*args):
-            raise RuntimeError("speaker unavailable")
+            raise PlaybackFailure("speaker unavailable", {"frames": 2})
         self.bench.speak = speaker
         event = {"incident_id": "a", "text": "Please help."}
         self.assertTrue(self.bench.incident(event, "simulated-live"))
         self.assertFalse(self.bench.incident(event, "simulated-live"))
         self.assertEqual(len(self.operator), 1)
         self.assertIn("speaker unavailable", str(self.audit))
+        self.assertEqual(self.audit[0]["output"], {"frames": 2})
 
     def test_segmenter_keeps_a_small_preroll_and_finalizes_on_quiet(self):
         segmenter = Segmenter(rate=16000, threshold=350)
@@ -103,6 +107,62 @@ class BenchTests(unittest.TestCase):
         result = segmenter.push(quiet)
         self.assertTrue(result.startswith(quiet * 4 + loud))
         self.assertTrue(result.endswith(quiet * 24))
+        self.assertEqual(segmenter.last_capture, {
+            "duration_ms": 720, "preroll_ms": 80, "above_threshold_ms": 160,
+            "trailing_quiet_ms": 480, "end_reason": "quiet",
+        })
+
+    def test_segmenter_reports_hard_length_limit(self):
+        segmenter = Segmenter(rate=16000, threshold=350)
+        loud = b"\x00\x10" * 320
+        for _ in range(399):
+            self.assertIsNone(segmenter.push(loud))
+        self.assertEqual(len(segmenter.push(loud)), 640 * 400)
+        self.assertEqual(segmenter.last_capture["end_reason"], "length-limit")
+
+    def test_capture_levels_expose_saturation_without_samples(self):
+        self.assertEqual(pcm_level(b"\x00\x80\xff\x7f\x00\x00"), {
+            "peak_s16": 32768, "rms_s16": 26754.6, "saturated_samples": 2,
+        })
+
+    def test_speaker_trace_keeps_the_exact_written_pcm(self):
+        writes = []
+        class Speaker:
+            latency = 0.012
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                pass
+
+            def write(self, pcm):
+                writes.append(pcm)
+                return False
+
+        sd = SimpleNamespace(RawOutputStream=lambda **_: Speaker(), PortAudioError=OSError)
+        ticks = iter([10.0, 10.03, 10.08, 10.10])
+        with TemporaryDirectory() as folder:
+            archive = Path(folder) / "assistance.wav"
+            trace = play_speaker_pcm(sd, 8, 48000, SPEECH, archive, clock=lambda: next(ticks))
+            self.assertEqual(read_wav(archive), (SPEECH, 48000))
+        self.assertEqual(writes, [SPEECH])
+        self.assertEqual(trace["pcm_sha256"], hashlib.sha256(SPEECH).hexdigest())
+        self.assertEqual(trace["frames"], 3200)
+        self.assertEqual(trace["sample_rate_hz"], 48000)
+        self.assertEqual(trace["portaudio_latency_ms"], 12)
+        self.assertEqual(trace["write_elapsed_ms"], 50)
+        self.assertEqual(trace["drain_elapsed_ms"], 20)
+        self.assertFalse(trace["write_underflow_reported"])
+
+    def test_speaker_driver_failure_preserves_submitted_buffer_evidence(self):
+        def failed_device(**_):
+            raise OSError("device busy")
+        sd = SimpleNamespace(RawOutputStream=failed_device, PortAudioError=OSError)
+        with self.assertRaises(PlaybackFailure) as caught:
+            play_speaker_pcm(sd, 8, 48000, SPEECH)
+        self.assertEqual(caught.exception.output["pcm_sha256"], hashlib.sha256(SPEECH).hexdigest())
+        self.assertNotIn("write_start_monotonic", caught.exception.output)
 
 
 if __name__ == "__main__":

@@ -42,6 +42,15 @@ def rms(pcm):
     return sqrt(sum(value * value for value in values) / len(values)) if values else 0
 
 
+def pcm_level(pcm):
+    values = array("h", pcm)
+    return {
+        "peak_s16": max(map(abs, values), default=0),
+        "rms_s16": round(rms(pcm), 1),
+        "saturated_samples": sum(value in (-32768, 32767) for value in values),
+    }
+
+
 class Segmenter:
     """Split microphone audio into bounded clips of 20 ms mono PCM blocks."""
 
@@ -51,14 +60,19 @@ class Segmenter:
         self.preroll = deque(maxlen=5)
         self.clip = []
         self.quiet = 0
+        self.loud = 0
+        self.preroll_blocks = 0
+        self.last_capture = None
 
     def push(self, block):
         if len(block) != self.bytes_per_block:
             raise ValueError("Expected a 20 ms mono PCM16 block")
         if rms(block) >= self.threshold:
             if not self.clip:
+                self.preroll_blocks = len(self.preroll)
                 self.clip.extend(self.preroll)
                 self.preroll.clear()
+            self.loud += 1
             self.quiet = 0
         elif not self.clip:
             self.preroll.append(block)
@@ -69,8 +83,16 @@ class Segmenter:
         if self.quiet < 24 and len(self.clip) < 400:
             return None
         captured = b"".join(self.clip)
+        self.last_capture = {
+            "duration_ms": len(self.clip) * FRAME_MS,
+            "preroll_ms": self.preroll_blocks * FRAME_MS,
+            "above_threshold_ms": self.loud * FRAME_MS,
+            "trailing_quiet_ms": self.quiet * FRAME_MS,
+            "end_reason": "quiet" if self.quiet >= 24 else "length-limit",
+        }
         self.clip.clear()
         self.quiet = 0
+        self.loud = 0
         return captured
 
 
@@ -95,7 +117,10 @@ class Conversation:
             self.audit(dict(kind=kind, text=text, language=lang, output=output, **fields))
             return True
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-            self.audit(dict(kind="playback_failed", intended_kind=kind, error=str(error), **fields))
+            failure = dict(kind="playback_failed", intended_kind=kind, error=str(error), **fields)
+            if isinstance(error, PlaybackFailure):
+                failure["output"] = error.output
+            self.audit(failure)
             return False
         finally:
             self.tail_until = self.clock() + SPEAKER_TAIL_SECONDS
@@ -164,26 +189,14 @@ def context_worker(nominal, frozen):
             process.stdin.close()
 
 
-class LocalVoices:
-    def __init__(self, checkpoint, ffmpeg, wsl_root):
-        import numpy
-        import whisper
-
-        self.np = numpy
+class LocalAudio:
+    def __init__(self, ffmpeg, wsl_root):
         self.ffmpeg = ffmpeg
         self.espeak = ["espeak-ng"]
         if wsl_root:
             data = f"{wsl_root}/usr/lib/x86_64-linux-gnu"
             self.espeak = ["wsl.exe", "-e", "env", f"LD_LIBRARY_PATH={data}", f"ESPEAK_DATA_PATH={data}",
                            f"{wsl_root}/usr/bin/espeak-ng", f"--path={data}"]
-        checkpoint = Path(checkpoint).resolve(strict=True)
-        if not checkpoint.is_file():
-            raise ValueError("Supply a local multilingual Whisper checkpoint file")
-        with checkpoint.open("rb") as model_file:
-            self.model_sha256 = hashlib.file_digest(model_file, "sha256").hexdigest()
-        self.whisper = whisper.load_model(str(checkpoint), device="cpu")
-        if not self.whisper.is_multilingual:
-            raise ValueError("Use a multilingual checkpoint")
 
     def convert(self, data, input_rate, output_rate):
         source = ["-f", "s16le", "-ar", str(input_rate), "-ac", "1"] if input_rate else []
@@ -193,9 +206,39 @@ class LocalVoices:
             input=data, check=True, stdout=subprocess.PIPE, timeout=20,
         ).stdout
 
+    def synthesize(self, text, lang):
+        voice = "hi" if lang in ("hi", "hinglish") else "en-us"
+        return subprocess.run(
+            [*self.espeak, "-b", "1", "-v", voice, "--stdin", "--stdout"],
+            input=text.encode("utf-8"), check=True, stdout=subprocess.PIPE, timeout=20,
+        ).stdout
+
+    def render(self, text, lang, rate):
+        pcm = self.convert(self.synthesize(text, lang), None, rate)
+        if not pcm:
+            raise RuntimeError("Speech synthesis returned no audio")
+        return pcm
+
+
+class LocalVoices:
+    def __init__(self, checkpoint, ffmpeg, wsl_root):
+        import numpy
+        import whisper
+
+        self.np = numpy
+        self.audio = LocalAudio(ffmpeg, wsl_root)
+        checkpoint = Path(checkpoint).resolve(strict=True)
+        if not checkpoint.is_file():
+            raise ValueError("Supply a local multilingual Whisper checkpoint file")
+        with checkpoint.open("rb") as model_file:
+            self.model_sha256 = hashlib.file_digest(model_file, "sha256").hexdigest()
+        self.whisper = whisper.load_model(str(checkpoint), device="cpu")
+        if not self.whisper.is_multilingual:
+            raise ValueError("Use a multilingual checkpoint")
+
     def decode(self, pcm, rate, greeting):
         if rate != ASR_RATE:
-            pcm = self.convert(pcm, rate, ASR_RATE)
+            pcm = self.audio.convert(pcm, rate, ASR_RATE)
         audio = self.np.frombuffer(pcm, dtype="<i2").astype(self.np.float32) / 32768
         start = monotonic()
         result = self.whisper.transcribe(
@@ -205,17 +248,6 @@ class LocalVoices:
         return {"text": result["text"].strip(), "language": result["language"],
                 "language_mode": "english-greeting-vocabulary" if greeting else "auto",
                 "transcription_ms": round(1000 * (monotonic() - start), 1)}
-
-    def render(self, text, lang, rate):
-        voice = "hi" if lang in ("hi", "hinglish") else "en-us"
-        wave_bytes = subprocess.run(
-            [*self.espeak, "-b", "1", "-v", voice, "--stdin", "--stdout"],
-            input=text.encode("utf-8"), check=True, stdout=subprocess.PIPE, timeout=20,
-        ).stdout
-        pcm = self.convert(wave_bytes, None, rate)
-        if not pcm:
-            raise RuntimeError("Speech synthesis returned no audio")
-        return pcm
 
 
 def read_wav(path):
@@ -231,6 +263,36 @@ def write_wav(path, pcm, rate):
         wav.writeframes(pcm)
 
 
+class PlaybackFailure(RuntimeError):
+    def __init__(self, message, output):
+        super().__init__(message)
+        self.output = output
+
+
+def play_speaker_pcm(sd, device, rate, pcm, archive=None, *, clock=monotonic):
+    output = dict(sink="speaker", device_index=device, sample_rate_hz=rate,
+                  frames=len(pcm) // 2, pcm_sha256=hashlib.sha256(pcm).hexdigest())
+    if archive is not None:
+        write_wav(archive, pcm, rate)
+        output["rendered_wav"] = archive.name
+    try:
+        opening = clock()
+        with sd.RawOutputStream(device=device, channels=1, dtype="int16", samplerate=rate) as speaker:
+            started = clock()
+            output.update(stream_open_elapsed_ms=round(1000 * (started - opening), 3),
+                          portaudio_latency_ms=round(1000 * speaker.latency, 3),
+                          write_start_monotonic=started)
+            output["write_underflow_reported"] = bool(speaker.write(pcm))
+            written = clock()
+            output["write_elapsed_ms"] = round(1000 * (written - started), 3)
+        output["drain_elapsed_ms"] = round(1000 * (clock() - written), 3)
+    except sd.PortAudioError as error:
+        raise PlaybackFailure(f"Speaker output failed: {error}", output) from error
+    if output["write_underflow_reported"]:
+        raise PlaybackFailure("Speaker underflow", output)
+    return output
+
+
 def saved_bench(args, voices, context, answer, operator, audit):
     # The saved-input script advances this clock between clips, without waiting on playback.
     elapsed = 10.0
@@ -238,7 +300,7 @@ def saved_bench(args, voices, context, answer, operator, audit):
 
     def speak(text, lang, kind):
         nonlocal rendered
-        pcm = voices.render(text, lang, ASR_RATE)
+        pcm = voices.audio.render(text, lang, ASR_RATE)
         rendered += 1
         path = args.output / f"{rendered:02d}-{kind}.wav"
         write_wav(path, pcm, ASR_RATE)
@@ -289,17 +351,14 @@ def live_bench(args, voices, context, answer, operator, audit):
     sd.check_input_settings(device=args.input_device, channels=1, dtype="int16", samplerate=mic_rate)
     sd.check_output_settings(device=args.output_device, channels=1, dtype="int16", samplerate=output_rate)
     audit(dict(kind="devices", input=mic, output=output, distance_m=args.distance_m, room_noise=args.room_noise))
+    rendered = 0
 
     def speak(text, lang, kind):
-        pcm = voices.render(text, lang, output_rate)
-        try:
-            with sd.RawOutputStream(device=args.output_device, channels=1, dtype="int16", samplerate=output_rate) as speaker:
-                started = monotonic()
-                if speaker.write(pcm):
-                    raise RuntimeError("Speaker underflow")
-        except sd.PortAudioError as error:
-            raise RuntimeError(f"Speaker output failed: {error}") from error
-        return {"sink": "speaker", "write_start_monotonic": started}
+        nonlocal rendered
+        rendered += 1
+        pcm = voices.audio.render(text, lang, output_rate)
+        archive = args.output / f"{rendered:02d}-{kind}-submitted.wav" if args.save_output_wavs else None
+        return play_speaker_pcm(sd, args.output_device, output_rate, pcm, archive)
 
     bench = Conversation(voices.decode, answer, speak, operator, audit)
     due = None if args.assist_after is None else monotonic() + args.assist_after
@@ -315,6 +374,8 @@ def live_bench(args, voices, context, answer, operator, audit):
                         break
                     block, overflow = mic_stream.read(mic_rate * FRAME_MS // 1000)
                     if overflow:
+                        audit(dict(kind="input_overflow", host_monotonic=monotonic(),
+                                   discarded_active_segment=bool(segmenter.clip)))
                         segmenter = Segmenter(mic_rate, args.threshold)
                         continue
                     if monotonic() < bench.tail_until:
@@ -327,7 +388,13 @@ def live_bench(args, voices, context, answer, operator, audit):
                 phase = "interrupted"
                 bench.incident(context["assistance"], "simulated-live")
             else:
-                bench.hear(clip, mic_rate, phase=phase)
+                ended = monotonic()
+                remaining_ms = None if bench.deadline is None else round((bench.deadline - ended) * 1000, 1)
+                audit(dict(kind="input_segment", host_monotonic=ended, phase=phase,
+                           follow_up_remaining_ms=remaining_ms, sample_rate_hz=mic_rate,
+                           threshold_s16=args.threshold, **segmenter.last_capture, **pcm_level(clip)))
+                disposition = bench.hear(clip, mic_rate, phase=phase)
+                audit(dict(kind="input_disposition", host_monotonic=ended, result=disposition))
     except KeyboardInterrupt:
         audit(dict(kind="stopped"))
 
@@ -345,6 +412,7 @@ def main():
     mode.add_argument("--consenting-live-bench", action="store_true")
     parser.add_argument("--input-device", type=int)
     parser.add_argument("--output-device", type=int)
+    parser.add_argument("--save-output-wavs", action="store_true", help="Save synthesized speaker PCM to local WAV files.")
     parser.add_argument("--threshold", type=int, default=350)
     parser.add_argument("--assist-after", type=float)
     parser.add_argument("--distance-m", type=float)
