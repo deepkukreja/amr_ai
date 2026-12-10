@@ -2,6 +2,10 @@
 
 Open **Tools → State-aware replay** in the perception console. Select a recording, play it or scrub to an observation, and type a status question. The operator panel and replies use the same current context. The replay bridge serves the context through `GET /api/v1/behavior-replay`. The page answers questions locally and records assistance in the replay operator panel.
 
+The bridge accepts a blocked Storage recording through `RBW_WAREHOUSE_BLOCKED`. The replay identifies the occupied destination cell from the recorded global costmap observation and displays the guarded action's terminal result separately. After a verified zero-motion hold following clearance, the previous goal remains interrupted. A later explicit retry is a separate goal. The browser benchmark accepts the blocked record as an optional third argument after the nominal and frozen-scan records.
+
+In the fresh-map Gazebo qualification, both fault runs loaded the same [saved SLAM map](https://github.com/deepkukreja/robot-buildworks-simulation/tree/65ce4d1d4250e324559f68df17c5669c86282265/docs/evidence/saved_map_handoff) as the nominal run. The stale-scan case returned action error `60008` with a separate supervisor `SCAN_STALE` observation and reached wheel standstill in 1.115 s against the 1.50 s limit. The occupied Storage case returned `INITIAL_NAV2_VELOCITY_TIMEOUT` (`60003`). The wheels held after clearance, and a fresh goal reached Storage within 0.198 m. The operator panel and typed assistant agreed on the two recorded outcomes and reported one assistance incident per case.
+
 ## Run with the existing captures
 
 Set `captures` to the shared AMR workspace's local `outputs` directory. From `perception-console/` run the following commands. They use the saved Gazebo artifacts and need no running ROS graph.

@@ -109,9 +109,10 @@ function Playback({ recording }) {
     ['Recorded outcome', samples.findIndex(item => item.supervisor)],
     ['Terminal settle', samples.findIndex(item => item.event === 'terminal-settle')],
     ['Input restored', samples.findIndex(item => item.event === 'input-restored')],
+    ['Storage cleared', samples.findIndex(item => item.event === 'storage-cleared')],
   ].filter(([, index]) => index >= 0);
   let positionText = `${seconds(sample.cursorMs)} into recording`;
-  if (sample.phaseTime === 'fixture-monotonic') positionText = `${seconds(sample.cursorMs)} after request · fixture clock`;
+  if (sample.phaseTime === 'fixture-monotonic') positionText = `${seconds(sample.cursorMs)} into recording · fixture clock`;
   if (sample.phaseTime === 'untimed') positionText = sample.event === 'input-restored'
     ? 'Recorded recovery · time unknown' : 'Fixture result · time unknown';
   if (sample.supervisor && !sample.phaseTime) positionText = 'Recorded outcome · time unknown';

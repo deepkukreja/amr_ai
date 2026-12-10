@@ -38,6 +38,7 @@ export function createBridge({
   guardedOutcomeFile = process.env.RBW_GUARDED_CROSSING_OUTCOME,
   warehouseNominalFile = process.env.RBW_WAREHOUSE_NOMINAL,
   warehouseFrozenFile = process.env.RBW_WAREHOUSE_FROZEN,
+  warehouseBlockedFile = process.env.RBW_WAREHOUSE_BLOCKED,
   cameraWhep = process.env.RBW_CAMERA_WHEP,
   cameraSource = process.env.RBW_CAMERA_SOURCE,
   cameraSourceProgress = process.env.RBW_CAMERA_SOURCE_PROGRESS === '1',
@@ -75,7 +76,7 @@ export function createBridge({
     if (error.code !== 'ENOENT') console.warn('Crossing target capture unavailable:', error.message);
     return null;
   });
-  const warehouseRuns = Promise.all([[warehouseNominalFile, 'nominal'], [warehouseFrozenFile, 'frozen']]
+  const warehouseRuns = Promise.all([[warehouseNominalFile, 'nominal'], [warehouseFrozenFile, 'frozen'], [warehouseBlockedFile, 'blocked']]
     .map(([path, label]) => loadWarehouseBehavior(path, label).catch(error => {
       if (error.code !== 'ENOENT') console.warn('Warehouse run unavailable:', error.message);
       return null;
@@ -83,8 +84,9 @@ export function createBridge({
   const behaviorReplay = Promise.all([
     loadBehaviorReplay(capturedDoorway, capturedCrossing, guardedOutcomeFile), warehouseRuns,
   ]).then(([legacy, runs]) => {
-    const distinct = runs[0] && runs[1] && runs[0].samples[0].provenance.session === runs[1].samples[0].provenance.session
-      ? [] : runs.filter(Boolean);
+    const available = runs.filter(Boolean);
+    const sessions = available.map(run => run.samples[0].provenance.session);
+    const distinct = available.filter((_, index) => sessions.indexOf(sessions[index]) === sessions.lastIndexOf(sessions[index]));
     return { ...legacy, recordings: [...legacy.recordings, ...distinct] };
   });
   const capturedRgbd = loadRgbdReplay(rgbdFile)

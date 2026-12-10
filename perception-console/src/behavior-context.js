@@ -83,6 +83,7 @@ const wording = {
     unknownReason: 'The reason for stopping is unknown in this recording.',
     reason: 'The supervisor stopped the mission because of a local inhibit or loss of the status signal.',
     scanOcclusionReason: 'The guarded action aborted because its scan-occlusion status was stale.',
+    velocityTimeoutReason: 'The guarded action aborted because Nav2 did not provide its first velocity command in time.',
     noEvents: 'No recent events are available.',
     prompt: 'You can ask “Where are you going?”, “Why did you stop?”, or “What happened just now?”',
     events: {
@@ -99,6 +100,7 @@ const wording = {
       'mission-completed': 'The guarded goal succeeded.',
       'mission-canceled': 'The guarded goal was canceled.',
       'input-restored': 'Scan input was restored. The mission remained idle.',
+      'storage-cleared': 'Storage cleared. The interrupted goal stayed stopped.',
       'result-unavailable': 'The fixture ended. The guarded action result is unknown.',
       'supervisor-inhibit': 'The supervisor reported a motion inhibit.',
       'terminal-settle': 'The fixture recorded terminal-settle observations.',
@@ -114,6 +116,7 @@ const wording = {
     unknownReason: 'इस रिकॉर्डिंग में रुकने का कारण उपलब्ध नहीं है।',
     reason: 'सुपरवाइज़र ने मिशन रोक दिया। स्थानीय रोक लगी या स्थिति का सिग्नल नहीं मिला।',
     scanOcclusionReason: 'स्कैन में रुकावट की स्थिति का डेटा पुराना था, इसलिए नेविगेशन रुक गया।',
+    velocityTimeoutReason: 'Nav2 से गति का पहला आदेश समय पर नहीं मिला, इसलिए लक्ष्य रोक दिया गया।',
     noEvents: 'हाल की घटनाओं की जानकारी उपलब्ध नहीं है।',
     prompt: 'पूछिए “आप कहाँ जा रहे हैं?”, “आप क्यों रुके?” या “अभी क्या हुआ?”',
     events: {
@@ -130,6 +133,7 @@ const wording = {
       'mission-completed': 'लक्ष्य पूरा हो गया।',
       'mission-canceled': 'लक्ष्य रद्द कर दिया गया।',
       'input-restored': 'स्कैन फिर मिलने लगा। मिशन रुका रहा।',
+      'storage-cleared': 'स्टोरेज की रुकावट हट गई। रुका हुआ लक्ष्य फिर शुरू नहीं हुआ।',
       'result-unavailable': 'सिमुलेशन खत्म हुआ। लक्ष्य के नतीजे की जानकारी उपलब्ध नहीं है।',
       'supervisor-inhibit': 'सुपरवाइज़र ने गति पर रोक की सूचना दी।',
       'terminal-settle': 'सिमुलेशन ने लक्ष्य खत्म होने के बाद की स्थिति दर्ज की।',
@@ -145,6 +149,7 @@ const wording = {
     unknownReason: 'Is recording mein rukne ka reason pata nahi hai.',
     reason: 'Supervisor ne mission rok diya. Ya to local inhibit laga ya status signal nahi mila.',
     scanOcclusionReason: 'Scan-occlusion status stale tha, isliye guarded action abort ho gaya.',
+    velocityTimeoutReason: 'Nav2 ka pehla velocity command time par nahi mila, isliye goal abort ho gaya.',
     noEvents: 'Koi recent event available nahi hai.',
     prompt: 'Poochhiye “Tum kahan ja rahe ho?”, “Aap kyun ruke?” ya “Abhi kya hua?”',
     events: {
@@ -161,6 +166,7 @@ const wording = {
       'mission-completed': 'Guarded goal complete ho gaya.',
       'mission-canceled': 'Guarded goal cancel ho gaya.',
       'input-restored': 'Scan input wapas aa gaya. Mission resume nahi hua.',
+      'storage-cleared': 'Storage clear ho gaya. Purana goal resume nahi hua.',
       'result-unavailable': 'Simulation khatam ho gaya. Guarded action ka result pata nahi hai.',
       'supervisor-inhibit': 'Supervisor ne motion inhibit report kiya.',
       'terminal-settle': 'Simulation ne goal khatam hone ke baad ki readings record ki.',
@@ -195,6 +201,7 @@ export function supervisorExplanation(record, lang = 'en') {
   const copy = wording[lang];
   if (record?.supervisor?.reason === 'LOCAL_INHIBIT_OR_STATUS_LOSS') return copy.reason;
   if (record?.supervisor?.reason === 'SCAN_OCCLUSION_STALE') return copy.scanOcclusionReason;
+  if (record?.supervisor?.reason === 'INITIAL_NAV2_VELOCITY_TIMEOUT') return copy.velocityTimeoutReason;
   if (record?.supervisor?.status === 4) return copy.completed(record.mission.destination[lang]);
   if (record?.healthReason === 'SCAN_STALE') return copy.events['scan-stale'];
   return copy.unknownReason;

@@ -7,6 +7,7 @@ const milliseconds = value => seconds(value) ? Math.round(value * 1000) : null;
 const pose = (value, expected) => Array.isArray(value) && value.length === 3
   && value.every((coordinate, index) => coordinate === expected[index]);
 const unknown = evidence => ({ state: 'unknown', evidence, stampMs: null });
+const caseLabels = { nominal: 'Nominal', frozen: 'Frozen scan', blocked: 'Blocked Storage' };
 
 function timing(sample, terminal) {
   if (!seconds(sample?.wall_monotonic_s) || sample.wall_monotonic_s < terminal.wall_monotonic_s) return null;
@@ -20,7 +21,7 @@ function timing(sample, terminal) {
 
 function validate(input, expectedCase) {
   const { route, site, profile, goal, supervisor, sensor, verification } = input ?? {};
-  if (input?.schema_version !== 1 || !['nominal', 'frozen'].includes(expectedCase) || input.case !== expectedCase
+  if (input?.schema_version !== 1 || !Object.hasOwn(caseLabels, expectedCase) || input.case !== expectedCase
     || !hex(input.run_id, 32) || !hex(input.fixture_sha256, 64)
     || route?.id !== 'receiving_to_storage' || route.frame !== 'map'
     || input.mission_id !== `${route.id}:${input.run_id}`
@@ -45,11 +46,25 @@ function validate(input, expectedCase) {
     || terminal.status === 4 && (terminal.reason !== 'NAV2_SUCCEEDED' || terminal.error_code !== 0))) {
     throw new Error('Invalid guarded terminal result');
   }
+  if (expectedCase === 'blocked') {
+    const { obstruction, clearance } = input;
+    if (!request || obstruction?.source !== '/global_costmap/costmap' || obstruction.station !== route.to.station
+      || obstruction.value !== 100 || !seconds(obstruction.sim_source_s)
+      || !seconds(obstruction.wall_monotonic_s) || obstruction.wall_monotonic_s > request.wall_monotonic_s) {
+      throw new Error('Invalid Storage obstruction observation');
+    }
+    if (clearance && (terminal?.status !== 6 || !seconds(clearance.wall_monotonic_s)
+      || clearance.wall_monotonic_s < terminal.wall_monotonic_s || !seconds(clearance.sim_source_s)
+      || !Number.isInteger(clearance.zero_drive_samples) || clearance.zero_drive_samples < 1)) {
+      throw new Error('Invalid Storage clearance observation');
+    }
+  }
 }
 
 export function warehouseBehavior(input, sha256, expectedCase) {
   validate(input, expectedCase);
   const { goal, sensor, supervisor, verification } = input;
+  const blocked = expectedCase === 'blocked';
   const id = `warehouse-${expectedCase}`;
   const scope = `${input.mission_id}:${goal.id ?? 'no-goal-id'}`;
   const provenance = {
@@ -59,7 +74,7 @@ export function warehouseBehavior(input, sha256, expectedCase) {
     mapAssets: input.site.map_assets_sha256, goalId: goal.id,
   };
   const mission = {
-    id: input.mission_id, name: 'Receiving to Storage', mode: 'guarded', phase: goal.request ? 'requested' : 'planned',
+    id: input.mission_id, name: 'Receiving to Storage', mode: 'guarded', phase: 'planned',
     origin: goal.request ? 'Recorded guarded goal request' : 'Declared fixture route', destination: {
       en: 'Storage', hi: 'स्टोरेज', hinglish: 'Storage', pose: { frame: 'map', xM: 2, yM: 0, yawRad: 0 },
     },
@@ -72,6 +87,7 @@ export function warehouseBehavior(input, sha256, expectedCase) {
       simObservedMs: milliseconds(timing?.sim_observed_s),
     });
   }
+  if (blocked) record('obstruction-confirmed', 'obstruction', input.obstruction);
   if (goal.request) record('goal-requested', 'request', goal.request);
   if (goal.admission) record(goal.admission.accepted ? 'goal-accepted' : 'goal-rejected', 'admission', goal.admission);
   const faultAt = sensor.fault_wall_monotonic_s;
@@ -111,12 +127,14 @@ export function warehouseBehavior(input, sha256, expectedCase) {
   if (stale && goal.terminal && verification.checks?.restored_input_did_not_reacquire_or_resume === true) {
     record('input-restored', 'recovery', null);
   }
+  if (blocked && input.clearance) record('storage-cleared', 'clearance', input.clearance);
 
   let phase = mission.phase;
   let result = null;
   let assistance = null;
   let healthReason = null;
   let lidar = unknown('missing');
+  let obstruction = { state: 'unknown', identity: 'unknown', evidence: 'missing' };
   let cursorMs = 0;
   const recentEvents = [];
   const samples = [];
@@ -124,6 +142,9 @@ export function warehouseBehavior(input, sha256, expectedCase) {
     const { kind, key, sourceStampMs, simObservedMs } = event;
     if (event.wallMs !== null) cursorMs = event.wallMs - events[0].wallMs;
     recentEvents.push(event);
+    if (key === 'obstruction') obstruction = { state: 'confirmed', identity: 'unknown', evidence: 'costmap', stampMs: sourceStampMs };
+    if (key === 'clearance') obstruction = { state: 'unknown', identity: 'unknown', evidence: 'storage-cleared', stampMs: sourceStampMs };
+    if (key === 'request') phase = 'requested';
     if (key === 'admission') phase = goal.admission.accepted ? 'accepted' : 'rejected';
     if (key === 'inhibit') {
       healthReason = event.reason;
@@ -139,7 +160,7 @@ export function warehouseBehavior(input, sha256, expectedCase) {
       result = { accepted: true, status, errorCode: error_code, reason, sha256,
         sourceStampMs, source: 'GUARDED_GOAL_RESULT' };
       const localAbort = reason === 'LOCAL_INHIBIT_OR_STATUS_LOSS' && error_code === 60002;
-      if (status === 6 && (stale || localAbort)) {
+      if (status === 6 && (stale || localAbort || blocked)) {
         assistance = { ...event, id: `${scope}:assistance-requested`, kind: 'assistance-requested' };
         recentEvents.push(assistance);
       }
@@ -153,7 +174,7 @@ export function warehouseBehavior(input, sha256, expectedCase) {
       phaseTime: event.wallMs === null ? 'untimed' : 'fixture-monotonic',
       mission: { ...mission, phase }, event: kind, healthReason,
       sensors: { camera: unknown('missing'), localization: unknown('missing'), lidar },
-      obstruction: { state: 'unknown', identity: 'unknown', evidence: 'missing' },
+      obstruction,
       supervisor: result, assistance, recentEvents: recentEvents.slice(-5),
       arrival: result ? arrival : null,
       terminalSettle: key === 'settle' ? terminalSettle : null,
@@ -164,7 +185,7 @@ export function warehouseBehavior(input, sha256, expectedCase) {
       } : null,
     });
   }
-  return { id, label: `Receiving to Storage · ${expectedCase === 'frozen' ? 'Frozen scan' : 'Nominal'}`, samples };
+  return { id, label: `Receiving to Storage · ${caseLabels[expectedCase]}`, samples };
 }
 
 export async function loadWarehouseBehavior(path, expectedCase) {

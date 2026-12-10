@@ -49,6 +49,36 @@ function frozen() {
 
 const load = () => import('../server/warehouse-behavior.mjs');
 
+test('blocked Storage keeps the costmap observation separate from the recorded action result', async () => {
+  const { warehouseBehavior } = await load();
+  const run = nominal();
+  run.case = 'blocked';
+  run.obstruction = { source: '/global_costmap/costmap', station: 'storage', value: 100,
+    wall_monotonic_s: 1500, sim_source_s: 20 };
+  run.goal.terminal = { status: 6, error_code: 60003, reason: 'INITIAL_NAV2_VELOCITY_TIMEOUT',
+    wall_monotonic_s: 1505, sim_observed_s: 23 };
+  run.clearance = { wall_monotonic_s: 1507, sim_source_s: 24, zero_drive_samples: 12 };
+  const { id, samples } = warehouseBehavior(run, sha('e'), 'blocked');
+  assert.equal(id, 'warehouse-blocked');
+  assert.equal(samples[0].event, 'obstruction-confirmed');
+  assert.equal(samples[0].mission.phase, 'planned');
+  assert.equal(samples[0].sourceStampMs, 20000);
+  assert.equal(samples[1].mission.phase, 'requested');
+  const abort = samples.find(sample => sample.event === 'mission-interrupted');
+  assert.equal(abort.obstruction.state, 'confirmed');
+  assert.equal(abort.healthReason, null);
+  assert.equal(abort.supervisor.reason, run.goal.terminal.reason);
+  assert.equal(abort.supervisor.sourceStampMs, null);
+  assert.equal(answerQuestion(abort, 'Why did you stop?').text, supervisorExplanation(abort));
+  assert.match(supervisorExplanation(abort), /first velocity command/);
+  assert.equal(samples.at(-1).mission.phase, 'interrupted');
+  assert.equal(samples.at(-1).event, 'storage-cleared');
+  assert.equal(samples.at(-1).obstruction.state, 'unknown');
+  assert.equal(samples.at(-1).recentEvents.filter(event => event.kind === 'assistance-requested').length, 1);
+  assert.throws(() => warehouseBehavior({ ...run, obstruction: { ...run.obstruction, wall_monotonic_s: 1506 } },
+    sha('e'), 'blocked'), /obstruction/);
+});
+
 test('nominal warehouse run uses request, admission and terminal evidence with separate clocks', async () => {
   const { warehouseBehavior } = await load();
   const { samples } = warehouseBehavior(nominal(), sha('e'), 'nominal');
