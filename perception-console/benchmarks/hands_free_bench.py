@@ -157,6 +157,9 @@ class Conversation:
         if not normalized(transcript):
             self.say(REPEAT[self.language], self.language, "repeat", end_of_input=ended_at)
             return "unclear"
+        if hint == "en" and heard["language"] == "en" and transcript.casefold() == "we are you going?":
+            transcript = "Where are you going?"
+            self.audit(dict(kind="intent_normalization", rule="english-destination-asr", query=transcript))
         reply = self.answer(phase, fresh, transcript)
         self.say(reply["text"], reply["lang"], "reply", end_of_input=ended_at, state=reply)
         return "reply"

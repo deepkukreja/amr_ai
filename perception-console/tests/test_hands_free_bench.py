@@ -98,6 +98,51 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(self.hear("Where are you going?"), "background")
         self.assertEqual(self.calls[-1], ("decode", True, None))
 
+    def test_recorded_english_destination_substitution_uses_live_freshness(self):
+        self.bench.english_follow_up = True
+        # Exact follow-up transcript from hands-free-native-delay-physical.
+        observed = "We are you going?"
+        for fresh in (True, False):
+            with self.subTest(fresh=fresh):
+                self.assertEqual(self.hear("Hello."), "greeting")
+                self.time += 1
+                self.assertEqual(self.hear(observed, fresh=fresh), "reply")
+                self.time += 1
+                self.assertEqual(self.calls[-1], ("nominal", fresh, "Where are you going?"))
+                self.assertEqual(self.audit[-3]["text"], observed)
+                self.assertEqual(self.audit[-2]["query"], "Where are you going?")
+                self.assertEqual(self.spoken[-1][2], "Storage" if fresh else "My destination is unknown.")
+        self.assertEqual(self.hear(observed), "background")
+        self.assertEqual(self.hear("Where are you going?"), "background")
+        self.assertEqual(self.operator, [])
+
+    def test_substitution_does_not_expand_to_fragments_statements_or_movement(self):
+        self.bench.english_follow_up = True
+        for text in ("Going.", "We are going.", "You're going", "We are you going.", "Go to storage.",
+                     "We are you going to storage?"):
+            with self.subTest(text=text):
+                self.assertEqual(self.hear("Hello."), "greeting")
+                self.time += 1
+                self.assertEqual(self.hear(text), "reply")
+                self.assertEqual(self.calls[-1], ("nominal", True, text))
+                self.time += 1
+        self.assertFalse(any(row["kind"] == "intent_normalization" for row in self.audit))
+        self.assertEqual(self.operator, [])
+
+    def test_substitution_requires_opt_in_and_english_greeting(self):
+        observed = "We are you going?"
+        self.assertEqual(self.hear("Hello."), "greeting")
+        self.time += 1
+        self.assertEqual(self.hear(observed), "reply")
+        self.assertEqual(self.calls[-1], ("nominal", True, observed))
+        self.time += 1
+        self.bench.english_follow_up = True
+        self.assertEqual(self.hear("Namaste."), "greeting")
+        self.time += 1
+        self.assertEqual(self.hear(observed), "reply")
+        self.assertEqual(self.calls[-1], ("nominal", True, observed))
+        self.assertFalse(any(row["kind"] == "intent_normalization" for row in self.audit))
+
     def test_local_windows_voice_is_selected_for_english_only(self):
         audio = LocalAudio("ffmpeg", None, "Microsoft Zira Desktop")
         with patch.object(audio, "synthesize_windows", return_value=b"windows") as windows, (

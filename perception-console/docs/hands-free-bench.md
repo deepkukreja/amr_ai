@@ -141,3 +141,11 @@ $common = @('--model', $small, '--ffmpeg', $ffmpeg, '--wsl-espeak-root', $espeak
 & $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-dialogue"
 & $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-assistance" --assist-after 10
 ```
+
+### Recorded English destination question
+
+Integration's first native Windows trial yielded a clear acknowledgement and one clear assistance alert. The follow-up decoded “Going.” and received guidance. In a separate dialogue trial, after the participant paused for a two-count, the in-window Whisper result was “We are you going?” An exact “Where are you going?” decoded later while idle and stayed silent.
+
+With `--english-follow-up`, the bench maps only the recorded question “We are you going?” to “Where are you going?” during the one acknowledged English follow-up. The raw transcript stays in the receipt alongside an `intent_normalization` entry for the status query. “Going.”, “We are going.” and “Go to storage.” still receive query guidance. The nine-case device-free replay against the pinned warehouse worker returned “I'm headed to Storage.” for the recorded substitution with fresh state and “My destination is unknown.” with stale state. Idle cases stayed silent. The dialogue regression emitted zero assistance events and zero motion or goal requests.
+
+For the remaining independent physical check, use the native dialogue command above with a fresh output directory and repeat the two-count. Check the actual question transcript, optional normalization row, and the audible Storage answer against the nominal source. The help alert already passed its listener check in the previous Windows-native trial.
