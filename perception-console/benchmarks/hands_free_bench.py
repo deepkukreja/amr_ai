@@ -3,7 +3,7 @@
 import argparse
 from array import array
 from collections import deque
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import hashlib
 from html import escape
 import json
@@ -20,6 +20,8 @@ import wave
 
 ASR_RATE = 16000
 FRAME_MS = 20
+GREETING_PREROLL_MS = 100
+WINDOWS_OUTPUT_RATE = 48000
 FOLLOW_UP_SECONDS = 6
 SPEAKER_TAIL_SECONDS = 0.4
 GREETING = {
@@ -57,10 +59,10 @@ def pcm_level(pcm):
 class Segmenter:
     """Split microphone audio into bounded clips of 20 ms mono PCM blocks."""
 
-    def __init__(self, rate, threshold):
+    def __init__(self, rate, threshold, *, preroll_ms=GREETING_PREROLL_MS):
         self.bytes_per_block = rate * FRAME_MS // 1000 * 2
         self.threshold = threshold
-        self.preroll = deque(maxlen=5)
+        self.preroll = deque(maxlen=preroll_ms // FRAME_MS)
         self.clip = []
         self.quiet = 0
         self.loud = 0
@@ -329,6 +331,26 @@ def play_speaker_pcm(sd, device, rate, pcm, archive=None, *, clock=monotonic):
     return output
 
 
+def play_windows_wav(winsound, rate, pcm, archive=None, *, clock=monotonic):
+    output = dict(sink="speaker", route="windows-default", backend="winsound.PlaySound",
+                  sample_rate_hz=rate, frames=len(pcm) // 2, pcm_sha256=hashlib.sha256(pcm).hexdigest())
+    with (nullcontext() if archive is not None else TemporaryDirectory(prefix="rbw-speaker-")) as scratch:
+        path = archive if archive is not None else Path(scratch) / "submitted.wav"
+        write_wav(path, pcm, rate)
+        output["wav_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        if archive is not None:
+            output["rendered_wav"] = archive.name
+        started = clock()
+        output["play_start_monotonic"] = started
+        try:
+            # PlaySound blocks without SND_ASYNC. Keep the file until playback returns.
+            winsound.PlaySound(str(path.resolve()), winsound.SND_FILENAME | winsound.SND_NODEFAULT)
+        except RuntimeError as error:
+            raise PlaybackFailure(f"Native Windows speaker output failed: {error}", output) from error
+        output["play_elapsed_ms"] = round(1000 * (clock() - started), 3)
+    return output
+
+
 def saved_bench(args, voices, context, answer, operator, audit):
     # The saved-input script advances this clock between clips, without waiting on playback.
     elapsed = 10.0
@@ -384,9 +406,15 @@ def live_bench(args, voices, context, answer, operator, audit):
         return rate, dict(index=index, name=info["name"], host=host, rate=rate)
 
     mic_rate, mic = device(args.input_device, "input")
-    output_rate, output = device(args.output_device, "output")
     sd.check_input_settings(device=args.input_device, channels=1, dtype="int16", samplerate=mic_rate)
-    sd.check_output_settings(device=args.output_device, channels=1, dtype="int16", samplerate=output_rate)
+    if args.windows_native_playback:
+        import winsound
+
+        output_rate = WINDOWS_OUTPUT_RATE
+        output = dict(route="windows-default", backend="winsound.PlaySound", rate=output_rate)
+    else:
+        output_rate, output = device(args.output_device, "output")
+        sd.check_output_settings(device=args.output_device, channels=1, dtype="int16", samplerate=output_rate)
     audit(dict(kind="devices", input=mic, output=output, distance_m=args.distance_m, room_noise=args.room_noise))
     rendered = 0
 
@@ -395,6 +423,8 @@ def live_bench(args, voices, context, answer, operator, audit):
         rendered += 1
         pcm = voices.audio.render(text, lang, output_rate)
         archive = args.output / f"{rendered:02d}-{kind}-submitted.wav" if args.save_output_wavs else None
+        if args.windows_native_playback:
+            return play_windows_wav(winsound, output_rate, pcm, archive)
         return play_speaker_pcm(sd, args.output_device, output_rate, pcm, archive)
 
     bench = Conversation(voices.decode, answer, speak, operator, audit, english_follow_up=args.english_follow_up)
@@ -403,7 +433,8 @@ def live_bench(args, voices, context, answer, operator, audit):
     print("Bench armed. Say Hello or Namaste. Press Ctrl+C to stop.", file=sys.stderr, flush=True)
     try:
         while True:
-            segmenter = Segmenter(mic_rate, args.threshold)
+            preroll_ms = args.follow_up_preroll_ms if bench.waiting else GREETING_PREROLL_MS
+            segmenter = Segmenter(mic_rate, args.threshold, preroll_ms=preroll_ms)
             with sd.RawInputStream(device=args.input_device, channels=1, dtype="int16", samplerate=mic_rate) as mic_stream:
                 while True:
                     if due is not None and monotonic() >= due:
@@ -413,10 +444,14 @@ def live_bench(args, voices, context, answer, operator, audit):
                     if overflow:
                         audit(dict(kind="input_overflow", host_monotonic=monotonic(),
                                    discarded_active_segment=bool(segmenter.clip)))
-                        segmenter = Segmenter(mic_rate, args.threshold)
+                        preroll_ms = args.follow_up_preroll_ms if bench.waiting else GREETING_PREROLL_MS
+                        segmenter = Segmenter(mic_rate, args.threshold, preroll_ms=preroll_ms)
                         continue
                     if monotonic() < bench.tail_until:
                         continue
+                    if preroll_ms > GREETING_PREROLL_MS and not segmenter.clip and not bench.waiting:
+                        preroll_ms = GREETING_PREROLL_MS
+                        segmenter.preroll = deque(segmenter.preroll, maxlen=preroll_ms // FRAME_MS)
                     clip = segmenter.push(bytes(block))
                     if clip is not None:
                         break
@@ -450,15 +485,23 @@ def main():
     mode.add_argument("--wav-dir", type=Path)
     mode.add_argument("--consenting-live-bench", action="store_true")
     parser.add_argument("--input-device", type=int)
-    parser.add_argument("--output-device", type=int)
+    output_route = parser.add_mutually_exclusive_group()
+    output_route.add_argument("--output-device", type=int, help="Play through an explicit PortAudio device index.")
+    output_route.add_argument("--windows-native-playback", action="store_true",
+                              help="Play a WAV synchronously on the Windows default output.")
     parser.add_argument("--save-output-wavs", action="store_true", help="Save synthesized speaker PCM to local WAV files.")
     parser.add_argument("--threshold", type=int, default=350)
+    parser.add_argument("--follow-up-preroll-ms", type=int, default=GREETING_PREROLL_MS,
+                        choices=range(100, 601, 100), help="Keep extra sub-threshold audio before a follow-up trigger.")
     parser.add_argument("--assist-after", type=float)
     parser.add_argument("--distance-m", type=float)
     parser.add_argument("--room-noise")
     args = parser.parse_args()
-    if args.consenting_live_bench and (args.input_device is None or args.output_device is None):
-        parser.error("Choose explicit input and output device indexes for the consenting bench.")
+    if args.consenting_live_bench:
+        if args.input_device is None or (args.output_device is None and not args.windows_native_playback):
+            parser.error("Choose an input device index and an explicit output route for the consenting bench.")
+    if args.windows_native_playback and (sys.platform != "win32" or not args.consenting_live_bench):
+        parser.error("Native Windows playback requires a consenting live bench on Windows.")
     if args.windows_english_voice and sys.platform != "win32":
         parser.error("The local SAPI voice option requires Windows.")
     args.output.mkdir(parents=True, exist_ok=False)
@@ -489,7 +532,9 @@ def main():
             with context_worker(args.nominal, args.frozen) as (context, answer):
                 audit(dict(kind="setup", input="physical-mic" if args.consenting_live_bench else "saved-wav",
                            model_sha256=voices.model_sha256, sources=context["sources"], transport="local-files-and-stdio",
-                           english_follow_up=args.english_follow_up, windows_english_voice=args.windows_english_voice))
+                           english_follow_up=args.english_follow_up, windows_english_voice=args.windows_english_voice,
+                           follow_up_preroll_ms=args.follow_up_preroll_ms,
+                           windows_native_playback=args.windows_native_playback))
                 if args.consenting_live_bench:
                     live_bench(args, voices, context, answer, operator, audit)
                 else:

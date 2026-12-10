@@ -122,3 +122,22 @@ $common = @('--model', $small, '--ffmpeg', $ffmpeg, '--wsl-espeak-root', $espeak
 & $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-dialogue"
 & $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-assistance" --assist-after 10
 ```
+
+## Windows default output and follow-up capture retest
+
+The two subsequent WASAPI runs used the English hint. At threshold 180 the follow-up decoded “going” from a 980 ms segment with 400 ms above threshold. At threshold 100 it decoded “You're going” from a 1,180 ms segment with 580 ms above threshold. Both had 100 ms of pre-roll, zero clipping, and more than 3.7 seconds left in the follow-up window. An idle capture in the second run recognized “Where are you going?” and stayed silent. The receipts contain no microphone WAVs, so they cannot establish what the segmenter discarded before each trigger.
+
+The participant reported that the second run's Zira alert was still unintelligibly stuttery. The archived speaker PCM matched its receipt and the PortAudio call reported no underflow. Integration later submitted that run's exact archived acknowledgement file directly to synchronous Windows PlaySound, and the participant heard it clearly. The bench can now use that Windows route for all messages. The Windows default output chosen in Settings receives a 48 kHz mono PCM16 WAV. The bench keeps the input stream closed until the playback call returns and applies the same 400 ms playback tail afterwards. The native receipt records the submitted PCM and WAV hashes, sample count and elapsed call time. It has no PortAudio output index or underflow metric. The explicit PortAudio output path remains available with `--output-device`. [Windows playback API](https://docs.python.org/3.11/library/winsound.html)
+
+`--follow-up-preroll-ms 400` keeps up to 400 ms of sub-threshold samples immediately before a follow-up trigger, after the playback tail. The greeting still uses 100 ms. The longer buffer cannot trigger a segment on its own and is capped back to the greeting window after a follow-up expires. Recognition still routes through the exact status match. The runner discards microphone samples after use and records numerical capture diagnostics.
+
+For a device-free test, scale the first 360 ms of `en-destination.wav` by 0.018 and the remaining samples by 0.12, rounding to PCM16. Add 400 ms of leading silence and one second of trailing silence. With threshold 100, both captures had 600 ms above threshold. The 100 ms setting returned “Are you going?” and query guidance in 4,438 ms of Whisper decoding. The 400 ms setting returned “Where are you going?” and the typed reference “I'm headed to Storage.” in 3,828 ms. This synthetic test isolates the effect of retaining a soft start. Live recognition and native speaker clarity still require a fresh trial.
+
+On the Windows bench, reuse the PowerShell paths and pinned inputs above. Set the intended speaker as the Windows default output before running. In the dialogue run, say “Hello”, let the acknowledgement finish, pause briefly past the 400 ms playback tail and ask “Where are you going?” In the assistance run, leave the microphone area quiet until the alert. Record the words actually heard and whether playback sounded clear. Verify one event with the incident ID in the assistance announcement. Each process is foreground and stops with Ctrl+C.
+
+```powershell
+$test = "$amr/outputs/milestone_integration/owner-review/hands-free-native-$(Get-Date -Format yyyyMMdd-HHmmss)"
+$common = @('--model', $small, '--ffmpeg', $ffmpeg, '--wsl-espeak-root', $espeak, '--english-follow-up', '--windows-english-voice', $voice, '--consenting-live-bench', '--input-device', '9', '--windows-native-playback', '--threshold', '100', '--follow-up-preroll-ms', '400', '--save-output-wavs')
+& $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-dialogue"
+& $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-assistance" --assist-after 10
+```
