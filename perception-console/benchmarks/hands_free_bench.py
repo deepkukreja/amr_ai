@@ -5,11 +5,14 @@ from array import array
 from collections import deque
 from contextlib import contextmanager
 import hashlib
+from html import escape
 import json
 from math import sqrt
+import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from time import monotonic
 import unicodedata
 import wave
@@ -97,9 +100,10 @@ class Segmenter:
 
 
 class Conversation:
-    def __init__(self, decode, answer, speak, operator, audit, clock=monotonic):
+    def __init__(self, decode, answer, speak, operator, audit, clock=monotonic, *, english_follow_up=False):
         self.decode, self.answer, self.speak = decode, answer, speak
         self.operator, self.audit, self.clock = operator, audit, clock
+        self.english_follow_up = english_follow_up
         self.deadline = None
         self.language = "en"
         self.speaking = False
@@ -135,7 +139,8 @@ class Conversation:
             self.deadline = None
         if rms(pcm) < 50 or len(pcm) < rate * 0.2:
             return "silence"
-        heard = self.decode(pcm, rate, not waiting)
+        hint = "en" if waiting and self.language == "en" and self.english_follow_up else None
+        heard = self.decode(pcm, rate, not waiting, hint)
         transcript = heard["text"]
         self.audit(dict(kind="transcript", phase=phase, expecting="follow-up" if waiting else "greeting", **heard))
         if not waiting:
@@ -190,8 +195,9 @@ def context_worker(nominal, frozen):
 
 
 class LocalAudio:
-    def __init__(self, ffmpeg, wsl_root):
+    def __init__(self, ffmpeg, wsl_root, windows_english_voice=None):
         self.ffmpeg = ffmpeg
+        self.windows_english_voice = windows_english_voice
         self.espeak = ["espeak-ng"]
         if wsl_root:
             data = f"{wsl_root}/usr/lib/x86_64-linux-gnu"
@@ -207,11 +213,41 @@ class LocalAudio:
         ).stdout
 
     def synthesize(self, text, lang):
+        if lang == "en" and self.windows_english_voice:
+            return self.synthesize_windows(text)
         voice = "hi" if lang in ("hi", "hinglish") else "en-us"
         return subprocess.run(
             [*self.espeak, "-b", "1", "-v", voice, "--stdin", "--stdout"],
             input=text.encode("utf-8"), check=True, stdout=subprocess.PIPE, timeout=20,
         ).stdout
+
+    def synthesize_windows(self, text):
+        # SAPI writes only to the file stream. The bench owns speaker playback.
+        script = r"""
+$ErrorActionPreference = 'Stop'
+[Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
+$voice = New-Object -ComObject SAPI.SpVoice
+$token = $voice.GetVoices() | Where-Object { $_.GetDescription() -ceq $env:RBW_BENCH_VOICE }
+if (!$token) { throw "Local Windows voice unavailable: $env:RBW_BENCH_VOICE" }
+$voice.Voice = $token
+$stream = New-Object -ComObject SAPI.SpFileStream
+$stream.Open($env:RBW_BENCH_WAV, 3, $false) # SSFMCreateForWrite
+try {
+    $voice.AudioOutputStream = $stream
+    $null = $voice.Speak([Console]::In.ReadToEnd(), 8) # SVSFIsXML
+} finally {
+    $stream.Close()
+}
+"""
+        with TemporaryDirectory(prefix="rbw-voice-") as directory:
+            wav = Path(directory) / "speech.wav"
+            spoken = escape(text, quote=False).replace(". ", ' <silence msec="200"/> ')
+            subprocess.run(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                env={**os.environ, "RBW_BENCH_WAV": str(wav), "RBW_BENCH_VOICE": self.windows_english_voice},
+                input=spoken.encode("utf-8"), check=True, timeout=20,
+            )
+            return wav.read_bytes()
 
     def render(self, text, lang, rate):
         pcm = self.convert(self.synthesize(text, lang), None, rate)
@@ -221,12 +257,12 @@ class LocalAudio:
 
 
 class LocalVoices:
-    def __init__(self, checkpoint, ffmpeg, wsl_root):
+    def __init__(self, checkpoint, ffmpeg, wsl_root, windows_english_voice):
         import numpy
         import whisper
 
         self.np = numpy
-        self.audio = LocalAudio(ffmpeg, wsl_root)
+        self.audio = LocalAudio(ffmpeg, wsl_root, windows_english_voice)
         checkpoint = Path(checkpoint).resolve(strict=True)
         if not checkpoint.is_file():
             raise ValueError("Supply a local multilingual Whisper checkpoint file")
@@ -236,17 +272,17 @@ class LocalVoices:
         if not self.whisper.is_multilingual:
             raise ValueError("Use a multilingual checkpoint")
 
-    def decode(self, pcm, rate, greeting):
+    def decode(self, pcm, rate, greeting, language=None):
         if rate != ASR_RATE:
             pcm = self.audio.convert(pcm, rate, ASR_RATE)
         audio = self.np.frombuffer(pcm, dtype="<i2").astype(self.np.float32) / 32768
         start = monotonic()
         result = self.whisper.transcribe(
-            audio, task="transcribe", language="en" if greeting else None, fp16=False,
+            audio, task="transcribe", language="en" if greeting else language, fp16=False,
             temperature=0, condition_on_previous_text=False, verbose=None,
         )
         return {"text": result["text"].strip(), "language": result["language"],
-                "language_mode": "english-greeting-vocabulary" if greeting else "auto",
+                "language_mode": "english-greeting-vocabulary" if greeting else language or "auto",
                 "transcription_ms": round(1000 * (monotonic() - start), 1)}
 
 
@@ -306,7 +342,8 @@ def saved_bench(args, voices, context, answer, operator, audit):
         write_wav(path, pcm, ASR_RATE)
         return {"sink": "wav-file", "path": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
-    bench = Conversation(voices.decode, answer, speak, operator, audit, lambda: elapsed)
+    bench = Conversation(voices.decode, answer, speak, operator, audit, lambda: elapsed,
+                         english_follow_up=args.english_follow_up)
 
     def hear(clip, expected, **state):
         nonlocal elapsed
@@ -360,7 +397,7 @@ def live_bench(args, voices, context, answer, operator, audit):
         archive = args.output / f"{rendered:02d}-{kind}-submitted.wav" if args.save_output_wavs else None
         return play_speaker_pcm(sd, args.output_device, output_rate, pcm, archive)
 
-    bench = Conversation(voices.decode, answer, speak, operator, audit)
+    bench = Conversation(voices.decode, answer, speak, operator, audit, english_follow_up=args.english_follow_up)
     due = None if args.assist_after is None else monotonic() + args.assist_after
     phase = "nominal"
     print("Bench armed. Say Hello or Namaste. Press Ctrl+C to stop.", file=sys.stderr, flush=True)
@@ -407,6 +444,8 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--wsl-espeak-root")
+    parser.add_argument("--english-follow-up", action="store_true", help="Set English recognition after Hello.")
+    parser.add_argument("--windows-english-voice", help="Use the named local SAPI voice for English output.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--wav-dir", type=Path)
     mode.add_argument("--consenting-live-bench", action="store_true")
@@ -420,6 +459,8 @@ def main():
     args = parser.parse_args()
     if args.consenting_live_bench and (args.input_device is None or args.output_device is None):
         parser.error("Choose explicit input and output device indexes for the consenting bench.")
+    if args.windows_english_voice and sys.platform != "win32":
+        parser.error("The local SAPI voice option requires Windows.")
     args.output.mkdir(parents=True, exist_ok=False)
     with (args.output / "audio-receipt.jsonl").open("x", encoding="utf-8") as audio_log, (
         args.output / "operator-events.jsonl"
@@ -443,11 +484,12 @@ def main():
                 raise RuntimeError("The hands-free bench uses local files and standard I/O only")
 
         sys.addaudithook(deny_network)
-        voices = LocalVoices(args.model, args.ffmpeg, args.wsl_espeak_root)
+        voices = LocalVoices(args.model, args.ffmpeg, args.wsl_espeak_root, args.windows_english_voice)
         try:
             with context_worker(args.nominal, args.frozen) as (context, answer):
                 audit(dict(kind="setup", input="physical-mic" if args.consenting_live_bench else "saved-wav",
-                           model_sha256=voices.model_sha256, sources=context["sources"], transport="local-files-and-stdio"))
+                           model_sha256=voices.model_sha256, sources=context["sources"], transport="local-files-and-stdio",
+                           english_follow_up=args.english_follow_up, windows_english_voice=args.windows_english_voice))
                 if args.consenting_live_bench:
                     live_bench(args, voices, context, answer, operator, audit)
                 else:

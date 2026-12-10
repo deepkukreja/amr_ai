@@ -75,3 +75,50 @@ For the original run, pass the local `outputs/milestone_integration/owner-review
 For a later consenting quiet retry, use the physical command above with output 8 and append `--assist-after 10 --save-output-wavs`. This saves the exact synthesized PCM buffer submitted to the speaker. It also logs its hash, sample rate and frame count, PortAudio latency and write-underflow flag, host timing through stream open, write and drain, and any playback error. These are host-side observations. The blocking write flag has the scope of the PortAudio call and alone cannot establish smooth acoustic output. The retry stores synthesized output only. Microphone diagnostics record PCM peak, RMS and saturation counts, segmentation and padding lengths, overflow, cutoff reason and the remaining follow-up window. They retain no microphone samples and do not change recognition or intent matching.
 
 Match the submitted buffer hash with the diagnostic reference, then listen to that exact WAV in an independent local player and compare it with the bench playback at the same speaker and volume. Have the listener mark the times where it sounds interrupted. With separate consent, record the speaker from a second device in a quiet trial so extra gaps can be aligned to the input waveform. If both versions sound the same, the waveform and synthesizer cadence are the next comparison. Extra interruptions in the bench output call for a device and stream trace. The previous receipt alone cannot classify the audible stutter.
+
+## English physical retest candidate
+
+The final diagnostic recognized “Hello.” The microphone formed a 1,260 ms segment for the status question with 3,578 ms left in the follow-up window. The signed 16-bit peak was 8,467, the RMS was 1,336 and zero samples clipped. Automatic Whisper language selection reported Russian and the status worker returned guidance. The saved acknowledgement and guidance WAVs matched the raw PCM hashes, frame counts and 48 kHz rates in the live receipt. Both speaker writes reported zero underflow. The listener had reported stutter in the earlier acknowledgement and help alert. The acoustic playback quality and reliable physical status answer remain open. That session retained only synthesized output WAVs.
+
+The repeatable language comparison used the same pinned synthetic inputs and multilingual Small checkpoint for both policies. Host times are per-clip Whisper decoding on Windows CPU with four threads. A forced decoder reports the selected language. Parity compares the reply text and language with the typed reference.
+
+| Fixture | Automatic | Session candidate | Typed reply parity |
+| --- | --- | --- | --- |
+| English destination | `en`, “Where are you going?”, 7,297 ms | `en`, “Where are you going?”, 3,625 ms | Both matched |
+| Hindi stop | `en`, “I'm your lucky.”, 6,469 ms | `hi`, “यो रुके”, 3,703 ms | Both missed |
+| Hinglish recent event | `en`, “I'll be recently. YAHOOAH!”, 6,781 ms | `en`, same transcript, 3,719 ms | Both missed |
+| English movement phrase | `en`, “Go to storage.”, 6,937 ms | `en`, same transcript, 3,703 ms | Both returned query guidance |
+
+The extra Hindi decode of the Hinglish clip reported “अभी रीसेंट्टी याखुवा” in 4,859 ms and missed the typed reply. `--english-follow-up` chooses English for the one question after an acknowledged “Hello”. A “Namaste” session still uses automatic detection. The existing exact status matching handles the transcript in both modes. The optional Windows voice synthesizes English to a local WAV and passes the PCM through the existing speaker path. Hindi and Hinglish output use eSpeak NG. The flags are independently selectable for physical diagnosis.
+
+With the same English phrases and 48 kHz mono PCM path, eSpeak's acknowledgement had a 310 ms interior quiet interval and the alert had intervals of 310 and 300 ms. Plain Microsoft Zira had pauses of 830 ms and 850/850 ms, respectively. The candidate uses Microsoft's local voice with explicit 200 ms sentence breaks, producing a measured 180 ms interval in the acknowledgement and two 180 ms intervals in the alert. The destination reply had no interior quiet interval of 60 ms or longer. Measurements use 10 ms windows with peak below 104 on the signed 16-bit scale. Device-free Whisper decoding of all three candidate WAVs recovered the words of the acknowledgement, Storage answer and full assistance alert. A listener still needs to judge the sound on the physical speaker. [Microsoft SAPI silence markup](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee431815%28v%3Dvs.85%29)
+
+From `perception-console/` on the Windows bench, reuse the pinned sources and fixtures. This comparison opens no audio devices.
+
+```powershell
+$amr = 'C:/Users/deepk/OneDrive/Documents/ChatGPT/amr'
+$evidence = "$amr/outputs/milestone_integration/publish/docs/evidence/indoor_milestone"
+$nominal = "$evidence/quiet-nominal/integration.json"
+$frozen = "$evidence/quiet-timing-baseline/integration.json"
+$py = "$env:LOCALAPPDATA/Programs/Python/Python311/python.exe"
+$small = "$amr/work/offline-speech-replay/small.pt"
+$fixtures = "$amr/work/hands-free-bench/fixtures"
+$ffmpeg = (Get-ChildItem "$env:LOCALAPPDATA/Microsoft/WinGet/Packages" -Filter ffmpeg.exe -Recurse | Select-Object -First 1).FullName
+$espeak = '/mnt/c/Users/deepk/OneDrive/Documents/ChatGPT/amr/work/offline-speech-replay/espeak/root'
+$voice = 'Microsoft Zira Desktop - English (United States)'
+$env:OMP_NUM_THREADS = '4'
+$env:MKL_NUM_THREADS = '4'
+& $py -B benchmarks/compare_speech_language.py $nominal $frozen $small $fixtures
+$saved = "$amr/work/hands-free-audio-diagnosis/saved-$(Get-Date -Format yyyyMMdd-HHmmss)"
+& $py -B benchmarks/hands_free_bench.py $nominal $frozen --model $small --output $saved --ffmpeg $ffmpeg --wsl-espeak-root $espeak --wav-dir $fixtures --english-follow-up --windows-english-voice $voice
+& $py -B benchmarks/check_hands_free_receipt.py $saved $nominal $frozen
+```
+
+Integration can use the following on the same host with a consenting speaker and listener. Wait for the acknowledgement to finish, then ask “Where are you going?” and record the actual reply and whether playback sounds smooth. The expected reply is “I'm headed to Storage.” Press Ctrl+C after the answer. In the second run, keep the mic area quiet until the robot speaks on its own. Verify one audible alert and one matching operator event, and compare the submitted WAV in an independent player at the same volume and device if playback still sounds interrupted. Stop each process with Ctrl+C. The 48 kHz format comes from the selected WASAPI endpoints.
+
+```powershell
+$test = "$amr/outputs/milestone_integration/owner-review/hands-free-candidate-$(Get-Date -Format yyyyMMdd-HHmmss)"
+$common = @('--model', $small, '--ffmpeg', $ffmpeg, '--wsl-espeak-root', $espeak, '--english-follow-up', '--windows-english-voice', $voice, '--consenting-live-bench', '--input-device', '9', '--output-device', '8', '--threshold', '180', '--save-output-wavs')
+& $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-dialogue"
+& $py -B benchmarks/hands_free_bench.py $nominal $frozen @common --output "$test-assistance" --assist-after 10
+```

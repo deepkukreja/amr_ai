@@ -4,9 +4,10 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-from hands_free_bench import Conversation, PlaybackFailure, Segmenter, pcm_level, play_speaker_pcm, read_wav
+from hands_free_bench import Conversation, LocalAudio, PlaybackFailure, Segmenter, pcm_level, play_speaker_pcm, read_wav
 
 
 SPEECH = b"\x00\x10" * 3200
@@ -24,8 +25,8 @@ class BenchTests(unittest.TestCase):
             self.decode, self.answer, self.speak, self.operator.append, self.audit.append, lambda: self.time
         )
 
-    def decode(self, pcm, rate, greeting):
-        self.calls.append(("decode", greeting))
+    def decode(self, pcm, rate, greeting, language=None):
+        self.calls.append(("decode", greeting, language))
         return {"text": next(self.transcripts), "language": "en"}
 
     def answer(self, phase, fresh, text):
@@ -75,7 +76,35 @@ class BenchTests(unittest.TestCase):
             return {"sink": "test"}
         self.bench.speak = speaker
         self.assertEqual(self.hear("Hello."), "greeting")
-        self.assertEqual(self.calls, [("decode", True)])
+        self.assertEqual(self.calls, [("decode", True, None)])
+
+    def test_english_follow_up_hint_is_limited_to_one_hello_session(self):
+        self.bench = Conversation(self.decode, self.answer, self.speak, self.operator.append,
+                                  self.audit.append, lambda: self.time, english_follow_up=True)
+        self.assertEqual(self.hear("Hello."), "greeting")
+        self.time += 1
+        self.assertEqual(self.hear("Where are you going?"), "reply")
+        self.assertEqual(self.calls[-2], ("decode", False, "en"))
+        self.time += 1
+        self.assertEqual(self.hear("Namaste."), "greeting")
+        self.assertEqual(self.calls[-1], ("decode", True, None))
+        self.time += 1
+        self.assertEqual(self.hear(""), "unclear")
+        self.assertEqual(self.calls[-1], ("decode", False, None))
+        self.time += 1
+        self.assertEqual(self.hear("Where are you going?"), "background")
+        self.assertEqual(self.calls[-1], ("decode", True, None))
+
+    def test_local_windows_voice_is_selected_for_english_only(self):
+        audio = LocalAudio("ffmpeg", None, "Microsoft Zira Desktop")
+        with patch.object(audio, "synthesize_windows", return_value=b"windows") as windows, (
+            patch("hands_free_bench.subprocess.run", return_value=SimpleNamespace(stdout=b"espeak"))
+        ) as espeak:
+            self.assertEqual(audio.synthesize("Hello.", "en"), b"windows")
+            windows.assert_called_once_with("Hello.")
+            for language in ("hi", "hinglish"):
+                self.assertEqual(audio.synthesize("Namaste.", language), b"espeak")
+                self.assertIn("hi", espeak.call_args.args[0])
 
     def test_assistance_reaches_both_sinks_once_without_any_speech(self):
         event = {"incident_id": "a", "text": "Please help."}
