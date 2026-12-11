@@ -36,6 +36,7 @@ try {
   assert.equal(recovery.phaseTime, 'untimed');
   assert.equal(recovery.mission.phase, 'interrupted');
   assert.equal(recovery.recentEvents.filter(event => event.kind === 'assistance-requested').length, 1);
+  let obstacleIncident;
   if (warehouseBlockedFile) {
     assert.equal(blocked?.id, 'warehouse-blocked');
     assert.equal(new Set(recordings.map(run => run.samples[0].provenance.session)).size, 3);
@@ -45,6 +46,12 @@ try {
     assert.equal(blockedResult.supervisor.status, 6);
     assert.equal(blockedResult.supervisor.errorCode, 60003);
     assert.equal(blockedResult.supervisor.reason, 'INITIAL_NAV2_VELOCITY_TIMEOUT');
+    obstacleIncident = blockedResult.assistance.operatorEvent;
+    assert.equal(obstacleIncident.incident_id, blockedResult.assistance.id);
+    assert.equal(obstacleIncident.observation.identity, 'unknown');
+    assert.equal(obstacleIncident.observation.current_occupancy, 'unknown');
+    assert.equal(obstacleIncident.observation.clocks.ros_sim_source_ms, blocked.samples[0].sourceStampMs);
+    assert.deepEqual(blocked.samples.at(-1).assistance.operatorEvent, obstacleIncident);
     assert.equal(blocked.samples.at(-1).mission.phase, 'interrupted');
     assert.equal(blocked.samples.at(-1).event, 'storage-cleared');
   }
@@ -95,10 +102,13 @@ try {
       await ask('Why did you stop?', /first velocity command in time/);
       await operator.getByText(await reply.innerText(), { exact: false }).waitFor();
       assert.equal(await aid.count(), 1);
+      await operator.getByText(obstacleIncident.incident_id, { exact: true }).waitFor();
+      await operator.getByText(obstacleIncident.text, { exact: true }).waitFor();
       await page.getByRole('button', { name: 'Storage cleared' }).click();
       await ask('What happened just now?', /interrupted goal stayed stopped/);
       await operator.getByText('Receiving to Storage · Interrupted', { exact: true }).waitFor();
       assert.equal(await operator.getByRole('listitem').filter({ hasText: 'I requested operator assistance.' }).count(), 1);
+      assert.equal(await operator.getByText(obstacleIncident.incident_id, { exact: true }).count(), 1);
     }
     await page.getByRole('button', { name: 'Reset replay' }).click();
     assert.equal(await aid.count(), 0);
@@ -117,6 +127,7 @@ try {
     })),
     healthReason: abort.healthReason, assistanceEvents: 1, recoveryTime: recovery.phaseTime,
     blockedAssistanceEvents: blocked?.samples.at(-1).recentEvents.filter(event => event.kind === 'assistance-requested').length,
+    obstacleIncident,
   }, null, 2));
 } finally {
   await browser?.close();

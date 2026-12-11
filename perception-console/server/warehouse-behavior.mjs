@@ -7,6 +7,8 @@ const milliseconds = value => seconds(value) ? Math.round(value * 1000) : null;
 const pose = (value, expected) => Array.isArray(value) && value.length === 3
   && value.every((coordinate, index) => coordinate === expected[index]);
 const unknown = evidence => ({ state: 'unknown', evidence, stampMs: null });
+const clocks = event => ({ fixture_monotonic_ms: event.wallMs, ros_sim_source_ms: event.sourceStampMs,
+  ros_sim_observed_ms: event.simObservedMs });
 const caseLabels = { nominal: 'Nominal', frozen: 'Frozen scan', blocked: 'Blocked Storage' };
 
 function timing(sample, terminal) {
@@ -73,6 +75,8 @@ export function warehouseBehavior(input, sha256, expectedCase) {
     fixtureSha256: input.fixture_sha256, profileSha256: input.profile.revision_sha256,
     mapAssets: input.site.map_assets_sha256, goalId: goal.id,
   };
+  if (blocked && hex(input.probe_sha256, 64)) provenance.probeSha256 = input.probe_sha256;
+  const site = 'Small warehouse';
   const mission = {
     id: input.mission_id, name: 'Receiving to Storage', mode: 'guarded', phase: 'planned',
     origin: goal.request ? 'Recorded guarded goal request' : 'Declared fixture route', destination: {
@@ -135,6 +139,7 @@ export function warehouseBehavior(input, sha256, expectedCase) {
   let healthReason = null;
   let lidar = unknown('missing');
   let obstruction = { state: 'unknown', identity: 'unknown', evidence: 'missing' };
+  let measuredObstruction = null;
   let cursorMs = 0;
   const recentEvents = [];
   const samples = [];
@@ -142,7 +147,14 @@ export function warehouseBehavior(input, sha256, expectedCase) {
     const { kind, key, sourceStampMs, simObservedMs } = event;
     if (event.wallMs !== null) cursorMs = event.wallMs - events[0].wallMs;
     recentEvents.push(event);
-    if (key === 'obstruction') obstruction = { state: 'confirmed', identity: 'unknown', evidence: 'costmap', stampMs: sourceStampMs };
+    if (key === 'obstruction') {
+      obstruction = { state: 'confirmed', identity: 'unknown', evidence: 'costmap', stampMs: sourceStampMs };
+      measuredObstruction = {
+        event_id: event.id, source: input.obstruction.source, station: input.obstruction.station,
+        value: input.obstruction.value, pose: mission.destination.pose, clocks: clocks(event),
+        identity: 'unknown', track_id: null, current_occupancy: 'unknown',
+      };
+    }
     if (key === 'clearance') obstruction = { state: 'unknown', identity: 'unknown', evidence: 'storage-cleared', stampMs: sourceStampMs };
     if (key === 'request') phase = 'requested';
     if (key === 'admission') phase = goal.admission.accepted ? 'accepted' : 'rejected';
@@ -162,6 +174,17 @@ export function warehouseBehavior(input, sha256, expectedCase) {
       const localAbort = reason === 'LOCAL_INHIBIT_OR_STATUS_LOSS' && error_code === 60002;
       if (status === 6 && (stale || localAbort || blocked)) {
         assistance = { ...event, id: `${scope}:assistance-requested`, kind: 'assistance-requested' };
+        if (measuredObstruction) {
+          assistance.operatorEvent = {
+            version: 1, type: 'operator_assistance_requested', incident_id: assistance.id, event_id: assistance.id,
+            site, mission_id: mission.id, run_id: input.run_id, goal_id: goal.id, provenance,
+            destination: mission.destination.pose, event: kind, clocks: clocks(assistance),
+            supervisor_reason: reason, supervisor_health: healthReason,
+            action_result: { status, error_code, reason, clocks: clocks(event) },
+            observation: measuredObstruction,
+            text: 'An unidentified obstruction was recorded at Storage. My mission was interrupted. I need operator assistance.',
+          };
+        }
         recentEvents.push(assistance);
       }
     }
@@ -170,7 +193,7 @@ export function warehouseBehavior(input, sha256, expectedCase) {
       healthReason = null;
     }
     samples.push({
-      scope, cursorMs, provenance, site: 'Small warehouse', sourceStampMs, simObservedMs,
+      scope, cursorMs, provenance, site, sourceStampMs, simObservedMs,
       phaseTime: event.wallMs === null ? 'untimed' : 'fixture-monotonic',
       mission: { ...mission, phase }, event: kind, healthReason,
       sensors: { camera: unknown('missing'), localization: unknown('missing'), lidar },

@@ -69,13 +69,33 @@ test('blocked Storage keeps the costmap observation separate from the recorded a
   assert.equal(abort.healthReason, null);
   assert.equal(abort.supervisor.reason, run.goal.terminal.reason);
   assert.equal(abort.supervisor.sourceStampMs, null);
+  const incident = abort.assistance.operatorEvent;
+  assert.equal(incident.incident_id, abort.assistance.id);
+  assert.equal(incident.type, 'operator_assistance_requested');
+  assert.equal(incident.run_id, run.run_id);
+  assert.equal(incident.goal_id, run.goal.id);
+  assert.equal(incident.provenance.captureSha256, sha('e'));
+  assert.equal(incident.action_result.reason, run.goal.terminal.reason);
+  assert.equal(incident.action_result.clocks.ros_sim_source_ms, null);
+  assert.equal(incident.action_result.clocks.ros_sim_observed_ms, 23000);
+  assert.equal(incident.observation.event_id, samples[0].recentEvents[0].id);
+  assert.equal(incident.observation.clocks.ros_sim_source_ms, 20000);
+  assert.equal(incident.observation.value, 100);
+  assert.equal(incident.observation.identity, 'unknown');
+  assert.equal(incident.observation.track_id, null);
+  assert.equal(incident.observation.current_occupancy, 'unknown');
+  assert.match(incident.text, /unidentified obstruction was recorded at Storage/);
+  assert.equal(samples[0].assistance, null);
   assert.equal(answerQuestion(abort, 'Why did you stop?').text, supervisorExplanation(abort));
   assert.match(supervisorExplanation(abort), /first velocity command/);
   assert.equal(samples.at(-1).mission.phase, 'interrupted');
   assert.equal(samples.at(-1).event, 'storage-cleared');
   assert.equal(samples.at(-1).obstruction.state, 'unknown');
   assert.equal(samples.at(-1).recentEvents.filter(event => event.kind === 'assistance-requested').length, 1);
+  assert.deepEqual(samples.at(-1).assistance.operatorEvent, incident);
   assert.throws(() => warehouseBehavior({ ...run, obstruction: { ...run.obstruction, wall_monotonic_s: 1506 } },
+    sha('e'), 'blocked'), /obstruction/);
+  assert.throws(() => warehouseBehavior({ ...run, obstruction: { ...run.obstruction, sim_source_s: null } },
     sha('e'), 'blocked'), /obstruction/);
 });
 

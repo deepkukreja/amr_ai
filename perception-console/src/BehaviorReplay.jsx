@@ -25,6 +25,7 @@ function SensorStatus({ observation }) {
 
 function OperatorStatus({ sample }) {
   const { provenance, mission, site, sensors, obstruction, supervisor, assistance, recentEvents } = sample;
+  const incident = assistance?.operatorEvent;
   return <section className="behavior-panel" aria-labelledby="behavior-status">
     <h2 id="behavior-status">Operator status</h2>
     <dl className="behavior-facts">
@@ -35,7 +36,8 @@ function OperatorStatus({ sample }) {
       <dt>Front camera</dt><dd><SensorStatus observation={sensors.camera} /></dd>
       <dt>LiDAR</dt><dd><SensorStatus observation={sensors.lidar} /></dd>
       <dt>Localization</dt><dd><SensorStatus observation={sensors.localization} /></dd>
-      <dt>Route obstruction</dt><dd>{obstruction.state === 'confirmed' ? 'Confirmed · identity unknown' : 'Unknown'}</dd>
+      <dt>Route obstruction</dt><dd>{obstruction.state === 'confirmed'
+        ? (incident ? 'Previously observed · identity unknown' : 'Confirmed · identity unknown') : 'Unknown'}</dd>
       <dt>Supervisor outcome</dt><dd>{supervisorExplanation(sample)}
         {supervisor && <code>{supervisor.reason}</code>}</dd>
       {sample.healthReason && <><dt>Supervisor health</dt><dd><code>{sample.healthReason}</code></dd></>}
@@ -61,7 +63,14 @@ function OperatorStatus({ sample }) {
     </section>}
     <div role="status" className={assistance ? 'behavior-assistance' : undefined}>
       {assistance && <><strong>Operator assistance requested</strong>
-        <p>Please review the supervisor status before starting another goal.</p></>}
+        {incident ? <>
+          <p>{incident.text}</p>
+          <dl className="behavior-facts">
+            <dt>Incident ID</dt><dd><code>{incident.incident_id}</code></dd>
+            <dt>Obstruction acquisition</dt>
+            <dd>{seconds(incident.observation.clocks.ros_sim_source_ms)} ROS sim source · costmap value {incident.observation.value}</dd>
+          </dl>
+        </> : <p>Please review the supervisor status before starting another goal.</p>}</>}
     </div>
     <h3>Recent events</h3>
     {recentEvents.length ? <ol className="behavior-events">{recentEvents.map(event =>
