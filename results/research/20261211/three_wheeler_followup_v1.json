@@ -1,0 +1,255 @@
+{
+  "historical_error_audit": {
+    "input_sha256": {
+      "manifest.json": "a6dfb5673660cfce0b5bca6cbd58f3d9b5f822b138b34bd97f7255688eb32821",
+      "reviews.json": "a9293be8913e1db9ffcd9712e40d091fac4cd59bb13c5e50bd451f023cb71880",
+      "fit.json": "ea7a44e7307b7f7958f0ddc0891b5cd265c30f2852e6754c5fe499c87313f356",
+      "provenance.json": "914b9f8b628f506c1dd18f5ecbb3411a7987fec5e3204a93583e3cfd944f098e",
+      "predictions": "29de1821d998b6529a23eed66436b408090d801a92a173bb1dc2bf9a82ad131e"
+    },
+    "devices": {
+      "cpu": {
+        "night": {
+          "target_false_positives": 3,
+          "target_error_categories": {
+            "no_reviewed_match": 3
+          },
+          "baseline_class_match_delta": {
+            "car": 0,
+            "truck": 0,
+            "bus": 0
+          }
+        },
+        "daytime": {
+          "target_false_positives": 3,
+          "target_error_categories": {
+            "overlaps_other_reviewed_class": 1,
+            "duplicate_target": 1,
+            "no_reviewed_match": 1
+          },
+          "baseline_class_match_delta": {
+            "car": -1,
+            "truck": 0,
+            "bus": 0
+          }
+        }
+      },
+      "0": {
+        "night": {
+          "target_false_positives": 3,
+          "target_error_categories": {
+            "no_reviewed_match": 3
+          },
+          "baseline_class_match_delta": {
+            "car": 0,
+            "truck": 0,
+            "bus": 0
+          }
+        },
+        "daytime": {
+          "target_false_positives": 3,
+          "target_error_categories": {
+            "overlaps_other_reviewed_class": 1,
+            "duplicate_target": 1,
+            "no_reviewed_match": 1
+          },
+          "baseline_class_match_delta": {
+            "car": -1,
+            "truck": 0,
+            "bus": 0
+          }
+        }
+      }
+    }
+  },
+  "historical_box_sensitivity": {
+    "scope": "post-hoc single-box sensitivity check on historical reserve; original freeze remains authoritative",
+    "alternate_reviews_sha256": "891e26f575959012e7982def64a0dab5309229363c6b5a344a9d1f72ba215a2f",
+    "counts_order": [
+      "matches",
+      "truth",
+      "false_positives"
+    ],
+    "devices": {
+      "cpu": {
+        "original_overall_target": [
+          11,
+          19,
+          6
+        ],
+        "revised_overall_target": [
+          12,
+          19,
+          5
+        ],
+        "original_night_target": [
+          5,
+          9,
+          3
+        ],
+        "revised_night_target": [
+          6,
+          9,
+          2
+        ],
+        "revised_errors": {
+          "night": {
+            "target_false_positives": 2,
+            "target_error_categories": {
+              "duplicate_target": 1,
+              "no_reviewed_match": 1
+            },
+            "baseline_class_match_delta": {
+              "car": 0,
+              "truck": 0,
+              "bus": 0
+            }
+          },
+          "daytime": {
+            "target_false_positives": 3,
+            "target_error_categories": {
+              "overlaps_other_reviewed_class": 1,
+              "duplicate_target": 1,
+              "no_reviewed_match": 1
+            },
+            "baseline_class_match_delta": {
+              "car": -1,
+              "truck": 0,
+              "bus": 0
+            }
+          }
+        }
+      },
+      "0": {
+        "original_overall_target": [
+          11,
+          19,
+          6
+        ],
+        "revised_overall_target": [
+          12,
+          19,
+          5
+        ],
+        "original_night_target": [
+          5,
+          9,
+          3
+        ],
+        "revised_night_target": [
+          6,
+          9,
+          2
+        ],
+        "revised_errors": {
+          "night": {
+            "target_false_positives": 2,
+            "target_error_categories": {
+              "duplicate_target": 1,
+              "no_reviewed_match": 1
+            },
+            "baseline_class_match_delta": {
+              "car": 0,
+              "truck": 0,
+              "bus": 0
+            }
+          },
+          "daytime": {
+            "target_false_positives": 3,
+            "target_error_categories": {
+              "overlaps_other_reviewed_class": 1,
+              "duplicate_target": 1,
+              "no_reviewed_match": 1
+            },
+            "baseline_class_match_delta": {
+              "car": -1,
+              "truck": 0,
+              "bus": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "followup_frozen_evidence": {
+    "source_revision": "f9e0a43dcb47c92afd1209de5a35cd5af19438f4",
+    "freeze_sha256": "37f2c30ecbb961fc375e49b9b67d5999b188e02f7f6ed93982c6be4690acc7c9",
+    "bound_inputs": {
+      "manifest.json": "eb0a422ccbde2782486655859d60a9b3e0cb3415000df36c174057be93b76ced",
+      "reviews.json": "2f7bd6f30ccb396a17492801725450532c61076bff754b00b6d29d5a44622e06",
+      "fit.json": "cd8f3d14747438c4983473f682ab898a3dc1a5e44145742357b2661205c1901d",
+      "provenance.json": "ef16c8a3d5a1d2af61b16844a508a281db36862f2e6594f5eb2a88f287c1705e"
+    },
+    "new_training_clips": 9,
+    "fresh_holdout_clips": 24,
+    "starting_protocol_split_counts": {
+      "train": {
+        "autorickshaw": 5,
+        "car": 11,
+        "truck": 11
+      },
+      "tuning": {
+        "autorickshaw": 4,
+        "car": 4,
+        "truck": 5
+      },
+      "holdout": {
+        "daytime": 14,
+        "night": 10
+      }
+    },
+    "additional_train_labels_by_condition": {
+      "daytime": {
+        "car": 1,
+        "truck": 4,
+        "autorickshaw": 1
+      },
+      "night": {
+        "car": 3
+      }
+    },
+    "holdout_truth_by_condition": {
+      "daytime": {
+        "car": 33,
+        "three_wheeler": 5,
+        "truck": 9,
+        "bus": 6
+      },
+      "night": {
+        "car": 13,
+        "three_wheeler": 6,
+        "bus": 1,
+        "truck": 6
+      }
+    },
+    "split_audit": {
+      "train/tuning": {
+        "clip_pairs_checked": 351,
+        "min_sampled_distance_m": 259.5,
+        "min_time_gap_ms": 121000
+      },
+      "train/holdout": {
+        "clip_pairs_checked": 648,
+        "min_sampled_distance_m": 157.5,
+        "min_time_gap_ms": 121000
+      },
+      "tuning/holdout": {
+        "clip_pairs_checked": 312,
+        "min_sampled_distance_m": 245.7,
+        "min_time_gap_ms": 302000
+      }
+    },
+    "comparison_to_historical_holdout": {
+      "train/tuning": {
+        "clip_pairs_checked": 198,
+        "min_sampled_distance_m": 230.8,
+        "min_time_gap_ms": 423000
+      },
+      "tuning/holdout": {
+        "clip_pairs_checked": 528,
+        "min_sampled_distance_m": 173.8,
+        "min_time_gap_ms": 183000
+      }
+    }
+  }
+}
