@@ -54,6 +54,16 @@
 .operator-panel-heading > span[data-offline="true"] { color: #ffcc9e; }
 .operator-panel-heading :is(h2, h3) { margin: 0; font-size: 15px; }
 .operator-surface { min-width: 0; border: 1px solid var(--console-stroke); border-radius: var(--console-radius); overflow: clip; background: var(--paper); }
+
+.live-obstruction { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 14px; margin-bottom: 12px;
+  border: 1px solid var(--console-stroke); border-radius: var(--console-radius); background: var(--paper); }
+.live-obstruction > div:first-child { flex: 1 1 270px; min-width: 0; }
+.live-obstruction h2 { margin: 0; color: var(--warning-ink); font-size: 1.1rem; }
+.live-obstruction p { margin: 6px 0; }
+.live-obstruction code { overflow-wrap: anywhere; }
+.live-obstruction-image { position: relative; width: min(100%, 280px); }
+.live-obstruction-image img { display: block; width: 100%; }
+.live-obstruction-image span { position: absolute; border: 2px solid #ffb15c; }
 .operator-dock {
   display: flex;
   align-items: center;

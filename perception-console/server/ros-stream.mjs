@@ -1,4 +1,5 @@
 import { open } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 export const rosWorld = { id: 'ros-world', label: 'ROS sensor stream', streamOnly: true };
 const maxBytes = 768 * 1024;
@@ -6,6 +7,34 @@ const stamp = value => Number.isSafeInteger(value) && value >= 0;
 const tuple = (value, size) => Array.isArray(value) && value.length === size && value.every(Number.isFinite);
 const points = (value, max) => Array.isArray(value) && value.length <= max && value.every(point => tuple(point, 3));
 const fresh = (value, now, allowedAge) => stamp(value) && value <= now && now - value <= allowedAge;
+const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+
+function acceptObstruction(input, camera, cloud) {
+  const item = input.obstruction;
+  if (!item || !camera || !cloud || camera.stampMs !== cloud.stampMs || item.cameraFrame !== camera.frame
+    || item.cameraStampMs !== camera.stampMs || item.lidarStampMs !== cloud.stampMs
+    || !stamp(item.eventId) || item.eventId === 0 || !stamp(item.trackId) || item.trackId === 0
+    || !digest(item.fixtureSha256) || !stamp(item.support) || item.support < 3 || item.support > cloud.points.length
+    || !tuple(item.bounds, 4) || !item.bounds.every(value => value >= 0 && value <= 1)
+    || item.bounds[0] >= item.bounds[2] || item.bounds[1] >= item.bounds[3]) return null;
+  const first = item.first;
+  if (!first || !stamp(first.stampMs) || first.stampMs > camera.stampMs || !tuple(first.centerM, 3)
+    || !Number.isFinite(first.rangeM) || first.rangeM <= 0 || first.rangeM > 5
+    || ![null, 'turquoise'].includes(first.color) || !digest(first.imageSha256)) return null;
+  if (first.stampMs === camera.stampMs
+    && createHash('sha256').update(Buffer.from(camera.jpeg, 'base64')).digest('hex') !== first.imageSha256) return null;
+
+  const incidentId = `${input.session}:unfamiliar-obstruction:${item.eventId}`;
+  const object = first.color ? `a ${first.color} object` : 'an object';
+  const range = first.rangeM.toFixed(1);
+  return {
+    version: 1, type: 'operator_assistance_requested', incident_id: incidentId, event_id: incidentId,
+    site: input.site, provenance: { source: input.source, session: input.session, clock: input.clock,
+      mapFrame: input.frame, fixtureSha256: item.fixtureSha256 },
+    observation: { identity: 'unknown', trackId: item.trackId, cameraFrame: camera.frame, first },
+    text: `I see ${object} about ${range} meters away in my path. I can't identify it. I need operator assistance.`,
+  };
+}
 
 function acceptDepth(depth, now) {
   if (!depth || typeof depth.frame !== 'string' || !depth.frame.trim() || !fresh(depth.stampMs, now, 1000)
@@ -78,6 +107,7 @@ export function acceptWorld(input) {
     && projected.stampMs === depth.stampMs && projected.stampMs === camera.stampMs
     && projected.lidarStampMs === cloud.stampMs && Math.abs(projected.stampMs - cloud.stampMs) <= 100
     ? projected : null;
+  const obstructionIncident = acceptObstruction(input, camera, cloud);
   const rejected = new Set();
   if (input.cloud && !cloud) rejected.add('lidar');
   if (input.camera && !camera) rejected.add('rgbd');
@@ -91,7 +121,10 @@ export function acceptWorld(input) {
     .map(sensor => ({ ...sensor, ...(rejected.has(sensor.id) ? { status: 'unregistered', ageMs: null } : {}) }));
   const d3 = input.robotModel === 'd3-prototype' || input.source === 'ROS_SENSOR_FIXTURE';
   return {
-    ...input, pose, plan, cloud, camera, depth, mapDepth, objects, sensors, version: 1, provenance: 'ROS_STREAM', scenario: rosWorld.id,
+    ...input, pose, plan, cloud, camera, depth, mapDepth, objects, sensors,
+    obstruction: obstructionIncident ? { bounds: input.obstruction.bounds, support: input.obstruction.support,
+      cameraStampMs: camera.stampMs, lidarStampMs: cloud.stampMs } : null,
+    obstructionIncident, version: 1, provenance: 'ROS_STREAM', scenario: rosWorld.id,
     robot: {
       name: d3 ? 'D3 · Design profile' : 'ROS robot', modelId: d3 ? 'd3-prototype' : null, pose,
       speed: null, steering: null, battery: null, localization: { status: pose ? 'transform available' : 'unavailable', varianceM2: null },

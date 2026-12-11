@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,6 +23,36 @@ const snapshot = {
 const depth = { frame: 'depth_optical', stampMs: 995, width: 2, height: 1, mm16: '6AMAAA==' };
 const pairedDepth = { ...depth, stampMs: 990 };
 const mapDepth = { ...snapshot.cloud, sourceFrame: pairedDepth.frame, stampMs: 990, lidarStampMs: 970 };
+
+test('an unfamiliar obstruction shares one stable incident only while the camera and LiDAR pair is valid', () => {
+  const observation = {
+    eventId: 2, trackId: 7, fixtureSha256: 'b'.repeat(64),
+    cameraFrame: 'optical', cameraStampMs: 970, lidarStampMs: 970,
+    support: 5, bounds: [0.1, 0.2, 0.3, 0.4],
+    first: { stampMs: 970, centerM: [1, 0, 0.2], rangeM: 1.4, color: 'turquoise',
+      imageSha256: createHash('sha256').update(Buffer.from(snapshot.camera.jpeg, 'base64')).digest('hex') },
+  };
+  const paired = { ...snapshot, clock: 'ROS_SIM', camera: { ...snapshot.camera, stampMs: 970 },
+    cloud: { ...snapshot.cloud, points: Array(5).fill([1, 0, 0.2]) }, obstruction: observation };
+  const incident = acceptWorld(paired).obstructionIncident;
+  assert.equal(incident.incident_id, 'fixture-1:unfamiliar-obstruction:2');
+  assert.equal(incident.observation.identity, 'unknown');
+  assert.equal(incident.observation.first.stampMs, 970);
+  assert.match(incident.text, /turquoise object about 1\.4 meters away/);
+  const next = { ...paired, stampMs: 1010, cloud: { ...paired.cloud, stampMs: 980 },
+    camera: { ...paired.camera, stampMs: 980 },
+    obstruction: { ...observation, cameraStampMs: 980, lidarStampMs: 980 } };
+  assert.deepEqual(acceptWorld(next).obstructionIncident, incident);
+  for (const invalid of [
+    { ...paired, obstruction: null },
+    { ...paired, camera: null },
+    { ...paired, camera: { ...paired.camera, stampMs: 971 } },
+    { ...paired, cloud: { ...paired.cloud, stampMs: 971 } },
+    { ...paired, stampMs: 2000 },
+    { ...paired, obstruction: { ...observation, first: { ...observation.first, stampMs: 971 } } },
+    { ...paired, obstruction: { ...observation, first: { ...observation.first, imageSha256: 'a'.repeat(64) } } },
+  ]) assert.equal(acceptWorld(invalid).obstructionIncident, null);
+});
 
 test('map depth requires matched RGB, optical depth and near-time LiDAR in the same map', () => {
   const setup = { ...snapshot, depth: pairedDepth, mapDepth };

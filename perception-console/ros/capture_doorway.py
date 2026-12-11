@@ -23,7 +23,7 @@ from ros_gz_interfaces.msg import Entity
 from ros_gz_interfaces.srv import SetEntityPose
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
-from stream_ros import StreamReader, milliseconds, yaw_of
+from stream_ros import StreamReader, milliseconds, replace_snapshot, yaw_of
 
 
 WORLD = "/world/rbw_doorway"
@@ -88,7 +88,7 @@ class Fixture(Node):
         self.next_route_ns = 0
         self.truth = deque(maxlen=6000)
 
-    def move(self, elapsed):
+    def move(self, elapsed, unfamiliar=False):
         if any(not future.done() for future in self.pending_moves):
             if time.monotonic() >= self.move_deadline:
                 raise RuntimeError("Gazebo ROS pose service did not respond")
@@ -98,7 +98,10 @@ class Fixture(Node):
         if not self.pose_client.service_is_ready():
             return False
         self.pending_moves = []
-        for name, (x, y) in zip(("rbw_rig", "rbw_crossing"), positions(elapsed)):
+        rig, crossing = positions(elapsed)
+        if unfamiliar and elapsed >= 12.9:
+            crossing = (crossing[0], max(-2.5, -1.5 * max(0.0, elapsed - 16.1)))
+        for name, (x, y) in zip(("rbw_rig", "rbw_crossing"), (rig, crossing)):
             request = SetEntityPose.Request()
             request.entity.name, request.entity.type = name, Entity.MODEL
             request.pose.position.x, request.pose.position.y = x, y
@@ -194,7 +197,7 @@ def timed_sample(reader, stamp, omit_camera):
     }
 
 
-def capture(world_path, output):
+def capture(world_path, output, live_obstruction=None):
     fixture = Fixture(world_path)
     reader = StreamReader(SimpleNamespace(map_topic=TOPICS + "/map", plan_topic=TOPICS + "/route", base_frame=BASE,
                                           lidar_topic=TOPICS + "/lidar/points", camera_topic=TOPICS + "/front",
@@ -207,6 +210,7 @@ def capture(world_path, output):
     last_stamp = 0
     frames = []
     start_wall = time.monotonic()
+    obstruction = None
     try:
         while time.monotonic() - start_wall < 130:
             executor.spin_once(timeout_sec=0.02)
@@ -220,7 +224,7 @@ def capture(world_path, output):
             if now < start:
                 continue
             elapsed = (now - start) / 1000
-            if now >= next_move and fixture.move(elapsed):
+            if now >= next_move and fixture.move(elapsed, unfamiliar=bool(live_obstruction)):
                 next_move = now + 48
             for _, cloud in reader.clouds:
                 stamp = milliseconds(cloud.header.stamp)
@@ -229,6 +233,15 @@ def capture(world_path, output):
                 scene_time = (stamp - start) / 1000
                 frame = timed_sample(reader, stamp, 18 <= scene_time < 19.2)
                 if frame:
+                    if live_obstruction:
+                        if obstruction is None:
+                            from obstruction_fixture import ObstructionFixture
+
+                            obstruction = ObstructionFixture(reader.calibrations[-1][1].k,
+                                                             reader.images[-1][1].header.frame_id, world_path)
+                        frame["obstruction"] = obstruction.observe(frame)
+                        if not replace_snapshot(live_obstruction, frame):
+                            raise RuntimeError("Unable to commit the live obstruction snapshot")
                     reader.sequence += 1
                     frames.append(frame)
                     last_stamp = stamp
@@ -259,11 +272,13 @@ def capture(world_path, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
+    parser.add_argument("--world", type=Path, default=Path(__file__).with_name("doorway.sdf"))
+    parser.add_argument("--live-obstruction", type=Path)
     args, ros_args = parser.parse_known_args()
     if not args.output.is_dir():
         parser.error("Create a fresh output directory before capturing")
     rclpy.init(args=ros_args)
     try:
-        capture(Path(__file__).with_name("doorway.sdf"), args.output)
+        capture(args.world, args.output, args.live_obstruction)
     finally:
         rclpy.try_shutdown()

@@ -39,7 +39,15 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-start gazebo gz sim -s -r --headless-rendering "$here/doorway.sdf"
+world="$here/doorway.sdf"
+capture_args=()
+if [[ -n "$RBW_LIVE_OBSTRUCTION_FILE" ]]; then
+  world="$out/unfamiliar-world.sdf"
+  python3 -B "$here/obstruction_fixture.py" "$here/doorway.sdf" "$world"
+  capture_args=(--world "$world" --live-obstruction "$RBW_LIVE_OBSTRUCTION_FILE")
+fi
+
+start gazebo gz sim -s -r --headless-rendering "$world"
 sim=$pid
 for attempt in {1..20}; do
   if gz topic -l | grep -q '^/rbw/doorway/lidar/points$'; then break; fi
@@ -56,7 +64,7 @@ bridge=$pid
 start bag ros2 bag record -s mcap -o "$out/raw" --topics /clock /tf /tf_static \
   /rbw/doorway/map /rbw/doorway/route /rbw/doorway/front /rbw/doorway/info /rbw/doorway/lidar/points
 bag=$pid
-timeout --signal=INT 155 python3 -B "$here/capture_doorway.py" "$out" --ros-args -p use_sim_time:=true
+timeout --signal=INT 155 python3 -B "$here/capture_doorway.py" "$out" "${capture_args[@]}" --ros-args -p use_sim_time:=true
 stop "$bag"
 bag=
 ros2 bag info "$out/raw" >"$out/bag-info.txt"

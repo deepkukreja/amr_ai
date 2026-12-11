@@ -100,6 +100,26 @@ function IconButton({ icon: Icon, label, onClick, disabled }) {
   </button>;
 }
 
+function LiveObstruction({ frame }) {
+  const { obstructionIncident: incident, obstruction, camera } = frame ?? {};
+  if (!incident || !obstruction || !camera) return null;
+  const [left, top, right, bottom] = obstruction.bounds;
+  const box = { left: left * 100 + '%', top: top * 100 + '%',
+    width: (right - left) * 100 + '%', height: (bottom - top) * 100 + '%' };
+  return <section className="live-obstruction" aria-label="Live obstacle assistance">
+    <div role="status" key={incident.incident_id}>
+      <h2>Operator assistance requested</h2>
+      <p>{incident.text}</p>
+      <p>Camera and LiDAR · {(obstruction.cameraStampMs / 1000).toFixed(3)} s {frame.clock === 'ROS_SIM' ? 'simulation time' : 'ROS source time'}</p>
+      <code>{incident.incident_id}</code>
+    </div>
+    <div className="live-obstruction-image">
+      <img src={`data:image/jpeg;base64,${camera.jpeg}`} alt="Synchronized front camera view with the measured obstacle marked" />
+      <span aria-hidden="true" style={box} />
+    </div>
+  </section>;
+}
+
 function WorldView({ profiles, environment, snapshot, view, setView, selected, transport, streamOnly, synchronized, slam, doorway }) {
   const canvas = useRef(null);
   const labels = useRef(null);
@@ -455,7 +475,7 @@ function App() {
   const streamOnly = option?.streamOnly;
   const world = replay ? replayFrame || null : active?.scenario === scenario ? active : null;
   const snapshot = streamOnly && state === 'offline' && world ? {
-    ...world, cloud: null, camera: null, depth: null, mapDepth: null, objects: null,
+    ...world, cloud: null, camera: null, depth: null, mapDepth: null, objects: null, obstructionIncident: null,
     robot: { ...world.robot, pose: null, localization: { status: 'unavailable' } },
     nav: { ...world.nav, state: 'Plan unavailable', planned: [] },
   } : world;
@@ -575,6 +595,7 @@ function App() {
         </div>
       </div>
       {setupError && <p className="setup-error" role="alert">Configuration unavailable. {setupError}. Reload after starting the bridge.</p>}
+      {streamOnly && <LiveObstruction frame={snapshot} />}
       {synchronized && !doorway && <div className="workspace-switch" role="group" aria-label="Workspace view">
         <button type="button" aria-pressed={focus === 'world'} onClick={() => setFocus('world')}>World</button>
         <button type="button" aria-pressed={focus === 'camera'} onClick={() => setFocus('camera')}>Camera</button>
