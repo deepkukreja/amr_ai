@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createBridge } from '../server/bridge.mjs';
 
-const [warehouseNominalFile, warehouseFrozenFile] = process.argv.slice(2);
+const [warehouseNominalFile, warehouseFrozenFile, warehouseBlockedFile] = process.argv.slice(2);
 assert.ok(warehouseNominalFile && warehouseFrozenFile,
-  'Usage: node benchmarks/check-warehouse-behavior.mjs NOMINAL/integration.json FROZEN/integration.json');
+  'Usage: node benchmarks/check-warehouse-behavior.mjs NOMINAL/integration.json FROZEN/integration.json [BLOCKED/integration.json]');
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.RBW_PLAYWRIGHT_MODULE || 'playwright');
-const bridge = createBridge({ warehouseNominalFile, warehouseFrozenFile });
+const bridge = createBridge({ warehouseNominalFile, warehouseFrozenFile, warehouseBlockedFile });
 await new Promise((ready, reject) => {
   bridge.once('error', reject);
   bridge.listen(0, '127.0.0.1', ready);
@@ -18,7 +18,7 @@ try {
   const response = await fetch(origin + '/api/v1/behavior-replay');
   assert.equal(response.status, 200);
   const { recordings } = await response.json();
-  const [nominal, frozen] = recordings;
+  const [nominal, frozen, blocked] = recordings;
   assert.equal(nominal.id, 'warehouse-nominal');
   assert.equal(frozen.id, 'warehouse-frozen');
   assert.notEqual(nominal.samples[0].provenance.session, frozen.samples[0].provenance.session);
@@ -36,6 +36,18 @@ try {
   assert.equal(recovery.phaseTime, 'untimed');
   assert.equal(recovery.mission.phase, 'interrupted');
   assert.equal(recovery.recentEvents.filter(event => event.kind === 'assistance-requested').length, 1);
+  if (warehouseBlockedFile) {
+    assert.equal(blocked?.id, 'warehouse-blocked');
+    assert.equal(new Set(recordings.map(run => run.samples[0].provenance.session)).size, 3);
+    assert.deepEqual(blocked.samples[0].provenance.mapAssets, frozen.samples[0].provenance.mapAssets);
+    assert.equal(blocked.samples[0].obstruction.state, 'confirmed');
+    const blockedResult = blocked.samples.find(sample => sample.event === 'mission-interrupted');
+    assert.equal(blockedResult.supervisor.status, 6);
+    assert.equal(blockedResult.supervisor.errorCode, 60003);
+    assert.equal(blockedResult.supervisor.reason, 'INITIAL_NAV2_VELOCITY_TIMEOUT');
+    assert.equal(blocked.samples.at(-1).mission.phase, 'interrupted');
+    assert.equal(blocked.samples.at(-1).event, 'storage-cleared');
+  }
 
   browser = await chromium.launch({ channel: process.env.RBW_CHROMIUM_CHANNEL || 'msedge' });
   const widths = [1440, 390];
@@ -74,6 +86,20 @@ try {
     await page.getByRole('button', { name: 'Input restored' }).click();
     await ask('Abhi kya hua?', /resume nahi hua/);
     assert.equal(await operator.getByRole('listitem').filter({ hasText: 'I requested operator assistance.' }).count(), 1);
+    if (blocked) {
+      await page.getByRole('combobox', { name: 'Recording' }).selectOption('warehouse-blocked');
+      await operator.getByText('Confirmed · identity unknown', { exact: true }).waitFor();
+      await operator.getByText('Receiving to Storage · Planned', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Recorded outcome' }).click();
+      await operator.getByText('INITIAL_NAV2_VELOCITY_TIMEOUT', { exact: true }).waitFor();
+      await ask('Why did you stop?', /first velocity command in time/);
+      await operator.getByText(await reply.innerText(), { exact: false }).waitFor();
+      assert.equal(await aid.count(), 1);
+      await page.getByRole('button', { name: 'Storage cleared' }).click();
+      await ask('What happened just now?', /interrupted goal stayed stopped/);
+      await operator.getByText('Receiving to Storage · Interrupted', { exact: true }).waitFor();
+      assert.equal(await operator.getByRole('listitem').filter({ hasText: 'I requested operator assistance.' }).count(), 1);
+    }
     await page.getByRole('button', { name: 'Reset replay' }).click();
     assert.equal(await aid.count(), 0);
     assert.equal(await reply.innerText(), '');
@@ -90,6 +116,7 @@ try {
       verification: samples.at(-1).verification,
     })),
     healthReason: abort.healthReason, assistanceEvents: 1, recoveryTime: recovery.phaseTime,
+    blockedAssistanceEvents: blocked?.samples.at(-1).recentEvents.filter(event => event.kind === 'assistance-requested').length,
   }, null, 2));
 } finally {
   await browser?.close();
