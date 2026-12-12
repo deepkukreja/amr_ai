@@ -216,9 +216,11 @@ export function behaviorEventText(event, lang = 'en') {
   return event ? wording[lang].events[event.kind] : wording[lang].noEvents;
 }
 
-export function answerQuestion(record, question) {
-  const { lang, intent } = intents.get(normalize(question)) ??
+export function answerQuestion(record, question, replyLanguage) {
+  const detected = intents.get(normalize(question)) ??
     { lang: /\p{Script=Devanagari}/u.test(question) ? 'hi' : 'en', intent: 'help' };
+  const { intent } = detected;
+  const lang = replyLanguage ?? detected.lang;
   const copy = wording[lang];
   let text = copy.prompt;
   if (intent === 'destination') {
@@ -237,4 +239,8 @@ export function answerQuestion(record, question) {
       : behaviorEventText(record?.recentEvents.at(-1), lang);
   }
   return { lang, text };
+}
+
+export function answerOperatorQuestion(record, question) {
+  return answerQuestion(record, question, 'en');
 }

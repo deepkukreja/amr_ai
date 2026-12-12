@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createBridge } from '../server/bridge.mjs';
 import { replayAudioPlan } from '../server/replay-audio.mjs';
-import { answerQuestion } from '../src/behavior-context.js';
+import { answerOperatorQuestion, answerQuestion } from '../src/behavior-context.js';
 
 const frozen = { supervisor: { reason: 'SCAN_OCCLUSION_STALE' }, recentEvents: [] };
 const blocked = { supervisor: { reason: 'INITIAL_NAV2_VELOCITY_TIMEOUT' }, recentEvents: [] };
@@ -14,10 +14,11 @@ const observed = { cameraEvidence: {}, assistance: { operatorEvent: { text: 'Rec
   observation: { first: { rangeM: 1.779 } } } }, recentEvents: [{ kind: 'obstruction-confirmed' }] };
 const ended = { recentEvents: [{ kind: 'obstruction-observation-ended' }] };
 
-test('audio plans use exact typed answers and follow the selected replay frame', () => {
+test('operator audio follows the selected replay frame and uses English regardless of question language', () => {
   const samples = [frozen, blocked, recovered, observed, ended];
   const plan = replayAudioPlan([{ samples }]);
-  assert.equal(plan.size, 10);
+  assert.equal(plan.size, 5);
+  assert.ok([...plan.values()].every(clip => clip.lang === 'en'));
   for (const [sample, english, hindi] of [
     [frozen, 'Why did you stop?', 'आप क्यों रुके?'],
     [blocked, 'Why did you stop?', 'आप क्यों रुके?'],
@@ -25,10 +26,10 @@ test('audio plans use exact typed answers and follow the selected replay frame',
     [observed, 'What happened just now?', 'अभी क्या हुआ?'],
     [ended, 'What happened just now?', 'अभी क्या हुआ?'],
   ]) {
-    for (const question of [english, hindi]) {
-      const expected = answerQuestion(sample, question);
-      assert.ok([...plan.values()].some(clip => clip.lang === expected.lang && clip.text === expected.text));
-    }
+    const expected = answerOperatorQuestion(sample, english);
+    assert.deepEqual(answerOperatorQuestion(sample, hindi), expected);
+    assert.equal(answerQuestion(sample, hindi).lang, 'hi');
+    assert.ok([...plan.values()].some(clip => clip.lang === 'en' && clip.text === expected.text));
   }
   assert.equal(replayAudioPlan([{ samples: [{ recentEvents: [] }] }]).size, 0);
 });

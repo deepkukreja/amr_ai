@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { answerQuestion } from '../src/behavior-context.js';
+import { answerOperatorQuestion } from '../src/behavior-context.js';
 
 const outcomeReasons = new Set(['SCAN_OCCLUSION_STALE', 'INITIAL_NAV2_VELOCITY_TIMEOUT']);
 const observationEvents = new Set(['input-restored', 'storage-cleared', 'obstruction-observation-ended']);
 const questions = {
-  en: { reason: 'Why did you stop?', recent: 'What happened just now?' },
-  hi: { reason: 'आप क्यों रुके?', recent: 'अभी क्या हुआ?' },
+  reason: 'Why did you stop?', recent: 'What happened just now?',
 };
 
 function sampleClips(sample) {
@@ -15,11 +14,9 @@ function sampleClips(sample) {
   const prompt = sample.cameraEvidence || observationEvents.has(event) ? 'recent'
     : outcomeReasons.has(sample.supervisor?.reason) ? 'reason' : null;
   if (!prompt) return [];
-  return Object.values(questions).map(phrases => {
-    const reply = answerQuestion(sample, phrases[prompt]);
-    const key = createHash('sha256').update(JSON.stringify([reply.lang, reply.text])).digest('hex');
-    return { ...reply, file: `${key}.wav` };
-  });
+  const reply = answerOperatorQuestion(sample, questions[prompt]);
+  const key = createHash('sha256').update(JSON.stringify([reply.lang, reply.text])).digest('hex');
+  return [{ ...reply, file: `${key}.wav` }];
 }
 
 export function replayAudioPlan(recordings) {

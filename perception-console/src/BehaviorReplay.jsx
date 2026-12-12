@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { answerQuestion, behaviorEventText, supervisorExplanation } from './behavior-context.js';
+import { answerOperatorQuestion, behaviorEventText, supervisorExplanation } from './behavior-context.js';
 import { MarkedObstructionImage } from './MarkedObstructionImage.jsx';
 import './behavior-replay.css';
 
 const seconds = stampMs => `${(stampMs / 1000).toFixed(3)} s`;
-const languages = { en: 'en', hi: 'hi', hinglish: 'hi-Latn' };
-const audioLanguage = { en: 'English', hi: 'हिंदी' };
 const phaseLabels = {
   planned: 'Planned', requested: 'Requested', accepted: 'Accepted', rejected: 'Rejected',
   interrupted: 'Interrupted', completed: 'Completed', canceled: 'Canceled',
@@ -117,6 +115,7 @@ function Playback({ recording }) {
   const playRequest = useRef(0);
   const { samples } = recording;
   const sample = samples[position];
+  const englishClip = sample.spokenReplies?.find(clip => clip.lang === 'en');
   const next = samples[position + 1];
   const milestones = [
     ['First confirmed obstruction', samples.findIndex(item => item.obstruction.state === 'confirmed')],
@@ -205,13 +204,13 @@ function Playback({ recording }) {
     <div className="behavior-grid">
       <section className="behavior-panel" aria-labelledby="behavior-questions">
         <h2 id="behavior-questions">Ask the robot</h2>
-        <p>Type in English, हिंदी or Hinglish.</p>
+        <p>Ask in English, Hindi or Hinglish. Operator replies are in English.</p>
         <form onSubmit={event => {
           event.preventDefault();
           if (!question.trim()) return;
           stopSpeech();
           setPlaying(false);
-          setReply(answerQuestion(sample, question));
+          setReply(answerOperatorQuestion(sample, question));
         }}>
           <label htmlFor="behavior-question">Question</label>
           <div className="behavior-form">
@@ -220,14 +219,12 @@ function Playback({ recording }) {
             <button type="submit">Ask</button>
           </div>
         </form>
-        <p className="behavior-reply" role="status" aria-label="Robot reply" lang={reply && languages[reply.lang]}>
+        <p className="behavior-reply" role="status" aria-label="Robot reply" lang="en">
           {reply?.text}
         </p>
         <audio ref={audio} preload="none" onEnded={() => setAudioState(null)} />
-        {sample.spokenReplies?.length > 0 && <div className="behavior-speech" role="group" aria-label="Listen to replay outcome">
-          <span>Listen to replay outcome</span>
-          {sample.spokenReplies.map(clip => <button type="button" key={clip.lang} lang={languages[clip.lang]}
-            onClick={() => speak(clip)}>{audioLanguage[clip.lang]}</button>)}
+        {englishClip && <div className="behavior-speech" role="group" aria-label="Listen to replay outcome">
+          <button type="button" onClick={() => speak(englishClip)}>Play English audio</button>
           {audioState === 'playing' && <button type="button" onClick={stopSpeech}>Stop audio</button>}
           {audioState === 'unavailable' && <span role="status">Replay audio unavailable.</span>}
         </div>}
@@ -235,8 +232,8 @@ function Playback({ recording }) {
           <summary>Example questions</summary>
           <ul>
             <li>Where are you going?</li>
-            <li lang="hi">आप क्यों रुके?</li>
-            <li lang="hi-Latn">Abhi kya hua?</li>
+            <li>Why did you stop?</li>
+            <li>What happened just now?</li>
           </ul>
         </details>
       </section>
