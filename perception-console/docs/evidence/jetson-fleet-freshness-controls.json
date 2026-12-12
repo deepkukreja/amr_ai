@@ -1,0 +1,156 @@
+{
+  "active_after_reconnect": {
+    "source": "/api/v1/world?scenario=ros-world",
+    "source_mode": "ROS_MONITOR",
+    "session": "session",
+    "first_frame": 6,
+    "deliveries": [
+      {
+        "incident_id": "new",
+        "text": "I see an object.",
+        "provenance": {
+          "session": "session",
+          "source": "ROS_MONITOR",
+          "clock": "ROS_SYSTEM"
+        },
+        "delivery": "live"
+      }
+    ],
+    "speech": [
+      {
+        "kind": "assistance",
+        "text": "I see an object.",
+        "language": "en",
+        "output": {
+          "sink": "alsa-null",
+          "rendered_wav": "live-obstruction-assistance.wav",
+          "engine": "kitten-nano",
+          "render_ms": 0.4,
+          "sample_rate_hz": 24000,
+          "frames": 500,
+          "pcm_sha256": "95ce02f3b11da6766c4dd13ff3f475202072e85f93486df092093f1c6633f0fa",
+          "wav_sha256": "6d21ee914ec7329704b6f728c6a7ba5846ed4ec751b18cf467606811d09d773b",
+          "voice_id": 4,
+          "backend": "aplay",
+          "route": "null",
+          "evidence_at_submission": {
+            "session": "session",
+            "sequence": 7,
+            "stamp_ms": 700,
+            "paired_stamp_ms": 700,
+            "age_ms": 0.0
+          },
+          "play_elapsed_ms": 1.3
+        },
+        "incident_id": "new"
+      }
+    ],
+    "repeats_suppressed": 1,
+    "evidence_cleared": true,
+    "microphone_inputs": 0,
+    "motion_requests": 0,
+    "playback_submissions": 1
+  },
+  "clear_during_render": {
+    "source": "/api/v1/world?scenario=ros-world",
+    "source_mode": "ROS_MONITOR",
+    "session": "session",
+    "first_frame": 2,
+    "deliveries": [
+      {
+        "incident_id": "new",
+        "text": "I see an object.",
+        "provenance": {
+          "session": "session",
+          "source": "ROS_MONITOR",
+          "clock": "ROS_SYSTEM"
+        },
+        "delivery": "live"
+      }
+    ],
+    "speech": [
+      {
+        "kind": "assistance",
+        "text": "I see an object.",
+        "language": "en",
+        "output": {
+          "sink": "suppressed",
+          "rendered_wav": "live-obstruction-assistance.wav",
+          "engine": "kitten-nano",
+          "render_ms": 0.1,
+          "sample_rate_hz": 24000,
+          "frames": 500,
+          "pcm_sha256": "95ce02f3b11da6766c4dd13ff3f475202072e85f93486df092093f1c6633f0fa",
+          "wav_sha256": "6d21ee914ec7329704b6f728c6a7ba5846ed4ec751b18cf467606811d09d773b",
+          "voice_id": 4,
+          "backend": "aplay",
+          "route": "null",
+          "evidence_at_submission": {
+            "session": "session",
+            "sequence": 4,
+            "stamp_ms": 400
+          },
+          "suppression_reason": "incident_cleared"
+        },
+        "incident_id": "new"
+      }
+    ],
+    "repeats_suppressed": 1,
+    "evidence_cleared": true,
+    "microphone_inputs": 0,
+    "motion_requests": 0,
+    "playback_submissions": 0
+  },
+  "frozen_source_stamp": {
+    "source": "/api/v1/world?scenario=ros-world",
+    "source_mode": "ROS_MONITOR",
+    "session": "session",
+    "first_frame": 2,
+    "deliveries": [
+      {
+        "incident_id": "new",
+        "text": "I see an object.",
+        "provenance": {
+          "session": "session",
+          "source": "ROS_MONITOR",
+          "clock": "ROS_SYSTEM"
+        },
+        "delivery": "live"
+      }
+    ],
+    "speech": [
+      {
+        "kind": "assistance",
+        "text": "I see an object.",
+        "language": "en",
+        "output": {
+          "sink": "suppressed",
+          "rendered_wav": "live-obstruction-assistance.wav",
+          "engine": "kitten-nano",
+          "render_ms": 0.2,
+          "sample_rate_hz": 24000,
+          "frames": 500,
+          "pcm_sha256": "95ce02f3b11da6766c4dd13ff3f475202072e85f93486df092093f1c6633f0fa",
+          "wav_sha256": "6d21ee914ec7329704b6f728c6a7ba5846ed4ec751b18cf467606811d09d773b",
+          "voice_id": 4,
+          "backend": "aplay",
+          "route": "null",
+          "evidence_at_submission": {
+            "session": "session",
+            "sequence": 3,
+            "stamp_ms": 300,
+            "paired_stamp_ms": 300,
+            "age_ms": 1001.0
+          },
+          "suppression_reason": "stale_evidence"
+        },
+        "incident_id": "new"
+      }
+    ],
+    "repeats_suppressed": 1,
+    "evidence_cleared": true,
+    "microphone_inputs": 0,
+    "motion_requests": 0,
+    "playback_submissions": 0
+  }
+}

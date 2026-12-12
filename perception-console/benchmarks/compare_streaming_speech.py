@@ -16,6 +16,7 @@ from hands_free_bench import (
     ASR_RATE, FRAME_MS, GREETING, REPEAT, WINDOWS_OUTPUT_RATE, Conversation, LocalVoices,
     Segmenter, context_worker, read_wav, rms, write_wav,
 )
+from kitten_voice import load_kitten, render_kitten
 
 
 THREADS = 4
@@ -100,24 +101,14 @@ def pace(pcm, whisper, zipformer, greeting, language):
 
 
 def make_cache(args, audio, texts):
-    model = args.kitten
-    config = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
-        kitten=sherpa_onnx.OfflineTtsKittenModelConfig(
-            model=str(model / "model.fp16.onnx"), voices=str(model / "voices.bin"),
-            tokens=str(model / "tokens.txt"), data_dir=str(model / "espeak-ng-data"),
-        ), num_threads=THREADS, provider="cpu",
-    ))
-    if not config.validate():
-        raise ValueError("Invalid Kitten Nano voice package")
-    tts = sherpa_onnx.OfflineTts(config)
+    tts = load_kitten(args.kitten, THREADS)
     cache, previews = {}, []
     for sid, voice in VOICES.items():
         phrases = texts.items() if sid == 1 else [(name, texts[name]) for name in ("destination", "assistance")]
         for name, text in phrases:
             onset = perf_counter()
-            rendered = tts.generate(text=text, sid=sid, speed=SPEED)
-            pcm24 = (np.clip(rendered.samples, -1, 32767 / 32768) * 32768).astype("<i2").tobytes()
-            pcm = audio.convert(pcm24, rendered.sample_rate, WINDOWS_OUTPUT_RATE)
+            pcm24, rate = render_kitten(tts, text, sid, SPEED)
+            pcm = audio.convert(pcm24, rate, WINDOWS_OUTPUT_RATE)
             if rms(pcm) <= 50:
                 raise ValueError(f"Voice {voice} generated no useful PCM for {name}")
             row = dict(voice=voice, speaker_id=sid, phrase=name, text=text, rate=WINDOWS_OUTPUT_RATE,

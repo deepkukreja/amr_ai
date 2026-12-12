@@ -1,0 +1,112 @@
+{
+  "capture_sha256": "a84f035c1a2cf312fdc11cb9cd97b45b917c4ae83be11cafdfe89366ad0cb023",
+  "original_fleet_receipt_sha256": "515db3023a41c8173ddc2a4b686ede8cb1afefae65cb11d8391f9368b3b8d5c6",
+  "incident": {
+    "version": 1,
+    "type": "operator_assistance_requested",
+    "incident_id": "7d465484fd7941da869cf14ea52d089c:unfamiliar-obstruction:1",
+    "event_id": "7d465484fd7941da869cf14ea52d089c:unfamiliar-obstruction:1",
+    "site": "Warehouse doorway \u00b7 Gazebo",
+    "provenance": {
+      "source": "ROS_SENSOR_FIXTURE",
+      "session": "7d465484fd7941da869cf14ea52d089c",
+      "clock": "ROS_SIM",
+      "mapFrame": "map",
+      "fixtureSha256": "c60d2ae92d72c8a8a817ede867a644dbaca45ed667f37e25a1c2e06024715885"
+    },
+    "observation": {
+      "identity": "unknown",
+      "trackId": 54,
+      "cameraFrame": "rbw_rig/body/front",
+      "first": {
+        "stampMs": 18000,
+        "centerM": [
+          2.298,
+          0.33,
+          0.819
+        ],
+        "rangeM": 1.779,
+        "color": "turquoise",
+        "imageSha256": "c110d62bf11261eb08175d680810274af360c0a8f218ced3c19be05573c955ca"
+      }
+    },
+    "text": "I see a turquoise object about 1.8 meters away in my path. I can't identify it. I need operator assistance."
+  },
+  "speech": {
+    "kind": "assistance",
+    "text": "I see a turquoise object about 1.8 meters away in my path. I can't identify it. I need operator assistance.",
+    "language": "en",
+    "output": {
+      "sink": "alsa-null",
+      "rendered_wav": "live-obstruction-assistance.wav",
+      "engine": "kitten-nano",
+      "render_ms": 4760.4,
+      "sample_rate_hz": 24000,
+      "frames": 222955,
+      "pcm_sha256": "c6eda76e51e5c7e7ca2730b03cdf26caee87a6961ddf937a6e902c9ab45bcb38",
+      "wav_sha256": "b54c7d7cc0a65f007cdfa10e168d319924ebf1fdbaa256bcba37f4de9c51b2f9",
+      "voice_id": 4,
+      "backend": "aplay",
+      "route": "null",
+      "evidence_at_submission": {
+        "session": "7d465484fd7941da869cf14ea52d089c",
+        "sequence": 68,
+        "stamp_ms": 19200,
+        "paired_stamp_ms": 19200,
+        "age_ms": 170.4
+      },
+      "play_elapsed_ms": 73.1
+    },
+    "incident_id": "7d465484fd7941da869cf14ea52d089c:unfamiliar-obstruction:1",
+    "first_frame": 62,
+    "repeats_suppressed": 20,
+    "evidence_cleared": true
+  },
+  "fleet_sequence": 62,
+  "fleet_reconnect_sequence": 64,
+  "fleet_one_alert": true,
+  "fleet_cleared": true,
+  "fleet_methods": [
+    "GET"
+  ],
+  "motion_requests": 0,
+  "microphone_inputs": 0,
+  "paired_stamp_ms": 18000,
+  "playback_submissions": 1,
+  "replay_pacing": {
+    "active_frame_interval_s": 0.75,
+    "first_clear_sequence": 83
+  },
+  "tunnel": {
+    "authentication": "SSH Ed25519 with pinned server key",
+    "bridge": [
+      "127.0.0.1",
+      4296
+    ],
+    "test_ssh": [
+      "127.0.0.1",
+      38051
+    ],
+    "browser_forward": [
+      "127.0.0.1",
+      36331
+    ],
+    "wrong_operator_key": "rejected",
+    "other_destination": "rejected",
+    "get_status": 200,
+    "options_status": 405
+  },
+  "file_loopback": {
+    "transcription": {
+      "text": "I see a turquoise object about 1.8 meters away in my path. I can't identify it, so I need operator assistance.",
+      "language": "en",
+      "language_mode": "en",
+      "transcription_ms": 5360.0
+    },
+    "wav_sha256": "b54c7d7cc0a65f007cdfa10e168d319924ebf1fdbaa256bcba37f4de9c51b2f9",
+    "checkpoint_sha256": "9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794",
+    "normalized_match": false,
+    "duration_s": 9.289791666666666,
+    "source": "Exact ALSA submission WAV"
+  }
+}

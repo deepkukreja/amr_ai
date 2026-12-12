@@ -166,7 +166,7 @@ class Conversation:
 
     def incident(self, event, delivery):
         identity = event["incident_id"]
-        if delivery != "simulated-live" or identity in self.seen:
+        if delivery not in ("simulated-live", "live") or identity in self.seen:
             return False
         self.operator({**event, "delivery": delivery})
         self.seen.add(identity)
@@ -334,7 +334,7 @@ def play_speaker_pcm(sd, device, rate, pcm, archive=None, *, clock=monotonic):
     return output
 
 
-def play_windows_wav(winsound, rate, pcm, archive=None, *, clock=monotonic):
+def play_windows_wav(winsound, rate, pcm, archive=None, *, clock=monotonic, check_evidence=None):
     output = dict(sink="speaker", route="windows-default", backend="winsound.PlaySound",
                   sample_rate_hz=rate, frames=len(pcm) // 2, pcm_sha256=hashlib.sha256(pcm).hexdigest())
     with (nullcontext() if archive is not None else TemporaryDirectory(prefix="rbw-speaker-")) as scratch:
@@ -343,6 +343,10 @@ def play_windows_wav(winsound, rate, pcm, archive=None, *, clock=monotonic):
         output["wav_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         if archive is not None:
             output["rendered_wav"] = archive.name
+        if check_evidence is not None:
+            output.update(check_evidence())
+            if "suppression_reason" in output:
+                return {**output, "sink": "suppressed"}
         started = clock()
         output["play_start_monotonic"] = started
         try:

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { writeFile } from 'node:fs/promises';
 
-const [port, output] = process.argv.slice(2);
-assert.ok(port && output, 'Usage: node benchmarks/check-live-obstruction.mjs PORT RECEIPT.json');
+const [port, output, clearWaitMs = 10000] = process.argv.slice(2);
+assert.ok(port && output, 'Usage: node benchmarks/check-live-obstruction.mjs PORT RECEIPT.json [CLEAR_WAIT_MS]');
 const { chromium } = createRequire(import.meta.url)(process.env.RBW_PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ channel: process.env.RBW_CHROMIUM_CHANNEL || 'msedge' });
 try {
@@ -47,7 +47,7 @@ try {
   const afterReconnect = await page.evaluate(() => window.fleetWorld.find(frame => frame.incident));
   assert.deepEqual(afterReconnect.incident, first.incident);
   assert.equal(await card.count(), 1);
-  await card.waitFor({ state: 'detached', timeout: 10000 });
+  await card.waitFor({ state: 'detached', timeout: Number(clearWaitMs) });
   const reconnected = await page.evaluate(() => window.fleetWorld);
   assert.ok(reconnected.some(frame => frame.sequence > afterReconnect.sequence && !frame.incident), 'Expected an advancing clear frame');
   assert.ok(reconnected.filter(frame => frame.incident).every(frame => frame.incident.incident_id === first.incident.incident_id));
