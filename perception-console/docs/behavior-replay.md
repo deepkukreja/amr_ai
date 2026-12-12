@@ -6,6 +6,8 @@ The bridge accepts a blocked Storage recording through `RBW_WAREHOUSE_BLOCKED`. 
 
 In the fresh-map Gazebo qualification, both fault runs loaded the same [saved SLAM map](https://github.com/deepkukreja/robot-buildworks-simulation/tree/65ce4d1d4250e324559f68df17c5669c86282265/docs/evidence/saved_map_handoff) as the nominal run. The stale-scan case returned action error `60008` with a separate supervisor `SCAN_STALE` observation and reached wheel standstill in 1.115 s against the 1.50 s limit. The occupied Storage case returned `INITIAL_NAV2_VELOCITY_TIMEOUT` (`60003`). The wheels held after clearance, and a fresh goal reached Storage within 0.198 m. The operator panel and typed assistant agreed on the two recorded outcomes and reported one assistance incident per case.
 
+Set `RBW_UNFAMILIAR_REPLAY` to the version 1 synchronized Gazebo world recording described in [Live obstruction in Fleet](live-obstruction-fleet.md). Tools → State-aware replay lists **Unfamiliar object · Doorway** beside the warehouse recordings. The **First confirmed obstruction** jump shows the recorded incident and its marked camera image. **End of observation** shows when the recording no longer confirms the object. The same incident supplies the typed answer to “What happened just now?” The recording leaves the stop reason unknown. The bridge serves marked camera frames only for validated observations and loads their JPEGs separately from the replay metadata.
+
 ## Run with the existing captures
 
 Set `captures` to the shared AMR workspace's local `outputs` directory. From `perception-console/` run the following commands. They use the saved Gazebo artifacts and need no running ROS graph.

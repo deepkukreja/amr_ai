@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { createScene } from './scene.js';
 import { CameraPreview } from './CameraPreview.jsx';
+import { MarkedObstructionImage } from './MarkedObstructionImage.jsx';
 import { DepthPreview } from './DepthPreview.jsx';
 import { replayFrameAt } from './replay-frame.js';
 import { ConsoleHeader } from './ConsoleHeader.jsx';
@@ -103,9 +104,6 @@ function IconButton({ icon: Icon, label, onClick, disabled }) {
 function LiveObstruction({ frame }) {
   const { obstructionIncident: incident, obstruction, camera } = frame ?? {};
   if (!incident || !obstruction || !camera) return null;
-  const [left, top, right, bottom] = obstruction.bounds;
-  const box = { left: left * 100 + '%', top: top * 100 + '%',
-    width: (right - left) * 100 + '%', height: (bottom - top) * 100 + '%' };
   return <section className="live-obstruction" aria-label="Live obstacle assistance">
     <div role="status" key={incident.incident_id}>
       <h2>Operator assistance requested</h2>
@@ -113,10 +111,7 @@ function LiveObstruction({ frame }) {
       <p>Camera and LiDAR · {(obstruction.cameraStampMs / 1000).toFixed(3)} s {frame.clock === 'ROS_SIM' ? 'simulation time' : 'ROS source time'}</p>
       <code>{incident.incident_id}</code>
     </div>
-    <div className="live-obstruction-image">
-      <img src={`data:image/jpeg;base64,${camera.jpeg}`} alt="Synchronized front camera view with the measured obstacle marked" />
-      <span aria-hidden="true" style={box} />
-    </div>
+    <MarkedObstructionImage src={`data:image/jpeg;base64,${camera.jpeg}`} bounds={obstruction.bounds} />
   </section>;
 }
 

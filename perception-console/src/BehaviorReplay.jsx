@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { answerQuestion, behaviorEventText, supervisorExplanation } from './behavior-context.js';
+import { MarkedObstructionImage } from './MarkedObstructionImage.jsx';
 import './behavior-replay.css';
 
 const seconds = stampMs => `${(stampMs / 1000).toFixed(3)} s`;
@@ -20,11 +21,11 @@ function eventTime(event) {
 function SensorStatus({ observation }) {
   if (observation.state === 'observed') return <>Observed · {seconds(observation.stampMs)} ROS sim</>;
   const detail = { missing: 'sample unavailable', stale: 'stale sample', untimed: 'outcome has no timestamp' };
-  return <>Unknown · {detail[observation.evidence]}</>;
+  return <>Unknown · {detail[observation.evidence] ?? 'sample unavailable'}</>;
 }
 
 function OperatorStatus({ sample }) {
-  const { provenance, mission, site, sensors, obstruction, supervisor, assistance, recentEvents } = sample;
+  const { provenance, mission, site, sensors, obstruction, supervisor, assistance, recentEvents, cameraEvidence } = sample;
   const incident = assistance?.operatorEvent;
   return <section className="behavior-panel" aria-labelledby="behavior-status">
     <h2 id="behavior-status">Operator status</h2>
@@ -37,7 +38,7 @@ function OperatorStatus({ sample }) {
       <dt>LiDAR</dt><dd><SensorStatus observation={sensors.lidar} /></dd>
       <dt>Localization</dt><dd><SensorStatus observation={sensors.localization} /></dd>
       <dt>Route obstruction</dt><dd>{obstruction.state === 'confirmed'
-        ? (incident ? 'Previously observed · identity unknown' : 'Confirmed · identity unknown') : 'Unknown'}</dd>
+        ? (incident && !cameraEvidence ? 'Previously observed · identity unknown' : 'Confirmed · identity unknown') : 'Unknown'}</dd>
       <dt>Supervisor outcome</dt><dd>{supervisorExplanation(sample)}
         {supervisor && <code>{supervisor.reason}</code>}</dd>
       {sample.healthReason && <><dt>Supervisor health</dt><dd><code>{sample.healthReason}</code></dd></>}
@@ -68,8 +69,10 @@ function OperatorStatus({ sample }) {
           <dl className="behavior-facts">
             <dt>Incident ID</dt><dd><code>{incident.incident_id}</code></dd>
             <dt>Obstruction acquisition</dt>
-            <dd>{seconds(incident.observation.clocks.ros_sim_source_ms)} ROS sim source · costmap value {incident.observation.value}</dd>
+            <dd>{cameraEvidence ? `${seconds(cameraEvidence.stampMs)} ROS sim source · synchronized camera and LiDAR`
+              : `${seconds(incident.observation.clocks.ros_sim_source_ms)} ROS sim source · costmap value ${incident.observation.value}`}</dd>
           </dl>
+          {cameraEvidence && <MarkedObstructionImage src={cameraEvidence.url} bounds={cameraEvidence.bounds} />}
         </> : <p>Please review the supervisor status before starting another goal.</p>}</>}
     </div>
     <h3>Recent events</h3>
@@ -80,7 +83,8 @@ function OperatorStatus({ sample }) {
     <details className="behavior-provenance">
       <summary>Recording provenance</summary>
       <dl className="behavior-facts">
-        <dt>Recording</dt><dd>{provenance.goalId !== undefined ? provenance.id : <a href={`/?source=${provenance.id}`}>{provenance.id}</a>}</dd>
+        <dt>Recording</dt><dd>{['doorway-replay', 'crossing-slam'].includes(provenance.id)
+          ? <a href={`/?source=${provenance.id}`}>{provenance.id}</a> : provenance.id}</dd>
         <dt>Environment</dt><dd>{provenance.environment}</dd>
         <dt>World source</dt><dd>{provenance.source} · {provenance.clock}</dd>
         <dt>Session</dt><dd><code>{provenance.session}</code></dd>
@@ -112,6 +116,7 @@ function Playback({ recording }) {
   const next = samples[position + 1];
   const milestones = [
     ['First confirmed obstruction', samples.findIndex(item => item.obstruction.state === 'confirmed')],
+    ['End of observation', samples.findIndex(item => item.event === 'obstruction-observation-ended')],
     ['Camera loss', samples.findIndex(item => item.recentEvents.some(event => event.kind === 'camera-lost'))],
     ['Goal admission', samples.findIndex(item => ['goal-accepted', 'goal-rejected'].includes(item.event))],
     ['Stale scan', samples.findIndex(item => item.event === 'scan-stale')],

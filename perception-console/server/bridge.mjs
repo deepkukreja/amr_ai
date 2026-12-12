@@ -17,6 +17,7 @@ import { liveCameraSlots } from './live-camera.mjs';
 import { loadRecognitionPack } from './camera-recognition.mjs';
 import { loadBehaviorReplay } from './behavior-replay.mjs';
 import { loadWarehouseBehavior } from './warehouse-behavior.mjs';
+import { loadUnfamiliarReplay } from './unfamiliar-replay.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -39,6 +40,7 @@ export function createBridge({
   warehouseNominalFile = process.env.RBW_WAREHOUSE_NOMINAL,
   warehouseFrozenFile = process.env.RBW_WAREHOUSE_FROZEN,
   warehouseBlockedFile = process.env.RBW_WAREHOUSE_BLOCKED,
+  unfamiliarReplayFile = process.env.RBW_UNFAMILIAR_REPLAY,
   cameraWhep = process.env.RBW_CAMERA_WHEP,
   cameraSource = process.env.RBW_CAMERA_SOURCE,
   cameraSourceProgress = process.env.RBW_CAMERA_SOURCE_PROGRESS === '1',
@@ -81,13 +83,19 @@ export function createBridge({
       if (error.code !== 'ENOENT') console.warn('Warehouse run unavailable:', error.message);
       return null;
     })));
+  const unfamiliarReplay = loadUnfamiliarReplay(unfamiliarReplayFile).catch(error => {
+    if (error.code !== 'ENOENT') console.warn('Unfamiliar-object replay unavailable:', error.message);
+    return null;
+  });
   const behaviorReplay = Promise.all([
-    loadBehaviorReplay(capturedDoorway, capturedCrossing, guardedOutcomeFile), warehouseRuns,
-  ]).then(([legacy, runs]) => {
+    loadBehaviorReplay(capturedDoorway, capturedCrossing, guardedOutcomeFile), warehouseRuns, unfamiliarReplay,
+  ]).then(([legacy, runs, unfamiliar]) => {
     const available = runs.filter(Boolean);
     const sessions = available.map(run => run.samples[0].provenance.session);
     const distinct = available.filter((_, index) => sessions.indexOf(sessions[index]) === sessions.lastIndexOf(sessions[index]));
-    return { ...legacy, recordings: [...legacy.recordings, ...distinct] };
+    const recordings = [...legacy.recordings, ...distinct];
+    if (unfamiliar) recordings.push(unfamiliar.recording);
+    return { ...legacy, recordings };
   });
   const capturedRgbd = loadRgbdReplay(rgbdFile)
     .then(recording => {
@@ -113,6 +121,13 @@ export function createBridge({
     if (request.method !== 'GET') return json(response, 405, { error: 'Read-only bridge' });
     const uri = new URL(request.url, 'http://127.0.0.1');
     if (uri.pathname === '/api/v1/behavior-replay') return json(response, 200, await behaviorReplay);
+    const unfamiliarImage = /^\/api\/v1\/behavior-replay\/unfamiliar\/(\d+)\.jpg$/.exec(uri.pathname);
+    if (unfamiliarImage) {
+      const image = (await unfamiliarReplay)?.images.get(Number(unfamiliarImage[1]));
+      if (!image) return json(response, 404, { error: 'Recorded image unavailable' });
+      response.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': image.length, 'Cache-Control': 'no-store' });
+      return response.end(image);
+    }
     if (uri.pathname === '/' && !uri.search && (await capturedRgbd)?.space === 'DATASET_WORLD') {
       response.writeHead(302, { Location: '/rgbd', 'Cache-Control': 'no-store' });
       return response.end();

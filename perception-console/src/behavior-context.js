@@ -90,6 +90,7 @@ const wording = {
       'camera-lost': 'The front camera feed went missing.',
       'camera-restored': 'The front camera feed returned.',
       'obstruction-confirmed': 'A route obstruction was confirmed. Its identity is unknown.',
+      'obstruction-observation-ended': 'The obstruction is no longer confirmed by the recorded sensor evidence.',
       'mission-interrupted': 'The mission was interrupted by the supervisor.',
       'assistance-requested': 'The mission was interrupted. I requested operator assistance.',
       'goal-requested': 'The guarded goal was requested.',
@@ -118,11 +119,13 @@ const wording = {
     scanOcclusionReason: 'स्कैन में रुकावट की स्थिति का डेटा पुराना था, इसलिए नेविगेशन रुक गया।',
     velocityTimeoutReason: 'Nav2 से गति का पहला आदेश समय पर नहीं मिला, इसलिए लक्ष्य रोक दिया गया।',
     noEvents: 'हाल की घटनाओं की जानकारी उपलब्ध नहीं है।',
+    unfamiliar: range => `रास्ते में करीब ${range} मीटर दूर एक वस्तु दिख रही है। उसकी पहचान पता नहीं है। मुझे ऑपरेटर की मदद चाहिए।`,
     prompt: 'पूछिए “आप कहाँ जा रहे हैं?”, “आप क्यों रुके?” या “अभी क्या हुआ?”',
     events: {
       'camera-lost': 'सामने के कैमरे का फ़ीड आना बंद हो गया।',
       'camera-restored': 'सामने के कैमरे का फ़ीड फिर आ गया।',
       'obstruction-confirmed': 'रास्ते में रुकावट की पुष्टि हुई। उसकी पहचान मालूम नहीं है।',
+      'obstruction-observation-ended': 'रिकॉर्ड किए गए सेंसर डेटा से अब रुकावट की पुष्टि नहीं हो रही है।',
       'mission-interrupted': 'सुपरवाइज़र ने मिशन रोक दिया।',
       'assistance-requested': 'मिशन रुक गया। मैंने ऑपरेटर से मदद माँगी है।',
       'goal-requested': 'सुपरवाइज़र से लक्ष्य का अनुरोध किया गया।',
@@ -151,11 +154,13 @@ const wording = {
     scanOcclusionReason: 'Scan-occlusion status stale tha, isliye guarded action abort ho gaya.',
     velocityTimeoutReason: 'Nav2 ka pehla velocity command time par nahi mila, isliye goal abort ho gaya.',
     noEvents: 'Koi recent event available nahi hai.',
+    unfamiliar: range => `Mere raaste mein karib ${range} meter door ek object hai. Uski pehchaan pata nahi hai. Mujhe operator ki madad chahiye.`,
     prompt: 'Poochhiye “Tum kahan ja rahe ho?”, “Aap kyun ruke?” ya “Abhi kya hua?”',
     events: {
       'camera-lost': 'Front camera feed gayab ho gaya.',
       'camera-restored': 'Front camera feed wapas aa gaya.',
       'obstruction-confirmed': 'Route par obstruction confirm hua. Uski pehchaan pata nahi hai.',
+      'obstruction-observation-ended': 'Recorded sensor data se ab obstruction confirm nahi ho raha hai.',
       'mission-interrupted': 'Supervisor ne mission rok diya.',
       'assistance-requested': 'Mission ruk gaya. Maine operator se help maangi hai.',
       'goal-requested': 'Guarded goal ki request bheji gayi.',
@@ -226,7 +231,10 @@ export function answerQuestion(record, question) {
   } else if (intent === 'reason') {
     text = supervisorExplanation(record, lang);
   } else if (intent === 'recent') {
-    text = behaviorEventText(record?.recentEvents.at(-1), lang);
+    const incident = record?.cameraEvidence && record.assistance?.operatorEvent;
+    text = incident
+      ? copy.unfamiliar?.(incident.observation.first.rangeM.toFixed(1)) ?? incident.text
+      : behaviorEventText(record?.recentEvents.at(-1), lang);
   }
   return { lang, text };
 }
