@@ -1,0 +1,238 @@
+{
+  "session": "d42879acb3644eb4b34dcc9c35339cbf",
+  "replay_frames": 121,
+  "raw_pair_ns": 16000000000,
+  "confirmation_pair_ns": [
+    15800000000,
+    16000000000
+  ],
+  "cameras": {
+    "front": {
+      "frame": "rbw_rig/body/front",
+      "image_topic": "/rbw/doorway/front",
+      "calibration_topic": "/rbw/doorway/info",
+      "paired_frames": 173,
+      "first_ns": 2000000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        0.25,
+        0.0,
+        0.92
+      ],
+      "yaw_rad": 0.0,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "left": {
+      "frame": "rbw_rig/body/left",
+      "image_topic": "/rbw/doorway/left",
+      "calibration_topic": "/rbw/doorway/left/info",
+      "paired_frames": 173,
+      "first_ns": 2000000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        0.0,
+        0.24,
+        0.92
+      ],
+      "yaw_rad": 1.5707963267948966,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "right": {
+      "frame": "rbw_rig/body/right",
+      "image_topic": "/rbw/doorway/right",
+      "calibration_topic": "/rbw/doorway/right/info",
+      "paired_frames": 173,
+      "first_ns": 2000000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        0.0,
+        -0.24,
+        0.92
+      ],
+      "yaw_rad": -1.5707963267948966,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "rear": {
+      "frame": "rbw_rig/body/rear",
+      "image_topic": "/rbw/doorway/rear",
+      "calibration_topic": "/rbw/doorway/rear/info",
+      "paired_frames": 173,
+      "first_ns": 2000000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        -0.25,
+        0.0,
+        0.92
+      ],
+      "yaw_rad": 3.141592653589793,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "selected_camera": "rbw_rig/body/left",
+  "lidar_frame": "rbw_rig/body/lidar",
+  "support_points": 32,
+  "range_m": 1.947,
+  "ground_truth_skew_ms": 0,
+  "surface_to_prop_center_m": 0.275,
+  "missing_left_suppressed": true,
+  "stale_pairs_suppressed": true,
+  "rig_displacement_m": 0.0,
+  "bag_sha256": {
+    "raw_0.mcap": "f20d11ed86a0c8aefe261907159194480f93e43c0b6856c9593baf9204509892"
+  },
+  "image_sha256": "576644bcc2be69caa21bf875c0748974eebfe44819fdcde541294e261767901c",
+  "world_sha256": "a169c5e8e190310df64562b122a7b034b31c9e48ba86cb67a36f6df135bae70d",
+  "delivery": {
+    "capture_sha256": "75caf532d8c655421fe78e62d4d4bf68f6e6c3e2bd1049081a8be0ffe56b628d",
+    "original_fleet_receipt_sha256": null,
+    "incident": {
+      "version": 1,
+      "type": "operator_assistance_requested",
+      "incident_id": "d42879acb3644eb4b34dcc9c35339cbf:unfamiliar-obstruction:1",
+      "event_id": "d42879acb3644eb4b34dcc9c35339cbf:unfamiliar-obstruction:1",
+      "site": "Warehouse doorway \u00b7 Gazebo surround",
+      "provenance": {
+        "source": "ROS_SENSOR_FIXTURE",
+        "session": "d42879acb3644eb4b34dcc9c35339cbf",
+        "clock": "ROS_SIM",
+        "mapFrame": "map",
+        "fixtureSha256": "a169c5e8e190310df64562b122a7b034b31c9e48ba86cb67a36f6df135bae70d"
+      },
+      "observation": {
+        "identity": "unknown",
+        "trackId": 119,
+        "cameraFrame": "rbw_rig/body/left",
+        "first": {
+          "stampMs": 16000,
+          "centerM": [
+            1.572,
+            1.657,
+            0.805
+          ],
+          "rangeM": 1.947,
+          "color": "turquoise",
+          "imageSha256": "576644bcc2be69caa21bf875c0748974eebfe44819fdcde541294e261767901c",
+          "cameraFrame": "rbw_rig/body/left"
+        }
+      },
+      "text": "I see a turquoise object about 1.9 meters away in my path. I can't identify it. I need operator assistance."
+    },
+    "speech": {
+      "kind": "assistance",
+      "text": "I see a turquoise object about 1.9 meters away in my path. I can't identify it. I need operator assistance.",
+      "language": "en",
+      "output": {
+        "sink": "alsa-null",
+        "rendered_wav": "live-obstruction-assistance.wav",
+        "engine": "kitten-nano",
+        "render_ms": 3813.5,
+        "sample_rate_hz": 24000,
+        "frames": 223597,
+        "pcm_sha256": "eaff3a3639f5aefe1e11535285a0f5e930679ae24229c85ac34fceb62040cb6d",
+        "wav_sha256": "efaefaf939d74dab98a94e17734f42883dc03b7d90615284b60fb8f8ebdbf796",
+        "voice_id": 4,
+        "backend": "aplay",
+        "route": "null",
+        "evidence_at_submission": {
+          "session": "d42879acb3644eb4b34dcc9c35339cbf",
+          "sequence": 56,
+          "stamp_ms": 17000,
+          "paired_stamp_ms": 17000,
+          "age_ms": 27.3
+        },
+        "play_elapsed_ms": 79.7
+      },
+      "incident_id": "d42879acb3644eb4b34dcc9c35339cbf:unfamiliar-obstruction:1",
+      "first_frame": 51,
+      "repeats_suppressed": 30,
+      "evidence_cleared": true
+    },
+    "fleet_sequence": 51,
+    "fleet_reconnect_sequence": 53,
+    "fleet_one_alert": true,
+    "fleet_cleared": true,
+    "fleet_methods": [
+      "GET"
+    ],
+    "motion_requests": 0,
+    "microphone_inputs": 0,
+    "paired_stamp_ms": 16000,
+    "playback_submissions": 1,
+    "replay_pacing": {
+      "active_frame_interval_s": 0.75,
+      "first_clear_sequence": 82
+    },
+    "tunnel": {
+      "authentication": "SSH Ed25519 with pinned server key",
+      "bridge": [
+        "127.0.0.1",
+        4303
+      ],
+      "test_ssh": [
+        "127.0.0.1",
+        44929
+      ],
+      "browser_forward": [
+        "127.0.0.1",
+        55883
+      ],
+      "wrong_operator_key": "rejected",
+      "other_destination": "rejected",
+      "get_status": 200,
+      "options_status": 405
+    },
+    "file_loopback": {
+      "transcription": {
+        "text": "I see a turquoise object about 1.9 meters away in my path. I can't identify it, so I need operator assistance.",
+        "language": "en",
+        "language_mode": "en",
+        "transcription_ms": 6078.0
+      },
+      "wav_sha256": "efaefaf939d74dab98a94e17734f42883dc03b7d90615284b60fb8f8ebdbf796",
+      "checkpoint_sha256": "9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794",
+      "normalized_match": false,
+      "duration_s": 9.316541666666666,
+      "source": "Exact ALSA submission WAV"
+    }
+  }
+}

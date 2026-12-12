@@ -41,10 +41,23 @@ trap 'exit 130' INT TERM
 
 world="$here/doorway.sdf"
 capture_args=()
+world_args=()
+extra_bridge=()
+extra_record=()
+if [[ "${RBW_SURROUND_OBSTRUCTION:-0}" == 1 ]]; then
+  : "${RBW_LIVE_OBSTRUCTION_FILE:?The surround fixture needs an isolated snapshot path}"
+  world_args+=(--surround)
+  capture_args+=(--surround)
+  for camera in left right rear; do
+    extra_bridge+=("/rbw/doorway/$camera@sensor_msgs/msg/Image[gz.msgs.Image"
+                   "/rbw/doorway/$camera/info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo")
+    extra_record+=("/rbw/doorway/$camera" "/rbw/doorway/$camera/info")
+  done
+fi
 if [[ -n "$RBW_LIVE_OBSTRUCTION_FILE" ]]; then
   world="$out/unfamiliar-world.sdf"
-  python3 -B "$here/obstruction_fixture.py" "$here/doorway.sdf" "$world"
-  capture_args=(--world "$world" --live-obstruction "$RBW_LIVE_OBSTRUCTION_FILE")
+  python3 -B "$here/obstruction_fixture.py" "$here/doorway.sdf" "$world" "${world_args[@]}"
+  capture_args+=(--world "$world" --live-obstruction "$RBW_LIVE_OBSTRUCTION_FILE")
 fi
 
 start gazebo gz sim -s -r --headless-rendering "$world"
@@ -58,11 +71,12 @@ start bridge ros2 run ros_gz_bridge parameter_bridge \
   '/rbw/doorway/front@sensor_msgs/msg/Image[gz.msgs.Image' \
   '/rbw/doorway/info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo' \
   '/rbw/doorway/lidar/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked' \
+  "${extra_bridge[@]}" \
   '/world/rbw_doorway/set_pose@ros_gz_interfaces/srv/SetEntityPose' \
   --ros-args -r /world/rbw_doorway/clock:=/clock
 bridge=$pid
 start bag ros2 bag record -s mcap -o "$out/raw" --topics /clock /tf /tf_static \
-  /rbw/doorway/map /rbw/doorway/route /rbw/doorway/front /rbw/doorway/info /rbw/doorway/lidar/points
+  /rbw/doorway/map /rbw/doorway/route /rbw/doorway/front /rbw/doorway/info /rbw/doorway/lidar/points "${extra_record[@]}"
 bag=$pid
 timeout --signal=INT 155 python3 -B "$here/capture_doorway.py" "$out" "${capture_args[@]}" --ros-args -p use_sim_time:=true
 stop "$bag"

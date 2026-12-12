@@ -96,10 +96,22 @@ async def run(args):
     trial, output = args.trial.resolve(), args.output.resolve()
     replay = trial / "capture/replay.json"
     owner = trial / "fleet-receipt.json"
-    expected = read_json(owner)["incident"]
     frames = read_json(replay)["frames"]
     detected = next(frame["sequence"] for frame in frames if frame.get("obstruction"))
     cleared = next(frame["sequence"] for frame in frames if frame["sequence"] > detected and not frame.get("obstruction"))
+    if args.new_capture:
+        expected = json.loads(subprocess.check_output(
+            [args.node, "--input-type=module", "-e", """
+              import { acceptWorld } from './server/ros-stream.mjs';
+              import { readFileSync } from 'node:fs';
+              const frame = JSON.parse(readFileSync(0, 'utf8'));
+              console.log(JSON.stringify(acceptWorld(frame)?.obstructionIncident ?? null));
+            """],
+            input=json.dumps(next(frame for frame in frames if frame["sequence"] == detected)), text=True, cwd=CONSOLE,
+        ))
+        assert expected, "The new capture does not produce a valid obstruction incident"
+    else:
+        expected = read_json(owner)["incident"]
     output.mkdir(parents=True, exist_ok=False)
     snapshot = output / "snapshot.json"
     host_key, operator_key, wrong_key = (asyncssh.generate_private_key("ssh-ed25519") for _ in range(3))
@@ -187,7 +199,8 @@ async def run(args):
         assert audio["pcm_sha256"] == sha256(pcm.readframes(pcm.getnframes())).hexdigest()
 
     receipt = dict(
-        capture_sha256=digest(replay), original_fleet_receipt_sha256=digest(owner), incident=expected,
+        capture_sha256=digest(replay), original_fleet_receipt_sha256=None if args.new_capture else digest(owner),
+        incident=expected,
         speech={**announcement, "first_frame": voice["first_frame"], "repeats_suppressed": voice["repeats_suppressed"],
                 "evidence_cleared": voice["evidence_cleared"]}, fleet_sequence=fleet["sequence"],
         fleet_reconnect_sequence=fleet["reconnectSequence"], fleet_one_alert=fleet["oneAlert"],
@@ -205,11 +218,12 @@ async def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("trial", type=Path, help="Pinned d7c11b7 trial directory")
+    parser.add_argument("trial", type=Path, help="Trial directory containing capture/replay.json")
     parser.add_argument("output", type=Path, help="New local receipt directory")
     parser.add_argument("--kitten-model", type=Path, required=True)
     parser.add_argument("--playwright", type=Path, required=True)
     parser.add_argument("--node", default="node")
     parser.add_argument("--browser-node", default="node", help="Use node.exe to drive Edge from Windows under WSL")
     parser.add_argument("--bridge-port", type=int, default=4296)
+    parser.add_argument("--new-capture", action="store_true", help="Use the first accepted captured incident as the reference")
     asyncio.run(run(parser.parse_args()))

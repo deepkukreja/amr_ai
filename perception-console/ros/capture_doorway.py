@@ -24,6 +24,7 @@ from ros_gz_interfaces.srv import SetEntityPose
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
 from stream_ros import StreamReader, milliseconds, replace_snapshot, yaw_of
+from surround_camera import SurroundCameras
 
 
 WORLD = "/world/rbw_doorway"
@@ -68,7 +69,7 @@ def positions(elapsed):
 
 
 class Fixture(Node):
-    def __init__(self, world_path):
+    def __init__(self, world_path, surround=False):
         super().__init__("doorway_fixture")
         self.gz = GazeboNode()
         self.poses = deque(maxlen=5)
@@ -87,6 +88,10 @@ class Fixture(Node):
         self.last_pose_ns = 0
         self.next_route_ns = 0
         self.truth = deque(maxlen=6000)
+        self.surround = surround
+        sensors = ElementTree.parse(world_path).findall("./world/model[@name='rbw_rig']/link/sensor")
+        self.sensor_poses = {sensor.get("name"): tuple(map(float, sensor.findtext("pose").split())) for sensor in sensors}
+        self.requested_crossing = None
 
     def move(self, elapsed, unfamiliar=False):
         if any(not future.done() for future in self.pending_moves):
@@ -99,9 +104,15 @@ class Fixture(Node):
             return False
         self.pending_moves = []
         rig, crossing = positions(elapsed)
-        if unfamiliar and elapsed >= 12.9:
+        if self.surround:
+            crossing = (1.7 if 10.0 <= elapsed < 16.5 else 4.4, 1.9)
+            moves = [] if crossing == self.requested_crossing else [("rbw_crossing", crossing)]
+            self.requested_crossing = crossing
+        elif unfamiliar and elapsed >= 12.9:
             crossing = (crossing[0], max(-2.5, -1.5 * max(0.0, elapsed - 16.1)))
-        for name, (x, y) in zip(("rbw_rig", "rbw_crossing"), (rig, crossing)):
+        if not self.surround:
+            moves = zip(("rbw_rig", "rbw_crossing"), (rig, crossing))
+        for name, (x, y) in moves:
             request = SetEntityPose.Request()
             request.entity.name, request.entity.type = name, Entity.MODEL
             request.pose.position.x, request.pose.position.y = x, y
@@ -110,8 +121,9 @@ class Fixture(Node):
         self.move_deadline = time.monotonic() + 6
         return True
 
-    def configure_transforms(self, camera, cloud):
-        for source, optical in [(camera, True), (cloud, False)]:
+    def configure_transforms(self, images, cloud):
+        sources = [(name, source, True) for name, source in images.items()]
+        for name, source, optical in [*sources, ("lidar", cloud, False)]:
             child = source.header.frame_id
             if not child or child in self.seen_frames:
                 continue
@@ -119,14 +131,20 @@ class Fixture(Node):
             transform = TransformStamped()
             transform.header.frame_id, transform.child_frame_id = BASE, child
             transform.header.stamp = source.header.stamp
-            transform.transform.translation.x = 0.25 if optical else 0.1
-            transform.transform.translation.z = 0.92
+            x, y, z, roll, pitch, yaw = self.sensor_poses[name]
+            if roll or pitch:
+                raise RuntimeError("The simulated sensor mounts require zero roll and pitch")
+            transform.transform.translation.x = x
+            transform.transform.translation.y = y
+            transform.transform.translation.z = z
             rotation = transform.transform.rotation
+            sin, cos = math.sin(yaw / 2), math.cos(yaw / 2)
             if optical:
                 # Optical basis expressed in the Gazebo body frame: right, down, forward.
-                rotation.x, rotation.y, rotation.z, rotation.w = -0.5, 0.5, -0.5, 0.5
+                rotation.x, rotation.y = -(cos + sin) / 2, (cos - sin) / 2
+                rotation.z, rotation.w = (sin - cos) / 2, (cos + sin) / 2
             else:
-                rotation.w = 1.0
+                rotation.z, rotation.w = sin, cos
             self.rig_pub.sendTransform(transform)
 
     def publish_state(self):
@@ -163,18 +181,20 @@ class Fixture(Node):
         for index in range(21):
             pose = PoseStamped()
             pose.header = path.header
-            pose.pose.position.x = rig.position.x + (6.0 - rig.position.x) * index / 20
+            target_x, target_y = (2.0, 2.4) if self.surround else (6.0, 0.0)
+            pose.pose.position.x = rig.position.x + (target_x - rig.position.x) * index / 20
+            pose.pose.position.y = rig.position.y + (target_y - rig.position.y) * index / 20
             pose.pose.orientation.w = 1.0
             path.poses.append(pose)
         self.route_pub.publish(path)
 
 
-def timed_sample(reader, stamp, omit_camera):
+def timed_sample(reader, stamp, omit_camera, surround=False):
     """Use the LiDAR acquisition clock, with time-aligned pose and camera."""
     cloud = reader.cloud(MAP, stamp)
     if not cloud or cloud["stampMs"] != stamp:
         return None
-    camera = reader.camera(MAP, stamp)
+    camera = None if surround else reader.camera(MAP, stamp)
     plan = reader.route(MAP, stamp)
     pose = reader.get_tf(MAP, BASE, Time(nanoseconds=stamp * 1_000_000, clock_type=reader.get_clock().clock_type))
     if pose is None:
@@ -184,7 +204,8 @@ def timed_sample(reader, stamp, omit_camera):
     drop = omit_camera or not camera
     return {
         "version": 1, "source": "ROS_SENSOR_FIXTURE", "clock": "ROS_SIM", "mode": "SIMULATION",
-        "session": reader.session, "sequence": reader.sequence, "site": "Warehouse doorway · Gazebo",
+        "session": reader.session, "sequence": reader.sequence,
+        "site": "Warehouse doorway · Gazebo surround" if surround else "Warehouse doorway · Gazebo",
         "frame": MAP, "stampMs": stamp, "robotModel": "d3-prototype", "occupancy": reader.map_data,
         "pose": {"x": pose.transform.translation.x, "y": pose.transform.translation.y,
                  "yaw": yaw_of(pose.transform.rotation), "stampMs": stamp},
@@ -197,11 +218,13 @@ def timed_sample(reader, stamp, omit_camera):
     }
 
 
-def capture(world_path, output, live_obstruction=None):
-    fixture = Fixture(world_path)
+def capture(world_path, output, live_obstruction=None, surround=False):
+    fixture = Fixture(world_path, surround)
     reader = StreamReader(SimpleNamespace(map_topic=TOPICS + "/map", plan_topic=TOPICS + "/route", base_frame=BASE,
                                           lidar_topic=TOPICS + "/lidar/points", camera_topic=TOPICS + "/front",
                                           camera_info=TOPICS + "/info"))
+    cameras = SurroundCameras(reader, TOPICS) if surround else None
+    image_queues = cameras.images if cameras else {"front": reader.images}
     executor = SingleThreadedExecutor()
     executor.add_node(fixture)
     executor.add_node(reader)
@@ -218,7 +241,9 @@ def capture(world_path, output, live_obstruction=None):
             now = fixture.get_clock().now().nanoseconds // 1_000_000
             if not (fixture.poses and reader.map_data and reader.clouds and reader.images and reader.calibrations):
                 continue
-            fixture.configure_transforms(reader.images[-1][1], reader.clouds[-1][1])
+            if not all(image_queues.values()) or (cameras and not all(cameras.infos.values())):
+                continue
+            fixture.configure_transforms({name: queue[-1][1] for name, queue in image_queues.items()}, reader.clouds[-1][1])
             if start is None:
                 start = now + 600
             if now < start:
@@ -231,7 +256,7 @@ def capture(world_path, output, live_obstruction=None):
                 if stamp < start or stamp <= last_stamp or now - stamp < 90:
                     continue
                 scene_time = (stamp - start) / 1000
-                frame = timed_sample(reader, stamp, 18 <= scene_time < 19.2)
+                frame = timed_sample(reader, stamp, 18 <= scene_time < 19.2, surround)
                 if frame:
                     if live_obstruction:
                         if obstruction is None:
@@ -239,7 +264,16 @@ def capture(world_path, output, live_obstruction=None):
 
                             obstruction = ObstructionFixture(reader.calibrations[-1][1].k,
                                                              reader.images[-1][1].header.frame_id, world_path)
-                        frame["obstruction"] = obstruction.observe(frame)
+                        if cameras:
+                            views, health = cameras.views(cloud.header, MAP)
+                            frame["sensors"][-1:] = health
+                            frame["camera"] = views[0][0] if views else None
+                            frame["obstruction"] = obstruction.observe(frame, views)
+                            if frame["camera"]:
+                                selected = next(sensor for sensor in health if sensor["frame"] == frame["camera"]["frame"])
+                                frame["sensors"].append({**selected, "id": "rgbd"})
+                        else:
+                            frame["obstruction"] = obstruction.observe(frame)
                         if not replace_snapshot(live_obstruction, frame):
                             raise RuntimeError("Unable to commit the live obstruction snapshot")
                     reader.sequence += 1
@@ -252,7 +286,9 @@ def capture(world_path, output, live_obstruction=None):
             raise RuntimeError(f"Only {len(frames)} usable frames; check Gazebo bridge and TF")
         if last_stamp - frames[0]["stampMs"] < 23_000:
             raise RuntimeError("Capture did not span the full doorway traversal")
-        if not frames[0]["pose"]["x"] < -4 or not frames[-1]["pose"]["x"] > 4:
+        if surround and any(math.hypot(frame["pose"]["x"] - 0.55, frame["pose"]["y"]) > 0.01 for frame in frames):
+            raise RuntimeError("The surround fixture moved during the stationary observation")
+        if not surround and (not frames[0]["pose"]["x"] < -4 or not frames[-1]["pose"]["x"] > 4):
             raise RuntimeError("Measured Gazebo pose did not complete the indoor-to-yard traversal")
         calibration = reader.calibrations[-1][1]
         revision = hashlib.sha256(world_path.read_bytes()).hexdigest()[:16]
@@ -274,11 +310,14 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--world", type=Path, default=Path(__file__).with_name("doorway.sdf"))
     parser.add_argument("--live-obstruction", type=Path)
+    parser.add_argument("--surround", action="store_true")
     args, ros_args = parser.parse_known_args()
     if not args.output.is_dir():
         parser.error("Create a fresh output directory before capturing")
+    if args.surround and not args.live_obstruction:
+        parser.error("The surround capture requires a live obstruction snapshot output")
     rclpy.init(args=ros_args)
     try:
-        capture(args.world, args.output, args.live_obstruction)
+        capture(args.world, args.output, args.live_obstruction, args.surround)
     finally:
         rclpy.try_shutdown()

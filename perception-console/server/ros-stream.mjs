@@ -20,7 +20,9 @@ function acceptObstruction(input, camera, cloud) {
   const first = item.first;
   if (!first || !stamp(first.stampMs) || first.stampMs > camera.stampMs || !tuple(first.centerM, 3)
     || !Number.isFinite(first.rangeM) || first.rangeM <= 0 || first.rangeM > 5
-    || ![null, 'turquoise'].includes(first.color) || !digest(first.imageSha256)) return null;
+    || ![null, 'turquoise'].includes(first.color) || !digest(first.imageSha256)
+    || (first.cameraFrame !== undefined && (typeof first.cameraFrame !== 'string' || !first.cameraFrame
+      || first.cameraFrame.length > 128 || (first.stampMs === camera.stampMs && first.cameraFrame !== camera.frame)))) return null;
   if (first.stampMs === camera.stampMs
     && createHash('sha256').update(Buffer.from(camera.jpeg, 'base64')).digest('hex') !== first.imageSha256) return null;
 
@@ -31,7 +33,7 @@ function acceptObstruction(input, camera, cloud) {
     version: 1, type: 'operator_assistance_requested', incident_id: incidentId, event_id: incidentId,
     site: input.site, provenance: { source: input.source, session: input.session, clock: input.clock,
       mapFrame: input.frame, fixtureSha256: item.fixtureSha256 },
-    observation: { identity: 'unknown', trackId: item.trackId, cameraFrame: camera.frame, first },
+    observation: { identity: 'unknown', trackId: item.trackId, cameraFrame: first.cameraFrame ?? camera.frame, first },
     text: `I see ${object} about ${range} meters away in my path. I can't identify it. I need operator assistance.`,
   };
 }

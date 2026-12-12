@@ -1,5 +1,7 @@
 import unittest
 
+import numpy as np
+
 from obstruction_tracks import ObstructionReplay
 
 
@@ -37,6 +39,23 @@ class ObstructionTrackTest(unittest.TestCase):
         u0, _, u1, _ = found["camera"]["bounds_px"]
         self.assertLess(u0, 240)
         self.assertGreater(u1, 240)
+
+    def test_surround_projection_follows_routes_in_all_four_directions(self):
+        axes = {"front": (1, 0), "left": (0, 1), "rear": (-1, 0), "right": (0, -1)}
+
+        def optical(x, y):
+            def transform(points):
+                return np.column_stack((y * points[:, 0] - x * points[:, 1], 0.92 - points[:, 2],
+                                        x * points[:, 0] + y * points[:, 1] - 0.25))
+            return transform
+
+        for name, (x, y) in axes.items():
+            with self.subTest(name=name):
+                sample = frame(1000, surface(2 * x, 2 * y), [[0, 0], [3 * x, 3 * y]])
+                views = [({**sample["camera"], "frame": key}, np.asarray(K), optical(*axis))
+                         for key, axis in axes.items()]
+                result = ObstructionReplay(K, CAMERA, (0.25, 0, 0.92)).observe(sample, views)
+                self.assertEqual(result["camera"]["frame"], name)
 
     def test_a_replan_keeps_the_original_event_and_track(self):
         before = self.observer.observe(frame(1000, self.box))

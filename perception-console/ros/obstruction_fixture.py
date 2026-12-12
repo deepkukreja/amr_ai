@@ -1,6 +1,7 @@
 """Class-free observation for the calibrated Gazebo doorway rig."""
 
 import base64
+from copy import deepcopy
 import hashlib
 from math import hypot
 from pathlib import Path
@@ -22,8 +23,8 @@ class ObstructionFixture:
         self.active = None
         self.first = None
 
-    def observe(self, frame):
-        result = self.tracker.observe(frame)
+    def observe(self, frame, views=None):
+        result = self.tracker.observe(frame, views)
         projection = result["camera"]
         if result["state"] != "matched" or projection["state"] != "projected":
             self.previous = None
@@ -34,6 +35,8 @@ class ObstructionFixture:
         self.previous = identity
         if not consecutive:
             return None
+        if views is not None:
+            frame["camera"] = next(camera for camera, _, _ in views if camera["frame"] == projection["frame"])
         camera = frame["camera"]
         if self.active != identity:
             self.active = identity
@@ -50,6 +53,8 @@ class ObstructionFixture:
                 "color": "turquoise" if np.mean(turquoise) >= 0.6 else None,
                 "imageSha256": hashlib.sha256(image_bytes).hexdigest(),
             }
+            if views is not None:
+                self.first["cameraFrame"] = camera["frame"]
         width, height = camera["width"], camera["height"]
         bounds = [number / limit for number, limit in zip(projection["bounds_px"], (width, height, width, height))]
         return {
@@ -60,7 +65,7 @@ class ObstructionFixture:
         }
 
 
-def prepare_world(source, destination):
+def prepare_world(source, destination, surround=False):
     world = ElementTree.parse(source)
     body = world.find("./world/model[@name='rbw_crossing']/link")
     for visual in body.findall("visual"):
@@ -71,8 +76,32 @@ def prepare_world(source, destination):
     body.append(ElementTree.fromstring("""<visual name="offset_cap"><pose>0 .07 1.34 0 0 .45</pose>
       <geometry><box><size>.28 .44 .19</size></box></geometry>
       <material><ambient>0.03 0.72 0.75 1</ambient><diffuse>0.03 0.72 0.75 1</diffuse></material></visual>"""))
+    if surround:
+        rig = world.find("./world/model[@name='rbw_rig']")
+        rig.find("pose").text = "0.55 0 0 0 0 0"
+        link = rig.find("link")
+        front = link.find("sensor[@name='front']")
+        for name, pose in {
+            "left": "0 0.24 0.92 0 0 1.5707963267948966",
+            "right": "0 -0.24 0.92 0 0 -1.5707963267948966",
+            "rear": "-0.25 0 0.92 0 0 3.141592653589793",
+        }.items():
+            sensor = deepcopy(front)
+            sensor.set("name", name)
+            sensor.find("pose").text = pose
+            sensor.find("topic").text = f"/rbw/doorway/{name}"
+            sensor.find("camera/camera_info_topic").text = f"/rbw/doorway/{name}/info"
+            link.append(sensor)
+        world.find("./world/model[@name='rbw_crossing']/pose").text = "4.4 1.9 0 0 0 0"
     world.write(destination, encoding="utf-8", xml_declaration=True)
 
 
 if __name__ == "__main__":
-    prepare_world(*sys.argv[1:])
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("destination", type=Path)
+    parser.add_argument("--surround", action="store_true")
+    args = parser.parse_args()
+    prepare_world(args.source, args.destination, args.surround)

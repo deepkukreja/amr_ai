@@ -43,7 +43,13 @@ test('an unfamiliar obstruction shares one stable incident only while the camera
     camera: { ...paired.camera, stampMs: 980 },
     obstruction: { ...observation, cameraStampMs: 980, lidarStampMs: 980 } };
   assert.deepEqual(acceptWorld(next).obstructionIncident, incident);
+  const first = { ...observation.first, cameraFrame: 'optical' };
+  const switched = { ...next, camera: { ...next.camera, frame: 'left' },
+    obstruction: { ...next.obstruction, cameraFrame: 'left', first } };
+  assert.deepEqual(acceptWorld(switched).obstructionIncident,
+    acceptWorld({ ...paired, obstruction: { ...observation, first } }).obstructionIncident);
   for (const invalid of [
+    { ...paired, obstruction: { ...observation, first: { ...first, cameraFrame: 'wrong' } } },
     { ...paired, obstruction: null },
     { ...paired, camera: null },
     { ...paired, camera: { ...paired.camera, stampMs: 971 } },
