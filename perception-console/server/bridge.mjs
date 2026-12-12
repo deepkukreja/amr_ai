@@ -18,6 +18,7 @@ import { loadRecognitionPack } from './camera-recognition.mjs';
 import { loadBehaviorReplay } from './behavior-replay.mjs';
 import { loadWarehouseBehavior } from './warehouse-behavior.mjs';
 import { loadUnfamiliarReplay } from './unfamiliar-replay.mjs';
+import { loadReplayAudio } from './replay-audio.mjs';
 
 const files = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
@@ -41,6 +42,7 @@ export function createBridge({
   warehouseFrozenFile = process.env.RBW_WAREHOUSE_FROZEN,
   warehouseBlockedFile = process.env.RBW_WAREHOUSE_BLOCKED,
   unfamiliarReplayFile = process.env.RBW_UNFAMILIAR_REPLAY,
+  replayAudioDirectory = process.env.RBW_REPLAY_AUDIO_DIR,
   cameraWhep = process.env.RBW_CAMERA_WHEP,
   cameraSource = process.env.RBW_CAMERA_SOURCE,
   cameraSourceProgress = process.env.RBW_CAMERA_SOURCE_PROGRESS === '1',
@@ -89,13 +91,14 @@ export function createBridge({
   });
   const behaviorReplay = Promise.all([
     loadBehaviorReplay(capturedDoorway, capturedCrossing, guardedOutcomeFile), warehouseRuns, unfamiliarReplay,
-  ]).then(([legacy, runs, unfamiliar]) => {
+  ]).then(async ([legacy, runs, unfamiliar]) => {
     const available = runs.filter(Boolean);
     const sessions = available.map(run => run.samples[0].provenance.session);
     const distinct = available.filter((_, index) => sessions.indexOf(sessions[index]) === sessions.lastIndexOf(sessions[index]));
     const recordings = [...legacy.recordings, ...distinct];
     if (unfamiliar) recordings.push(unfamiliar.recording);
-    return { ...legacy, recordings };
+    const audio = await loadReplayAudio(recordings, replayAudioDirectory);
+    return { payload: { ...legacy, recordings: audio.recordings }, audioFiles: audio.files };
   });
   const capturedRgbd = loadRgbdReplay(rgbdFile)
     .then(recording => {
@@ -120,7 +123,17 @@ export function createBridge({
     }
     if (request.method !== 'GET') return json(response, 405, { error: 'Read-only bridge' });
     const uri = new URL(request.url, 'http://127.0.0.1');
-    if (uri.pathname === '/api/v1/behavior-replay') return json(response, 200, await behaviorReplay);
+    if (uri.pathname === '/api/v1/behavior-replay') return json(response, 200, (await behaviorReplay).payload);
+    const replayClip = /^\/api\/v1\/behavior-replay\/audio\/([a-f0-9]{64}\.wav)$/.exec(uri.pathname);
+    if (replayClip) {
+      const path = (await behaviorReplay).audioFiles.get(replayClip[1]);
+      const info = path && await stat(path).catch(() => null);
+      if (!info?.isFile()) return json(response, 404, { error: 'Replay audio unavailable' });
+      response.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': info.size, 'Cache-Control': 'no-store' });
+      const stream = createReadStream(path);
+      stream.on('error', () => response.destroy());
+      return stream.pipe(response);
+    }
     const unfamiliarImage = /^\/api\/v1\/behavior-replay\/unfamiliar\/(\d+)\.jpg$/.exec(uri.pathname);
     if (unfamiliarImage) {
       const image = (await unfamiliarReplay)?.images.get(Number(unfamiliarImage[1]));

@@ -8,6 +8,12 @@ In the fresh-map Gazebo qualification, both fault runs loaded the same [saved SL
 
 Set `RBW_UNFAMILIAR_REPLAY` to the version 1 synchronized Gazebo world recording described in [Live obstruction in Fleet](live-obstruction-fleet.md). Tools → State-aware replay lists **Unfamiliar object · Doorway** beside the warehouse recordings. The **First confirmed obstruction** jump shows the recorded incident and its marked camera image. **End of observation** shows when the recording no longer confirms the object. The same incident supplies the typed answer to “What happened just now?” The recording leaves the stop reason unknown. The bridge serves marked camera frames only for validated observations and loads their JPEGs separately from the replay metadata.
 
+At the recorded outcome or recovery for Frozen scan and Blocked Storage, and at the observation or its end for Unfamiliar object, choose **English** or **हिंदी** under **Listen to replay outcome**. The button displays the same reply it plays. Switching recordings or moving the timeline stops playback.
+
+### Prepare local reply audio
+
+With the three recordings configured, run `node benchmarks/plan-replay-audio.mjs http://127.0.0.1:4197 > replay-audio-plan.json` from `perception-console/`. The plan lists exact typed reply text and a filename derived from the language and text. Use it to render a WAV per reply. The Windows bench can render the plan with `benchmarks/render-replay-audio.ps1 -Plan replay-audio-plan.json -OutputDirectory <local-wav-folder> -HindiModel <local-hindi-onnx>`. The bench uses the existing English SAPI voice and [Piper's offline CLI](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/CLI.md) for Hindi. The local validation used [Piper 1.9.0](https://pypi.org/project/piper-tts/1.9.0/) and the [Pratham voice](https://huggingface.co/rhasspy/piper-voices/tree/1af0d6b/hi/hi_IN/pratham/medium). Set `RBW_REPLAY_AUDIO_DIR` to the generated folder before restarting the bridge. The browser plays those files by GET. Clips and model weights stay local. The console exposes audio only when a file matches a reply in a configured recording.
+
 ## Run with the existing captures
 
 Set `captures` to the shared AMR workspace's local `outputs` directory. From `perception-console/` run the following commands. They use the saved Gazebo artifacts and need no running ROS graph.
