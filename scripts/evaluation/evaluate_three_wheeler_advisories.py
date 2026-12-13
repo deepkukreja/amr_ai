@@ -115,7 +115,11 @@ def main():
     parser.add_argument("output", type=Path, help="New local run directory")
     parser.add_argument("--device", choices=("0", "cpu"), default="0")
     parser.add_argument("--rescore", action="store_true", help="Verify and rescore saved outputs without inference")
+    parser.add_argument("--extra-fit", type=Path)
+    parser.add_argument("--gps", type=Path)
     args = parser.parse_args()
+    if bool(args.extra_fit) != bool(args.gps):
+        parser.error("--extra-fit and --gps must be supplied together")
     old_path, new_path = args.historical_freeze.resolve(), args.expanded_freeze.resolve()
     old_groups, old_manifest, old_reviews, old_hashes, _ = frozen_inputs(old_path)
     new_groups, new_manifest, new_reviews, new_hashes, new_split = frozen_inputs(new_path)
@@ -136,6 +140,13 @@ def main():
     # Old and expanded reviews are exposed development records and never supply crop labels to the fit.
     traces = {**read(old_path.parent / "provenance.json")["gps"],
               **read(new_path.parent / "provenance.json")["gps"]}
+    extension = None
+    if args.extra_fit:
+        from scripts.evaluation.audit_advisory_fit import extend, partial_views
+
+        tracks, extension = extend(new_groups, args.extra_fit, args.gps, ROOT)
+        traces.update(tracks)
+        new_split = audit_splits(new_groups, traces)
     historical_split = audit_splits({**new_groups, "holdout": old_groups["holdout"]}, traces)
 
     development = (
@@ -144,7 +155,8 @@ def main():
     )
     if args.rescore:
         aggregate = read(args.output / "aggregate.json")
-        if (aggregate["input_sha256"] != pins or aggregate["source_sha256"] != digest(Path(__file__))
+        if (aggregate.get("extension") != extension
+                or aggregate["input_sha256"] != pins or aggregate["source_sha256"] != digest(Path(__file__))
                 or aggregate["model_sha256"]["advisory_crop_head"] != digest(args.output / "crop_head.pt")
                 or aggregate["fit_to_december_06_audit"] != historical_split
                 or aggregate["fit_to_december_11_audit"] != new_split):
@@ -180,10 +192,13 @@ def main():
         if {row["label"] for row in partition} != set(CROP_CLASSES):
             raise ValueError("Fit and tuning must cover the three reviewed crop classes")
     training_crops = [(r["path"], r["box"]) for r in training]
+    labels = [r["label"] for r in training]
+    if extension:
+        training_crops, labels = partial_views(training)
     tuning_crops = [(r["path"], r["box"]) for r in tuning]
     args.output.mkdir(parents=True)
     start = perf_counter()
-    head = fit_head(embed_crops(model, training_crops, args.device), [r["label"] for r in training])
+    head = fit_head(embed_crops(model, training_crops, args.device), labels)
     choices = classify(model, head, tuning_crops, args.device)
     cutoff = choose_threshold(tuning, choices)
     fit_and_tune_s = perf_counter() - start
@@ -193,6 +208,8 @@ def main():
                          for label, score in choices)
 
     aggregate = {
+        "extension": extension,
+        "training_views": dict(Counter(labels)),
         "scope": "previously scored development comparisons",
         "source_revision": SOURCE_REVISION, "input_sha256": pins,
         "source_sha256": digest(Path(__file__)),

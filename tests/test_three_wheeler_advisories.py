@@ -27,3 +27,32 @@ def test_advisory_deduplication_retains_source_labels_and_proposal_indices():
     updated[0]["box"][0] += .01
     with pytest.raises(ValueError, match="proposal geometry"):
         collect_advisories(primary, updated)
+
+
+def test_legacy_duplicate_and_route_checks():
+    from scripts.evaluation.audit_advisory_fit import conflicts
+
+    def trace(lat, start):
+        return [{"lat": lat, "lon": 77, "ts": start + i * 1000} for i in range(5)]
+
+    gps = {"a": trace(28, 0), "b": trace(29, 200000)}
+    row = {"clip_id": "a", "image_sha256": "original"}
+    other = {"clip_id": "b", "image_sha256": "crop"}
+    assert conflicts(row, [other], gps) == set()
+    assert conflicts(row, [dict(other, source_sha256="original")], gps) == {"content"}
+    assert conflicts(row, [row], gps) == {"clip", "content", "route", "sequence"}
+    assert conflicts(row, [other], {}) == {"unverified"}
+    gps["b"] = trace(28, 200000)
+    assert conflicts(row, [other], gps) == {"route"}
+    gps["b"] = trace(29, 100000)
+    assert conflicts(row, [other], gps) == {"sequence"}
+
+
+def test_partial_views_preserve_training_label_and_source():
+    from scripts.evaluation.audit_advisory_fit import partial_views
+
+    row = {"path": "example", "label": "car", "box": [0, 0, 1, 1]}
+    crops, labels = partial_views([row])
+    assert labels == ["car"] * 3
+    assert crops == [("example", [0, 0, 1, 1]), ("example", [.2, 0, 1, 1]),
+                     ("example", [0, 0, .8, 1])]
