@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createBridge } from '../server/bridge.mjs';
-import { acceptWorld, sequenceGate } from '../server/ros-stream.mjs';
+import { acceptWorld, sequenceGate, obstructionWatch } from '../server/ros-stream.mjs';
 
 const snapshot = {
   version: 1, sequence: 1, session: 'fixture-1', mode: 'SIMULATION', source: 'ROS_SENSOR_FIXTURE', clock: 'ROS_SYSTEM',
@@ -174,4 +174,34 @@ test('the HTTP stream skips an old file and delivers the next advancing snapshot
   assert.deepEqual(frame.cloud.points, snapshot.cloud.points);
   assert.deepEqual(frame.depth, depth);
   assert.deepEqual(frame.objects, objects);
+});
+
+test('repeated envelopes cannot refresh a frozen pair or revive it on reconnect', () => {
+  let now = 0;
+  const watch = obstructionWatch(() => now);
+  const frame = (stampMs, sequence) => ({
+    session: 's1', sequence, stampMs: 2000 + sequence,
+    obstruction: { cameraStampMs: stampMs, lidarStampMs: stampMs },
+    obstructionIncident: { incident_id: 'one' },
+  });
+  const first = frame(1000, 1);
+  assert.equal(watch(first).obstructionIncident, null);
+  const live = frame(1100, 2);
+  assert.equal(watch(live), live);
+  now = 1700;
+  assert.ok(watch(frame(1100, 3)).obstructionIncident);
+  now = 1801;
+  const expired = watch(frame(1100, 4));
+  assert.equal(expired.obstruction, null);
+  assert.equal(expired.obstructionIncident, null);
+  assert.equal(expired.sequence, 4);
+  assert.equal(watch(frame(1090, 5)).obstructionIncident, null);
+  const reconnect = obstructionWatch(() => now);
+  reconnect(frame(1100, 6));
+  assert.equal(reconnect(frame(1100, 7)).obstructionIncident, null);
+  assert.ok(reconnect(frame(1200, 8)).obstructionIncident);
+  const clear = { session: 's1', sequence: 9, obstruction: null, obstructionIncident: null };
+  assert.equal(reconnect(clear), clear);
+  assert.equal(reconnect(frame(1200, 10)).obstructionIncident, null);
+  assert.equal(reconnect({ ...frame(1300, 11), session: 's2' }).obstructionIncident, null);
 });
