@@ -56,11 +56,12 @@ function acceptObjects(layer, frame, now) {
     && tuple(item.position, 3)) ? layer : null;
 }
 
-export function sequenceGate() {
+export function sequenceGate(onBaseline) {
   let marker;
   return frame => {
     if (!marker || frame.session !== marker.session) {
       marker = frame;
+      onBaseline?.(frame);
       return false;
     }
     if (frame.sequence <= marker.sequence || frame.stampMs < marker.stampMs) return false;
@@ -136,8 +137,37 @@ export function acceptWorld(input) {
   };
 }
 
+// Sensor time determines progress. Local monotonic time bounds how long a
+// repeated pair may stay visible, even when the simulation clock is paused.
+export function obstructionWatch(now = () => performance.now()) {
+  let session;
+  let latest = -1;
+  let expires = 0;
+  return frame => {
+    const pair = frame.obstruction?.cameraStampMs;
+    if (frame.session !== session) {
+      session = frame.session;
+      latest = pair ?? -1;
+      expires = 0; // The first snapshot on a connection is only a baseline.
+    }
+    if (!frame.obstructionIncident) {
+      expires = 0;
+      return frame;
+    }
+    const time = now();
+    if (pair > latest) {
+      latest = pair;
+      expires = time + 1800;
+    }
+    return pair === latest && time < expires
+      ? frame
+      : { ...frame, obstruction: null, obstructionIncident: null };
+  };
+}
+
 export function rosSnapshotReader(path) {
-  const isNew = sequenceGate();
+  const watch = obstructionWatch();
+  const isNew = sequenceGate(watch);
   return async () => {
     let file;
     try {
@@ -145,7 +175,7 @@ export function rosSnapshotReader(path) {
       const stat = await file.stat();
       if (!stat.isFile() || stat.size > maxBytes) return null;
       const frame = acceptWorld(JSON.parse(await file.readFile('utf8')));
-      return frame && isNew(frame) ? frame : null;
+      return frame && isNew(frame) ? watch(frame) : null;
     } catch {
       return null;
     } finally {
