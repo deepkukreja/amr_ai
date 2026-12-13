@@ -56,3 +56,27 @@ def test_partial_views_preserve_training_label_and_source():
     assert labels == ["car"] * 3
     assert crops == [("example", [0, 0, 1, 1]), ("example", [.2, 0, 1, 1]),
                      ("example", [0, 0, .8, 1])]
+
+
+def test_target_turnover_detects_equal_count_regression():
+    from scripts.evaluation.compare_advisory_targets import transition
+
+    a, b = [{"label": "three_wheeler", "box": box}
+            for box in ([0, 0, .3, .3], [.6, .6, 1, 1])]
+    assert transition({"boxes": [a, b]}, [a], [b]) == {
+        "kept": 0, "lost": 1, "gained": 1, "missed_by_both": 0}
+
+
+def test_negative_receipt_uses_each_frozen_cutoff():
+    from scripts.evaluation.natural_advisory_fit import negative_summary
+
+    rows = [{"label": "car", "lighting": "night"}]
+    scores = {name: [("autorickshaw", .7)] for name in ("previous", "current")}
+    cutoffs = {"previous": .7, "current": .8}
+    counts = negative_summary(rows, scores, cutoffs)
+    assert counts["previous"]["night"] == {"crops": 1, "false_accepts": 1}
+    assert counts["current"]["night"] == {"crops": 1, "false_accepts": 0}
+    with pytest.raises(ValueError):
+        negative_summary([], scores, cutoffs)
+    with pytest.raises(ValueError):
+        negative_summary([{"label": "autorickshaw"}], scores, cutoffs)

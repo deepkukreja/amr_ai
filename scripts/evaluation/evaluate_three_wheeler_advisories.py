@@ -117,7 +117,10 @@ def main():
     parser.add_argument("--rescore", action="store_true", help="Verify and rescore saved outputs without inference")
     parser.add_argument("--extra-fit", type=Path)
     parser.add_argument("--gps", type=Path)
+    parser.add_argument("--natural", action="store_true", help="Use reviewed real occlusions and negatives")
     args = parser.parse_args()
+    if args.natural and not args.extra_fit:
+        parser.error("--natural requires --extra-fit and --gps")
     if bool(args.extra_fit) != bool(args.gps):
         parser.error("--extra-fit and --gps must be supplied together")
     old_path, new_path = args.historical_freeze.resolve(), args.expanded_freeze.resolve()
@@ -146,6 +149,10 @@ def main():
 
         tracks, extension = extend(new_groups, args.extra_fit, args.gps, ROOT)
         traces.update(tracks)
+        if args.natural:
+            from scripts.evaluation.natural_advisory_fit import add_reviewed, compare_negatives, negative_summary
+
+            controls = add_reviewed(new_groups, args.gps, ROOT, extension, traces)
         new_split = audit_splits(new_groups, traces)
     historical_split = audit_splits({**new_groups, "holdout": old_groups["holdout"]}, traces)
 
@@ -162,6 +169,13 @@ def main():
                 or aggregate["fit_to_december_11_audit"] != new_split):
             raise ValueError("Saved run pins differ from the evaluation inputs")
         cutoff = aggregate["settings"]["cutoff"]
+        if args.natural:
+            check = aggregate["negative_check"]
+            scores = args.output / "negative_scores.local.json"
+            if (digest(scores) != check["scores_sha256"] or check["thresholds"]["current"] != cutoff
+                    or negative_summary(controls, read(scores), check["thresholds"]) != check["counts"]):
+                raise ValueError("Negative diagnostic changed")
+            print("Negative crops verified and rescored")
         for name, _, manifest, reviews, saved in development:
             path = args.output / f"{name}.predictions.local.json"
             recorded = aggregate["development"][name].copy()
@@ -193,7 +207,7 @@ def main():
             raise ValueError("Fit and tuning must cover the three reviewed crop classes")
     training_crops = [(r["path"], r["box"]) for r in training]
     labels = [r["label"] for r in training]
-    if extension:
+    if extension and not args.natural:
         training_crops, labels = partial_views(training)
     tuning_crops = [(r["path"], r["box"]) for r in tuning]
     args.output.mkdir(parents=True)
@@ -226,6 +240,9 @@ def main():
         "development": {},
         "promotion": "retain_coco",
     }
+    if args.natural:
+        aggregate["negative_check"] = compare_negatives(
+            model, head, controls, args.device, cutoff, ROOT, args.output)
     for name, groups, manifest, reviews, saved in development:
         start = perf_counter()
         labels = candidate(model, head, groups["holdout"], saved["coco"], cutoff, args.device)
