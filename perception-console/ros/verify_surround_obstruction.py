@@ -65,6 +65,15 @@ def verify(trial, delivery_dir):
     first = observation["first"]
     stamps = [frame["stampMs"] * 1_000_000 for frame in samples]
     pair_samples, topic_stamps, buffer = raw_inputs(capture, stamps)
+    simultaneous = sorted(set.intersection(*topic_stamps.values()))
+    inside = [stamp for stamp in simultaneous
+              if frames[0]["stampMs"] * 1_000_000 <= stamp <= frames[-1]["stampMs"] * 1_000_000]
+    gaps = np.diff(inside) / 1_000_000
+    cadence = {
+        "simultaneous_samples": len(inside), "first_ns": inside[0], "last_ns": inside[-1],
+        "mean_hz": round(1000 / float(np.mean(gaps)), 3), "max_gap_ms": float(np.max(gaps)),
+        "median_gap_ms": float(np.median(gaps)),
+    }
     mount_nodes = ElementTree.parse(world).findall("./world/model[@name='rbw_rig']/link/sensor")
     mounts = {sensor.get("name"): tuple(map(float, sensor.findtext("pose").split())) for sensor in mount_nodes}
     calibrated_frames = []
@@ -127,10 +136,19 @@ def verify(trial, delivery_dir):
     incident = delivery["incident"]
     fleet = load(delivery_dir / "fleet-receipt.json")
     voice = load(delivery_dir / "voice/voice-receipt.json")
+    if delivery["replay_pacing"].get("live_domain") is not None:
+        assert len(inside) == len(frames) and np.all(gaps == 200)
+        submitted = delivery["speech"]["output"]["evidence_at_submission"]
+        active = next(frame for frame in frames if frame["sequence"] == submitted["sequence"])
+        assert active["obstruction"]["first"] == first
+        assert submitted["paired_stamp_ms"] == active["stampMs"] > first["stampMs"]
+        assert submitted["sequence"] > voice["first_frame"] and 0 <= submitted["age_ms"] <= 1000
     assert fleet["incident"] == incident and voice["deliveries"] == [{**incident, "delivery": "simulated-live"}]
     assert incident["incident_id"] == f'{detected["session"]}:unfamiliar-obstruction:{observation["eventId"]}'
     assert incident["observation"]["trackId"] == observation["trackId"]
-    assert fleet["sequence"] == voice["first_frame"] == detected["sequence"]
+    for sequence in (fleet["sequence"], voice["first_frame"], fleet["reconnectSequence"]):
+        source = next(frame for frame in frames if frame["sequence"] == sequence)
+        assert source["obstruction"]["first"] == first
     assert fleet["reconnectSequence"] > fleet["sequence"]
     assert voice["speech"][0]["output"] == delivery["speech"]["output"]
     wav = delivery_dir / "voice" / delivery["speech"]["output"]["rendered_wav"]
@@ -152,6 +170,7 @@ def verify(trial, delivery_dir):
     (trial / "first-camera-frame.jpg").write_bytes(jpeg)
     return {
         "session": detected["session"], "replay_frames": len(frames), "raw_pair_ns": stamps[-1],
+        "camera_info_image_lidar_cadence": cadence,
         "confirmation_pair_ns": stamps, "cameras": camera_results, "selected_camera": selected,
         "lidar_frame": pair_samples[stamps[-1]][LIDAR].header.frame_id, "support_points": measured["support"],
         "range_m": first["rangeM"], "ground_truth_skew_ms": skew, "surface_to_prop_center_m": round(distance, 3),

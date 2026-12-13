@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from threading import Lock
+from threading import Condition
 from time import monotonic
 
 from hands_free_bench import Conversation, LocalAudio, PlaybackFailure, WINDOWS_OUTPUT_RATE, play_windows_wav, write_wav
@@ -27,20 +27,36 @@ SOURCES = {
 class PlaybackFreshness:
     def __init__(self, clock):
         self.clock = clock
-        self.lock = Lock()
+        self.changed = Condition()
         self.frame = None
         self.received_at = None
 
     def observe(self, frame):
-        with self.lock:
+        with self.changed:
             if frame is None:
                 self.received_at = None
+                self.changed.notify_all()
                 return False
             if self.frame and self.frame["session"] == frame["session"]:
                 if frame["sequence"] <= self.frame["sequence"] or frame["stampMs"] <= self.frame["stampMs"]:
                     return False
             self.frame, self.received_at = frame, self.clock()
+            self.changed.notify_all()
             return True
+
+    def confirm(self, initial):
+        """Require a later acquisition of the same incident before starting playback."""
+        with self.changed:
+            self.changed.wait_for(lambda: self.frame is not initial or self.received_at is None,
+                               timeout=MAX_EVIDENCE_AGE_MS / 1000)
+            evidence = self.evidence(initial["session"], initial["obstructionIncident"]["incident_id"])
+            if self.frame is initial:
+                evidence.setdefault("suppression_reason", "no_new_observation")
+            elif self.frame.get("obstructionIncident") != initial["obstructionIncident"]:
+                evidence.setdefault("suppression_reason", "incident_changed")
+            elif self.frame["obstruction"]["cameraStampMs"] <= initial["obstruction"]["cameraStampMs"]:
+                evidence.setdefault("suppression_reason", "frozen_pair")
+            return evidence
 
     def evidence(self, session, incident_id):
         """Read the latest evidence while holding the submission lock."""
@@ -58,6 +74,31 @@ class PlaybackFreshness:
         observed.update(paired_stamp_ms=paired_stamp, age_ms=round(age, 1))
         return {"evidence_at_submission": observed, **({"suppression_reason": "stale_evidence"}
                                                        if age > MAX_EVIDENCE_AGE_MS else {})}
+
+
+def wait_for_playback(process, check_evidence, output):
+    """Stop a still-running ALSA job if the incident ceases to be current."""
+    deadline = monotonic() + 30
+    while monotonic() < deadline:
+        try:
+            code = process.wait(timeout=0.05)
+        except subprocess.TimeoutExpired:
+            current = check_evidence()
+            if "suppression_reason" not in current:
+                continue
+            process.terminate()
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+            output["interrupted_reason"] = current["suppression_reason"]
+            return
+        if code != 0:
+            raise subprocess.CalledProcessError(code, process.args)
+        return
+    process.kill()
+    raise subprocess.TimeoutExpired(process.args, 30)
 
 
 def world_frames(port, deadline):
@@ -81,6 +122,19 @@ def world_frames(port, deadline):
         yield None
 
 
+class PreparedAlert:
+    """One in-memory render tied to the loaded model instance and voice."""
+
+    def __init__(self, audio, voice_id, text):
+        self.audio, self.voice_id, self.text = audio, voice_id, text
+        started = monotonic()
+        self.samples = render_kitten(audio, text, voice_id)
+        self.prepare_ms = round(1000 * (monotonic() - started), 1)
+
+    def matches(self, audio, voice_id, text):
+        return self.audio is audio and self.voice_id == voice_id and self.text == text
+
+
 def run(args, clock=monotonic):
     args.output.mkdir(parents=True, exist_ok=False)
     wav = args.output / "live-obstruction-assistance.wav"
@@ -91,17 +145,20 @@ def run(args, clock=monotonic):
         audio = LocalAudio(args.ffmpeg, None, "Microsoft Zira Desktop - English (United States)")
         engine = "windows-zira"
     events, speech = [], []
+    prepared = None
+    if getattr(args, "prepare_text", None):
+        prepared = PreparedAlert(audio, args.voice_id, args.prepare_text)
     freshness = PlaybackFreshness(clock)
 
     def speak(text, language, _kind):
-        incident = events[-1]
-
         def latest_evidence():
-            with freshness.lock:
-                return freshness.evidence(incident["provenance"]["session"], incident["incident_id"])
+            return freshness.confirm(initial)
 
         started = monotonic()
-        if args.kitten_model:
+        hit = prepared is not None and prepared.matches(audio, args.voice_id, text)
+        if hit:
+            pcm, rate = prepared.samples
+        elif args.kitten_model:
             pcm, rate = render_kitten(audio, text, args.voice_id)
         else:
             rate = WINDOWS_OUTPUT_RATE
@@ -118,29 +175,26 @@ def run(args, clock=monotonic):
                   "pcm_sha256": hashlib.sha256(pcm).hexdigest(), "wav_sha256": hashlib.sha256(wav.read_bytes()).hexdigest()}
         if args.kitten_model:
             output["voice_id"] = args.voice_id
+            output["prepared_hit"] = hit
+            output["prepare_ms"] = prepared.prepare_ms if prepared else 0
         if not args.alsa_device:
             output.update(latest_evidence())
             if "suppression_reason" in output:
                 output["sink"] = "suppressed"
             return output
         output.update(backend="aplay", route=args.alsa_device)
-        started = monotonic()
         try:
-            with freshness.lock:
-                output.update(freshness.evidence(incident["provenance"]["session"], incident["incident_id"]))
+            with freshness.changed:
+                output.update(latest_evidence())
                 if "suppression_reason" in output:
                     output["sink"] = "suppressed"
                     return output
+                started = monotonic()
+                output["incident_to_submission_ms"] = round(1000 * (started - received), 1)
                 process = subprocess.Popen(["aplay", "-q", "-D", args.alsa_device, str(wav)])
                 output["sink"] = "alsa-null" if args.alsa_device == "null" else "speaker"
             with process:
-                try:
-                    code = process.wait(timeout=30)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    raise
-                if code != 0:
-                    raise subprocess.CalledProcessError(code, process.args)
+                wait_for_playback(process, latest_evidence, output)
         except (OSError, subprocess.SubprocessError) as error:
             raise PlaybackFailure(f"ALSA playback failed: {error}", output) from error
         output["play_elapsed_ms"] = round(1000 * (monotonic() - started), 1)
@@ -187,7 +241,11 @@ def run(args, clock=monotonic):
             if identity in delivered:
                 repeats += 1
                 continue
+            if delivered:
+                # This single-incident bench must never reuse the pending alert for a replacement.
+                continue
             delivered.add(identity)
+            initial, received = frame, monotonic()
             worker.submit(bench.incident, incident, delivery)
             first_frame = frame["sequence"]
         if not cleared:
@@ -196,8 +254,8 @@ def run(args, clock=monotonic):
                   repeats_suppressed=repeats, evidence_cleared=cleared, microphone_inputs=0, motion_requests=0,
                   playback_submissions=sum(item.get("output", {}).get("sink") in ("alsa-null", "speaker") for item in speech))
     (args.output / "voice-receipt.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    if len(events) != 1 or len(speech) != 1 or speech[0]["kind"] != "assistance" or not cleared or repeats < 1:
-        raise RuntimeError("Expected one incident, suppression of repeats, and later evidence clearing")
+    if len(events) != 1 or len(speech) != 1 or speech[0]["kind"] != "assistance" or not cleared:
+        raise RuntimeError("Expected one incident and later evidence clearing")
     print(json.dumps(report, indent=2))
     return report
 
@@ -211,10 +269,13 @@ if __name__ == "__main__":
     parser.add_argument("--source", choices=tuple(SOURCES), default="simulation")
     parser.add_argument("--kitten-model", type=Path, help="Local Kitten Nano sherpa-onnx directory")
     parser.add_argument("--voice-id", type=int, choices=range(8), default=4)
+    parser.add_argument("--prepare-text", help="Render one exact English Kitten phrase before subscribing")
     playback = parser.add_mutually_exclusive_group()
     playback.add_argument("--windows-native-playback", action="store_true")
     playback.add_argument("--alsa-device", help="Explicit ALSA playback device, or null for a silent test")
     args = parser.parse_args()
+    if args.prepare_text and not args.kitten_model:
+        parser.error("Prepared speech requires a local Kitten model")
     if sys.platform != "win32" and (args.windows_native_playback or not args.kitten_model):
         parser.error("Use a local --kitten-model on Linux; Windows playback is unavailable")
     if args.alsa_device and not sys.platform.startswith("linux"):

@@ -1,0 +1,346 @@
+{
+  "session": "a30d4f58d69444a1a76e66de1b485087",
+  "replay_frames": 120,
+  "raw_pair_ns": 15600000000,
+  "camera_info_image_lidar_cadence": {
+    "simultaneous_samples": 120,
+    "first_ns": 5400000000,
+    "last_ns": 29200000000,
+    "mean_hz": 5.0,
+    "max_gap_ms": 200.0,
+    "median_gap_ms": 200.0
+  },
+  "confirmation_pair_ns": [
+    15400000000,
+    15600000000
+  ],
+  "cameras": {
+    "front": {
+      "frame": "rbw_rig/body/front",
+      "image_topic": "/rbw/doorway/front",
+      "calibration_topic": "/rbw/doorway/info",
+      "paired_frames": 160,
+      "first_ns": 4600000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        0.25,
+        0.0,
+        0.92
+      ],
+      "yaw_rad": 0.0,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "left": {
+      "frame": "rbw_rig/body/left",
+      "image_topic": "/rbw/doorway/left",
+      "calibration_topic": "/rbw/doorway/left/info",
+      "paired_frames": 161,
+      "first_ns": 4512000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        0.0,
+        0.24,
+        0.92
+      ],
+      "yaw_rad": 1.5707963267948966,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "right": {
+      "frame": "rbw_rig/body/right",
+      "image_topic": "/rbw/doorway/right",
+      "calibration_topic": "/rbw/doorway/right/info",
+      "paired_frames": 161,
+      "first_ns": 4512000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        0.0,
+        -0.24,
+        0.92
+      ],
+      "yaw_rad": -1.5707963267948966,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "rear": {
+      "frame": "rbw_rig/body/rear",
+      "image_topic": "/rbw/doorway/rear",
+      "calibration_topic": "/rbw/doorway/rear/info",
+      "paired_frames": 161,
+      "first_ns": 4512000000,
+      "last_ns": 36400000000,
+      "mount_m": [
+        -0.25,
+        0.0,
+        0.92
+      ],
+      "yaw_rad": 3.141592653589793,
+      "intrinsics": [
+        270.8946704864502,
+        0.0,
+        240.0,
+        0.0,
+        270.894681930542,
+        144.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "selected_camera": "rbw_rig/body/left",
+  "lidar_frame": "rbw_rig/body/lidar",
+  "support_points": 32,
+  "range_m": 1.947,
+  "ground_truth_skew_ms": 4,
+  "surface_to_prop_center_m": 0.275,
+  "missing_left_suppressed": true,
+  "stale_pairs_suppressed": true,
+  "rig_displacement_m": 0.0,
+  "bag_sha256": {
+    "raw_0.mcap": "56214c379b867fc165da2487f3f869a381153f9ef1768486f1e0a151985f220c"
+  },
+  "image_sha256": "576644bcc2be69caa21bf875c0748974eebfe44819fdcde541294e261767901c",
+  "world_sha256": "a169c5e8e190310df64562b122a7b034b31c9e48ba86cb67a36f6df135bae70d",
+  "delivery": {
+    "capture_sha256": "334914fc9944cd86d15b599a5e4732a98a8fc49d90c320bd60fdcae0b17ef0ec",
+    "original_fleet_receipt_sha256": null,
+    "incident": {
+      "version": 1,
+      "type": "operator_assistance_requested",
+      "incident_id": "a30d4f58d69444a1a76e66de1b485087:unfamiliar-obstruction:1",
+      "event_id": "a30d4f58d69444a1a76e66de1b485087:unfamiliar-obstruction:1",
+      "site": "Warehouse doorway \u00b7 Gazebo surround",
+      "provenance": {
+        "source": "ROS_SENSOR_FIXTURE",
+        "session": "a30d4f58d69444a1a76e66de1b485087",
+        "clock": "ROS_SIM",
+        "mapFrame": "map",
+        "fixtureSha256": "a169c5e8e190310df64562b122a7b034b31c9e48ba86cb67a36f6df135bae70d"
+      },
+      "observation": {
+        "identity": "unknown",
+        "trackId": 119,
+        "cameraFrame": "rbw_rig/body/left",
+        "first": {
+          "stampMs": 15600,
+          "centerM": [
+            1.572,
+            1.657,
+            0.805
+          ],
+          "rangeM": 1.947,
+          "color": "turquoise",
+          "imageSha256": "576644bcc2be69caa21bf875c0748974eebfe44819fdcde541294e261767901c",
+          "cameraFrame": "rbw_rig/body/left"
+        }
+      },
+      "text": "I see a turquoise object about 1.9 meters away in my path. I can't identify it. I need operator assistance."
+    },
+    "speech": {
+      "kind": "assistance",
+      "text": "I see a turquoise object about 1.9 meters away in my path. I can't identify it. I need operator assistance.",
+      "language": "en",
+      "output": {
+        "sink": "alsa-null",
+        "rendered_wav": "live-obstruction-assistance.wav",
+        "engine": "kitten-nano",
+        "render_ms": 0.0,
+        "sample_rate_hz": 24000,
+        "frames": 223597,
+        "pcm_sha256": "1921166b94139c4e0d2d6aa9a502d891f79019aa3b9cdb9718855a57bfd3c7c2",
+        "wav_sha256": "8dcf644e99a59889f92b3f72099582f5dc85151b39d4a06f9ad4b420a31b66a7",
+        "voice_id": 4,
+        "prepared_hit": true,
+        "prepare_ms": 7220.2,
+        "backend": "aplay",
+        "route": "null",
+        "evidence_at_submission": {
+          "session": "a30d4f58d69444a1a76e66de1b485087",
+          "sequence": 52,
+          "stamp_ms": 15800,
+          "paired_stamp_ms": 15800,
+          "age_ms": 0.1
+        },
+        "incident_to_submission_ms": 186.4,
+        "play_elapsed_ms": 145.1
+      },
+      "incident_id": "a30d4f58d69444a1a76e66de1b485087:unfamiliar-obstruction:1",
+      "first_frame": 51,
+      "repeats_suppressed": 30,
+      "evidence_cleared": true
+    },
+    "fleet_sequence": 51,
+    "fleet_reconnect_sequence": 55,
+    "fleet_one_alert": true,
+    "fleet_cleared": true,
+    "fleet_methods": [
+      "GET"
+    ],
+    "motion_requests": 0,
+    "microphone_inputs": 0,
+    "paired_stamp_ms": 15600,
+    "playback_submissions": 1,
+    "replay_pacing": {
+      "first_clear_sequence": 82,
+      "live_domain": 149,
+      "source_rate": false,
+      "active_frame_interval_s": null
+    },
+    "tunnel": {
+      "authentication": "SSH Ed25519 with pinned server key",
+      "bridge": [
+        "127.0.0.1",
+        4311
+      ],
+      "test_ssh": [
+        "127.0.0.1",
+        37337
+      ],
+      "browser_forward": [
+        "127.0.0.1",
+        33543
+      ],
+      "wrong_operator_key": "rejected",
+      "other_destination": "rejected",
+      "get_status": 200,
+      "options_status": 405
+    },
+    "file_loopback": {
+      "transcription": {
+        "text": "I see a turquoise object about 1.9 meters away in my path. I can't identify it, so I need operator assistance.",
+        "language": "en",
+        "language_mode": "en",
+        "transcription_ms": 7906.0
+      },
+      "wav_sha256": "8dcf644e99a59889f92b3f72099582f5dc85151b39d4a06f9ad4b420a31b66a7",
+      "checkpoint_sha256": "9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794",
+      "normalized_match": false,
+      "duration_s": 9.316541666666666,
+      "source": "Exact ALSA submission WAV"
+    }
+  },
+  "source_rate_replays": {
+    "ondemand": {
+      "incident_id": "a30d4f58d69444a1a76e66de1b485087:unfamiliar-obstruction:1",
+      "one_alert": true,
+      "sequence": 51,
+      "reconnect": 57,
+      "repeats": 30,
+      "submissions": 1,
+      "output": {
+        "sink": "alsa-null",
+        "rendered_wav": "live-obstruction-assistance.wav",
+        "engine": "kitten-nano",
+        "render_ms": 4828.7,
+        "sample_rate_hz": 24000,
+        "frames": 223597,
+        "pcm_sha256": "6c53de6408bdf659a270e389fff30268070e0d146d8525d66cf8c59a2a0eb75e",
+        "wav_sha256": "eb663d5f31301d4fe154ea366b75d1ceb5b22c5d1d57a3178adf5a4201f0824b",
+        "voice_id": 4,
+        "prepared_hit": false,
+        "prepare_ms": 0,
+        "backend": "aplay",
+        "route": "null",
+        "evidence_at_submission": {
+          "session": "a30d4f58d69444a1a76e66de1b485087",
+          "sequence": 75,
+          "stamp_ms": 20400,
+          "paired_stamp_ms": 20400,
+          "age_ms": 32.4
+        },
+        "incident_to_submission_ms": 4858.5,
+        "play_elapsed_ms": 74.4
+      }
+    },
+    "final-prepared": {
+      "incident_id": "a30d4f58d69444a1a76e66de1b485087:unfamiliar-obstruction:1",
+      "one_alert": true,
+      "sequence": 51,
+      "reconnect": 56,
+      "repeats": 30,
+      "submissions": 1,
+      "output": {
+        "sink": "alsa-null",
+        "rendered_wav": "live-obstruction-assistance.wav",
+        "engine": "kitten-nano",
+        "render_ms": 0.0,
+        "sample_rate_hz": 24000,
+        "frames": 223597,
+        "pcm_sha256": "3f31cfa6d64a4d4df57462b5152f6f78817e4380d7ec6ccb4e68abe8874eb29f",
+        "wav_sha256": "c31d816998b9d504cd813e04db5cbe483f89fef8ca5374f48930b3c224d62468",
+        "voice_id": 4,
+        "prepared_hit": true,
+        "prepare_ms": 6495.6,
+        "backend": "aplay",
+        "route": "null",
+        "evidence_at_submission": {
+          "session": "a30d4f58d69444a1a76e66de1b485087",
+          "sequence": 52,
+          "stamp_ms": 15800,
+          "paired_stamp_ms": 15800,
+          "age_ms": 0.2
+        },
+        "incident_to_submission_ms": 199.7,
+        "play_elapsed_ms": 67.2
+      }
+    },
+    "uncached": {
+      "incident_id": "a30d4f58d69444a1a76e66de1b485087:unfamiliar-obstruction:1",
+      "one_alert": true,
+      "sequence": 51,
+      "reconnect": 57,
+      "repeats": 30,
+      "submissions": 0,
+      "output": {
+        "sink": "suppressed",
+        "rendered_wav": "live-obstruction-assistance.wav",
+        "engine": "kitten-nano",
+        "render_ms": 6713.4,
+        "sample_rate_hz": 24000,
+        "frames": 223598,
+        "pcm_sha256": "639a13719c6dd23176b89ea191556a29f0bfdce21a571a4a5d3d4faecbcdc4f3",
+        "wav_sha256": "201f01f9e2f51b19478a6492788ed965d764ed41a532d8b6973617e657272892",
+        "voice_id": 4,
+        "prepared_hit": false,
+        "prepare_ms": 0,
+        "backend": "aplay",
+        "route": "null",
+        "evidence_at_submission": {
+          "session": "a30d4f58d69444a1a76e66de1b485087",
+          "sequence": 82,
+          "stamp_ms": 21800
+        },
+        "suppression_reason": "incident_cleared"
+      }
+    }
+  }
+}

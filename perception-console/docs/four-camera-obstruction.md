@@ -49,3 +49,47 @@ python3 -B -m unittest discover -s benchmarks -p test_obstruction_tracks.py
 ```
 
 The field test still requires measured camera calibration and clock alignment, a real sensor publisher, the Orin NX workload, speaker listening and a remote operator. The four RGB views use simulated optics. Hardware depth streams and physical coverage remain unmeasured.
+## Live 5 Hz trial and source-rate repeat
+
+[Measured results](evidence/normal-rate-speech.json) for stationary trial normal-1. All four images and calibration streams intersected the LiDAR scan on 120 successive ticks from 5.4 to 29.2 seconds of simulation time. The left camera confirmed the object with LiDAR at 15.4 and 15.6 seconds. Speech and the authenticated localhost Fleet browser received the same incident at sequence 51. The browser showed one alert across reconnect and cleared it at recovery. Speech suppressed 30 repeats. No motion requests or microphone inputs occurred.
+
+Host monotonic timing starts when the subscriber accepts the first incident and ends just before launching aplay -D null. It excludes upstream detection, transport, startup and physical audio latency.
+
+| Trial | Preparation ms | Incident to submission ms | Result |
+| --- | ---: | ---: | --- |
+| Concurrent Gazebo | 7220.2 | 186.4 | Fresh sequence 52 |
+| Source-rate replay, on demand | 0 | 4858.5 | One submission |
+| Source-rate replay, prepared | 6495.6 | 199.7 | Fresh sequence 52 |
+| Another on-demand replay | 0 | — | Render took 6713.4 ms. Clear at 82 suppressed submission. |
+
+The last row comes from the individual voice and Fleet receipts. The initial positive-only harness rejected that outcome. Use --expect-cleared to assert suppression when deliberately testing that case. Host timing varies. Whisper Small inserted “so” in the live WAV transcription. Literal matching failed. Synthesized file digests apply to individual runs.
+
+One exact English phrase is rendered before subscribing and held in memory for that Kitten instance and voice. A different phrase, model instance or voice misses. The prior receipt supplies text only. Every alert needs a newer paired observation for the same session and unchanged incident, with evidence age at most one second. The Linux guard checks again during ongoing playback about every 50 ms and terminates its own player on loss of evidence. This last guard was added after the live run and tested with a simulated long-running player. Silent ALSA cannot establish audible cutoff, intelligibility or Jetson performance.
+
+### Repeat on the integration host
+
+Use the setup above from perception-console in WSL with a built console and the local capture. Pick fresh output directories and an unused loopback port. The first command replays at acquisition intervals. The second measures on-demand synthesis.
+
+```bash
+tools="$PWD/../../../jetson-fleet-prep/tools"
+export PYTHONPATH="$tools/linux-deps" PATH="$tools/alsa/usr/bin:$PATH"
+trial=../../normal-1
+prior=../../trial-1/delivery/fleet-receipt.json
+common=(--new-capture --bridge-port 4311
+  --kitten-model /tmp/rbw-surround-kitten.2KpTqx/kitten-nano-en-v0_1-fp16
+  --node /tmp/rbw-jetson-prep-node/node-v26.9.0-linux-x64/bin/node
+  --playwright /mnt/c/Users/deepk/.codex/tools/playwright-mcp/node_modules/playwright
+  --browser-node '/mnt/e/Program Files/NodeJs/node.exe')
+python3 -B benchmarks/check_jetson_fleet.py "$trial" "$trial/repeat-hot" "${common[@]}" --source-rate --prepare-from "$prior"
+python3 -B benchmarks/check_jetson_fleet.py "$trial" "$trial/repeat-cold" "${common[@]}" --source-rate
+python3 -B -m unittest discover -s tests -p test_live_obstruction_voice.py
+source /opt/ros/jazzy/setup.bash
+python3 -B ros/verify_surround_obstruction.py "$trial" "$trial/live"
+```
+
+For a new concurrent trial reserve a free domain and use a fresh trial root. Replace the first replay command with the following, then use the Windows file transcription and raw verifier above with the new trial and live folder. The bridge stays on localhost and the SSH credentials exist only for the test.
+
+```bash
+trial=../../normal-2
+python3 -B benchmarks/check_jetson_fleet.py "$trial" "$trial/live" "${common[@]}" --live-domain 149 --prepare-from "$prior"
+```

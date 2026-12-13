@@ -1,14 +1,15 @@
 import json
+import subprocess
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-from play_live_obstruction import run
+from play_live_obstruction import PreparedAlert, run, wait_for_playback
 
 
 def frame(sequence, incident_id, mode="LIVE", source="ROS_MONITOR", clock="ROS_SYSTEM", incident_clock=None):
@@ -23,12 +24,22 @@ def frame(sequence, incident_id, mode="LIVE", source="ROS_MONITOR", clock="ROS_S
 
 
 class LiveObstructionVoiceTests(unittest.TestCase):
-    def run_bench(self, frames, render, playback_started, clock=lambda: 1.0):
+    def test_clear_or_expiration_interrupts_in_progress_alsa(self):
+        for reason in ("incident_cleared", "stale_evidence", "stream_unavailable"):
+            with self.subTest(reason=reason):
+                process = Mock()
+                process.wait.side_effect = [subprocess.TimeoutExpired("aplay", 0.05), 0]
+                output = {}
+                wait_for_playback(process, lambda: {"suppression_reason": reason}, output)
+                process.terminate.assert_called_once_with()
+                self.assertEqual(output["interrupted_reason"], reason)
+
+    def run_bench(self, frames, render, playback_started, clock=lambda: 1.0, prepare_text=None, repeats=1):
         with TemporaryDirectory() as folder:
             output = Path(folder) / "receipt"
             args = SimpleNamespace(output=output, kitten_model=Path(folder), voice_id=4, ffmpeg="ffmpeg",
                                    windows_native_playback=False, alsa_device="null", port=1234, seconds=1,
-                                   source="robot")
+                                   source="robot", prepare_text=prepare_text)
             with (patch("play_live_obstruction.world_frames", return_value=frames),
                   patch("play_live_obstruction.load_kitten"),
                   patch("play_live_obstruction.render_kitten", side_effect=render),
@@ -50,9 +61,52 @@ class LiveObstructionVoiceTests(unittest.TestCase):
             self.assertEqual(report["deliveries"][0]["incident_id"], "new")
             self.assertEqual(report["deliveries"][0]["delivery"], "live")
             self.assertEqual(len(report["deliveries"]), 1)
-            self.assertEqual(report["repeats_suppressed"], 1)
+            self.assertEqual(report["repeats_suppressed"], repeats)
             self.assertEqual(report["motion_requests"], 0)
             return report
+
+    def test_prepared_samples_are_bound_to_voice_text_and_loaded_runtime(self):
+        runtime = object()
+        with patch("play_live_obstruction.render_kitten", return_value=(bytes(500), 24000)):
+            cached = PreparedAlert(runtime, 4, "An object.")
+        self.assertTrue(cached.matches(runtime, 4, "An object."))
+        self.assertFalse(cached.matches(runtime, 2, "An object."))
+        self.assertFalse(cached.matches(runtime, 4, "Another object."))
+        self.assertFalse(cached.matches(object(), 4, "An object."))
+
+    def test_prepared_alert_requires_new_sensor_pair(self):
+        for scenario in ("clear", "frozen", "changed", "active"):
+            with self.subTest(scenario=scenario):
+                playback = Event()
+                renders = []
+
+                def render(_, text, _voice):
+                    renders.append(text)
+                    return bytes(1000), 24000
+
+                def frames():
+                    yield frame(1, None)
+                    yield frame(2, "new")
+                    if scenario != "clear":
+                        update = frame(3, "new")
+                        if scenario == "frozen":
+                            update["obstruction"] = frame(2, "new")["obstruction"]
+                        if scenario == "changed":
+                            update["obstructionIncident"]["text"] = "A different observation."
+                        yield update
+                        if scenario == "active":
+                            self.assertTrue(playback.wait(2))
+                        else:
+                            self.assertFalse(playback.wait(0.1))
+                    yield frame(4, None)
+
+                report = self.run_bench(frames(), render, playback, prepare_text="I see an object.",
+                                        repeats=int(scenario != "clear"))
+                self.assertEqual(renders, ["I see an object."])
+                self.assertTrue(report["speech"][0]["output"]["prepared_hit"])
+                self.assertEqual(report["playback_submissions"], int(scenario == "active"))
+                if scenario != "active":
+                    self.assertEqual(report["speech"][0]["output"]["sink"], "suppressed")
 
     def test_active_playback_after_reconnect_ignores_old_duplicate_and_wrong_sources(self):
         advancing_after_reconnect = Event()
