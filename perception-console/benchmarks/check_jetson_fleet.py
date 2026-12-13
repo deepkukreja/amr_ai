@@ -123,6 +123,10 @@ async def run(args):
     elif (trial / "capture").exists() or not args.new_capture:
         raise ValueError("Use --new-capture and a fresh trial directory for live simulation")
     prepare = []
+    if args.incremental:
+        if args.prepare_from:
+            raise ValueError("Incremental speech must be uncached")
+        prepare = ["--incremental"]
     if args.prepare_from:
         prepare = ["--prepare-text", read_json(args.prepare_from)["incident"]["text"]]
     output.mkdir(parents=True, exist_ok=False)
@@ -216,7 +220,6 @@ async def run(args):
     announcement, = voice["speech"]
     assert announcement["text"] == expected["text"] and announcement["incident_id"] == expected["incident_id"]
     audio = announcement["output"]
-    wav = voice_path / audio["rendered_wav"]
     assert audio["route"] == "null" and audio["backend"] == "aplay"
     submitted = audio["evidence_at_submission"]
     assert submitted["session"] == expected["provenance"]["session"]
@@ -225,13 +228,22 @@ async def run(args):
         assert voice["playback_submissions"] == 0 and submitted["sequence"] >= cleared
     else:
         assert audio["sink"] == "alsa-null" and voice["playback_submissions"] == 1
+        if args.incremental:
+            assert audio["complete"] and not audio["prepared_hit"]
+            assert " ".join(chunk["text"] for chunk in audio["chunks"]) == expected["text"]
+            stamps = [chunk["evidence_at_submission"]["paired_stamp_ms"] for chunk in audio["chunks"]]
+            assert all(b > a for a, b in zip(stamps, stamps[1:]))
         assert voice["first_frame"] < submitted["sequence"] < cleared and submitted["age_ms"] <= 1000
         assert submitted["paired_stamp_ms"] > next(f["stampMs"] for f in frames if f["sequence"] == voice["first_frame"])
     if args.prepare_from:
         assert audio["prepared_hit"] == (prepare[1] == expected["text"])
-    assert audio["wav_sha256"] == digest(wav)
-    with wave.open(str(wav), "rb") as pcm:
-        assert audio["pcm_sha256"] == sha256(pcm.readframes(pcm.getnframes())).hexdigest()
+    if audio.get("rendered_wav"):
+        wav = voice_path / audio["rendered_wav"]
+        assert audio["wav_sha256"] == digest(wav)
+        with wave.open(str(wav), "rb") as pcm:
+            assert audio["pcm_sha256"] == sha256(pcm.readframes(pcm.getnframes())).hexdigest()
+    else:
+        assert args.expect_cleared and args.incremental
 
     receipt = dict(
         capture_sha256=digest(replay), original_fleet_receipt_sha256=None if args.new_capture else digest(owner),
@@ -264,6 +276,7 @@ if __name__ == "__main__":
     parser.add_argument("--new-capture", action="store_true", help="Use the first accepted captured incident as the reference")
     parser.add_argument("--prepare-from", type=Path, help="Prepare only the text of a prior Fleet receipt")
     parser.add_argument("--expect-cleared", action="store_true", help="Require a clear before submission and silence")
+    parser.add_argument("--incremental", action="store_true")
     pacing = parser.add_mutually_exclusive_group()
     pacing.add_argument("--source-rate", action="store_true", help="Follow the original acquisition timestamps")
     pacing.add_argument("--live-domain", type=int, metavar="DOMAIN", choices=range(100, 200),

@@ -1,0 +1,15 @@
+# Uncached obstruction speech
+
+Run from perception-console using the [Linux setup](jetson-fleet-prep.md). The test uses an in-memory Kitten Nano model, no prepared PCM, GET-only Fleet and one raw mono S16_LE stream to ALSA null per utterance. Use fresh output paths. The standalone command takes synthetic text and has no sensor input. The integrated command uses the stationary normal-1 recording as a control.
+
+```powershell
+wsl.exe --exec bash -lc 'tools=/mnt/c/Users/deepk/OneDrive/Documents/ChatGPT/amr/work/jetson-fleet-prep/tools; export PYTHONPATH="$tools/linux-deps" PATH="$tools/alsa/usr/bin:$PATH"; python3 -B benchmarks/stream_kitten.py /tmp/rbw-surround-kitten.2KpTqx/kitten-nano-en-v0_1-fp16 ../../moving-voice/repeat4 "I am heading to Storage. The route is blocked near station seven." --voice-id 4'
+wsl.exe --exec bash -lc 'tools=/mnt/c/Users/deepk/OneDrive/Documents/ChatGPT/amr/work/jetson-fleet-prep/tools; export PYTHONPATH="$tools/linux-deps" PATH="$tools/alsa/usr/bin:$PATH"; python3 -B benchmarks/check_jetson_fleet.py ../../normal-1 ../../moving-voice/repeat-stream --source-rate --incremental --new-capture --kitten-model /tmp/rbw-surround-kitten.2KpTqx/kitten-nano-en-v0_1-fp16 --playwright /mnt/c/Users/deepk/.codex/tools/playwright-mcp/node_modules/playwright --node /tmp/rbw-jetson-prep-node/node-v26.9.0-linux-x64/bin/node --browser-node "/mnt/e/Program Files/NodeJs/node.exe" --bridge-port 4311'
+python -B -m unittest discover -s tests -p 'test_*py'
+```
+
+See [receipts](evidence/uncached-speech.json). To repeat the comparison replace the example phrase with the three quoted texts from comparison in order, one argument per phrase. Each pair alternates which mode runs first. Times are host monotonic milliseconds from request or accepted incident, excluding load. First PCM marks completion of the first render. Submission marks the first write to the opened null player. Total includes the final player exit. WAVs archive submitted chunks only. In the simulation path, every write needs a strictly newer sensor pair for the same incident. A clear, frozen pair or lost stream before the next write prevents continuation. A running synthesis call may finish before its output is discarded. Null consumes faster than real time. No acoustic latency, hardware buffering, intelligibility or Jetson guarantees follow.
+
+On three local development texts, first submission took 688–1236 ms incrementally versus 2732–3755 ms for full rendering. Under concurrent host load the stationary replay submitted at 2058 ms and finished at 6129 ms before clearance. Fleet showed one card across reconnect. The first browser connection was refused before the trial and a new SSH forward succeeded.
+
+A separate development sentence decoded as “I am heading to storage. The route is blocked near station 7.” for both modes with voice IDs 2 and 4 using English Whisper Small. Integration found Storage and station-number transcription errors on separate held-out material. Keep voice 4 pending broader listener checks. Tests exercise interruption at the write boundary. No motion authority.

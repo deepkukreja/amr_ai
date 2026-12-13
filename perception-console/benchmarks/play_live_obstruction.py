@@ -14,6 +14,7 @@ from time import monotonic
 
 from hands_free_bench import Conversation, LocalAudio, PlaybackFailure, WINDOWS_OUTPUT_RATE, play_windows_wav, write_wav
 from kitten_voice import load_kitten, render_kitten
+from stream_kitten import synthesize
 
 
 WORLD_PATH = "/api/v1/world?scenario=ros-world"
@@ -151,6 +152,10 @@ def run(args, clock=monotonic):
     freshness = PlaybackFreshness(clock)
 
     def speak(text, language, _kind):
+        if getattr(args, "incremental", False):
+            return synthesize(audio, text, args.voice_id, wav, received=received,
+                              freshness=freshness, initial=initial)
+
         def latest_evidence():
             return freshness.confirm(initial)
 
@@ -246,10 +251,12 @@ def run(args, clock=monotonic):
                 continue
             delivered.add(identity)
             initial, received = frame, monotonic()
-            worker.submit(bench.incident, incident, delivery)
+            pending = worker.submit(bench.incident, incident, delivery)
             first_frame = frame["sequence"]
         if not cleared:
             freshness.observe(None)
+    if delivered:
+        pending.result()
     report = dict(source=WORLD_PATH, source_mode=source, session=session, first_frame=first_frame, deliveries=events, speech=speech,
                   repeats_suppressed=repeats, evidence_cleared=cleared, microphone_inputs=0, motion_requests=0,
                   playback_submissions=sum(item.get("output", {}).get("sink") in ("alsa-null", "speaker") for item in speech))
@@ -270,10 +277,14 @@ if __name__ == "__main__":
     parser.add_argument("--kitten-model", type=Path, help="Local Kitten Nano sherpa-onnx directory")
     parser.add_argument("--voice-id", type=int, choices=range(8), default=4)
     parser.add_argument("--prepare-text", help="Render one exact English Kitten phrase before subscribing")
+    parser.add_argument("--incremental", action="store_true", help="Stream fresh phrase chunks to ALSA null only")
     playback = parser.add_mutually_exclusive_group()
     playback.add_argument("--windows-native-playback", action="store_true")
     playback.add_argument("--alsa-device", help="Explicit ALSA playback device, or null for a silent test")
     args = parser.parse_args()
+    if args.incremental and (args.prepare_text or not args.kitten_model or args.alsa_device != "null"
+                             or args.source != "simulation"):
+        parser.error("Incremental evaluation requires uncached simulated Kitten speech and ALSA null")
     if args.prepare_text and not args.kitten_model:
         parser.error("Prepared speech requires a local Kitten model")
     if sys.platform != "win32" and (args.windows_native_playback or not args.kitten_model):
