@@ -118,7 +118,10 @@ def main():
     parser.add_argument("--extra-fit", type=Path)
     parser.add_argument("--gps", type=Path)
     parser.add_argument("--natural", action="store_true", help="Use reviewed real occlusions and negatives")
+    parser.add_argument("--urban", action="store_true", help="Add independent night crops and DINOv2-S")
     args = parser.parse_args()
+    if args.urban and not args.natural:
+        parser.error("--urban requires --natural")
     if args.natural and not args.extra_fit:
         parser.error("--natural requires --extra-fit and --gps")
     if bool(args.extra_fit) != bool(args.gps):
@@ -153,6 +156,10 @@ def main():
             from scripts.evaluation.natural_advisory_fit import add_reviewed, compare_negatives, negative_summary
 
             controls = add_reviewed(new_groups, args.gps, ROOT, extension, traces)
+        if args.urban:
+            from scripts.evaluation.urban_advisory_fit import ENCODER, FrozenEncoder, extend_urban, urban_negatives
+
+            extend_urban(new_groups, controls, ROOT, args.gps, traces, extension)
         new_split = audit_splits(new_groups, traces)
     historical_split = audit_splits({**new_groups, "holdout": old_groups["holdout"]}, traces)
 
@@ -199,8 +206,13 @@ def main():
     coco_hash = digest(profile.checkpoint)
     if coco_hash != comparison["model_sha256"]["coco_yolo26s"]:
         raise ValueError("Crop backbone differs from the stored proposal model")
-    model = YOLO(str(profile.checkpoint))
-    validate_model_names(profile, model.names)
+    if args.urban:
+        import transformers
+
+        model = FrozenEncoder(args.device)
+    else:
+        model = YOLO(str(profile.checkpoint))
+        validate_model_names(profile, model.names)
     training, tuning = new_groups["train"], new_groups["tuning"]
     for partition in (training, tuning):
         if {row["label"] for row in partition} != set(CROP_CLASSES):
@@ -231,7 +243,7 @@ def main():
         "fit_labels": dict(Counter(r["label"] for r in training)),
         "tuning_labels": dict(Counter(r["label"] for r in tuning)), "accepted_tuning_crops": tuning_accepts,
         "fit_to_december_06_audit": historical_split, "fit_to_december_11_audit": new_split,
-        "settings": {"fit": FIT_SETTINGS, "crop_embeddings": EMBED_SETTINGS, "cutoffs": CUTOFFS,
+        "settings": {"fit": FIT_SETTINGS, "crop_embeddings": ENCODER if args.urban else EMBED_SETTINGS, "cutoffs": CUTOFFS,
                      "cutoff": cutoff, "advisory_duplicate_iou": DUPLICATE_IOU,
                      "minimum_height": MIN_HEIGHT, "detector_proposal_settings": prior["settings"]["detector"]},
         "runtime": {"device": args.device, "python": platform.python_version(), "torch": torch.__version__,
@@ -241,7 +253,10 @@ def main():
         "promotion": "retain_coco",
     }
     if args.natural:
-        aggregate["negative_check"] = compare_negatives(
+        if args.urban:
+            aggregate["runtime"]["transformers"] = transformers.__version__
+        diagnostic = urban_negatives if args.urban else compare_negatives
+        aggregate["negative_check"] = diagnostic(
             model, head, controls, args.device, cutoff, ROOT, args.output)
     for name, groups, manifest, reviews, saved in development:
         start = perf_counter()

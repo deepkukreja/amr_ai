@@ -1,0 +1,91 @@
+{
+  "receipts_sha256": [
+    "3b724fefa6036954b0d8cd2ab27c91c707dcb4587143f51cfb751dbfdc693088",
+    "16641526a15fdf7fe25a5acdbbe30aaffe083ea3fb8ddcede367f81cd4340059",
+    "add7a6e8b5c1192abb0456ce3d22534f7012c83ef5be3bd068a7781a6cb7e8e0"
+  ],
+  "december_06": {
+    "night": {
+      "kept": 5,
+      "lost": 0,
+      "gained": 1,
+      "missed_by_both": 3,
+      "previously_lost": 0,
+      "recovered": 0,
+      "previous": {
+        "tp": 5,
+        "fp": 6,
+        "fn": 4,
+        "truth": 9
+      },
+      "current": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 3,
+        "truth": 9
+      }
+    },
+    "daytime": {
+      "kept": 3,
+      "lost": 2,
+      "gained": 1,
+      "missed_by_both": 4,
+      "previously_lost": 1,
+      "recovered": 1,
+      "previous": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 5,
+        "truth": 10
+      },
+      "current": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 6,
+        "truth": 10
+      }
+    }
+  },
+  "december_11": {
+    "daytime": {
+      "kept": 3,
+      "lost": 1,
+      "gained": 0,
+      "missed_by_both": 1,
+      "previously_lost": 0,
+      "recovered": 0,
+      "previous": {
+        "tp": 4,
+        "fp": 6,
+        "fn": 1,
+        "truth": 5
+      },
+      "current": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 2,
+        "truth": 5
+      }
+    },
+    "night": {
+      "kept": 4,
+      "lost": 0,
+      "gained": 0,
+      "missed_by_both": 2,
+      "previously_lost": 0,
+      "recovered": 0,
+      "previous": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 2,
+        "truth": 6
+      },
+      "current": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "truth": 6
+      }
+    }
+  }
+}

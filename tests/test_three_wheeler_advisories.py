@@ -80,3 +80,52 @@ def test_negative_receipt_uses_each_frozen_cutoff():
         negative_summary([], scores, cutoffs)
     with pytest.raises(ValueError):
         negative_summary([{"label": "autorickshaw"}], scores, cutoffs)
+
+
+def test_recovery_requires_the_same_truth_index():
+    from scripts.evaluation.compare_advisory_targets import transition
+
+    a, b = [{"label": "three_wheeler", "box": box}
+            for box in ([0, 0, .3, .3], [.6, .6, 1, 1])]
+    review = {"boxes": [a, b]}
+    assert transition(review, [], [b], [a])["recovered"] == 0
+    assert transition(review, [], [a], [a])["recovered"] == 1
+    assert transition(review, [a], [a], [a])["previously_lost"] == 0
+
+
+def test_urban_extension_rejects_missing_routes_and_content_duplicates():
+    from scripts.evaluation.urban_advisory_fit import check_new
+
+    a = {"clip_id": "a", "image_sha256": "x"}
+    b = {"clip_id": "b", "image_sha256": "x"}
+    with pytest.raises(ValueError, match="unverified"):
+        check_new(a, [b], {})
+    with pytest.raises(ValueError, match="content"):
+        check_new(a, [b], {"a": [{"lat": 28, "lon": 77, "ts": i} for i in range(5)],
+                           "b": [{"lat": 29, "lon": 77, "ts": i + 150000} for i in range(5)]})
+
+
+def test_calibration_requires_separation_on_all_three_tuning_classes():
+    from scripts.evaluation.advisory_midpoint import midpoint
+
+    labels = ["car", "truck", "autorickshaw", "autorickshaw"]
+    assert midpoint(labels, [.1, .3, .9, .8])["cutoff"] == pytest.approx(.55)
+    for scores in ([.1, .8, .9, .8], [.1, float("nan"), .9, .8], [.1]):
+        with pytest.raises(ValueError):
+            midpoint(labels, scores)
+    with pytest.raises(ValueError):
+        midpoint(["car", "autorickshaw"], [.2, .9])
+
+
+def test_agreement_uses_proposal_identity_before_suppression():
+    from scripts.evaluation.advisory_agreement import combine
+
+    def run(indices):
+        return {"primary": {"frame": []}, "raw_advisories": {"frame": [
+            {"proposal_index": i, "box": [.2 * i, 0, .2 * i + .1, .1], "classifier_score": .9}
+            for i in indices]}}
+
+    result = combine(run([0, 1, 3]), run([1, 2, 3]), run([3]))
+    assert [r["proposal_index"] for r in result["advisories"]["frame"]] == [1, 3]
+    with pytest.raises(ValueError):
+        combine(run([]), run([]), dict(run([]), primary={}))
