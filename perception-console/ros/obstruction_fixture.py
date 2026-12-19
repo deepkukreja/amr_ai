@@ -23,7 +23,7 @@ class ObstructionFixture:
         self.active = None
         self.first = None
 
-    def observe(self, frame, views=None):
+    def observe(self, frame, views=None, *, include_range=False):
         result = self.tracker.observe(frame, views)
         projection = result["camera"]
         if result["state"] != "matched" or projection["state"] != "projected":
@@ -57,7 +57,10 @@ class ObstructionFixture:
                 self.first["cameraFrame"] = camera["frame"]
         width, height = camera["width"], camera["height"]
         bounds = [number / limit for number, limit in zip(projection["bounds_px"], (width, height, width, height))]
+        position, base = group["center_m"], frame["pose"]
         return {
+            **({"observedRangeM": round(hypot(position[0]-base["x"], position[1]-base["y"]), 3)}
+               if include_range else {}),
             "eventId": identity[0], "trackId": identity[1], "fixtureSha256": self.fixture_sha256,
             "cameraFrame": camera["frame"], "cameraStampMs": camera["stampMs"],
             "lidarStampMs": frame["cloud"]["stampMs"],

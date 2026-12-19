@@ -35,6 +35,17 @@ test('an unfamiliar obstruction shares one stable incident only while the camera
   const paired = { ...snapshot, clock: 'ROS_SIM', camera: { ...snapshot.camera, stampMs: 970 },
     cloud: { ...snapshot.cloud, points: Array(5).fill([1, 0, 0.2]) }, obstruction: observation };
   const incident = acceptWorld(paired).obstructionIncident;
+  const routeStop = { missionId: 'receiving_to_storage:fixture-1', goalId: 'a'.repeat(32),
+    movingMs: 400, stoppedMs: 970, wheelMs: 970, speed: 0, turn: 0, rangeM: 1.2,
+    simulation: 'kinematic', recordingSha256: 'c'.repeat(64) };
+  const stopped = changes => acceptWorld({ ...paired,
+    obstruction: { ...observation, observedRangeM: 1.2, routeStop: { ...routeStop, ...changes } } }).obstructionIncident;
+  assert.equal(stopped({}).mission_id, routeStop.missionId);
+  assert.equal(stopped({}).destination, 'Storage');
+  assert.equal(stopped({}).text, 'Help needed. I cannot identify the object ahead, 1.2 meters away.');
+  assert.equal(stopped({ rangeM: 2 }), null);
+  for (const invalid of [{ missionId: 'other' }, { speed: 0.2 }, { wheelMs: 750 }, { stoppedMs: 980 },
+    { movingMs: 970 }, { turn: -0.3 }, { recordingSha256: 'x' }, { goalId: null }]) assert.equal(stopped(invalid), null);
   assert.equal(incident.incident_id, 'fixture-1:unfamiliar-obstruction:2');
   assert.equal(incident.observation.identity, 'unknown');
   assert.equal(incident.observation.first.stampMs, 970);

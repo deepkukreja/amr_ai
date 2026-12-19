@@ -31,7 +31,7 @@ try {
   await page.getByRole('combobox', { name: 'Source' }).getByText('ROS sensor stream').waitFor({ state: 'attached' });
   console.log('Fleet browser subscribed. Start the isolated sensor producer.');
   const card = page.getByRole('region', { name: 'Live obstacle assistance' });
-  await card.getByRole('heading', { name: 'Operator assistance requested' }).waitFor({ timeout: 95000 });
+  await card.getByRole('heading', { name: 'Operator assistance requested' }).waitFor({ timeout: Math.max(95000, Number(clearWaitMs)*2) });
   const firstFrames = await page.evaluate(() => window.fleetWorld);
   assert.ok(firstFrames.some(frame => !frame.incident), 'Expected advancing quiet frames before the alert');
   const first = firstFrames.find(frame => frame.incident);

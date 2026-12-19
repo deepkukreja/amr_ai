@@ -25,7 +25,31 @@ def phrases(text):
         words = words[end:]
 
 
-def synthesize(tts, text, sid, wav, *, full=False, received=None, freshness=None, initial=None):
+def short_phrases(text):
+    """Keep short clauses together, avoiding a new model call for each tiny fragment."""
+    parts = list(phrases(text))
+    while parts:
+        part = parts.pop(0)
+        if parts and len(part.split()) + len(parts[0].split()) <= 5:
+            part += " " + parts.pop(0)
+        yield part
+
+
+def playout(chunks, rate):
+    """Earliest unbuffered serial completion, with no physical device delay."""
+    end = duration = gaps = 0
+    for chunk in chunks:
+        if "submit_ms" not in chunk:
+            break
+        if end:
+            gaps += max(0, chunk["submit_ms"]-end)
+        length = chunk["frames"]*1000/rate
+        duration += length
+        end = max(end, chunk["submit_ms"]) + length
+    return dict(audio_ms=round(duration, 1), earliest_finish_ms=round(end, 1), gap_ms=round(gaps, 1))
+
+
+def synthesize(tts, text, sid, wav, *, full=False, short=False, received=None, freshness=None, initial=None):
     start = monotonic() if received is None else received
     def elapsed():
         return round(1000 * (monotonic() - start), 1)
@@ -33,13 +57,14 @@ def synthesize(tts, text, sid, wav, *, full=False, received=None, freshness=None
     pcm = bytearray()
     records = []
     result = dict(engine="kitten-nano", voice_id=sid, prepared_hit=False, backend="aplay", route="null",
-                  sink="suppressed", chunks=records, mode="full" if full else "incremental")
+                  sink="suppressed", chunks=records, mode="full" if full else "short" if short else "incremental")
     player = None
     previous = initial
     with ExitStack() as stack:
-        for phrase in ([text] if full else phrases(text)):
+        parts = short_phrases(text) if short else phrases(text)
+        for phrase in ([text] if full else parts):
             before = elapsed()
-            data, rate = render_kitten(tts, phrase, sid)
+            data, rate = render_kitten(tts, phrase, sid, speed=1.14) if short else render_kitten(tts, phrase, sid)
             ready = elapsed()
             result.setdefault("first_pcm_ms", ready)
             record = dict(text=phrase, ready_ms=ready, render_ms=round(ready-before, 1),
@@ -77,6 +102,7 @@ def synthesize(tts, text, sid, wav, *, full=False, received=None, freshness=None
     result["render_ms"] = round(sum(r["render_ms"] for r in records), 1)
     result["complete"] = not ("suppression_reason" in result or "interrupted_reason" in result)
     if pcm:
+        result.update(playout(records, rate))
         write_wav(wav, pcm, rate)
         result.update(rendered_wav=wav.name, frames=len(pcm)//2, pcm_sha256=hashlib.sha256(pcm).hexdigest(),
                       wav_sha256=hashlib.sha256(wav.read_bytes()).hexdigest())
@@ -89,6 +115,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("texts", nargs="+")
     parser.add_argument("--voice-id", type=int, choices=range(8), default=4)
+    parser.add_argument("--short", action="store_true", help="Compare compact English phrasing to normal incremental")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     before = monotonic()
@@ -96,7 +123,8 @@ if __name__ == "__main__":
     receipt = dict(load_ms=round(1000*(monotonic()-before), 1), trials=[])
     for i, text in enumerate(args.texts):
         for full in (i % 2 == 1, i % 2 == 0):
-            result = synthesize(model, text, args.voice_id, args.output / f"{i}-{int(full)}.wav", full=full)
+            result = synthesize(model, text, args.voice_id, args.output / f"{i}-{int(full)}.wav",
+                                full=full and not args.short, short=full and args.short)
             receipt["trials"].append(dict(text=text, **result))
             print(result["mode"], result["first_pcm_ms"], result["incident_to_submission_ms"], result["total_ms"], flush=True)
             (args.output / "receipt.json").write_text(json.dumps(receipt, indent=2)+"\n", encoding="utf-8")

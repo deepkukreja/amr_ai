@@ -1,0 +1,300 @@
+{
+  "kinematic": {
+    "run": {
+      "run_id": "7d68dfe2d03042429a5e4f0b23826e48",
+      "simulation_kind": "kinematic",
+      "mission_id": "receiving_to_storage:7d68dfe2d03042429a5e4f0b23826e48",
+      "route": {
+        "id": "receiving_to_storage"
+      },
+      "supervisor": {
+        "first_inhibit": null
+      },
+      "goal": {
+        "id": "e85f8927c5b644589ae1e0e198366c83",
+        "admission": {
+          "accepted": true,
+          "sim_observed_s": 0
+        },
+        "terminal": {
+          "sim_observed_s": 18.55
+        }
+      }
+    },
+    "core_sha256": "6878bdddad2dd99a4c3599fb1b308c09f581ac0d276898f5507467393491b955",
+    "control_period_ms": 50,
+    "sensing_period_ms": 200,
+    "object_insert_ms": 1200,
+    "object_remove_ms": 11400,
+    "authorization": true,
+    "missing_after_removal": false,
+    "stop_ms": 1400,
+    "standstill_ms": 1800,
+    "clearance_m": 0.94,
+    "confirmed_clear_ms": 11800,
+    "fresh_lease_ms": 11800,
+    "arrival_ms": 18550,
+    "final_x_m": 1.975,
+    "final_speed": 0.0,
+    "final_state": "IDLE",
+    "synchronized_ticks": 93,
+    "trace_sha256": "ab225c8f6232c95544b65e8c199b3bbd9755ad4c5a9c52e9e501e713ed61a5f1",
+    "recording_sha256": "f35b6ea9251639389c77abace71db2723032a104704c92fb05b12f6d02ba0785",
+    "controls": [
+      {
+        "run": {
+          "run_id": "5547cc8b31e14dccadb20f38d5c8b6f3",
+          "simulation_kind": "kinematic",
+          "mission_id": "receiving_to_storage:5547cc8b31e14dccadb20f38d5c8b6f3",
+          "route": {
+            "id": "receiving_to_storage"
+          },
+          "supervisor": {
+            "first_inhibit": null
+          },
+          "goal": {
+            "id": "814b8d1b8db34558be8d75fdc1db7b96",
+            "admission": {
+              "accepted": true,
+              "sim_observed_s": 0
+            },
+            "terminal": null
+          }
+        },
+        "core_sha256": "6878bdddad2dd99a4c3599fb1b308c09f581ac0d276898f5507467393491b955",
+        "control_period_ms": 50,
+        "sensing_period_ms": 200,
+        "object_insert_ms": 1200,
+        "object_remove_ms": 11400,
+        "authorization": false,
+        "missing_after_removal": false,
+        "stop_ms": 1400,
+        "standstill_ms": 1800,
+        "clearance_m": 0.94,
+        "confirmed_clear_ms": 11800,
+        "final_x_m": 0.35,
+        "final_speed": 0.0,
+        "final_state": "STOPPED",
+        "synchronized_ticks": 120,
+        "trace_sha256": "01985e3cc02a5fb616341f504ef4b5019794ee43dec627fc20c7176bc981b2cd"
+      },
+      {
+        "run": {
+          "run_id": "096063215572448aacc22fbaf90eafcb",
+          "simulation_kind": "kinematic",
+          "mission_id": "receiving_to_storage:096063215572448aacc22fbaf90eafcb",
+          "route": {
+            "id": "receiving_to_storage"
+          },
+          "supervisor": {
+            "first_inhibit": null
+          },
+          "goal": {
+            "id": "ad1b69dfbce14589b48d2218267c8e1e",
+            "admission": {
+              "accepted": true,
+              "sim_observed_s": 0
+            },
+            "terminal": null
+          }
+        },
+        "core_sha256": "6878bdddad2dd99a4c3599fb1b308c09f581ac0d276898f5507467393491b955",
+        "control_period_ms": 50,
+        "sensing_period_ms": 200,
+        "object_insert_ms": 1200,
+        "object_remove_ms": 11400,
+        "authorization": true,
+        "missing_after_removal": true,
+        "stop_ms": 1400,
+        "standstill_ms": 1800,
+        "clearance_m": 0.94,
+        "final_x_m": 0.35,
+        "final_speed": 0.0,
+        "final_state": "STOPPED",
+        "synchronized_ticks": 120,
+        "trace_sha256": "01985e3cc02a5fb616341f504ef4b5019794ee43dec627fc20c7176bc981b2cd"
+      }
+    ]
+  },
+  "delivery": {
+    "capture_sha256": "6bfb21308c9200a405c05064c9c5ecbee9c9c1c2b1f4f7ea1925997d3909eae4",
+    "original_fleet_receipt_sha256": null,
+    "incident": {
+      "version": 1,
+      "type": "operator_assistance_requested",
+      "incident_id": "7d68dfe2d03042429a5e4f0b23826e48:unfamiliar-obstruction:1",
+      "event_id": "7d68dfe2d03042429a5e4f0b23826e48:unfamiliar-obstruction:1",
+      "site": "Receiving to Storage - kinematic simulation",
+      "provenance": {
+        "source": "ROS_SENSOR_FIXTURE",
+        "session": "7d68dfe2d03042429a5e4f0b23826e48",
+        "clock": "ROS_SIM",
+        "mapFrame": "base_link",
+        "fixtureSha256": "5e55124e5daafd92e35c0474bc6b1c7529dde5613422fd2042a72cc2316667db"
+      },
+      "observation": {
+        "identity": "unknown",
+        "trackId": 3,
+        "cameraFrame": "synthetic/front",
+        "first": {
+          "stampMs": 1400,
+          "centerM": [
+            1.275,
+            0,
+            0.849
+          ],
+          "rangeM": 1.275,
+          "color": "turquoise",
+          "imageSha256": "19c01f59ad82951ed6baf0352eac4d86911c58da8b15ab6b14a0fa5836f6b1b2",
+          "cameraFrame": "synthetic/front"
+        }
+      },
+      "mission_id": "receiving_to_storage:7d68dfe2d03042429a5e4f0b23826e48",
+      "destination": "Storage",
+      "goal_id": "e85f8927c5b644589ae1e0e198366c83",
+      "stop": {
+        "moving_ms": 1400,
+        "stopped_ms": 1800,
+        "simulation": "kinematic",
+        "recording_sha256": "f35b6ea9251639389c77abace71db2723032a104704c92fb05b12f6d02ba0785"
+      },
+      "text": "Help needed. Unknown object blocking my path, 1.3 meters ahead."
+    },
+    "speech": {
+      "kind": "assistance",
+      "text": "Help needed. Unknown object blocking my path, 1.3 meters ahead.",
+      "language": "en",
+      "output": {
+        "engine": "kitten-nano",
+        "voice_id": 4,
+        "prepared_hit": false,
+        "backend": "aplay",
+        "route": "null",
+        "sink": "alsa-null",
+        "chunks": [
+          {
+            "text": "Help needed.",
+            "ready_ms": 809.4,
+            "render_ms": 808.8,
+            "pcm_sha256": "a481856a897ae2aa2d5e290c29311146600ed2fe3ee127299a2272f301e4f836",
+            "frames": 22804,
+            "evidence_at_submission": {
+              "session": "7d68dfe2d03042429a5e4f0b23826e48",
+              "sequence": 15,
+              "stamp_ms": 2800,
+              "paired_stamp_ms": 2800,
+              "age_ms": 9.9
+            },
+            "submit_ms": 816.5
+          },
+          {
+            "text": "Unknown object blocking my path,",
+            "ready_ms": 1959.0,
+            "render_ms": 1142.3,
+            "pcm_sha256": "27abbf24dcf4edc8538f38df5551cea45fc068b50a50d67eb606b8733283e35f",
+            "frames": 61800,
+            "evidence_at_submission": {
+              "session": "7d68dfe2d03042429a5e4f0b23826e48",
+              "sequence": 20,
+              "stamp_ms": 3800,
+              "paired_stamp_ms": 3800,
+              "age_ms": 155.5
+            },
+            "submit_ms": 1959.3
+          },
+          {
+            "text": "1.3 meters ahead.",
+            "ready_ms": 2687.3,
+            "render_ms": 727.8,
+            "pcm_sha256": "d8211ddb346b63d6d6bf9b86ba89e9f050e6ca11de133a14589c2643de9c3c24",
+            "frames": 44105,
+            "evidence_at_submission": {
+              "session": "7d68dfe2d03042429a5e4f0b23826e48",
+              "sequence": 24,
+              "stamp_ms": 4600,
+              "paired_stamp_ms": 4600,
+              "age_ms": 84.9
+            },
+            "submit_ms": 2687.5
+          }
+        ],
+        "mode": "short",
+        "first_pcm_ms": 809.4,
+        "sample_rate_hz": 24000,
+        "evidence_at_submission": {
+          "session": "7d68dfe2d03042429a5e4f0b23826e48",
+          "sequence": 15,
+          "stamp_ms": 2800,
+          "paired_stamp_ms": 2800,
+          "age_ms": 9.9
+        },
+        "incident_to_submission_ms": 816.5,
+        "total_ms": 2691.5,
+        "render_ms": 2678.9,
+        "complete": true,
+        "audio_ms": 5362.9,
+        "earliest_finish_ms": 6372.0,
+        "gap_ms": 192.6,
+        "rendered_wav": "live-obstruction-assistance.wav",
+        "frames": 128709,
+        "pcm_sha256": "926284d4fe6aebf655afe48eddb27b2622394c532e7bc0685ca7312c2f2335fa",
+        "wav_sha256": "273bb6447b12c6435938d074d98a21ab0b1bb69fef01b5796b2e5d0aedb7f07e"
+      },
+      "incident_id": "7d68dfe2d03042429a5e4f0b23826e48:unfamiliar-obstruction:1",
+      "first_frame": 11,
+      "repeats_suppressed": 46,
+      "evidence_cleared": true
+    },
+    "fleet_sequence": 11,
+    "fleet_reconnect_sequence": 16,
+    "fleet_one_alert": true,
+    "fleet_cleared": true,
+    "fleet_methods": [
+      "GET"
+    ],
+    "motion_requests": 0,
+    "microphone_inputs": 0,
+    "paired_stamp_ms": 2000,
+    "playback_submissions": 1,
+    "replay_pacing": {
+      "first_clear_sequence": 58,
+      "live_domain": null,
+      "source_rate": true,
+      "active_frame_interval_s": null
+    },
+    "tunnel": {
+      "authentication": "SSH Ed25519 with pinned server key",
+      "bridge": [
+        "127.0.0.1",
+        4311
+      ],
+      "test_ssh": [
+        "127.0.0.1",
+        38487
+      ],
+      "browser_forward": [
+        "127.0.0.1",
+        47279
+      ],
+      "wrong_operator_key": "rejected",
+      "other_destination": "rejected",
+      "get_status": 200,
+      "options_status": 405
+    },
+    "file_loopback": {
+      "transcription": {
+        "text": "help needed a ben known object blocking my path is 1.3 meters ahead",
+        "language": "en",
+        "language_mode": "en",
+        "transcription_ms": 5516.0
+      },
+      "wav_sha256": "273bb6447b12c6435938d074d98a21ab0b1bb69fef01b5796b2e5d0aedb7f07e",
+      "checkpoint_sha256": "9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794",
+      "normalized_match": false,
+      "duration_s": 5.362875,
+      "source": "Exact ALSA submission WAV"
+    }
+  },
+  "window_ms": 9400,
+  "earliest_finish_before_clear": true
+}

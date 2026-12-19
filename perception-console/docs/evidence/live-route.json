@@ -1,0 +1,1054 @@
+{
+  "delivery": {
+    "capture_sha256": "2233ac6d799ec36fdeaff428f7d1e3ad20cf00b1591d2d0d4459e7e02111bc2f",
+    "original_fleet_receipt_sha256": null,
+    "incident": {
+      "version": 1,
+      "type": "operator_assistance_requested",
+      "incident_id": "c58f906ba4fb4b8a93dde69dd1577a91:unfamiliar-obstruction:1",
+      "event_id": "c58f906ba4fb4b8a93dde69dd1577a91:unfamiliar-obstruction:1",
+      "site": "small_warehouse",
+      "provenance": {
+        "source": "ROS_SENSOR_FIXTURE",
+        "session": "c58f906ba4fb4b8a93dde69dd1577a91",
+        "clock": "ROS_SIM",
+        "mapFrame": "base_link",
+        "fixtureSha256": "34ba2d798069f589d96a9ed365f86725ac048a1a8a41e66c086a7544e19f514d"
+      },
+      "observation": {
+        "identity": "unknown",
+        "trackId": 2,
+        "cameraFrame": "rlai_bot/base_footprint/front",
+        "first": {
+          "stampMs": 3200,
+          "centerM": [
+            1.23,
+            0,
+            0.789
+          ],
+          "rangeM": 1.23,
+          "color": null,
+          "imageSha256": "928e2d3af96a2e05aefaee04cfd7739892bbe03634776bff9b583b60e570cc28",
+          "cameraFrame": "rlai_bot/base_footprint/front"
+        }
+      },
+      "mission_id": "receiving_to_storage:c58f906ba4fb4b8a93dde69dd1577a91",
+      "destination": "Storage",
+      "goal_id": "58b8138c01de4230a62368caf0594fac",
+      "stop": {
+        "moving_ms": 3200,
+        "stopped_ms": 3599,
+        "simulation": "gazebo",
+        "recording_sha256": "5f81a406ed732b7053cfcb5a3de8a6bb7b14234766094bc2fc39f8d8ad64cbd4"
+      },
+      "text": "Help needed. I cannot identify the object ahead, 1.2 meters away."
+    },
+    "speech": {
+      "kind": "assistance",
+      "text": "Help needed. I cannot identify the object ahead, 1.2 meters away.",
+      "language": "en",
+      "output": {
+        "engine": "kitten-nano",
+        "voice_id": 4,
+        "prepared_hit": false,
+        "backend": "aplay",
+        "route": "null",
+        "sink": "alsa-null",
+        "chunks": [
+          {
+            "text": "Help needed.",
+            "ready_ms": 1568.1,
+            "render_ms": 1566.5,
+            "pcm_sha256": "ac914b224c3070dc0bbd892dbad1c83d1265acdee00acbd90a3287a70e7771ba",
+            "frames": 22804,
+            "evidence_at_submission": {
+              "session": "c58f906ba4fb4b8a93dde69dd1577a91",
+              "sequence": 21,
+              "stamp_ms": 4000,
+              "paired_stamp_ms": 4000,
+              "age_ms": 546.8
+            },
+            "submit_ms": 1607.3
+          },
+          {
+            "text": "I cannot identify the object ahead,",
+            "ready_ms": 3726.5,
+            "render_ms": 2119.1,
+            "pcm_sha256": "27b98ed2e932af315dd432aa4781d132777a6772f0d91cce29d9a60bdde2fadc",
+            "frames": 66000,
+            "evidence_at_submission": {
+              "session": "c58f906ba4fb4b8a93dde69dd1577a91",
+              "sequence": 25,
+              "stamp_ms": 4800,
+              "paired_stamp_ms": 4800,
+              "age_ms": 234.5
+            },
+            "submit_ms": 3726.7
+          },
+          {
+            "text": "1.2 meters away.",
+            "ready_ms": 5000.7,
+            "render_ms": 1273.6,
+            "pcm_sha256": "4fd9b141d480b56296aa11351975ccf4f4cfafd7fbdb7d51292d1b9fc87b55c6",
+            "frames": 41905,
+            "evidence_at_submission": {
+              "session": "c58f906ba4fb4b8a93dde69dd1577a91",
+              "sequence": 27,
+              "stamp_ms": 5200,
+              "paired_stamp_ms": 5200,
+              "age_ms": 364.9
+            },
+            "submit_ms": 5000.9
+          }
+        ],
+        "mode": "short",
+        "first_pcm_ms": 1568.1,
+        "sample_rate_hz": 24000,
+        "evidence_at_submission": {
+          "session": "c58f906ba4fb4b8a93dde69dd1577a91",
+          "sequence": 21,
+          "stamp_ms": 4000,
+          "paired_stamp_ms": 4000,
+          "age_ms": 546.8
+        },
+        "incident_to_submission_ms": 1607.3,
+        "total_ms": 5005.0,
+        "render_ms": 4959.2,
+        "complete": true,
+        "audio_ms": 5446.2,
+        "earliest_finish_ms": 8222.7,
+        "gap_ms": 1169.2,
+        "rendered_wav": "live-obstruction-assistance.wav",
+        "frames": 130709,
+        "pcm_sha256": "2c2783fe7e4b5e14d77429bce3d083f9c298e8c63c30bb9a081fe6538e4be2a7",
+        "wav_sha256": "cc553090823117fe696ad57fc8335d2ce79c83d4cc23343146f7be6ae4b7371d"
+      },
+      "incident_id": "c58f906ba4fb4b8a93dde69dd1577a91:unfamiliar-obstruction:1",
+      "first_frame": 19,
+      "repeats_suppressed": 50,
+      "evidence_cleared": true
+    },
+    "fleet_sequence": 19,
+    "fleet_reconnect_sequence": 21,
+    "fleet_one_alert": true,
+    "fleet_cleared": true,
+    "fleet_methods": [
+      "GET"
+    ],
+    "motion_requests": 0,
+    "microphone_inputs": 0,
+    "paired_stamp_ms": 3600,
+    "playback_submissions": 1,
+    "replay_pacing": {
+      "first_clear_sequence": 70,
+      "live_domain": 101,
+      "source_rate": false,
+      "active_frame_interval_s": null
+    },
+    "tunnel": {
+      "authentication": "SSH Ed25519 with pinned server key",
+      "bridge": [
+        "127.0.0.1",
+        4311
+      ],
+      "test_ssh": [
+        "127.0.0.1",
+        41573
+      ],
+      "browser_forward": [
+        "127.0.0.1",
+        34349
+      ],
+      "wrong_operator_key": "rejected",
+      "other_destination": "rejected",
+      "get_status": 200,
+      "options_status": 405
+    },
+    "file_loopback": {
+      "transcription": {
+        "text": "help needed or I cannot identify the object ahead 1.2 meters away.",
+        "language": "en",
+        "language_mode": "en",
+        "transcription_ms": 5344.0
+      },
+      "wav_sha256": "cc553090823117fe696ad57fc8335d2ce79c83d4cc23343146f7be6ae4b7371d",
+      "checkpoint_sha256": "9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794",
+      "normalized_match": false,
+      "duration_s": 5.446208333333334,
+      "source": "Exact ALSA submission WAV"
+    }
+  },
+  "timeline": [
+    {
+      "sequence": 1,
+      "source_ns": 2000000,
+      "wall_ns": 1797657121902725880,
+      "monotonic_ns": 317378617445,
+      "wheel": null,
+      "active": false
+    },
+    {
+      "sequence": 2,
+      "source_ns": 200000000,
+      "wall_ns": 1797657122421375929,
+      "monotonic_ns": 317897267310,
+      "wheel": null,
+      "active": false
+    },
+    {
+      "sequence": 3,
+      "source_ns": 400000000,
+      "wall_ns": 1797657122874900819,
+      "monotonic_ns": 318350792210,
+      "wheel": null,
+      "active": false
+    },
+    {
+      "sequence": 4,
+      "source_ns": 600000000,
+      "wall_ns": 1797657123395665669,
+      "monotonic_ns": 318871557610,
+      "wheel": null,
+      "active": false
+    },
+    {
+      "sequence": 5,
+      "source_ns": 800000000,
+      "wall_ns": 1797657124376711189,
+      "monotonic_ns": 319852602552,
+      "wheel": null,
+      "active": false
+    },
+    {
+      "sequence": 6,
+      "source_ns": 1000000000,
+      "wall_ns": 1797657125139068693,
+      "monotonic_ns": 320614960277,
+      "wheel": null,
+      "active": false
+    },
+    {
+      "sequence": 7,
+      "source_ns": 1200000000,
+      "wall_ns": 1797657125750314775,
+      "monotonic_ns": 321226205770,
+      "wheel": null,
+      "active": false
+    },
+    {
+      "sequence": 8,
+      "source_ns": 1400000000,
+      "wall_ns": 1797657126259355866,
+      "monotonic_ns": 321735246916,
+      "wheel": [
+        1399000000,
+        1.12679697725601e-15,
+        -9.142028640031278e-14
+      ],
+      "active": false
+    },
+    {
+      "sequence": 9,
+      "source_ns": 1600000000,
+      "wall_ns": 1797657126672690305,
+      "monotonic_ns": 322148581365,
+      "wheel": [
+        1599000000,
+        1.396532740034589e-16,
+        -8.282312948414256e-14
+      ],
+      "active": false
+    },
+    {
+      "sequence": 10,
+      "source_ns": 1800000000,
+      "wall_ns": 1797657127220922121,
+      "monotonic_ns": 322696813429,
+      "wheel": [
+        1799000000,
+        1.9131572808851844e-17,
+        -1.927063223262368e-14
+      ],
+      "active": false
+    },
+    {
+      "sequence": 11,
+      "source_ns": 2000000000,
+      "wall_ns": 1797657127699467159,
+      "monotonic_ns": 323175358310,
+      "wheel": [
+        1979000000,
+        2.6139996907963387e-18,
+        -1.0375905437513237e-14
+      ],
+      "active": false
+    },
+    {
+      "sequence": 12,
+      "source_ns": 2200000000,
+      "wall_ns": 1797657128246971502,
+      "monotonic_ns": 323722862718,
+      "wheel": [
+        2199000000,
+        0.04594696967338298,
+        -0.02497295578631641
+      ],
+      "active": false
+    },
+    {
+      "sequence": 13,
+      "source_ns": 2400000000,
+      "wall_ns": 1797657128871726720,
+      "monotonic_ns": 324347617716,
+      "wheel": [
+        2399000000,
+        0.25085959591597956,
+        0.0035578465291178384
+      ],
+      "active": false
+    },
+    {
+      "sequence": 14,
+      "source_ns": 2600000000,
+      "wall_ns": 1797657129430912499,
+      "monotonic_ns": 324906803660,
+      "wheel": [
+        2580000000,
+        0.31684027775687873,
+        4.472907208737453e-16
+      ],
+      "active": false
+    },
+    {
+      "sequence": 15,
+      "source_ns": 2800000000,
+      "wall_ns": 1797657130200877231,
+      "monotonic_ns": 325676768346,
+      "wheel": [
+        2789000000,
+        0.3361586330158232,
+        6.367324722937652e-13
+      ],
+      "active": false
+    },
+    {
+      "sequence": 16,
+      "source_ns": 3000000000,
+      "wall_ns": 1797657130731626086,
+      "monotonic_ns": 326207517127,
+      "wheel": [
+        2999000000,
+        0.30898143384763255,
+        1.8278483873112896e-13
+      ],
+      "active": false
+    },
+    {
+      "sequence": 17,
+      "source_ns": 3200000000,
+      "wall_ns": 1797657131248415748,
+      "monotonic_ns": 326724306624,
+      "wheel": [
+        3200000000,
+        0.12157465754295513,
+        1.8476480318046698e-13
+      ],
+      "active": false
+    },
+    {
+      "sequence": 18,
+      "source_ns": 3400000000,
+      "wall_ns": 1797657131663861314,
+      "monotonic_ns": 327139752603,
+      "wheel": [
+        3399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": false
+    },
+    {
+      "sequence": 19,
+      "source_ns": 3600000000,
+      "wall_ns": 1797657132102872054,
+      "monotonic_ns": 327578764795,
+      "wheel": [
+        3599000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 20,
+      "source_ns": 3800000000,
+      "wall_ns": 1797657132636836689,
+      "monotonic_ns": 328112727731,
+      "wheel": [
+        3799000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 21,
+      "source_ns": 4000000000,
+      "wall_ns": 1797657133242180050,
+      "monotonic_ns": 328718071331,
+      "wheel": [
+        3979000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 22,
+      "source_ns": 4200000000,
+      "wall_ns": 1797657133850330336,
+      "monotonic_ns": 329326221570,
+      "wheel": [
+        4199000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 23,
+      "source_ns": 4400000000,
+      "wall_ns": 1797657134361920889,
+      "monotonic_ns": 329837811848,
+      "wheel": [
+        4399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 24,
+      "source_ns": 4600000000,
+      "wall_ns": 1797657137966239354,
+      "monotonic_ns": 330512884870,
+      "wheel": [
+        4600000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 25,
+      "source_ns": 4800000000,
+      "wall_ns": 1797657138616811576,
+      "monotonic_ns": 331163457358,
+      "wheel": [
+        4780000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 26,
+      "source_ns": 5000000000,
+      "wall_ns": 1797657139234325467,
+      "monotonic_ns": 331780971102,
+      "wheel": [
+        4979000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 27,
+      "source_ns": 5200000000,
+      "wall_ns": 1797657139730305130,
+      "monotonic_ns": 332276950994,
+      "wheel": [
+        5199000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 28,
+      "source_ns": 5400000000,
+      "wall_ns": 1797657140255542578,
+      "monotonic_ns": 332802188516,
+      "wheel": [
+        5399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 29,
+      "source_ns": 5600000000,
+      "wall_ns": 1797657140816211912,
+      "monotonic_ns": 333362857382,
+      "wheel": [
+        5600000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 30,
+      "source_ns": 5800000000,
+      "wall_ns": 1797657141372552508,
+      "monotonic_ns": 333919198023,
+      "wheel": [
+        5799000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 31,
+      "source_ns": 6000000000,
+      "wall_ns": 1797657141953884749,
+      "monotonic_ns": 334500530568,
+      "wheel": [
+        6000000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 32,
+      "source_ns": 6200000000,
+      "wall_ns": 1797657142442383282,
+      "monotonic_ns": 334989028797,
+      "wheel": [
+        6199000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 33,
+      "source_ns": 6400000000,
+      "wall_ns": 1797657142938688528,
+      "monotonic_ns": 335485334016,
+      "wheel": [
+        6400000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 34,
+      "source_ns": 6600000000,
+      "wall_ns": 1797657143652152926,
+      "monotonic_ns": 336198798570,
+      "wheel": [
+        6599000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 35,
+      "source_ns": 6800000000,
+      "wall_ns": 1797657144168864286,
+      "monotonic_ns": 336715510334,
+      "wheel": [
+        6799000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 36,
+      "source_ns": 7000000000,
+      "wall_ns": 1797657144769560694,
+      "monotonic_ns": 337316206549,
+      "wheel": [
+        6999000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 37,
+      "source_ns": 7200000000,
+      "wall_ns": 1797657145306324510,
+      "monotonic_ns": 337852970089,
+      "wheel": [
+        7200000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 38,
+      "source_ns": 7400000000,
+      "wall_ns": 1797657145894862460,
+      "monotonic_ns": 338441508114,
+      "wheel": [
+        7387000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 39,
+      "source_ns": 7600000000,
+      "wall_ns": 1797657146575989853,
+      "monotonic_ns": 339122635809,
+      "wheel": [
+        7579000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 40,
+      "source_ns": 7800000000,
+      "wall_ns": 1797657147271621155,
+      "monotonic_ns": 339818267295,
+      "wheel": [
+        7782000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 41,
+      "source_ns": 8000000000,
+      "wall_ns": 1797657147830877200,
+      "monotonic_ns": 340377522889,
+      "wheel": [
+        7980000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 42,
+      "source_ns": 8200000000,
+      "wall_ns": 1797657148431322893,
+      "monotonic_ns": 340977968766,
+      "wheel": [
+        8200000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 43,
+      "source_ns": 8400000000,
+      "wall_ns": 1797657148940660910,
+      "monotonic_ns": 341487306480,
+      "wheel": [
+        8399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 44,
+      "source_ns": 8600000000,
+      "wall_ns": 1797657149389000312,
+      "monotonic_ns": 341935645938,
+      "wheel": [
+        8600000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 45,
+      "source_ns": 8800000000,
+      "wall_ns": 1797657150025092877,
+      "monotonic_ns": 342571738191,
+      "wheel": [
+        8780000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 46,
+      "source_ns": 9000000000,
+      "wall_ns": 1797657150583478027,
+      "monotonic_ns": 343130123864,
+      "wheel": [
+        8999000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 47,
+      "source_ns": 9200000000,
+      "wall_ns": 1797657150959433762,
+      "monotonic_ns": 343506079351,
+      "wheel": [
+        9199000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 48,
+      "source_ns": 9400000000,
+      "wall_ns": 1797657151369659891,
+      "monotonic_ns": 343916305655,
+      "wheel": [
+        9399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 49,
+      "source_ns": 9600000000,
+      "wall_ns": 1797657151722301976,
+      "monotonic_ns": 344268947363,
+      "wheel": [
+        9599000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 50,
+      "source_ns": 9800000000,
+      "wall_ns": 1797657152057571120,
+      "monotonic_ns": 344604216654,
+      "wheel": [
+        9799000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 51,
+      "source_ns": 10000000000,
+      "wall_ns": 1797657152454691043,
+      "monotonic_ns": 345001336660,
+      "wheel": [
+        9999000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 52,
+      "source_ns": 10200000000,
+      "wall_ns": 1797657152872262783,
+      "monotonic_ns": 345418908354,
+      "wheel": [
+        10199000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 53,
+      "source_ns": 10400000000,
+      "wall_ns": 1797657153257439711,
+      "monotonic_ns": 345804085621,
+      "wheel": [
+        10400000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 54,
+      "source_ns": 10600000000,
+      "wall_ns": 1797657153700661813,
+      "monotonic_ns": 346247307503,
+      "wheel": [
+        10599000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 55,
+      "source_ns": 10800000000,
+      "wall_ns": 1797657154161971867,
+      "monotonic_ns": 346708617814,
+      "wheel": [
+        10799000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 56,
+      "source_ns": 11000000000,
+      "wall_ns": 1797657154608784651,
+      "monotonic_ns": 347155430433,
+      "wheel": [
+        10979000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 57,
+      "source_ns": 11200000000,
+      "wall_ns": 1797657155081469034,
+      "monotonic_ns": 347628114669,
+      "wheel": [
+        11199000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 58,
+      "source_ns": 11400000000,
+      "wall_ns": 1797657155532118673,
+      "monotonic_ns": 348078764565,
+      "wheel": [
+        11399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 59,
+      "source_ns": 11600000000,
+      "wall_ns": 1797657155966970985,
+      "monotonic_ns": 348513616381,
+      "wheel": [
+        11600000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 60,
+      "source_ns": 11800000000,
+      "wall_ns": 1797657156441550056,
+      "monotonic_ns": 348988195755,
+      "wheel": [
+        11799000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 61,
+      "source_ns": 12000000000,
+      "wall_ns": 1797657156926793067,
+      "monotonic_ns": 349473438775,
+      "wheel": [
+        12000000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 62,
+      "source_ns": 12200000000,
+      "wall_ns": 1797657157471633231,
+      "monotonic_ns": 350018278866,
+      "wheel": [
+        12189000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 63,
+      "source_ns": 12400000000,
+      "wall_ns": 1797657157938390851,
+      "monotonic_ns": 350485036403,
+      "wheel": [
+        12399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 64,
+      "source_ns": 12600000000,
+      "wall_ns": 1797657158398108919,
+      "monotonic_ns": 350944754517,
+      "wheel": [
+        12599000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 65,
+      "source_ns": 12800000000,
+      "wall_ns": 1797657158950485252,
+      "monotonic_ns": 351497131135,
+      "wheel": [
+        12799000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 66,
+      "source_ns": 13000000000,
+      "wall_ns": 1797657159372065341,
+      "monotonic_ns": 351918710682,
+      "wheel": [
+        12999000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 67,
+      "source_ns": 13200000000,
+      "wall_ns": 1797657159836260318,
+      "monotonic_ns": 352382905999,
+      "wheel": [
+        13199000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 68,
+      "source_ns": 13400000000,
+      "wall_ns": 1797657160330644821,
+      "monotonic_ns": 352877290198,
+      "wheel": [
+        13399000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 69,
+      "source_ns": 13600000000,
+      "wall_ns": 1797657160744970058,
+      "monotonic_ns": 353291615858,
+      "wheel": [
+        13600000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": true
+    },
+    {
+      "sequence": 70,
+      "source_ns": 13800000000,
+      "wall_ns": 1797657161374245181,
+      "monotonic_ns": 353920890724,
+      "wheel": [
+        13800000000,
+        9.24607612387061e-17,
+        -2.354902780383287e-19
+      ],
+      "active": false
+    }
+  ],
+  "source_window_ms": 10200,
+  "subscriber_window_ms": 26342.1,
+  "run_id": "c58f906ba4fb4b8a93dde69dd1577a91",
+  "bag_sha256": {
+    "rig_bag_0.mcap": "bc8179506e39e30079c5b9abc863624caa28b26bad32bf8d94199251d697278a"
+  },
+  "report_sha256": "c08f489cbfc13e579f08af75f02866929d7dd58ae7d37c3885a4725bbe195210",
+  "event_sim_s": {
+    "insert_request": 2.681,
+    "stop_request": 2.862,
+    "stop_ack": 2.865,
+    "standstill": 3.44,
+    "remove_request": 13.487,
+    "removed": 13.675,
+    "clear": 14.0,
+    "explicit_new_goal_permission": 27.746
+  },
+  "event_monotonic_s": {
+    "insert_request": 325.037545986,
+    "stop_request": 325.80480017,
+    "stop_ack": 325.808738405,
+    "standstill": 327.141961441,
+    "remove_request": 352.912506403,
+    "removed": 353.418184316,
+    "clear": 354.499436376,
+    "explicit_new_goal_permission": 382.363846594
+  },
+  "first_terminal": {
+    "status": 6,
+    "error_code": 60002,
+    "reason": "LOCAL_INHIBIT_OR_STATUS_LOSS",
+    "wall_monotonic_s": 327.141898119,
+    "sim_observed_s": 3.44
+  },
+  "recovery_goal": "6e00b08a8e984362b1ccf661b6b3a4a0",
+  "admission": {
+    "accepted": true,
+    "wall_monotonic_s": 382.55125848,
+    "sim_observed_s": 27.844
+  },
+  "terminal": {
+    "status": 4,
+    "error_code": 0,
+    "reason": "NAV2_SUCCEEDED",
+    "wall_monotonic_s": 392.627610738,
+    "sim_observed_s": 33.322
+  },
+  "score": {
+    "passed": true,
+    "reason": "PASSED",
+    "xy_error_m": 0.11783924930104162,
+    "yaw_error_rad": 0.024862177744919212
+  },
+  "standstill": {
+    "at": 392.978638431,
+    "stamp": 33.5,
+    "speed": 0.004537789556004245,
+    "turn": 1.3180735163023739e-14
+  }
+}

@@ -118,7 +118,7 @@ async def run(args):
     trial, output = args.trial.resolve(), args.output.resolve()
     replay = trial / "capture/replay.json"
     owner = trial / "fleet-receipt.json"
-    if args.live_domain is None:
+    if args.live_domain is None and not args.route_live:
         frames, detected, cleared, expected = reference(args, trial)
     elif (trial / "capture").exists() or not args.new_capture:
         raise ValueError("Use --new-capture and a fresh trial directory for live simulation")
@@ -173,17 +173,23 @@ async def run(args):
             browser_env["WSLENV"] = ":".join([*env_names, "RBW_PLAYWRIGHT_MODULE/w"])
         browser = await stack.enter_async_context(child(
             fleet_log, args.browser_node, browser_path(args.browser_node, CONSOLE / "benchmarks/check-live-obstruction.mjs"),
-            str(forward_port), browser_path(args.browser_node, cast_path), "30000",
+            str(forward_port), browser_path(args.browser_node, cast_path), ("180000" if args.route_live else "30000"),
             env=browser_env,
         ))
         voice = await stack.enter_async_context(child(
             voice_log, sys.executable, "-B", "benchmarks/play_live_obstruction.py", str(voice_path),
-            "--port", str(args.bridge_port), "--seconds", "150", "--kitten-model", str(args.kitten_model.resolve()),
+            "--port", str(args.bridge_port), "--seconds", ("480" if args.route_live else "150"), "--kitten-model", str(args.kitten_model.resolve()),
             "--alsa-device", "null", *prepare,
         ))
         await asyncio.gather(ready(browser, fleet_log, b"Fleet browser subscribed"),
                              ready(voice, voice_log, b"Waiting for new Fleet obstruction evidence"))
-        if args.live_domain is not None:
+        if args.route_live:
+            async with child(output / "route.log", sys.executable, "-B", "ros/live_route.py",
+                             str(trial), str(snapshot), *args.route_live) as producer:
+                if await producer.wait():
+                    raise RuntimeError("Route subscriber failed. Check route.log")
+            frames, detected, cleared, expected = reference(args, trial)
+        elif args.live_domain is not None:
             env = {**os.environ, "ROS_DOMAIN_ID": str(args.live_domain), "RBW_SURROUND_OBSTRUCTION": "1",
                    "RBW_LIVE_OBSTRUCTION_FILE": str(snapshot)}
             async with child(output / "gazebo.log", "bash", "ros/run_doorway.sh", str(trial / "capture"), env=env) as producer:
@@ -202,7 +208,15 @@ async def run(args):
                         if first_stamp is None:
                             first_stamp = frame["stampMs"]
                         await asyncio.sleep(max(0, start + (frame["stampMs"] - first_stamp) / 1000 - loop.time()))
-                    pending.replace(snapshot)
+                    # A Windows file reader may briefly hold the previous snapshot.
+                    for attempt in range(6):
+                        try:
+                            pending.replace(snapshot)
+                            break
+                        except PermissionError:
+                            if attempt == 5:
+                                raise
+                            await asyncio.sleep(0.01)
                     if not args.source_rate:
                         await asyncio.sleep(ACTIVE_FRAME_INTERVAL_S if detected <= frame["sequence"] < cleared else 0.3)
         async with asyncio.timeout(30):
@@ -254,8 +268,8 @@ async def run(args):
         fleet_cleared=fleet["cleared"], fleet_methods=fleet["methods"], motion_requests=voice["motion_requests"],
         microphone_inputs=voice["microphone_inputs"], paired_stamp_ms=fleet["cameraStampMs"],
         playback_submissions=voice["playback_submissions"],
-        replay_pacing=dict(first_clear_sequence=cleared, live_domain=args.live_domain, source_rate=args.source_rate,
-                           active_frame_interval_s=None if args.live_domain or args.source_rate else ACTIVE_FRAME_INTERVAL_S),
+        replay_pacing=dict(first_clear_sequence=cleared, live_domain=101 if args.route_live else args.live_domain, source_rate=args.source_rate,
+                           active_frame_interval_s=None if args.route_live or args.live_domain or args.source_rate else ACTIVE_FRAME_INTERVAL_S),
         tunnel=dict(authentication="SSH Ed25519 with pinned server key", bridge=[LOOPBACK, args.bridge_port],
                     test_ssh=[LOOPBACK, ssh_port], browser_forward=[LOOPBACK, forward_port],
                     wrong_operator_key="rejected", other_destination="rejected", get_status=200, options_status=405),
@@ -278,6 +292,7 @@ if __name__ == "__main__":
     parser.add_argument("--expect-cleared", action="store_true", help="Require a clear before submission and silence")
     parser.add_argument("--incremental", action="store_true")
     pacing = parser.add_mutually_exclusive_group()
+    pacing.add_argument("--route-live", nargs=2, metavar=("ROOT", "RUN_ID"))
     pacing.add_argument("--source-rate", action="store_true", help="Follow the original acquisition timestamps")
     pacing.add_argument("--live-domain", type=int, metavar="DOMAIN", choices=range(100, 200),
                         help="Run the stationary surround fixture on a private ROS domain")

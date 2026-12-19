@@ -153,7 +153,7 @@ def run(args, clock=monotonic):
 
     def speak(text, language, _kind):
         if getattr(args, "incremental", False):
-            return synthesize(audio, text, args.voice_id, wav, received=received,
+            return synthesize(audio, text, args.voice_id, wav, received=received, short="stop" in initial["obstructionIncident"],
                               freshness=freshness, initial=initial)
 
         def latest_evidence():

@@ -29,12 +29,28 @@ function acceptObstruction(input, camera, cloud) {
   const incidentId = `${input.session}:unfamiliar-obstruction:${item.eventId}`;
   const object = first.color ? `a ${first.color} object` : 'an object';
   const range = first.rangeM.toFixed(1);
+  const stop = item.routeStop;
+  if (stop !== undefined && (input.source !== 'ROS_SENSOR_FIXTURE' || input.clock !== 'ROS_SIM'
+    || !stop || stop.missionId !== `receiving_to_storage:${input.session}`
+    || !/^[0-9a-f]{32}$/.test(stop.goalId) || !digest(stop.recordingSha256)
+    || !['kinematic', 'gazebo'].includes(stop.simulation)
+    || !stamp(stop.movingMs) || !stamp(stop.stoppedMs) || stop.movingMs >= stop.stoppedMs
+    || stop.stoppedMs < first.stampMs || stop.stoppedMs > camera.stampMs
+    || !fresh(stop.wheelMs, camera.stampMs, 100) || stop.wheelMs < stop.stoppedMs
+    || !Number.isFinite(stop.rangeM) || stop.rangeM < 0.1 || stop.rangeM > 3
+    || !Number.isFinite(item.observedRangeM) || Math.abs(stop.rangeM - item.observedRangeM) > 0.1
+    || !Number.isFinite(stop.speed) || Math.abs(stop.speed) > 0.01
+    || !Number.isFinite(stop.turn) || Math.abs(stop.turn) > 0.02)) return null;
   return {
     version: 1, type: 'operator_assistance_requested', incident_id: incidentId, event_id: incidentId,
     site: input.site, provenance: { source: input.source, session: input.session, clock: input.clock,
       mapFrame: input.frame, fixtureSha256: item.fixtureSha256 },
     observation: { identity: 'unknown', trackId: item.trackId, cameraFrame: first.cameraFrame ?? camera.frame, first },
-    text: `I see ${object} about ${range} meters away in my path. I can't identify it. I need operator assistance.`,
+    ...(stop ? { mission_id: stop.missionId, destination: 'Storage', goal_id: stop.goalId,
+      stop: { moving_ms: stop.movingMs, stopped_ms: stop.stoppedMs, simulation: stop.simulation,
+        recording_sha256: stop.recordingSha256 } } : {}),
+    text: stop ? `Help needed. I cannot identify the object ahead, ${stop.rangeM.toFixed(1)} meters away.`
+      : `I see ${object} about ${range} meters away in my path. I can't identify it. I need operator assistance.`,
   };
 }
 
