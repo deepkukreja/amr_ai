@@ -1,0 +1,443 @@
+{
+  "source": "1847564c576192adc6a3ccb7291d9705de26fcc7abf695ec621e9e3ec4ce0ca6",
+  "frames": [
+    {
+      "frame": "7a1785d35ff4",
+      "sequence": "s0",
+      "source_ns": 1000000000,
+      "present": false,
+      "geometry": "no_support",
+      "support": 0,
+      "x_m": null,
+      "surface_id": null,
+      "target": {
+        "object_class": null,
+        "color": null,
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      }
+    },
+    {
+      "frame": "a046858d7785",
+      "sequence": "s0",
+      "source_ns": 2000000000,
+      "present": false,
+      "geometry": "no_support",
+      "support": 0,
+      "x_m": null,
+      "surface_id": null,
+      "target": {
+        "object_class": null,
+        "color": null,
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      }
+    },
+    {
+      "frame": "e07d85a9d829",
+      "sequence": "s0",
+      "source_ns": 2500000000,
+      "present": false,
+      "geometry": "no_support",
+      "support": 0,
+      "x_m": null,
+      "surface_id": null,
+      "target": {
+        "object_class": null,
+        "color": null,
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "LP"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "LP"
+      }
+    },
+    {
+      "frame": "0c301398d388",
+      "sequence": "s0",
+      "source_ns": 4000000000,
+      "present": false,
+      "geometry": "no_support",
+      "support": 0,
+      "x_m": null,
+      "surface_id": null,
+      "target": {
+        "object_class": null,
+        "color": null,
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "1"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "1"
+      }
+    },
+    {
+      "frame": "f04f66eaab29",
+      "sequence": "s1",
+      "source_ns": 1000000000,
+      "present": false,
+      "geometry": "no_support",
+      "support": 0,
+      "x_m": null,
+      "surface_id": null,
+      "target": {
+        "object_class": null,
+        "color": null,
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      }
+    },
+    {
+      "frame": "3b6867dcbb96",
+      "sequence": "s1",
+      "source_ns": 2000000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 32,
+      "x_m": 2.610099114130824,
+      "surface_id": null,
+      "target": {
+        "object_class": "unknown obstruction",
+        "color": "orange",
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      }
+    },
+    {
+      "frame": "551be00ffdb3",
+      "sequence": "s1",
+      "source_ns": 2500000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 57,
+      "x_m": 2.4500099811108322,
+      "surface_id": null,
+      "target": {
+        "object_class": "unknown obstruction",
+        "color": "orange",
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "Y"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "Y"
+      }
+    },
+    {
+      "frame": "382396910fd8",
+      "sequence": "s1",
+      "source_ns": 4000000000,
+      "present": false,
+      "geometry": "no_support",
+      "support": 0,
+      "x_m": null,
+      "surface_id": null,
+      "target": {
+        "object_class": null,
+        "color": null,
+        "id": null
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": null
+      }
+    },
+    {
+      "frame": "1a9466c74646",
+      "sequence": "s2",
+      "source_ns": 1000000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 77,
+      "x_m": 2.882484249813247,
+      "surface_id": "PN47",
+      "target": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      }
+    },
+    {
+      "frame": "23912bd2fdf3",
+      "sequence": "s2",
+      "source_ns": 2000000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 87,
+      "x_m": 2.5624863373564604,
+      "surface_id": "PN47",
+      "target": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      }
+    },
+    {
+      "frame": "f83ed3222562",
+      "sequence": "s2",
+      "source_ns": 2500000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 91,
+      "x_m": 2.402425660396794,
+      "surface_id": "PN47",
+      "target": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      }
+    },
+    {
+      "frame": "ae79113f2c67",
+      "sequence": "s2",
+      "source_ns": 4000000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 113,
+      "x_m": 1.9224879373786978,
+      "surface_id": "PN47",
+      "target": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "legacy": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "brown",
+        "id": "PN47"
+      }
+    },
+    {
+      "frame": "17b50222b493",
+      "sequence": "s3",
+      "source_ns": 1000000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 77,
+      "x_m": 2.8823968519898333,
+      "surface_id": "KD63",
+      "target": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      },
+      "legacy": {
+        "object_class": "crate",
+        "color": "brown",
+        "id": "KD63"
+      },
+      "aisle": {
+        "object_class": "box",
+        "color": "blue",
+        "id": "KD63"
+      }
+    },
+    {
+      "frame": "45f400b2682a",
+      "sequence": "s3",
+      "source_ns": 2000000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 87,
+      "x_m": 2.5623623364063457,
+      "surface_id": null,
+      "target": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      },
+      "legacy": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      },
+      "aisle": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      }
+    },
+    {
+      "frame": "8c2996871c83",
+      "sequence": "s3",
+      "source_ns": 2500000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 91,
+      "x_m": 2.402245295645118,
+      "surface_id": "KD63",
+      "target": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      },
+      "legacy": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      },
+      "aisle": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      }
+    },
+    {
+      "frame": "01cc751409a9",
+      "sequence": "s3",
+      "source_ns": 4000000000,
+      "present": true,
+      "geometry": "occupied",
+      "support": 113,
+      "x_m": 1.9222963380653528,
+      "surface_id": "KD63",
+      "target": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      },
+      "legacy": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      },
+      "aisle": {
+        "object_class": "crate",
+        "color": "blue",
+        "id": "KD63"
+      }
+    }
+  ],
+  "metrics": {
+    "forward": {
+      "exact": 7,
+      "false_positive": 6,
+      "missed": 0,
+      "late": 16,
+      "uncached_count": 15,
+      "median_ms": 669.8,
+      "vram_mib": 1551.5
+    },
+    "reverse": {
+      "exact": 7,
+      "false_positive": 6,
+      "missed": 0,
+      "late": 16,
+      "uncached_count": 15,
+      "median_ms": 676.3,
+      "vram_mib": 1551.5
+    },
+    "aisle": {
+      "exact": 7,
+      "false_positive": 6,
+      "missed": 0,
+      "late": 16,
+      "uncached_count": 15,
+      "median_ms": 756.9,
+      "vram_mib": 1551.5
+    },
+    "reverse-aisle": {
+      "exact": 7,
+      "false_positive": 6,
+      "missed": 0,
+      "late": 16,
+      "uncached_count": 15,
+      "median_ms": 739.0,
+      "vram_mib": 1551.5
+    }
+  }
+}

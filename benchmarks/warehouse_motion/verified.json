@@ -1,0 +1,826 @@
+[
+  {
+    "manifest": "1847564c576192adc6a3ccb7291d9705de26fcc7abf695ec621e9e3ec4ce0ca6",
+    "world": "131335a9bab3b2c733acf14131f9e92016026f6566381e974ff7422bca0ddd68",
+    "specialist": "be28de76a49215cda1059580b38e6bc415fd5694ab3e671edb627c80835788ea",
+    "metrics": {
+      "occupied": 10,
+      "raw_false_occupied": 6,
+      "false_occupied": 0,
+      "missed": 0,
+      "correct_named": 8,
+      "wrong_named": 0,
+      "unknown_preserved": 2,
+      "correct_ids": 7,
+      "false_ids": 0,
+      "before_deadline": 0,
+      "detector_ms": 23.54,
+      "geometry_ms": 0.565,
+      "ocr_ms": 483.7,
+      "specialist_ms": 1091.9,
+      "specialist_uncached": 15,
+      "specialist_gpu_mib": 1551.5,
+      "reverse-specialist_ms": 1092.7,
+      "reverse-specialist_uncached": 15,
+      "reverse-specialist_gpu_mib": 1551.5
+    },
+    "records": [
+      {
+        "frame": "7a1785d35ff4",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "a046858d7785",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "e07d85a9d829",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "LP"
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "0c301398d388",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "1"
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "f04f66eaab29",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "3b6867dcbb96",
+        "target": {
+          "object_class": "unknown obstruction",
+          "color": "orange",
+          "id": null
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 32,
+        "raw": {
+          "object_class": "unknown obstruction",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "unknown obstruction",
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "551be00ffdb3",
+        "target": {
+          "object_class": "unknown obstruction",
+          "color": "orange",
+          "id": null
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 57,
+        "raw": {
+          "object_class": "unknown obstruction",
+          "color": "brown",
+          "id": "Y"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "unknown obstruction",
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "382396910fd8",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "1a9466c74646",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 77,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "PN47"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "23912bd2fdf3",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 87,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "PN47"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "f83ed3222562",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 91,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "PN47"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "ae79113f2c67",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 113,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "PN47"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "PN47"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "17b50222b493",
+        "target": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 77,
+        "raw": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": "KD63"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "45f400b2682a",
+        "target": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 87,
+        "raw": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "8c2996871c83",
+        "target": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 91,
+        "raw": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": "KD63"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "01cc751409a9",
+        "target": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 113,
+        "raw": {
+          "object_class": "crate",
+          "color": "blue",
+          "id": "KD63"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": "KD63"
+        },
+        "timely": false,
+        "current_identity": null
+      }
+    ]
+  },
+  {
+    "manifest": "c729bd909bc998b372517eda234d49891558f87103f33f7caa915381f4cc97e9",
+    "world": "dd39e82f960b10fe5a1cfde9b31da01f2029eec6d1d3c602c2de0309713f562f",
+    "specialist": "be28de76a49215cda1059580b38e6bc415fd5694ab3e671edb627c80835788ea",
+    "metrics": {
+      "occupied": 10,
+      "raw_false_occupied": 6,
+      "false_occupied": 0,
+      "missed": 0,
+      "correct_named": 8,
+      "wrong_named": 0,
+      "unknown_preserved": 2,
+      "correct_ids": 7,
+      "false_ids": 0,
+      "before_deadline": 0,
+      "detector_ms": 22.58,
+      "geometry_ms": 0.583,
+      "ocr_ms": 468.4,
+      "specialist_ms": 1096.5,
+      "specialist_uncached": 15,
+      "specialist_gpu_mib": 1551.5,
+      "reverse-specialist_ms": 1086.5,
+      "reverse-specialist_uncached": 15,
+      "reverse-specialist_gpu_mib": 1551.5
+    },
+    "records": [
+      {
+        "frame": "3dce287b1b64",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "b27b078690fb",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "LP"
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "9130f704d377",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "6354349f1dc7",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "2f0c8d3a7eea",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "unknown obstruction",
+          "color": "yellow",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "509ce94e87cb",
+        "target": {
+          "object_class": "unknown obstruction",
+          "color": "yellow",
+          "id": null
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 30,
+        "raw": {
+          "object_class": "unknown obstruction",
+          "color": "yellow",
+          "id": "1"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "unknown obstruction",
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "5d98abf7d3ab",
+        "target": {
+          "object_class": "unknown obstruction",
+          "color": "yellow",
+          "id": null
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 61,
+        "raw": {
+          "object_class": "unknown obstruction",
+          "color": "yellow",
+          "id": "1"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "unknown obstruction",
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "827fedc46bac",
+        "target": {
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "occupied": false,
+        "state": "no_support",
+        "support": 0,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": null
+        },
+        "observed": {
+          "state": "no_support",
+          "object_class": null,
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "0d6718756337",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 81,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "MB85"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "7fac0a40ed96",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 91,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "MB85"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "0ca03f3389f6",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 98,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "MB85"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "9051cee50e9f",
+        "target": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 123,
+        "raw": {
+          "object_class": "box",
+          "color": "brown",
+          "id": "MB85"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "box",
+          "color": null,
+          "id": "MB85"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "88fcef4151ba",
+        "target": {
+          "object_class": "crate",
+          "color": "green",
+          "id": "VF26"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 81,
+        "raw": {
+          "object_class": "crate",
+          "color": "green",
+          "id": "VF26"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": "VF26"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "1a1f5651b23e",
+        "target": {
+          "object_class": "crate",
+          "color": "green",
+          "id": "VF26"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 91,
+        "raw": {
+          "object_class": "crate",
+          "color": "green",
+          "id": "VF26"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": "VF26"
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "620e2514e797",
+        "target": {
+          "object_class": "crate",
+          "color": "green",
+          "id": "VF26"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 98,
+        "raw": {
+          "object_class": "crate",
+          "color": "green",
+          "id": null
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": null
+        },
+        "timely": false,
+        "current_identity": null
+      },
+      {
+        "frame": "0257dd8a69e4",
+        "target": {
+          "object_class": "crate",
+          "color": "green",
+          "id": "VF26"
+        },
+        "occupied": true,
+        "state": "occupied",
+        "support": 123,
+        "raw": {
+          "object_class": "crate",
+          "color": "green",
+          "id": "VF26"
+        },
+        "observed": {
+          "state": "occupied",
+          "object_class": "crate",
+          "color": null,
+          "id": "VF26"
+        },
+        "timely": false,
+        "current_identity": null
+      }
+    ]
+  }
+]
