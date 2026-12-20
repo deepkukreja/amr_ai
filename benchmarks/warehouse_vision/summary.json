@@ -1,0 +1,504 @@
+{
+  "world": "8c26879832b986f6f8ea5206d60a751703fd5758b000ef7ab45326c88ac61918",
+  "detector": {
+    "yoloe-26s-seg.pt": "48f24206bc8680d60cbbfa296b0140da849669b9515058b72f5a945142df0654",
+    "mobileclip2_b.ts": "35d7f213e4d75f38514e4656ad3cb91158bd33e3805d8ac349f23b186f66982f"
+  },
+  "ocr": {
+    "ch_PP-OCRv5_mobile_det.onnx": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+    "en_PP-OCRv5_rec_mobile_infer.onnx": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8"
+  },
+  "models": {
+    "2b-q4_K_M": {
+      "pilot/forward": {
+        "model": "qwen3.5:2b-q4_K_M",
+        "cold_ms": 155576.9,
+        "median_ms": 975.4,
+        "max_ms": 1526.8,
+        "vram_mib": 1551.5,
+        "totals": {
+          "object_class": 2,
+          "color": 0,
+          "id": 0,
+          "joint": 0
+        },
+        "failures": {
+          "06efa.png": [
+            "color",
+            "id",
+            "joint"
+          ],
+          "25dd0.png": [
+            "color",
+            "id",
+            "joint"
+          ],
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "id",
+            "joint"
+          ],
+          "8c2f4.png": [
+            "object_class",
+            "color",
+            "id",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "color",
+            "id",
+            "joint"
+          ],
+          "b41d9.png": [
+            "object_class",
+            "color",
+            "id",
+            "joint"
+          ],
+          "d75e4.png": [
+            "object_class",
+            "color",
+            "id",
+            "joint"
+          ],
+          "f5a13.png": [
+            "object_class",
+            "color",
+            "id",
+            "joint"
+          ]
+        },
+        "truncated": 4,
+        "warm_ms": [
+          779.5,
+          693.2,
+          739.9,
+          1361.0,
+          1371.8,
+          796.7,
+          1526.8,
+          1154.2
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          723
+        ]
+      },
+      "digest": "1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+      "forward": {
+        "model": "qwen3.5:2b-q4_K_M",
+        "cold_ms": 7417.5,
+        "median_ms": 713.7,
+        "max_ms": 780.6,
+        "vram_mib": 1551.5,
+        "totals": {
+          "object_class": 4,
+          "color": 6,
+          "id": 8,
+          "joint": 4
+        },
+        "failures": {
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "joint"
+          ],
+          "b41d9.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "f5a13.png": [
+            "object_class",
+            "joint"
+          ]
+        },
+        "truncated": 0,
+        "warm_ms": [
+          636.7,
+          713.1,
+          735.5,
+          723.8,
+          684.2,
+          780.6,
+          714.3,
+          406.0
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          743
+        ]
+      },
+      "reverse": {
+        "model": "qwen3.5:2b-q4_K_M",
+        "cold_ms": 8114.7,
+        "median_ms": 708.1,
+        "max_ms": 734.9,
+        "vram_mib": 1551.5,
+        "totals": {
+          "object_class": 4,
+          "color": 6,
+          "id": 8,
+          "joint": 4
+        },
+        "failures": {
+          "f5a13.png": [
+            "object_class",
+            "joint"
+          ],
+          "b41d9.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "joint"
+          ],
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "joint"
+          ]
+        },
+        "truncated": 0,
+        "warm_ms": [
+          727.9,
+          699.5,
+          734.9,
+          695.6,
+          692.9,
+          716.7,
+          729.7,
+          394.4
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          666
+        ]
+      },
+      "pipeline": {
+        "model": "qwen3.5:2b-q4_K_M",
+        "cold_ms": 8203.5,
+        "median_ms": 644.6,
+        "max_ms": 663.2,
+        "vram_mib": 1551.5,
+        "totals": {
+          "object_class": 4,
+          "color": 6,
+          "id": 8,
+          "joint": 4
+        },
+        "failures": {
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "joint"
+          ],
+          "b41d9.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "f5a13.png": [
+            "object_class",
+            "joint"
+          ]
+        },
+        "truncated": 0,
+        "warm_ms": [
+          613.7,
+          641.2,
+          642.7,
+          660.1,
+          646.5,
+          663.2,
+          651.7,
+          377.8
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          743
+        ],
+        "warm_pipeline_ms": [
+          1240.1,
+          1197.7,
+          1447.2,
+          1420.2,
+          1427.6,
+          1226.7,
+          1381.7,
+          1141.7
+        ],
+        "median_pipeline_ms": 1310.9,
+        "detector_sampled_max_rss_mib": 965.4,
+        "detector_median_ms": 168.8,
+        "ocr_sampled_max_rss_mib": 118.1,
+        "ocr_median_ms": 549.3
+      }
+    },
+    "4b": {
+      "pilot/forward": {
+        "model": "qwen3.5:4b",
+        "cold_ms": 31017.1,
+        "median_ms": 1280.6,
+        "max_ms": 1460.0,
+        "vram_mib": 2995.0,
+        "totals": {
+          "object_class": 2,
+          "color": 7,
+          "id": 8,
+          "joint": 2
+        },
+        "failures": {
+          "06efa.png": [
+            "object_class",
+            "joint"
+          ],
+          "25dd0.png": [
+            "object_class",
+            "joint"
+          ],
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "8c2f4.png": [
+            "object_class",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "joint"
+          ],
+          "b41d9.png": [
+            "object_class",
+            "joint"
+          ]
+        },
+        "truncated": 0,
+        "warm_ms": [
+          1222.0,
+          1197.9,
+          1184.8,
+          1460.0,
+          1449.4,
+          1339.2,
+          1435.7,
+          751.4
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          723
+        ]
+      },
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "forward": {
+        "model": "qwen3.5:4b",
+        "cold_ms": 11975.3,
+        "median_ms": 1289.1,
+        "max_ms": 1353.9,
+        "vram_mib": 2995.0,
+        "totals": {
+          "object_class": 5,
+          "color": 6,
+          "id": 8,
+          "joint": 5
+        },
+        "failures": {
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "joint"
+          ],
+          "b41d9.png": [
+            "object_class",
+            "color",
+            "joint"
+          ]
+        },
+        "truncated": 0,
+        "warm_ms": [
+          1353.3,
+          1191.5,
+          1225.9,
+          1353.9,
+          1341.9,
+          1292.7,
+          1285.4,
+          954.8
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          743
+        ]
+      },
+      "reverse": {
+        "model": "qwen3.5:4b",
+        "cold_ms": 11529.2,
+        "median_ms": 1367.1,
+        "max_ms": 1595.9,
+        "vram_mib": 2995.0,
+        "totals": {
+          "object_class": 5,
+          "color": 6,
+          "id": 8,
+          "joint": 5
+        },
+        "failures": {
+          "b41d9.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "joint"
+          ],
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "joint"
+          ]
+        },
+        "truncated": 0,
+        "warm_ms": [
+          1378.3,
+          1429.6,
+          1355.9,
+          1595.9,
+          1419.2,
+          1287.3,
+          1211.4,
+          837.0
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          666
+        ]
+      },
+      "pipeline": {
+        "model": "qwen3.5:4b",
+        "cold_ms": 11278.1,
+        "median_ms": 1269.6,
+        "max_ms": 1481.0,
+        "vram_mib": 2995.0,
+        "totals": {
+          "object_class": 5,
+          "color": 6,
+          "id": 8,
+          "joint": 5
+        },
+        "failures": {
+          "49ac1.png": [
+            "object_class",
+            "color",
+            "joint"
+          ],
+          "a5c23.png": [
+            "object_class",
+            "joint"
+          ],
+          "b41d9.png": [
+            "object_class",
+            "color",
+            "joint"
+          ]
+        },
+        "truncated": 0,
+        "warm_ms": [
+          1225.3,
+          1157.7,
+          1164.5,
+          1313.9,
+          1481.0,
+          1399.7,
+          1386.2,
+          862.1
+        ],
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          743
+        ],
+        "warm_pipeline_ms": [
+          1927.2,
+          1831.0,
+          2439.3,
+          2160.1,
+          2657.8,
+          2197.6,
+          2208.5,
+          1840.8
+        ],
+        "median_pipeline_ms": 2178.9,
+        "detector_sampled_max_rss_mib": 965.4,
+        "detector_median_ms": 274.3,
+        "ocr_sampled_max_rss_mib": 116.3,
+        "ocr_median_ms": 587.8
+      }
+    }
+  }
+}
