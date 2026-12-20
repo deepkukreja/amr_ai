@@ -1,0 +1,42 @@
+{
+  "legacy": {
+    "n": 10,
+    "correct": 10,
+    "uncached": 18,
+    "median_ms": 678.2,
+    "max_ms": 743.5,
+    "within250": 0
+  },
+  "full": {
+    "n": 10,
+    "correct": 6,
+    "uncached": 18,
+    "median_ms": 457.1,
+    "max_ms": 555.7,
+    "within250": 0
+  },
+  "crop": {
+    "n": 10,
+    "correct": 5,
+    "uncached": 18,
+    "median_ms": 255.1,
+    "max_ms": 374.9,
+    "within250": 8
+  },
+  "named": {
+    "n": 10,
+    "correct": 7,
+    "uncached": 18,
+    "median_ms": 295.5,
+    "max_ms": 345.2,
+    "within250": 0
+  },
+  "hint": {
+    "n": 10,
+    "correct": 10,
+    "uncached": 18,
+    "median_ms": 276.2,
+    "max_ms": 318.4,
+    "within250": 3
+  }
+}
