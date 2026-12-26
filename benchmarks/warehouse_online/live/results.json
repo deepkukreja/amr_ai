@@ -1,0 +1,99 @@
+[
+  {
+    "receipt_sha256": "3723fbe3b517cd0b5475aba133973a9e93fe76bf83d37c3669fe7a7c191ca649",
+    "run": "joined4",
+    "travel_m": 1.0892799999999665,
+    "wall_hz": 8.685601755349897,
+    "max_age_ms": 104.0929,
+    "replies": [
+      {
+        "first_visible_to_finish_ms": 1463.5854,
+        "identity": "online-bay4-item0",
+        "status": "finished",
+        "chunks": 35,
+        "qwen_ms": 537.0208999956958,
+        "onset_ms": 639.1714,
+        "finish_ms": 1329.0392,
+        "text": "Box."
+      },
+      {
+        "first_visible_to_finish_ms": null,
+        "identity": "online-bay4-item0",
+        "status": "disagreement",
+        "chunks": 0,
+        "qwen_ms": 253.16989999555517,
+        "onset_ms": null,
+        "finish_ms": null,
+        "text": null
+      },
+      {
+        "first_visible_to_finish_ms": 1323.1797,
+        "identity": "online-bay4-item1",
+        "status": "finished",
+        "chunks": 35,
+        "qwen_ms": 240.20530001143925,
+        "onset_ms": 304.344,
+        "finish_ms": 994.2825,
+        "text": "Box."
+      }
+    ]
+  },
+  {
+    "receipt_sha256": "3a713b1619616c5bb7a711d5b98ca8274cb4c2f4d4c51f528892ec74991e07ac",
+    "run": "joined1",
+    "travel_m": 1.0844799999999666,
+    "wall_hz": 8.697257496351693,
+    "max_age_ms": 112.79,
+    "replies": [
+      {
+        "first_visible_to_finish_ms": 1727.0068,
+        "identity": "online-bay1-item0",
+        "status": "finished",
+        "chunks": 49,
+        "qwen_ms": 537.423999994644,
+        "onset_ms": 647.4704,
+        "finish_ms": 1612.4715,
+        "text": "Obstruction."
+      }
+    ]
+  },
+  {
+    "receipt_sha256": "c7c853451d7540bcea80768e144b52c6b309ee5dfafd968ec1eda07a42956b9b",
+    "run": "joinedhold4",
+    "travel_m": 1.0892799999999665,
+    "wall_hz": 8.793192289839341,
+    "max_age_ms": 136.4854,
+    "replies": [
+      {
+        "first_visible_to_finish_ms": null,
+        "identity": "online-bay4-item0",
+        "status": "lost",
+        "chunks": 0,
+        "qwen_ms": 433.03059999016114,
+        "onset_ms": null,
+        "finish_ms": null,
+        "text": "Box."
+      },
+      {
+        "first_visible_to_finish_ms": null,
+        "identity": "online-bay4-item0",
+        "status": "disagreement",
+        "chunks": 0,
+        "qwen_ms": 218.87019999849144,
+        "onset_ms": null,
+        "finish_ms": null,
+        "text": null
+      },
+      {
+        "first_visible_to_finish_ms": 1478.7955,
+        "identity": "online-bay4-item1",
+        "status": "finished",
+        "chunks": 35,
+        "qwen_ms": 255.45250000141095,
+        "onset_ms": 444.2036,
+        "finish_ms": 1134.4822,
+        "text": "Box."
+      }
+    ]
+  }
+]
