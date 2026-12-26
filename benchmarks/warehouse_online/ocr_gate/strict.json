@@ -1,0 +1,491 @@
+{
+  "quadbase14": {
+    "replies": [
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "HD47",
+        "status": "finished",
+        "blocks": 26,
+        "onset_ms": 624.8665,
+        "qwen_ms": 554.2107000073884,
+        "finish_ms": 1135.1704,
+        "post_drain_source_ns": 2200000000
+      },
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 26,
+        "onset_ms": 297.1486,
+        "qwen_ms": 228.47110001021065,
+        "finish_ms": 807.5074,
+        "post_drain_source_ns": 3700000000
+      }
+    ],
+    "ocr_ms": []
+  },
+  "quadbase24": {
+    "replies": [
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "HD47",
+        "status": "finished",
+        "blocks": 26,
+        "onset_ms": 421.3918,
+        "qwen_ms": 358.03620000660885,
+        "finish_ms": 931.5272,
+        "post_drain_source_ns": 2000000000
+      },
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 26,
+        "onset_ms": 241.4876,
+        "qwen_ms": 174.2965000012191,
+        "finish_ms": 751.6973,
+        "post_drain_source_ns": 3600000000
+      }
+    ],
+    "ocr_ms": []
+  },
+  "quadbase34": {
+    "replies": [
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "HD47",
+        "status": "finished",
+        "blocks": 18,
+        "onset_ms": 542.371,
+        "qwen_ms": 472.6488000014797,
+        "finish_ms": 891.9952,
+        "post_drain_source_ns": 1900000000
+      },
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 18,
+        "onset_ms": 294.5353,
+        "qwen_ms": 233.07399998884648,
+        "finish_ms": 644.0192,
+        "post_drain_source_ns": 3500000000
+      }
+    ],
+    "ocr_ms": []
+  },
+  "quadbase44": {
+    "replies": [
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "HD47",
+        "status": "finished",
+        "blocks": 18,
+        "onset_ms": 487.7833,
+        "qwen_ms": 412.2895000036806,
+        "finish_ms": 837.8838,
+        "post_drain_source_ns": 1900000000
+      },
+      {
+        "strict_completion": null,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 18,
+        "onset_ms": 283.3634,
+        "qwen_ms": 214.40919999440666,
+        "finish_ms": 632.9127,
+        "post_drain_source_ns": 3500000000
+      }
+    ],
+    "ocr_ms": []
+  },
+  "quadcheck14": {
+    "replies": [
+      {
+        "strict_completion": false,
+        "invalid_observations": [
+          {
+            "stem": "4baa18f224ae",
+            "relative_ms": -73.5053,
+            "printed": null,
+            "same_track": false
+          },
+          {
+            "stem": "1bba27990a86",
+            "relative_ms": 32.7831,
+            "printed": null,
+            "same_track": false
+          }
+        ],
+        "id": "HD47",
+        "status": "id_changed_or_unreadable",
+        "blocks": 33,
+        "onset_ms": 752.6328,
+        "qwen_ms": 666.3362999970559,
+        "finish_ms": null,
+        "post_drain_source_ns": 2400000000
+      },
+      {
+        "strict_completion": true,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 36,
+        "onset_ms": 263.9712,
+        "qwen_ms": 186.1116999934893,
+        "finish_ms": 977.9111,
+        "post_drain_source_ns": 3900000000
+      }
+    ],
+    "ocr_ms": [
+      31.2492,
+      13.6318,
+      13.8443,
+      12.8248,
+      14.0439,
+      15.0229,
+      16.6797,
+      14.5339,
+      13.7667,
+      14.1517,
+      15.0958,
+      16.3656,
+      13.9188,
+      13.2742,
+      12.0741,
+      13.7535,
+      12.2315,
+      13.058,
+      14.4926,
+      13.1862,
+      12.6911,
+      13.09,
+      12.6587,
+      14.4014,
+      12.8908,
+      13.122,
+      12.8576,
+      12.1657,
+      11.6482
+    ]
+  },
+  "quadcheck24": {
+    "replies": [
+      {
+        "strict_completion": false,
+        "invalid_observations": [
+          {
+            "stem": "4baa18f224ae",
+            "relative_ms": -60.057,
+            "printed": null,
+            "same_track": false
+          },
+          {
+            "stem": "1bba27990a86",
+            "relative_ms": 51.8914,
+            "printed": null,
+            "same_track": false
+          }
+        ],
+        "id": "HD47",
+        "status": "id_changed_or_unreadable",
+        "blocks": 36,
+        "onset_ms": 660.1331,
+        "qwen_ms": 592.476899997564,
+        "finish_ms": null,
+        "post_drain_source_ns": 2400000000
+      },
+      {
+        "strict_completion": true,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 36,
+        "onset_ms": 234.8461,
+        "qwen_ms": 165.50700001243968,
+        "finish_ms": 949.2409,
+        "post_drain_source_ns": 3800000000
+      }
+    ],
+    "ocr_ms": [
+      12.4992,
+      11.4529,
+      13.1284,
+      12.8708,
+      12.8257,
+      13.0439,
+      12.4044,
+      12.7566,
+      13.1264,
+      13.1835,
+      12.2205,
+      13.2795,
+      13.8945,
+      11.9051,
+      12.4844,
+      12.6005,
+      12.7419,
+      13.3756,
+      12.7211,
+      13.0914,
+      14.0129,
+      12.0802,
+      12.4392,
+      12.254,
+      13.3078,
+      12.6229,
+      12.6967,
+      13.2956,
+      12.9158
+    ]
+  },
+  "quadcheckhold4": {
+    "replies": [
+      {
+        "strict_completion": false,
+        "invalid_observations": [],
+        "id": "HD47",
+        "status": "id_changed_or_unreadable",
+        "blocks": 0,
+        "onset_ms": null,
+        "qwen_ms": 355.1724999997532,
+        "finish_ms": null,
+        "post_drain_source_ns": null
+      },
+      {
+        "strict_completion": true,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 36,
+        "onset_ms": 347.9674,
+        "qwen_ms": 267.70569999644067,
+        "finish_ms": 1061.9544,
+        "post_drain_source_ns": 3900000000
+      }
+    ],
+    "ocr_ms": [
+      12.8726,
+      13.2988,
+      13.526,
+      13.8229,
+      13.1943,
+      12.4249,
+      13.497,
+      14.0641,
+      15.0851,
+      12.9867,
+      11.9619,
+      12.8709,
+      13.5354,
+      12.4672,
+      12.0248,
+      13.2542,
+      16.1985,
+      13.3187,
+      13.6514,
+      13.0246,
+      14.3507,
+      12.8746,
+      12.9575,
+      13.1703,
+      12.9462,
+      13.7898,
+      12.0143,
+      13.1726,
+      13.1661
+    ]
+  },
+  "quadshort14": {
+    "replies": [
+      {
+        "strict_completion": false,
+        "invalid_observations": [],
+        "id": "HD47",
+        "status": "lost",
+        "blocks": 0,
+        "onset_ms": null,
+        "qwen_ms": 470.4875999887008,
+        "finish_ms": null,
+        "post_drain_source_ns": null
+      },
+      {
+        "strict_completion": true,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 25,
+        "onset_ms": 389.5697,
+        "qwen_ms": 311.56709999777377,
+        "finish_ms": 879.5723,
+        "post_drain_source_ns": 3800000000
+      }
+    ],
+    "ocr_ms": [
+      47.8773,
+      14.6276,
+      20.3202,
+      15.1482,
+      101.8323,
+      30.601,
+      13.1213,
+      13.5446,
+      12.7206,
+      14.7733,
+      17.6542,
+      12.2286,
+      14.8376,
+      14.8716,
+      13.7464,
+      13.3882,
+      14.2951,
+      13.1906,
+      13.1156,
+      13.4993,
+      13.754,
+      12.7063,
+      13.6888,
+      13.6582,
+      13.3043,
+      14.6762,
+      14.076,
+      14.8548,
+      13.6199
+    ]
+  },
+  "quadshort24": {
+    "replies": [
+      {
+        "strict_completion": false,
+        "invalid_observations": [
+          {
+            "stem": "4baa18f224ae",
+            "relative_ms": -44.787705,
+            "printed": null,
+            "same_track": false
+          },
+          {
+            "stem": "1bba27990a86",
+            "relative_ms": 59.725895,
+            "printed": null,
+            "same_track": false
+          }
+        ],
+        "id": "HD47",
+        "status": "finished",
+        "blocks": 33,
+        "onset_ms": 726.0931,
+        "qwen_ms": 644.1290000075242,
+        "finish_ms": 1371.3391,
+        "post_drain_source_ns": 2400000000
+      },
+      {
+        "strict_completion": true,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 25,
+        "onset_ms": 272.5997,
+        "qwen_ms": 187.23780001164414,
+        "finish_ms": 762.4154,
+        "post_drain_source_ns": 3600000000
+      }
+    ],
+    "ocr_ms": [
+      15.7242,
+      13.7225,
+      14.0166,
+      15.6162,
+      14.3817,
+      15.7841,
+      14.5416,
+      13.5715,
+      13.8827,
+      13.6558,
+      15.1823,
+      14.3666,
+      14.008,
+      13.6605,
+      15.4102,
+      13.0154,
+      12.3001,
+      12.9463,
+      13.9123,
+      14.3948,
+      15.9343,
+      13.4116,
+      14.0956,
+      13.6754,
+      15.5062,
+      12.4374,
+      12.7802,
+      14.2852,
+      14.6449
+    ]
+  },
+  "quadshorthold4": {
+    "replies": [
+      {
+        "strict_completion": false,
+        "invalid_observations": [],
+        "id": "HD47",
+        "status": "id_changed_or_unreadable",
+        "blocks": 0,
+        "onset_ms": null,
+        "qwen_ms": 370.9651999961352,
+        "finish_ms": null,
+        "post_drain_source_ns": null
+      },
+      {
+        "strict_completion": true,
+        "invalid_observations": [],
+        "id": "MX82",
+        "status": "finished",
+        "blocks": 25,
+        "onset_ms": 276.4282,
+        "qwen_ms": 199.7747999994317,
+        "finish_ms": 766.3639,
+        "post_drain_source_ns": 3600000000
+      }
+    ],
+    "ocr_ms": [
+      13.9836,
+      15.9441,
+      14.373,
+      14.8199,
+      13.1755,
+      13.3058,
+      14.8608,
+      14.7667,
+      13.4651,
+      13.0141,
+      12.7378,
+      13.7403,
+      13.5082,
+      12.9714,
+      11.6453,
+      14.844,
+      15.0672,
+      12.6676,
+      15.5844,
+      15.3755,
+      13.3881,
+      13.6406,
+      13.2251,
+      13.0395,
+      13.3348,
+      14.0344,
+      12.0992,
+      13.6906,
+      13.5657
+    ]
+  }
+}

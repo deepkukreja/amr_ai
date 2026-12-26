@@ -47,7 +47,17 @@ def check(name):
     assert sum(c[-1] for c in r["chunks"])==2*(r["trim"][1]-r["trim"][0])
   if "hold" in name and label=="HD47":
    assert not end and r["last_id"]=="MX82" and r["status"]=="id_changed_or_unreadable"
-  report.append(dict(id=label,status=r["status"],blocks=len(r["chunks"]),onset_ms=r.get("onset_ms"),qwen_ms=r["prediction"]["ms"],finish_ms=r.get("finish_ms"),post_drain_source_ns=after and after["source_ns"]))
+  invalid=[]
+  if guarded and after:
+   for k,x in rows.items():
+    if o["due"]<=x["due"]<=after["due"]:
+     if (any(x[field]!=o[field] for field in ("session","sequence","track_id","label"))
+         or x["state"]!="occupied" or x.get("printed")!=label
+         or not .95<=x.get("confidence",0)<=1):
+      invalid.append(dict(stem=k,relative_ms=(x["due"]-max(end,r.get("end",0)))/1e6,
+                          printed=x.get("printed"),same_track=x["track_id"]==o["track_id"]))
+  strict=bool(after and r["status"]=="finished" and not invalid) if guarded else None
+  report.append(dict(strict_completion=strict,invalid_observations=invalid,id=label,status=r["status"],blocks=len(r["chunks"]),onset_ms=r.get("onset_ms"),qwen_ms=r["prediction"]["ms"],finish_ms=r.get("finish_ms"),post_drain_source_ns=after and after["source_ns"]))
  reads=[x["ocr_ms"] for x in rows.values() if "ocr_ms" in x]
  assert [x["id"] for x in report]==["HD47","MX82"]
  return dict(replies=report,ocr_ms=reads)

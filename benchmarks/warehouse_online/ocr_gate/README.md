@@ -16,3 +16,11 @@ python -B ocr_gate/verify.py quadbase54 quadtest54 quadtesthold54
 ~~~
 
 Inspect the status and block counts as well as the verifier exit code. The verifier checks submitted blocks against withheld identity and permits safely interrupted speech. Raw recordings, images, model weights and WAVs remain local.
+
+## Correction to completion scoring
+
+Use [strict results](strict.json) for completion. The original finished status describes the waveform only. The per-block checks used the most recent processed observation and the original drain check covered simulated carton presence. Neither proved uninterrupted printed identity.
+
+For each guarded reply, strict_completion requires a finished waveform and the same occupied track, session, sequence, class and printed ID with confidence at least 0.95 at every recorded observation from trigger through the first source bound at or after the later of serial drain and worker finish. False includes intentionally suppressed or interrupted attempts. Null identifies the class-only controls.
+
+MX82 passed 6/6. HD47 passed 0/4 ordinary runs and both deliberate holds were suppressed. In quadshort24 the 33-block waveform finished with the correct physical carton present, but track changes with missing OCR occurred 44.79 ms before and 59.73 ms after the conservative drain boundary. Retain the 285 block observations and do not count this as continuous printed-ID completion.
