@@ -1,0 +1,85 @@
+[
+  {
+    "run": "joined4",
+    "receipt": "3723fbe3b517cd0b5475aba133973a9e93fe76bf83d37c3669fe7a7c191ca649",
+    "truth": "60d3719f8cd4d669beaa00bda617a40509c43d77736f04c05e8c05de421a6708",
+    "sets": 35,
+    "travel_m": 1.0893,
+    "completed": [
+      {
+        "object": "HD47",
+        "track": "12b179344f684a6c92b2f67a3523f60c:s4:1",
+        "blocks": 35,
+        "qwen_ms": 537.02,
+        "onset_ms": 639.17,
+        "finish_ms": 1329.67,
+        "from_first_presence_ms": 1464.21,
+        "confirmed_after_ms": 28.01,
+        "confirmation_index": 12,
+        "negative_controls_rejected": 2
+      },
+      {
+        "object": "MX82",
+        "track": "12b179344f684a6c92b2f67a3523f60c:s4:5",
+        "blocks": 35,
+        "qwen_ms": 240.21,
+        "onset_ms": 304.34,
+        "finish_ms": 994.71,
+        "from_first_presence_ms": 1323.6,
+        "confirmed_after_ms": 105.65,
+        "confirmation_index": 29,
+        "negative_controls_rejected": 2
+      }
+    ],
+    "silent": [
+      "disagreement"
+    ]
+  },
+  {
+    "run": "joined1",
+    "receipt": "3a713b1619616c5bb7a711d5b98ca8274cb4c2f4d4c51f528892ec74991e07ac",
+    "truth": "70e35af112441fad3800a733bfc4ce91473218874966c1b418453b8cb931fe6e",
+    "sets": 35,
+    "travel_m": 1.0845,
+    "completed": [
+      {
+        "object": "crossing",
+        "track": "5cb42231fec14f3e82b55d461776b6a0:s1:1",
+        "blocks": 49,
+        "qwen_ms": 537.42,
+        "onset_ms": 647.47,
+        "finish_ms": 1613.49,
+        "from_first_presence_ms": 1728.02,
+        "confirmed_after_ms": 43.12,
+        "confirmation_index": 23,
+        "negative_controls_rejected": 3
+      }
+    ],
+    "silent": []
+  },
+  {
+    "run": "joinedhold4",
+    "receipt": "c7c853451d7540bcea80768e144b52c6b309ee5dfafd968ec1eda07a42956b9b",
+    "truth": "5d9967299be7616b40e97e834e7dfd757dfd93b5c3470de032f3a082073556bd",
+    "sets": 35,
+    "travel_m": 1.0893,
+    "completed": [
+      {
+        "object": "MX82",
+        "track": "a94be3755ec0484ab2ecdb3580ced897:s4:5",
+        "blocks": 35,
+        "qwen_ms": 255.45,
+        "onset_ms": 444.2,
+        "finish_ms": 1134.98,
+        "from_first_presence_ms": 1479.29,
+        "confirmed_after_ms": 106.87,
+        "confirmation_index": 30,
+        "negative_controls_rejected": 2
+      }
+    ],
+    "silent": [
+      "lost",
+      "disagreement"
+    ]
+  }
+]
