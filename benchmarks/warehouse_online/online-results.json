@@ -1,0 +1,325 @@
+{
+  "trialA": {
+    "summary": {
+      "manifest": "65a58c09c21dacbd9ee30b1165cc6d6bcf55c250a898736f72a4e56ad28e7522",
+      "tracks": 10,
+      "seen": 109,
+      "hits": 109,
+      "false_presence": 0,
+      "wrong_names": 0,
+      "median_age_ms": 106.0,
+      "max_age_ms": 178.0,
+      "expired": 0,
+      "box": [
+        57,
+        61
+      ],
+      "crate": [
+        27,
+        31
+      ],
+      "unknown obstruction": [
+        17,
+        17
+      ]
+    },
+    "replies": [
+      {
+        "sequence": "s1",
+        "stem": "c7f667ee6dfa",
+        "reason": "accepted",
+        "guess": "unknown obstruction",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 357.0,
+        "cached": 0,
+        "latest": "bc6835a9abb8",
+        "age_ms": 100.0,
+        "output_ms": 700.0,
+        "wav_ms": 2509.1,
+        "duration_check": "changed"
+      },
+      {
+        "sequence": "s2",
+        "stem": "862dd4c67861",
+        "reason": "replacement_or_gap",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 447.0,
+        "cached": 0
+      },
+      {
+        "sequence": "s3",
+        "stem": "9f2ad5254ae9",
+        "reason": "accepted",
+        "guess": "crate",
+        "candidate": "crate",
+        "elapsed_ms": 587.0,
+        "cached": 0,
+        "latest": "f2b97a4158ed",
+        "age_ms": 134.0,
+        "output_ms": 634.0,
+        "wav_ms": 2169.2,
+        "duration_check": "covered"
+      },
+      {
+        "sequence": "s3",
+        "stem": "add68825e272",
+        "reason": "disagreement",
+        "guess": "crate",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 597.0,
+        "cached": 0
+      },
+      {
+        "sequence": "s4",
+        "stem": "d8b01fe600a1",
+        "reason": "accepted",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 354.0,
+        "cached": 0,
+        "latest": "bc8d0845de6f",
+        "age_ms": 132.0,
+        "output_ms": 432.0,
+        "wav_ms": 2199.2,
+        "duration_check": "changed"
+      },
+      {
+        "sequence": "s4",
+        "stem": "1bba27990a86",
+        "reason": "disagreement",
+        "guess": "box",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 366.0,
+        "cached": 0
+      },
+      {
+        "sequence": "s4",
+        "stem": "37a4146bd581",
+        "reason": "replacement_or_gap",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 397.0,
+        "cached": 0
+      }
+    ]
+  },
+  "trialFast": {
+    "summary": {
+      "manifest": "65a58c09c21dacbd9ee30b1165cc6d6bcf55c250a898736f72a4e56ad28e7522",
+      "tracks": 10,
+      "seen": 109,
+      "hits": 109,
+      "false_presence": 0,
+      "wrong_names": 0,
+      "median_age_ms": 66.0,
+      "max_age_ms": 313.0,
+      "expired": 4,
+      "box": [
+        57,
+        61
+      ],
+      "crate": [
+        27,
+        31
+      ],
+      "unknown obstruction": [
+        17,
+        17
+      ]
+    },
+    "replies": [
+      {
+        "sequence": "s1",
+        "stem": "c7f667ee6dfa",
+        "reason": "accepted",
+        "guess": "unknown obstruction",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 591.0,
+        "cached": 0,
+        "latest": "1ed8918aa303",
+        "age_ms": 82.0,
+        "output_ms": 982.0,
+        "wav_ms": 2509.1,
+        "duration_check": "changed"
+      },
+      {
+        "sequence": "s2",
+        "stem": "862dd4c67861",
+        "reason": "accepted",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 432.0,
+        "cached": 0,
+        "latest": "218a363c8cea",
+        "age_ms": 63.0,
+        "output_ms": 463.0,
+        "wav_ms": 2199.2,
+        "duration_check": "covered"
+      },
+      {
+        "sequence": "s3",
+        "stem": "9f2ad5254ae9",
+        "reason": "accepted",
+        "guess": "crate",
+        "candidate": "crate",
+        "elapsed_ms": 572.0,
+        "cached": 0,
+        "latest": "c5f70bfe0e85",
+        "age_ms": 66.0,
+        "output_ms": 666.0,
+        "wav_ms": 2169.2,
+        "duration_check": "covered"
+      },
+      {
+        "sequence": "s3",
+        "stem": "add68825e272",
+        "reason": "disagreement",
+        "guess": "crate",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 581.0,
+        "cached": 0
+      },
+      {
+        "sequence": "s4",
+        "stem": "d8b01fe600a1",
+        "reason": "accepted",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 353.0,
+        "cached": 0,
+        "latest": "1a6881c91116",
+        "age_ms": 62.0,
+        "output_ms": 462.0,
+        "wav_ms": 2199.2,
+        "duration_check": "changed"
+      },
+      {
+        "sequence": "s4",
+        "stem": "1bba27990a86",
+        "reason": "disagreement",
+        "guess": "box",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 397.0,
+        "cached": 0
+      },
+      {
+        "sequence": "s4",
+        "stem": "37a4146bd581",
+        "reason": "accepted",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 365.0,
+        "cached": 0,
+        "latest": "d99754a886dd",
+        "age_ms": 59.0,
+        "output_ms": 459.0,
+        "wav_ms": 2199.2,
+        "duration_check": "unobserved_end"
+      }
+    ]
+  },
+  "trialSwap": {
+    "summary": {
+      "manifest": "65a58c09c21dacbd9ee30b1165cc6d6bcf55c250a898736f72a4e56ad28e7522",
+      "tracks": 10,
+      "seen": 109,
+      "hits": 109,
+      "false_presence": 0,
+      "wrong_names": 0,
+      "median_age_ms": 62.0,
+      "max_age_ms": 116.0,
+      "expired": 0,
+      "box": [
+        57,
+        61
+      ],
+      "crate": [
+        27,
+        31
+      ],
+      "unknown obstruction": [
+        17,
+        17
+      ]
+    },
+    "replies": [
+      {
+        "sequence": "s1",
+        "stem": "c7f667ee6dfa",
+        "reason": "accepted",
+        "guess": "unknown obstruction",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 341.0,
+        "cached": 0,
+        "latest": "bc6835a9abb8",
+        "age_ms": 69.0,
+        "output_ms": 669.0,
+        "wav_ms": 2509.1,
+        "duration_check": "changed"
+      },
+      {
+        "sequence": "s2",
+        "stem": "862dd4c67861",
+        "reason": "accepted",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 478.0,
+        "cached": 0,
+        "latest": "83b69541254b",
+        "age_ms": 56.0,
+        "output_ms": 556.0,
+        "wav_ms": 2199.2,
+        "duration_check": "covered"
+      },
+      {
+        "sequence": "s3",
+        "stem": "9f2ad5254ae9",
+        "reason": "accepted",
+        "guess": "crate",
+        "candidate": "crate",
+        "elapsed_ms": 525.0,
+        "cached": 0,
+        "latest": "f2b97a4158ed",
+        "age_ms": 72.0,
+        "output_ms": 572.0,
+        "wav_ms": 2169.2,
+        "duration_check": "covered"
+      },
+      {
+        "sequence": "s3",
+        "stem": "add68825e272",
+        "reason": "disagreement",
+        "guess": "crate",
+        "candidate": "unknown obstruction",
+        "elapsed_ms": 597.0,
+        "cached": 0
+      },
+      {
+        "sequence": "s4",
+        "stem": "d8b01fe600a1",
+        "reason": "replacement_or_gap",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 307.0,
+        "cached": 0,
+        "held_from": "HD47",
+        "held_until": "MX82"
+      },
+      {
+        "sequence": "s4",
+        "stem": "37a4146bd581",
+        "reason": "accepted",
+        "guess": "box",
+        "candidate": "box",
+        "elapsed_ms": 382.0,
+        "cached": 0,
+        "latest": "d99754a886dd",
+        "age_ms": 75.0,
+        "output_ms": 475.0,
+        "wav_ms": 2199.2,
+        "duration_check": "unobserved_end"
+      }
+    ]
+  }
+}

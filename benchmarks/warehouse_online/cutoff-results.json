@@ -1,0 +1,80 @@
+{
+  "trialA": [
+    {
+      "sequence": "s1",
+      "origin": "c7f667ee6dfa",
+      "stop": "track_lost",
+      "played_virtual_ms": 1000
+    },
+    {
+      "sequence": "s3",
+      "origin": "9f2ad5254ae9",
+      "stop": "track_lost",
+      "played_virtual_ms": 1960
+    },
+    {
+      "sequence": "s4",
+      "origin": "d8b01fe600a1",
+      "stop": "track_lost",
+      "played_virtual_ms": 920
+    }
+  ],
+  "trialFast": [
+    {
+      "sequence": "s1",
+      "origin": "c7f667ee6dfa",
+      "stop": "track_lost",
+      "played_virtual_ms": 680
+    },
+    {
+      "sequence": "s2",
+      "origin": "862dd4c67861",
+      "stop": "expired",
+      "played_virtual_ms": 2000
+    },
+    {
+      "sequence": "s3",
+      "origin": "9f2ad5254ae9",
+      "stop": "track_lost",
+      "played_virtual_ms": 1900
+    },
+    {
+      "sequence": "s4",
+      "origin": "d8b01fe600a1",
+      "stop": "track_lost",
+      "played_virtual_ms": 820
+    },
+    {
+      "sequence": "s4",
+      "origin": "37a4146bd581",
+      "stop": "expired",
+      "played_virtual_ms": 900
+    }
+  ],
+  "trialSwap": [
+    {
+      "sequence": "s1",
+      "origin": "c7f667ee6dfa",
+      "stop": "track_lost",
+      "played_virtual_ms": 1000
+    },
+    {
+      "sequence": "s2",
+      "origin": "862dd4c67861",
+      "stop": "finished",
+      "played_virtual_ms": 2199
+    },
+    {
+      "sequence": "s3",
+      "origin": "9f2ad5254ae9",
+      "stop": "track_lost",
+      "played_virtual_ms": 2000
+    },
+    {
+      "sequence": "s4",
+      "origin": "37a4146bd581",
+      "stop": "expired",
+      "played_virtual_ms": 880
+    }
+  ]
+}
