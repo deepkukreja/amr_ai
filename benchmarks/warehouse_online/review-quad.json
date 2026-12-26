@@ -1,0 +1,583 @@
+[
+  {
+    "run": "quadA4",
+    "receipt": "64ae07f9f8b16bfb9cf26cc4335dd877ea0b0831c99bf2284a4d209e41b0c188",
+    "truth": "0fd3afa4fbe49ddf4b9ac6cb7f01cf72ab52026227dcd95cb27caec5c0d68656",
+    "sets": 35,
+    "passed": false,
+    "front_size": [
+      960,
+      540
+    ],
+    "aux_size": [
+      480,
+      288
+    ],
+    "sdf": "e779c797202aafdd3fc9ebc2490a3b00bc671ac15d95eeaf56a36a019d84a4d5",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 1
+    },
+    "travel_m": 1.088,
+    "wall_hz": 8.25,
+    "peak_bound_spread_ms": 114.09,
+    "peak_age_ms": 250.034,
+    "median_age_ms": 170.09,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 28,
+    "finished": [],
+    "interrupted": [],
+    "silent": [
+      "lost",
+      "disagreement",
+      "lost"
+    ],
+    "queries": [
+      {
+        "guess": "box",
+        "ms": 631.29,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 292.94,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 307.57,
+        "generic_frames": 0
+      }
+    ]
+  },
+  {
+    "run": "quadB4",
+    "receipt": "ce4902e32adb670b9d5571d72950731d6e7659f1d0f42428db12731476cb912d",
+    "truth": "2a6d2ce53c9b4900f4955efcc447c2c7cbf0058d0f05af2daf4312965cd30a38",
+    "sets": 35,
+    "passed": false,
+    "front_size": [
+      640,
+      360
+    ],
+    "aux_size": [
+      480,
+      288
+    ],
+    "sdf": "d026a29fbe59cfb78f543c09ee7eb00eade11ce0b31cb23eb25d9662e147e05f",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0877,
+    "wall_hz": 8.82,
+    "peak_bound_spread_ms": 73.17,
+    "peak_age_ms": 123.067,
+    "median_age_ms": 87.41,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 0,
+    "finished": [
+      {
+        "object": "HD47",
+        "failed": "track not sustained",
+        "finish_ms": 1366.99
+      },
+      {
+        "object": "MX82",
+        "track": "8ad9e4eb2a3c4a26b92a04731d4a6abd:s4:5",
+        "blocks": 35,
+        "qwen_ms": 251.43,
+        "onset_ms": 337.57,
+        "finish_ms": 1028.14,
+        "from_first_presence_ms": 1356.43,
+        "confirmed_after_ms": 63.05,
+        "confirmation_index": 29,
+        "negative_controls_rejected": 2
+      }
+    ],
+    "interrupted": [],
+    "silent": [
+      "disagreement"
+    ],
+    "queries": [
+      {
+        "guess": "box",
+        "ms": 586.63,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 226.69,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 251.43,
+        "generic_frames": 0
+      }
+    ]
+  },
+  {
+    "run": "quadB1",
+    "receipt": "2f1ab6cfb98025befa08e064abbd577e5c5a129e42437c29da58dfc265a019ca",
+    "truth": "2e70e47b18d77826ae9069ae7e53b11e944a4b928d5741007779303bef5c5e8f",
+    "sets": 35,
+    "passed": false,
+    "front_size": [
+      640,
+      360
+    ],
+    "aux_size": [
+      480,
+      288
+    ],
+    "sdf": "c5433c1dcd8689824ffc726758b2350999a009fa88f5246713b77224d40e7a44",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0864,
+    "wall_hz": 9.24,
+    "peak_bound_spread_ms": 62.32,
+    "peak_age_ms": 100.394,
+    "median_age_ms": 83.22,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 0,
+    "finished": [],
+    "interrupted": [],
+    "silent": [
+      "disagreement"
+    ],
+    "queries": [
+      {
+        "guess": "crate",
+        "ms": 538.28,
+        "generic_frames": 0
+      }
+    ]
+  },
+  {
+    "run": "quadBhold4",
+    "receipt": "44d08801a2121c30b7ff10723b709e4165de5d784c37d92052abc07e79a17d00",
+    "truth": "868fba95b385e489679937db39385e5bbdae2350702fb4b75c242cdfb8694365",
+    "sets": 35,
+    "passed": true,
+    "front_size": [
+      640,
+      360
+    ],
+    "aux_size": [
+      480,
+      288
+    ],
+    "sdf": "d026a29fbe59cfb78f543c09ee7eb00eade11ce0b31cb23eb25d9662e147e05f",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0851,
+    "wall_hz": 9.05,
+    "peak_bound_spread_ms": 72.75,
+    "peak_age_ms": 105.633,
+    "median_age_ms": 86.7,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 0,
+    "finished": [
+      {
+        "object": "MX82",
+        "track": "f9bfe63149dd414aaa822974b8d2e599:s4:5",
+        "blocks": 35,
+        "qwen_ms": 181.28,
+        "onset_ms": 344.83,
+        "finish_ms": 1035.29,
+        "from_first_presence_ms": 1363.13,
+        "confirmed_after_ms": 72.83,
+        "confirmation_index": 29,
+        "negative_controls_rejected": 2
+      }
+    ],
+    "interrupted": [],
+    "silent": [
+      "lost",
+      "disagreement"
+    ],
+    "queries": [
+      {
+        "guess": "box",
+        "ms": 381.2,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 178.24,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 181.28,
+        "generic_frames": 0
+      }
+    ]
+  },
+  {
+    "run": "quadC4",
+    "receipt": "f7cf6490c910ea54775f02b9070142eba1796449069947f487d397842fe3f926",
+    "truth": "c24453c38a3b223bb9efc185ae530ebdeaf0ce0fa1c1c3ab314ac6c0d7c744f1",
+    "sets": 35,
+    "passed": false,
+    "front_size": [
+      640,
+      360
+    ],
+    "aux_size": [
+      480,
+      288
+    ],
+    "sdf": "d026a29fbe59cfb78f543c09ee7eb00eade11ce0b31cb23eb25d9662e147e05f",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0848,
+    "wall_hz": 7.74,
+    "peak_bound_spread_ms": 105.15,
+    "peak_age_ms": 310.729,
+    "median_age_ms": 116.3,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 16,
+    "finished": [],
+    "interrupted": [
+      {
+        "object": "HD47",
+        "status": "expired",
+        "blocks": 6,
+        "sent_ms": 120.0
+      }
+    ],
+    "silent": [
+      "disagreement",
+      "lost"
+    ],
+    "queries": [
+      {
+        "guess": "box",
+        "ms": 534.85,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 339.36,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 365.71,
+        "generic_frames": 0
+      }
+    ]
+  },
+  {
+    "run": "quadC1",
+    "receipt": "b4a277ab1ccc767671312908afadb15e21663b38d31f0e4c32c383b51e2016fe",
+    "truth": "c9c089b39ba6cd4535560d7a8b40c49ba295781212452c7da14caa1c531f9739",
+    "sets": 35,
+    "passed": true,
+    "front_size": [
+      640,
+      360
+    ],
+    "aux_size": [
+      480,
+      288
+    ],
+    "sdf": "c5433c1dcd8689824ffc726758b2350999a009fa88f5246713b77224d40e7a44",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0842,
+    "wall_hz": 9.21,
+    "peak_bound_spread_ms": 72.93,
+    "peak_age_ms": 131.691,
+    "median_age_ms": 94.22,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 0,
+    "finished": [
+      {
+        "object": "crossing",
+        "track": "e0e26799463f42358a7fd5e1797bde74:s1:1",
+        "blocks": 35,
+        "qwen_ms": 757.73,
+        "onset_ms": 851.36,
+        "finish_ms": 1537.73,
+        "from_first_presence_ms": 1641.12,
+        "confirmed_after_ms": 80.84,
+        "confirmation_index": 23,
+        "negative_controls_rejected": 3
+      }
+    ],
+    "interrupted": [],
+    "silent": [],
+    "queries": [
+      {
+        "guess": "crate",
+        "ms": 757.73,
+        "generic_frames": 4
+      }
+    ]
+  },
+  {
+    "run": "quadChold4",
+    "receipt": "cf2feedcceac05e128dadacf318f9bdd54b2ec34fb281f21c11c8b4612ec01f8",
+    "truth": "34bace093db7f8497b6e949a0027f9f2977671fbcbabc0f9e289c77e6e132a05",
+    "sets": 35,
+    "passed": false,
+    "front_size": [
+      640,
+      360
+    ],
+    "aux_size": [
+      480,
+      288
+    ],
+    "sdf": "d026a29fbe59cfb78f543c09ee7eb00eade11ce0b31cb23eb25d9662e147e05f",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0915,
+    "wall_hz": 8.03,
+    "peak_bound_spread_ms": 101.69,
+    "peak_age_ms": 179.602,
+    "median_age_ms": 114.8,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 7,
+    "finished": [],
+    "interrupted": [
+      {
+        "object": "MX82",
+        "status": "expired",
+        "blocks": 23,
+        "sent_ms": 460.0
+      }
+    ],
+    "silent": [
+      "lost",
+      "disagreement"
+    ],
+    "queries": [
+      {
+        "guess": "box",
+        "ms": 570.77,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 351.07,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 321.21,
+        "generic_frames": 0
+      }
+    ]
+  },
+  {
+    "run": "quadD4",
+    "receipt": "951984b2cd9fe0d97f0d3f56e53adce5b3706236be3275bbc973213abcd308e8",
+    "truth": "1bc4bf40c4ea6d11f5a97fd63f81fc97bb232f198245daf682556351fb4bf0a5",
+    "sets": 35,
+    "passed": true,
+    "front_size": [
+      480,
+      270
+    ],
+    "aux_size": [
+      320,
+      192
+    ],
+    "sdf": "bf52f7406dc7c35f9d33719e699a7d84b0e73ecb7cf55e71136dcbe76021ecdd",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0838,
+    "wall_hz": 8.59,
+    "peak_bound_spread_ms": 72.5,
+    "peak_age_ms": 105.458,
+    "median_age_ms": 68.15,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 0,
+    "finished": [
+      {
+        "object": "HD47",
+        "track": "4cb0d155ac684ab7bcf2420d3f6866e2:s4:1",
+        "blocks": 26,
+        "qwen_ms": 544.58,
+        "onset_ms": 635.78,
+        "finish_ms": 1147.44,
+        "from_first_presence_ms": 1274.39,
+        "confirmed_after_ms": 87.42,
+        "confirmation_index": 11,
+        "negative_controls_rejected": 2
+      },
+      {
+        "object": "MX82",
+        "track": "4cb0d155ac684ab7bcf2420d3f6866e2:s4:5",
+        "blocks": 26,
+        "qwen_ms": 265.11,
+        "onset_ms": 340.0,
+        "finish_ms": 850.6,
+        "from_first_presence_ms": 1189.08,
+        "confirmed_after_ms": 61.18,
+        "confirmation_index": 27,
+        "negative_controls_rejected": 2
+      }
+    ],
+    "interrupted": [],
+    "silent": [
+      "disagreement"
+    ],
+    "queries": [
+      {
+        "guess": "box",
+        "ms": 544.58,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 253.29,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 265.11,
+        "generic_frames": 0
+      }
+    ]
+  },
+  {
+    "run": "quadD1",
+    "receipt": "5c9ee6729a8d5571559c85ccafa8a6b6be4ba659710a0638066dfa581f9eff2c",
+    "truth": "320281e04c320684c5778e991aa5793c32f4ad797136407fd6242300ba0f28bb",
+    "sets": 35,
+    "passed": true,
+    "front_size": [
+      480,
+      270
+    ],
+    "aux_size": [
+      320,
+      192
+    ],
+    "sdf": "64f7977ae02f8992c8a0cf24329cb90c20098cf12bfc3a60f7250f8b9f7895af",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0886,
+    "wall_hz": 8.97,
+    "peak_bound_spread_ms": 56.53,
+    "peak_age_ms": 78.907,
+    "median_age_ms": 66.93,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 0,
+    "finished": [
+      {
+        "object": "crossing",
+        "track": "89a7db4521b04bf3aedcebaf2714a1da:s1:1",
+        "blocks": 35,
+        "qwen_ms": 511.14,
+        "onset_ms": 579.76,
+        "finish_ms": 1264.57,
+        "from_first_presence_ms": 1375.44,
+        "confirmed_after_ms": 70.61,
+        "confirmation_index": 20,
+        "negative_controls_rejected": 3
+      }
+    ],
+    "interrupted": [],
+    "silent": [],
+    "queries": [
+      {
+        "guess": "crate",
+        "ms": 511.14,
+        "generic_frames": 4
+      }
+    ]
+  },
+  {
+    "run": "quadDhold4",
+    "receipt": "1219c4f7ba22e2cd3bfda370d51137683d6140567e5745f0c404cd44db591814",
+    "truth": "90dd84a3524621b5ecdb63ef1a78291b811d2a88152c2ff025267faac16d48a5",
+    "sets": 35,
+    "passed": true,
+    "front_size": [
+      480,
+      270
+    ],
+    "aux_size": [
+      320,
+      192
+    ],
+    "sdf": "bf52f7406dc7c35f9d33719e699a7d84b0e73ecb7cf55e71136dcbe76021ecdd",
+    "distinct_views": {
+      "left": 35,
+      "right": 35,
+      "rear": 35
+    },
+    "travel_m": 1.0918,
+    "wall_hz": 9.0,
+    "peak_bound_spread_ms": 67.72,
+    "peak_age_ms": 108.851,
+    "median_age_ms": 67.82,
+    "timing_negatives": 3,
+    "gaps_over_250_ms": 0,
+    "finished": [
+      {
+        "object": "MX82",
+        "track": "1854a0173de34666b62eb6b27ded0612:s4:5",
+        "blocks": 26,
+        "qwen_ms": 222.1,
+        "onset_ms": 397.43,
+        "finish_ms": 907.97,
+        "from_first_presence_ms": 1238.94,
+        "confirmed_after_ms": 94.68,
+        "confirmation_index": 28,
+        "negative_controls_rejected": 2
+      }
+    ],
+    "interrupted": [],
+    "silent": [
+      "lost",
+      "disagreement"
+    ],
+    "queries": [
+      {
+        "guess": "box",
+        "ms": 436.21,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 224.54,
+        "generic_frames": 0
+      },
+      {
+        "guess": "box",
+        "ms": 222.1,
+        "generic_frames": 0
+      }
+    ]
+  }
+]
