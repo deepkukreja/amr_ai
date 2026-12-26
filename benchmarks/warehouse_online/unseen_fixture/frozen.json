@@ -1,0 +1,9 @@
+{
+  "producer.py": "9ddb1274d0e9078a7f8cf09ef2e68891b481f443dc67cc7e3bfc3381f103139e",
+  "variants.json": "d077e7ff80cd24eef2e20ec031ad724890216cd6bb68e7f14863ceb97b99f927",
+  "run.py": "9a9981ca4f87ed83ce7f8b7d6f13e9740f0d00ed84d99669fd38dfb2a02a9f50",
+  "read_id.py": "71dc982f6c318873eddf8d92f69a76ee2940c7c30e6a3d337effac70f2d9959e",
+  "track.py": "eb87983d61d0ece31226b1e08d84ba9d5495397b17bbe8d2ed53c4abb530cefd",
+  "panel.py": "848d564cdb98e70fcf730aa25a5dc4643ecc5658b727d000e727fa9ba4be9e37",
+  "quad_voice.ps1": "b5c302adbdbdb7a2d1c5b60dcdf3951becf0001f46fdf06cc9f601e7214621fc"
+}

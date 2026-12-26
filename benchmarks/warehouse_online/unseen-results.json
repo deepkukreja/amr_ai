@@ -1,0 +1,487 @@
+{
+  "variants": "d077e7ff80cd24eef2e20ec031ad724890216cd6bb68e7f14863ceb97b99f927",
+  "model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "runs": [
+    {
+      "name": "quadU14",
+      "inputs": {
+        "receipt": "737e6b77936a8210fc2e453a6a27ff5568126efc12ea6f2c156ab1a2e5542b45",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "e1cbd8365e7e3e8b296ad50442aee2e416d24ac6c601476589ba4ecd72b366b2",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 19
+      },
+      "peak_age_ms": 173.51,
+      "targets": [
+        {
+          "id": "VV52",
+          "visible": 15,
+          "correct": 1,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "HZ80",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "4baa18f224ae",
+          "expected": "VV52",
+          "read": "VV52",
+          "model": "box",
+          "qwen_ms": 253.49,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "HZ80",
+          "read": "HZ80",
+          "model": "box",
+          "qwen_ms": 281.18,
+          "status": "finished",
+          "blocks": 26,
+          "onset_ms": 375.84,
+          "audio_sha": "092dfbec23717747e806ad374c9d8295cdd86c5dd2b13fe2370da69aa791df12",
+          "sent_ms": 504.67,
+          "strict": "verified",
+          "transcript": "H-C-E.",
+          "exact": false,
+          "finish_ms": 881.26,
+          "from_presence_ms": 994.89,
+          "post_ms": 45.86
+        }
+      ],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "VV5 2",
+          "confidence": 0.9182
+        },
+        {
+          "index": 1,
+          "raw": "VV5 2",
+          "confidence": 0.5818
+        },
+        {
+          "index": 2,
+          "raw": "VV5 2",
+          "confidence": 0.5269
+        },
+        {
+          "index": 3,
+          "raw": "VV5 2",
+          "confidence": 0.716
+        },
+        {
+          "index": 4,
+          "raw": "VV5 2",
+          "confidence": 0.71
+        },
+        {
+          "index": 5,
+          "raw": "VV5 2",
+          "confidence": 0.7171
+        },
+        {
+          "index": 6,
+          "raw": "VV5 2",
+          "confidence": 0.7082
+        },
+        {
+          "index": 7,
+          "raw": "VV5 2",
+          "confidence": 0.8458
+        },
+        {
+          "index": 8,
+          "raw": "VV5 2",
+          "confidence": 0.6038
+        },
+        {
+          "index": 9,
+          "raw": "VV5 2",
+          "confidence": 0.9419
+        },
+        {
+          "index": 10,
+          "raw": "VV5 2",
+          "confidence": 0.749
+        },
+        {
+          "index": 11,
+          "raw": "VV5 2",
+          "confidence": 0.8611
+        },
+        {
+          "index": 12,
+          "raw": "VV5 2",
+          "confidence": 0.5213
+        }
+      ]
+    },
+    {
+      "name": "quadU24",
+      "inputs": {
+        "receipt": "afc30aa8e499f9667e386b59ec52791994a5ab6217e2ef57bd7e0c74bc443be4",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "a2756116f37203f919b2c6296c3dd4e0bbc0fde4f8668305e4b41161957aaaa1",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 30
+      },
+      "peak_age_ms": 108.3,
+      "targets": [
+        {
+          "id": "IV29",
+          "visible": 15,
+          "correct": 13,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "AP04",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "IV29",
+          "read": "IV29",
+          "model": "box",
+          "qwen_ms": 261.0,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "AP04",
+          "read": "AP04",
+          "model": "box",
+          "qwen_ms": 254.53,
+          "status": "lost",
+          "blocks": 0
+        }
+      ],
+      "rejected": [
+        {
+          "index": 4,
+          "raw": "IV29",
+          "confidence": 0.6152
+        },
+        {
+          "index": 18,
+          "raw": "AP04",
+          "confidence": 0.9402
+        }
+      ]
+    },
+    {
+      "name": "quadU34",
+      "inputs": {
+        "receipt": "8e564bc02abf3b23c6cdcd72737c4c146edfec45a6429aa447ed96c4568cf2ae",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "a769d2e2e28feb764f11309dd035510a2a6133437b3fae4ab64f490c58d9d041",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 18
+      },
+      "peak_age_ms": 126.11,
+      "targets": [
+        {
+          "id": "IY47",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "YZ73",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "0daf7483edc1",
+          "expected": "YZ73",
+          "read": "YZ73",
+          "model": "box",
+          "qwen_ms": 463.77,
+          "status": "finished",
+          "blocks": 39,
+          "onset_ms": 555.6,
+          "audio_sha": "a64e2480dd257cef8b5798f1d0ff874e03fa42ff7e3d157d6266fa455b0cd5b3",
+          "sent_ms": 774.69,
+          "strict": "verified",
+          "transcript": "YZ73",
+          "exact": true,
+          "finish_ms": 1331.55,
+          "from_presence_ms": 1439.84,
+          "post_ms": 26.71
+        }
+      ],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "IY47",
+          "confidence": 0.4494
+        },
+        {
+          "index": 1,
+          "raw": "IY47",
+          "confidence": 0.6563
+        },
+        {
+          "index": 2,
+          "raw": "IY47",
+          "confidence": 0.7381
+        },
+        {
+          "index": 3,
+          "raw": "Y47",
+          "confidence": 0.9967
+        },
+        {
+          "index": 4,
+          "raw": "MY47",
+          "confidence": 0.3472
+        },
+        {
+          "index": 5,
+          "raw": "Y47",
+          "confidence": 0.9887
+        },
+        {
+          "index": 6,
+          "raw": "Y47",
+          "confidence": 0.8503
+        },
+        {
+          "index": 7,
+          "raw": "Y47",
+          "confidence": 0.9989
+        },
+        {
+          "index": 8,
+          "raw": "Y47",
+          "confidence": 0.9983
+        },
+        {
+          "index": 9,
+          "raw": "Y47",
+          "confidence": 0.9975
+        },
+        {
+          "index": 10,
+          "raw": "IY47",
+          "confidence": 0.6025
+        },
+        {
+          "index": 11,
+          "raw": "IY47",
+          "confidence": 0.7409
+        },
+        {
+          "index": 12,
+          "raw": "IY47",
+          "confidence": 0.9048
+        },
+        {
+          "index": 13,
+          "raw": "Y47",
+          "confidence": 0.9985
+        }
+      ]
+    },
+    {
+      "name": "quadUhold4",
+      "inputs": {
+        "receipt": "dfaf411be532c54ba06c15cc65e92da0f01c0115cc74407212e791f10ed9fa57",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "95db5b92f6273837185fb78d8bcea07ebd5e0c8d2fac3ecc448d01c13fab0223",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 19
+      },
+      "peak_age_ms": 99.23,
+      "targets": [
+        {
+          "id": "VV52",
+          "visible": 15,
+          "correct": 1,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": true
+        },
+        {
+          "id": "HZ80",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "4baa18f224ae",
+          "expected": "VV52",
+          "read": "VV52",
+          "model": "box",
+          "qwen_ms": 191.83,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "held_ok": true
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "HZ80",
+          "read": "HZ80",
+          "model": "box",
+          "qwen_ms": 197.05,
+          "status": "finished",
+          "blocks": 26,
+          "onset_ms": 284.46,
+          "audio_sha": "092dfbec23717747e806ad374c9d8295cdd86c5dd2b13fe2370da69aa791df12",
+          "sent_ms": 504.67,
+          "strict": "verified",
+          "transcript": "H-C-E.",
+          "exact": false,
+          "finish_ms": 789.9,
+          "from_presence_ms": 887.97,
+          "post_ms": 90.91
+        }
+      ],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "VV5 2",
+          "confidence": 0.9182
+        },
+        {
+          "index": 1,
+          "raw": "VV5 2",
+          "confidence": 0.5818
+        },
+        {
+          "index": 2,
+          "raw": "VV5 2",
+          "confidence": 0.5269
+        },
+        {
+          "index": 3,
+          "raw": "VV5 2",
+          "confidence": 0.716
+        },
+        {
+          "index": 4,
+          "raw": "VV5 2",
+          "confidence": 0.71
+        },
+        {
+          "index": 5,
+          "raw": "VV5 2",
+          "confidence": 0.7171
+        },
+        {
+          "index": 6,
+          "raw": "VV5 2",
+          "confidence": 0.7082
+        },
+        {
+          "index": 7,
+          "raw": "VV5 2",
+          "confidence": 0.8458
+        },
+        {
+          "index": 8,
+          "raw": "VV5 2",
+          "confidence": 0.6038
+        },
+        {
+          "index": 9,
+          "raw": "VV5 2",
+          "confidence": 0.9419
+        },
+        {
+          "index": 10,
+          "raw": "VV5 2",
+          "confidence": 0.749
+        },
+        {
+          "index": 11,
+          "raw": "VV5 2",
+          "confidence": 0.8611
+        },
+        {
+          "index": 12,
+          "raw": "VV5 2",
+          "confidence": 0.5213
+        }
+      ]
+    }
+  ]
+}
