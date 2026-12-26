@@ -1,0 +1,18 @@
+{
+  "crops": 128,
+  "prior_correct": 90,
+  "candidate_correct": 108,
+  "candidate_wrong": 0,
+  "regressions": 0,
+  "TI17_correct": 14,
+  "blank_accepted": 0,
+  "hidden_digits_accepted": 0,
+  "hidden_letters_accepted": 0,
+  "NN11_correct": 17,
+  "UU16_correct": 14,
+  "GI00_correct": 18,
+  "HI55_correct": 9,
+  "HH57_correct": 18,
+  "II00_correct": 0,
+  "SN58_correct": 18
+}

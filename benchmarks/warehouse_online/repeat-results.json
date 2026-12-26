@@ -1,0 +1,1123 @@
+{
+  "summary": {
+    "present": 136,
+    "reads": 90,
+    "wrong": 0,
+    "started": 5,
+    "strict": 3,
+    "transcript_and_timing": 1,
+    "held_silent": true,
+    "recovered": true
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "9d372e3f6b77d7c30d3b766976ac71894ce89ca9603995096d39caf5cd65c086",
+  "rate": 6,
+  "runs": [
+    {
+      "name": "quadR14",
+      "inputs": {
+        "receipt": "6a542da029a9904950de15c770cae7a61f7d2f2317bec880294eaf1ce0f180c0",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "f008f2826efc9c8699ed3ef24dc0d842bd86cd84e23e7a0b5cfb67bd98574fbf",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 31
+      },
+      "peak_age_ms": 123.58,
+      "targets": [
+        {
+          "id": "TI17",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "NN11",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "TI17",
+          "read": "TI17",
+          "model": "box",
+          "qwen_ms": 257.1,
+          "status": "id_changed_or_unreadable",
+          "blocks": 37,
+          "regenerated_exact": true,
+          "onset_ms": 699.02,
+          "audio_sha": "3039d20a466aff98547d85954c547ab416115732ed031c29841582066608ce1a",
+          "sent_ms": 740.0,
+          "paired_exact": true
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "NN11",
+          "read": "NN11",
+          "model": "box",
+          "qwen_ms": 242.05,
+          "status": "finished",
+          "blocks": 44,
+          "regenerated_exact": true,
+          "onset_ms": 315.72,
+          "audio_sha": "e810d9dae3fb9adb817ed4da6756c06548696618d859f0bd12fe09193aff6ed8",
+          "sent_ms": 879.95,
+          "strict": "verified",
+          "transcript": "November November 11th",
+          "exact": false,
+          "finish_ms": 1196.68,
+          "from_presence_ms": 1293.1,
+          "post_ms": 52.72,
+          "paired_exact": true,
+          "decoded": ""
+        }
+      ],
+      "rejected": [
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadR24",
+      "inputs": {
+        "receipt": "d420d2018475d9d2431afcd5f45d3f55f0206ec9eff6ac24fc99439aa0d52646",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "7acb8a84f121056d24d99cd211e91697d3dfa1009d9b4beef4f4de91f079cc45",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 14
+      },
+      "peak_age_ms": 155.72,
+      "targets": [
+        {
+          "id": "UU16",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "GI00",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "UU16",
+          "read": "UU16",
+          "model": "box",
+          "qwen_ms": 247.72,
+          "status": "id_changed_or_unreadable",
+          "blocks": 48,
+          "regenerated_exact": true,
+          "onset_ms": 525.99,
+          "audio_sha": "449662e8809e6bc08385c90a52c0b05e1e839a406f788e6bff52da9884102018",
+          "sent_ms": 960.0,
+          "paired_exact": true
+        }
+      ],
+      "rejected": [
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 1
+    },
+    {
+      "name": "quadR34",
+      "inputs": {
+        "receipt": "938865af5c8ecb6707f03750a4cea588ebc216e34bd371a64e81d9c53fc4118d",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "d197df565ffe2f8b4ea4490c0056937ddde0599808d5348fa886710123a84c70",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 27
+      },
+      "peak_age_ms": 123.67,
+      "targets": [
+        {
+          "id": "HI55",
+          "visible": 15,
+          "correct": 9,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "HH57",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "HI55",
+          "read": "HI55",
+          "model": "box",
+          "qwen_ms": 278.06,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "21a53cf5966f",
+          "expected": "HI55",
+          "read": "HI55",
+          "model": "box",
+          "qwen_ms": 260.31,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "HH57",
+          "read": "HH57",
+          "model": "box",
+          "qwen_ms": 262.15,
+          "status": "finished",
+          "blocks": 49,
+          "regenerated_exact": true,
+          "onset_ms": 343.33,
+          "audio_sha": "ddfb8825bd20f013a75b03cf6ec1d8e12c77eecf64237258fa6322fc5e849176",
+          "sent_ms": 967.48,
+          "strict": "verified",
+          "transcript": "Hotel Hotel 57",
+          "exact": true,
+          "finish_ms": 1312.33,
+          "from_presence_ms": 1414.56,
+          "post_ms": 30.87,
+          "paired_exact": true,
+          "decoded": "HH57"
+        }
+      ],
+      "rejected": [
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 9,
+          "unreadable": [
+            2,
+            7
+          ],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadR44",
+      "inputs": {
+        "receipt": "e0f17dde5934dc738f8d9f20e21c1f98a010d9c5fcbe1f94e534e10419a4ba73",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "59e85cf10f5f291c40c402e7af9c4dd48743d817f959b9a5cd0f7c1a4edac4d9",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 18
+      },
+      "peak_age_ms": 129.61,
+      "targets": [
+        {
+          "id": "II00",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "SN58",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "0daf7483edc1",
+          "expected": "SN58",
+          "read": "SN58",
+          "model": "box",
+          "qwen_ms": 244.08,
+          "status": "finished",
+          "blocks": 46,
+          "regenerated_exact": true,
+          "onset_ms": 320.18,
+          "audio_sha": "3eee21eb9e9ca335350c713e1212820e778e2fddef7b24d0c84a70ba2b36263b",
+          "sent_ms": 905.53,
+          "strict": "verified",
+          "transcript": "See you on November 58.",
+          "exact": false,
+          "finish_ms": 1229.01,
+          "from_presence_ms": 1327.24,
+          "post_ms": 2.82,
+          "paired_exact": true,
+          "decoded": ""
+        }
+      ],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadRhold4",
+      "inputs": {
+        "receipt": "fbb9135d47caef8b8951c99512b9ca9a8c96977e3071c3486da86ff5dcdbac95",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "7d3953e9159ef7d89f10b4948a6c1e4f11ac7f56bb0398fb0ccb5a7e6d9a2d8d",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 31
+      },
+      "peak_age_ms": 114.08,
+      "targets": [
+        {
+          "id": "TI17",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": true
+        },
+        {
+          "id": "NN11",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "TI17",
+          "read": "TI17",
+          "model": "box",
+          "qwen_ms": 242.87,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "held_ok": true
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "NN11",
+          "read": "NN11",
+          "model": "box",
+          "qwen_ms": 248.7,
+          "status": "finished",
+          "blocks": 44,
+          "regenerated_exact": true,
+          "onset_ms": 330.9,
+          "audio_sha": "e810d9dae3fb9adb817ed4da6756c06548696618d859f0bd12fe09193aff6ed8",
+          "sent_ms": 879.95,
+          "strict": "verified",
+          "transcript": "November November 11th",
+          "exact": false,
+          "finish_ms": 1212.71,
+          "from_presence_ms": 1315.8,
+          "post_ms": 43.97,
+          "paired_exact": true,
+          "decoded": ""
+        }
+      ],
+      "rejected": [
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadRdrop4",
+      "inputs": {
+        "receipt": "b66205ed6ce4132fb37d760335b72c2e08d9b42dc6890cea4a3e404828632836",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "46f7edba8180d10c88d202304fe71644f9f2bdb0cf2220bdd846ceafacafce1b",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 30,
+        "injected": 1
+      },
+      "peak_age_ms": 103.84,
+      "targets": [
+        {
+          "id": "TI17",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "NN11",
+          "visible": 19,
+          "correct": 16,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "TI17",
+          "read": "TI17",
+          "model": "box",
+          "qwen_ms": 204.81,
+          "status": "id_changed_or_unreadable",
+          "blocks": 40,
+          "regenerated_exact": false,
+          "onset_ms": 673.9,
+          "audio_sha": "6228b8f8a472d18e351ad46ad417d1d87e405ea3b4c87d990d77840d04e46ed5",
+          "sent_ms": 800.0,
+          "paired_exact": false
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "NN11",
+          "read": "NN11",
+          "model": "box",
+          "qwen_ms": 203.73,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "37a4146bd581",
+          "expected": "NN11",
+          "read": "NN11",
+          "model": "box",
+          "qwen_ms": 249.88,
+          "status": "finished",
+          "blocks": 44,
+          "regenerated_exact": true,
+          "onset_ms": 338.11,
+          "audio_sha": "e810d9dae3fb9adb817ed4da6756c06548696618d859f0bd12fe09193aff6ed8",
+          "sent_ms": 879.95,
+          "strict": "verified",
+          "transcript": "November November 11th",
+          "exact": false,
+          "finish_ms": 1218.88,
+          "from_presence_ms": 1532.53,
+          "post_ms": 28.54,
+          "paired_exact": true,
+          "decoded": ""
+        }
+      ],
+      "rejected": [
+        {
+          "index": 18,
+          "raw": "NN11",
+          "confidence": 0.9968
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 17,
+          "next": 19,
+          "unreadable": [
+            18
+          ],
+          "started": true,
+          "strict": true,
+          "exact": false
+        }
+      ],
+      "drop_recovered": true,
+      "deadline_gaps": 0
+    }
+  ],
+  "voice": "Microsoft David Desktop",
+  "png_ready_by_acquisition": 139,
+  "ordinary_ms": {
+    "age": {
+      "n": 140,
+      "median": 77.58,
+      "p95": 108.86
+    },
+    "sensor_bound_span": {
+      "n": 140,
+      "median": 43.71,
+      "p95": 58.77
+    },
+    "acquired_to_observed": {
+      "n": 140,
+      "median": 10.78,
+      "p95": 14.96
+    },
+    "host_image_and_ocr": {
+      "n": 128,
+      "median": 14.16,
+      "p95": 47.67
+    },
+    "png_wait": {
+      "n": 140,
+      "median": 0.0,
+      "p95": 0.0
+    },
+    "png_lead": {
+      "n": 140,
+      "median": 4.25,
+      "p95": 6.98
+    },
+    "bound_to_host": {
+      "n": 140,
+      "median": 59.11,
+      "p95": 75.29
+    },
+    "ocr_only": {
+      "n": 128,
+      "median": 12.49,
+      "p95": 46.17
+    },
+    "spread": {
+      "n": 140,
+      "median": 44.41,
+      "p95": 56.95
+    },
+    "queue": {
+      "n": 140,
+      "median": 0.13,
+      "p95": 0.19
+    },
+    "encode_hash": {
+      "n": 140,
+      "median": 2.18,
+      "p95": 2.76
+    },
+    "observe": {
+      "n": 140,
+      "median": 8.51,
+      "p95": 11.63
+    },
+    "tracker": {
+      "n": 140,
+      "median": 0.06,
+      "p95": 0.11
+    },
+    "row_and_payload": {
+      "n": 140,
+      "median": 0.25,
+      "p95": 0.36
+    },
+    "qwen": {
+      "n": 7,
+      "median": 257.1,
+      "p95": 278.06
+    },
+    "onset_ms": {
+      "n": 5,
+      "median": 343.33,
+      "p95": 699.02
+    },
+    "from_presence_ms": {
+      "n": 3,
+      "median": 1327.24,
+      "p95": 1414.56
+    }
+  },
+  "ordinary_expiry_intervals": 1,
+  "paired_audio": [
+    {
+      "mode": 0,
+      "matched": 4,
+      "median_ms": 861.95
+    },
+    {
+      "mode": 1,
+      "matched": 6,
+      "median_ms": 899.15
+    }
+  ],
+  "by_group": {
+    "both": {
+      "visible": 34,
+      "correct": 17,
+      "wrong": 0,
+      "starts": 1,
+      "strict": 1,
+      "passed": 0
+    },
+    "digits": {
+      "visible": 34,
+      "correct": 9,
+      "wrong": 0,
+      "starts": 0,
+      "strict": 0,
+      "passed": 0
+    },
+    "letters": {
+      "visible": 34,
+      "correct": 32,
+      "wrong": 0,
+      "starts": 2,
+      "strict": 1,
+      "passed": 1
+    },
+    "ordinary": {
+      "visible": 34,
+      "correct": 32,
+      "wrong": 0,
+      "starts": 2,
+      "strict": 1,
+      "passed": 0
+    }
+  },
+  "pairs": {
+    "ocr": {
+      "correct to correct": 90,
+      "TI17 correct to correct": 14,
+      "NN11 correct to correct": 17,
+      "abstain to abstain": 38,
+      "NN11 abstain to abstain": 1,
+      "UU16 correct to correct": 14,
+      "GI00 abstain to abstain": 18,
+      "HI55 correct to correct": 9,
+      "HI55 abstain to abstain": 5,
+      "HH57 correct to correct": 18,
+      "II00 abstain to abstain": 14,
+      "SN58 correct to correct": 18
+    },
+    "replies": [
+      {
+        "mode": 0,
+        "id": "TI17",
+        "text": "Tango India 17.",
+        "origin": "0",
+        "status": "finished",
+        "trim": [
+          330,
+          19177
+        ],
+        "sha": "17d845b86b2faf8896d88174ad67f02d040039e0161109cfc2d71eab6f1219d7",
+        "ms": 854.7,
+        "transcript": "Tango in D17.",
+        "decoded": null,
+        "match": false
+      },
+      {
+        "mode": 0,
+        "id": "NN11",
+        "text": "November November 11.",
+        "origin": "1",
+        "status": "finished",
+        "trim": [
+          439,
+          18172
+        ],
+        "sha": "f74b7477743f197d43444ac04b8db39d835089495083725f6b21162343ce1f14",
+        "ms": 804.2,
+        "transcript": "November November 11th",
+        "decoded": null,
+        "match": false
+      },
+      {
+        "mode": 0,
+        "id": "UU16",
+        "text": "Uniform Uniform 16.",
+        "origin": "2",
+        "status": "finished",
+        "trim": [
+          441,
+          21486
+        ],
+        "sha": "37eade9a0070706fff0386c2a3d1488d90746e84bacf28949f07efd53eab9dc2",
+        "ms": 954.4,
+        "transcript": "Uniform Uniform 16.",
+        "decoded": "UU16",
+        "match": true
+      },
+      {
+        "mode": 0,
+        "id": "GI00",
+        "text": "Golf India zero 0.",
+        "origin": "3",
+        "status": "finished",
+        "trim": [
+          336,
+          17727
+        ],
+        "sha": "7b9ad84b17b9b1882a7447301fa6a32ba42eacccb04d0bf17f0b6a2a7f8df44d",
+        "ms": 788.7,
+        "transcript": "Golf Indie 00",
+        "decoded": null,
+        "match": false
+      },
+      {
+        "mode": 0,
+        "id": "HI55",
+        "text": "Hotel India 55.",
+        "origin": "4",
+        "status": "finished",
+        "trim": [
+          441,
+          19730
+        ],
+        "sha": "9b17f7882e17955bd331b5d75be1e34742754d6250a0b22372cbc69d562f4b83",
+        "ms": 874.8,
+        "transcript": "Hotel India 55",
+        "decoded": "HI55",
+        "match": true
+      },
+      {
+        "mode": 0,
+        "id": "HH57",
+        "text": "Hotel Hotel 57.",
+        "origin": "5",
+        "status": "finished",
+        "trim": [
+          441,
+          20281
+        ],
+        "sha": "023588afd7ca2dd1265fbca62feb75f7eddbd41733273835c5f9707f964cc95b",
+        "ms": 899.8,
+        "transcript": "Hotel Hotel 57",
+        "decoded": "HH57",
+        "match": true
+      },
+      {
+        "mode": 0,
+        "id": "II00",
+        "text": "India India zero 0.",
+        "origin": "6",
+        "status": "finished",
+        "trim": [
+          441,
+          18615
+        ],
+        "sha": "a06650a95a82411925062807a4cff77c4d930f9b049289961a78ad3199a5eca4",
+        "ms": 824.2,
+        "transcript": "India India zero zero",
+        "decoded": "II00",
+        "match": true
+      },
+      {
+        "mode": 0,
+        "id": "SN58",
+        "text": "Sierra November 58.",
+        "origin": "7",
+        "status": "finished",
+        "trim": [
+          441,
+          19607
+        ],
+        "sha": "437cb902a531d1f21b09712d0b08a37dfe2863d6879bc08831c57587a4318ca8",
+        "ms": 869.2,
+        "transcript": "See you on November 58th.",
+        "decoded": null,
+        "match": false
+      },
+      {
+        "mode": 1,
+        "id": "TI17",
+        "text": "Tango India 17.",
+        "origin": "8",
+        "status": "finished",
+        "trim": [
+          220,
+          19343
+        ],
+        "sha": "3039d20a466aff98547d85954c547ab416115732ed031c29841582066608ce1a",
+        "ms": 867.3,
+        "transcript": "Tango India 17",
+        "decoded": "TI17",
+        "match": true
+      },
+      {
+        "mode": 1,
+        "id": "NN11",
+        "text": "November November 11.",
+        "origin": "9",
+        "status": "finished",
+        "trim": [
+          104,
+          19507
+        ],
+        "sha": "e810d9dae3fb9adb817ed4da6756c06548696618d859f0bd12fe09193aff6ed8",
+        "ms": 880.0,
+        "transcript": "November November 11th",
+        "decoded": null,
+        "match": false
+      },
+      {
+        "mode": 1,
+        "id": "UU16",
+        "text": "Uniform Uniform 16.",
+        "origin": "10",
+        "status": "finished",
+        "trim": [
+          107,
+          21986
+        ],
+        "sha": "449662e8809e6bc08385c90a52c0b05e1e839a406f788e6bff52da9884102018",
+        "ms": 992.2,
+        "transcript": "Uniform Uniform 16",
+        "decoded": "UU16",
+        "match": true
+      },
+      {
+        "mode": 1,
+        "id": "GI00",
+        "text": "Golf India zero 0.",
+        "origin": "11",
+        "status": "finished",
+        "trim": [
+          110,
+          19163
+        ],
+        "sha": "788298a8c763f26fd48ce1ee942b52276808e9ba3278bb180d7553ab8a11a2f5",
+        "ms": 864.1,
+        "transcript": "Golf India 00",
+        "decoded": "GI00",
+        "match": true
+      },
+      {
+        "mode": 1,
+        "id": "HI55",
+        "text": "Hotel India 55.",
+        "origin": "12",
+        "status": "finished",
+        "trim": [
+          110,
+          20143
+        ],
+        "sha": "b1084136ef68a305d67c90cab9522f1270323743b39da93b16feee4f83a054e7",
+        "ms": 908.5,
+        "transcript": "Hotel India 55",
+        "decoded": "HI55",
+        "match": true
+      },
+      {
+        "mode": 1,
+        "id": "HH57",
+        "text": "Hotel Hotel 57.",
+        "origin": "13",
+        "status": "finished",
+        "trim": [
+          110,
+          21443
+        ],
+        "sha": "ddfb8825bd20f013a75b03cf6ec1d8e12c77eecf64237258fa6322fc5e849176",
+        "ms": 967.5,
+        "transcript": "Hotel Hotel 57",
+        "decoded": "HH57",
+        "match": true
+      },
+      {
+        "mode": 1,
+        "id": "II00",
+        "text": "India India zero 0.",
+        "origin": "14",
+        "status": "finished",
+        "trim": [
+          107,
+          19793
+        ],
+        "sha": "bf3fa9790350b5e74f41dbf78a5a3387fbd8f976bc7fb683d2841372334a003b",
+        "ms": 892.8,
+        "transcript": "India India 00",
+        "decoded": "II00",
+        "match": true
+      },
+      {
+        "mode": 1,
+        "id": "SN58",
+        "text": "Sierra November 58.",
+        "origin": "15",
+        "status": "finished",
+        "trim": [
+          110,
+          20077
+        ],
+        "sha": "3eee21eb9e9ca335350c713e1212820e778e2fddef7b24d0c84a70ba2b36263b",
+        "ms": 905.5,
+        "transcript": "See you on November 58.",
+        "decoded": null,
+        "match": false
+      }
+    ]
+  }
+}

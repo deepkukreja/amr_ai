@@ -24,20 +24,21 @@ def validate_sources(root):
         assert hashlib.sha256(data).hexdigest()==digest,k
     assert files["variants.json"]==PIN
 
-def review(root,track_log,transcripts=None,selected=None):
+def review(root,track_log,transcripts=None,selected=None,count=3,voice="Microsoft Zira Desktop",references=None):
     sys.path.insert(0,str(root))
     from read_id import read,rec
     from speech import phrase
     config=load(root/"variants.json")
-    ordinary=[k for n in NAMES[:3] for k in config[n]["ids"]]
+    ordinary=[k for n in NAMES[:count] for k in config[n]["ids"]]
     prior={"HD47","MX82","VV52","HZ80","IV29","AP04","IY47","YZ73","CP25","BK39","PN47","KD63"}
     if PIN==CHALLENGE:
         prior.update("MD61 YQ23 IA21 FA01 QT75 WM69".split())
         assert len(set(ordinary))==4 and all(s[1]=="A" for s in ordinary)
     else:
-        assert len(set(ordinary))==6
-        assert config[NAMES[-1]]==config[NAMES[-2]]==config[NAMES[0]]
-    assert not set(ordinary)&prior and any(s[2]=="0" for s in ordinary)
+        assert len(set(ordinary))==2*count
+        if len(NAMES)==count+2:
+            assert config[NAMES[-1]]==config[NAMES[-2]]==config[NAMES[0]]
+    assert not set(ordinary)&prior and (count==4 or any(s[2]=="0" for s in ordinary))
     decoded=load(root/"final-decode.json") if transcripts is None else transcripts
     receipts={n:load(root/n/"receipt.json") for n in (selected or NAMES)}
     codes={f["row"]["printed"] for d in receipts.values() for f in d["frames"] if f["row"].get("printed")}
@@ -45,10 +46,11 @@ def review(root,track_log,transcripts=None,selected=None):
     if PIN==CHALLENGE:
         assert all(code[1]=="A" for code in codes)
         rate=3
-    expected=recreate(codes,phrase,rate)
+    expected=recreate(codes,phrase,rate,voice) if references is None else references
     reports=[]
     for name,d in receipts.items():
-        result=score(root,name,config,decoded,expected,read,track_log[name],phrase)
+        result=score(root,name,config,decoded,expected,read,track_log[name],phrase,
+                     record_partial_variation=references is not None)
         rows=[e["row"] for e in d["frames"]]
         pos={r["stem"]:i for i,r in enumerate(rows)}
         events={}
@@ -77,14 +79,14 @@ def review(root,track_log,transcripts=None,selected=None):
             result["drop_recovered"]=len(lost)==1 and any(lost[0] in r["unreadable"] and r["strict"] for r in retries)
         result["deadline_gaps"]=sum((cur["due"]-pre["due"])/1e6+cur["age_ms"]>250 for pre,cur in zip(rows,rows[1:]))
         reports.append(result)
-    regular=reports[:3]
+    regular=reports[:count]
     targets=[t for r in regular for t in r["targets"]]
     summary=dict(present=sum(t["visible"] for t in targets),reads=sum(t["correct"] for t in targets),
                  wrong=sum(r["counts"].get("wrong",0) for r in regular),
                  started=sum(t["starts"] for t in targets),strict=sum(t["strict"] for t in targets),
                  transcript_and_timing=sum(t["passed"] for t in targets))
-    if len(reports)==5:
-        summary.update(held_silent=reports[3]["targets"][0]["passed"],recovered=reports[4]["drop_recovered"])
+    if len(reports)==count+2:
+        summary.update(held_silent=reports[count]["targets"][0]["passed"],recovered=reports[count+1]["drop_recovered"])
     return dict(summary=summary,ocr_model=sha(rec),fixture=PIN,rate=rate,runs=reports)
 
 if __name__=="__main__":

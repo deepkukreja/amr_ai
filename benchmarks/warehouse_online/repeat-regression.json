@@ -1,0 +1,12 @@
+{
+  "crops": 96,
+  "prior_correct": 78,
+  "candidate_correct": 96,
+  "candidate_wrong": 0,
+  "regressions": 0,
+  "blank_accepted": 0,
+  "hidden_digits_accepted": 0,
+  "hidden_letters_accepted": 0,
+  "aa00": 18,
+  "aa00_recovered": 18
+}

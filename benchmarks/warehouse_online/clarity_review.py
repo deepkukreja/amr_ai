@@ -15,9 +15,9 @@ def stats(seq):
     x=sorted(seq)
     return dict(n=len(x),median=round(statistics.median(x),2),p95=round(x[(95*len(x)-1)//100],2))
 
-def times(result,root):
+def times(result,root,count=3):
     timing=defaultdict(list)
-    for run in result["runs"][:3]:
+    for run in result["runs"][:count]:
         frames=load(root/run["name"]/"receipt.json")["frames"]
         for e in frames:
             f,r=e["frame"],e["row"]
@@ -27,7 +27,7 @@ def times(result,root):
             if "ocr_ms" in r:
                 timing["host_image_and_ocr"].append(r["ocr_ms"])
             if not root.name.endswith("literal"):
-                if root.name in ("overlap","fast_clarity"):
+                if root.name in ("overlap","fast_clarity","repeats","adaptive"):
                     timing["png_wait"].append(max(0,f["png_ready_ns"]-f["began"])/1e6)
                     timing["png_lead"].append((f["acquired"]-f["png_ready_ns"])/1e6)
                     timing["png_ready_fraction"].append(int(f["png_ready_ns"]<=f["acquired"]))
@@ -48,7 +48,7 @@ def times(result,root):
     if "png_ready_fraction" in timing:
         result["png_ready_by_acquisition"]=sum(timing.pop("png_ready_fraction"))
     result["ordinary_ms"]={k:stats(v) for k,v in timing.items()}
-    result["ordinary_expiry_intervals"]=sum(r["deadline_gaps"] for r in result["runs"][:3])
+    result["ordinary_expiry_intervals"]=sum(r["deadline_gaps"] for r in result["runs"][:count])
 
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Enable assertions")

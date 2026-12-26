@@ -21,7 +21,7 @@ def compare(root,old):
     from speech import phrase as updated
     diff=Counter()
     codes=[]
-    for name in list(load(root/"variants.json"))[:3]:
+    for name in list(load(root/"variants.json"))[:4 if root.name=="repeats" else 3]:
         folder=root/name
         truth=load(folder/"truth.json")
         codes.extend(load(root/"variants.json")[name]["ids"])
@@ -38,18 +38,22 @@ def compare(root,old):
                 value=code if re.fullmatch("[A-Z]{2}[0-9]{2}",code) and score>=.95 else None
                 outcomes.append("abstain" if value is None else "correct" if value==expected else "wrong")
             diff[" to ".join(outcomes)]+=1
+            if root.name in ("repeats","adaptive"):
+                diff[str(expected)+" "+ " to ".join(outcomes)]+=1
     rate=int(re.search(r"\.Rate\s*=\s*(\d+)",(root/"quad_voice.ps1").read_text()).group(1))
-    baseline=module(old/"speech.py").phrase if root.name=="clarity" else phrase
+    baseline=module(old/"speech.py").phrase if root.name in ("clarity","repeats","adaptive") else phrase
     return diff,codes,[(baseline,6),(updated,rate)]
 
 def generate(root,old,out):
     from subprocess import Popen,PIPE
     diff,codes,versions=compare(root,old)
-    assert len(set(codes))==len(codes) and len(codes) in (4,6)
+    assert len(set(codes))==len(codes) and len(codes) in (4,6,8)
     out.mkdir()
     replies=[]
     for mode,(formatter,rate) in enumerate(versions):
         worker=root.parent/"recovery" if root.name in ("challenge","clarity") and mode==0 else root
+        if root.name in ("repeats","adaptive") and mode==0:
+            worker=old
         script=(worker/"quad_voice.ps1").read_text()
         script=re.sub(r"\.Rate\s*=\s*\d+",".Rate = "+str(rate),script)
         with Popen(["powershell.exe","-NoProfile","-NonInteractive","-Command",script],
