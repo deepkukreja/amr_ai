@@ -5,7 +5,7 @@ from gz.transport13 import Node
 from gz.msgs10.image_pb2 import Image as Msg
 from xml.etree import ElementTree as ET
 import itertools
-os.environ.update(GZ_PARTITION="rbw_live_92841",LIBGL_ALWAYS_SOFTWARE="1",GALLIUM_DRIVER="llvmpipe",LP_NUM_THREADS="6")
+os.environ.update(GZ_PARTITION="rbw_live_48266",LIBGL_ALWAYS_SOFTWARE="1",GALLIUM_DRIVER="llvmpipe",LP_NUM_THREADS="6")
 if Path("../truth.json").exists() or any(Path("../scenes").glob("*.png")):
  raise SystemExit("Frozen set exists. Repeat in a fresh sibling layout with empty scenes/ and sim/ directories.")
 Path("../scenes").mkdir(exist_ok=True)
@@ -31,6 +31,9 @@ for j,objects in [(bay,cases[bay])]:
  dark=".12 .18 .24"
  box(4,0,-.05,10,12,.1,".38 .41 .43")
  box(8,0,2,.1,12,4,gray)
+ if "--quad" in sys.argv:
+  box(-4,0,2,.1,10,4,gray)
+  for ypost in (-1,1):box(-3.9,ypost,1,.15,.18,2,".82 .42 .11")
  for sign in [-1,1]:
   box(4,sign*4,2,9,.1,4,gray)
   for x in [2,4,6,7.7]:
@@ -92,6 +95,20 @@ for j,objects in [(bay,cases[bay])]:
  common="<pose>0 0 .70 0 0 0</pose><always_on>true</always_on><update_rate>10</update_rate>"
  model("rig",[], -1.25, (-.34 if j==2 else .29 if j==3 else 0),".32 0",f"""<sensor name="rgbd" type="rgbd_camera">{common}<topic>/vm{j}</topic><camera><horizontal_fov>{2*math.atan(.8)}</horizontal_fov><image><width>960</width><height>540</height><format>R8G8B8</format></image><clip><near>.08</near><far>12</far></clip></camera></sensor>
  <sensor name="scan" type="gpu_lidar">{common}<topic>/line{j}</topic><lidar><scan><horizontal><samples>721</samples><resolution>1</resolution><min_angle>-1.57079633</min_angle><max_angle>1.57079633</max_angle></horizontal></scan><range><min>.08</min><max>12</max><resolution>.001</resolution></range></lidar></sensor>""")
+# Keep the front optical origin fixed. Side offsets are relative to that origin.
+views={}
+width,height=960,540
+if "--quad" in sys.argv:
+ views={"left":(-.25,.24,math.pi/2),"right":(-.25,-.24,-math.pi/2),"rear":(-.50,0,math.pi)}
+ link=world.find(f"./model[@name='rig{bay}']/link")
+ width,height=480,270
+ link.find("sensor/camera/image/width").text=str(width)
+ link.find("sensor/camera/image/height").text=str(height)
+ for name,(x,y,yaw) in views.items():
+  link.append(ET.fromstring(f"""<sensor name="{name}" type="camera"><pose>{x} {y} .70 0 0 {yaw}</pose>
+   <always_on>true</always_on><update_rate>10</update_rate><topic>/quad/{name}</topic>
+   <camera><horizontal_fov>1.45</horizontal_fov><image><width>320</width><height>192</height>
+   <format>R8G8B8</format></image><clip><near>.08</near><far>12</far></clip></camera></sensor>"""))
 tree.write("motion.sdf")
 from gz.msgs10.laserscan_pb2 import LaserScan
 from gz.msgs10.pose_v_pb2 import Pose_V
@@ -104,6 +121,8 @@ session=uuid.uuid4().hex
 tracker=Tracker(session)
 events=queue.Queue()
 pack={}
+bounds={}
+capture_lock=threading.Lock()
 poses={}
 def stamp(m):return m.header.stamp.sec*10**9+m.header.stamp.nsec
 def pose(m):
@@ -115,11 +134,18 @@ def cb(j,key):
   bound_at_entry=lower
   t=stamp(m)
   if 500000000<=t<=4400000000:
-   pack.setdefault((j,t),{})[key]=m
-   if len(pack[j,t])==3:events.put((t,time.monotonic_ns(),bound_at_entry))
+   with capture_lock:
+    group=pack.setdefault((j,t),{})
+    if key in group:return
+    group[key]=m
+    stamps=bounds.setdefault(t,{})
+    stamps[key]=bound_at_entry
+    if len(group)==3+len(views):
+     events.put((t,time.monotonic_ns(),min(stamps.values())))
  return receive
 for j in [bay]:
  for k in ["image","depth_image"]:node.subscribe(Msg,f"/vm{j}/{k}",cb(j,k))
+ for name in views:node.subscribe(Msg,f"/quad/{name}",cb(j,name))
  node.subscribe(LaserScan,f"/line{j}",cb(j,"scan"))
 
 for _ in range(12):
@@ -146,7 +172,7 @@ try:
  cv2.setNumThreads(1)
  tmp=tempfile.TemporaryDirectory(dir="/dev/shm")
  root=Path(tmp.name)
- for sub in ("scenes","depth","lidar"):(root/sub).mkdir(exist_ok=True)
+ for sub in ("scenes","depth","lidar",*views):(root/sub).mkdir(exist_ok=True)
  frames=[]
  truth={}
  for j in [bay]:
@@ -161,19 +187,25 @@ try:
    rgb=root/"scenes"/(stem+".png")
    depth=root/"depth"/(stem+".npy")
    scan=root/"lidar"/(stem+".npz")
-   Image.frombytes("RGB",(960,540),im.data).save(rgb,compress_level=1)
-   z=np.frombuffer(d.data,dtype="<f4").reshape(540,960)
+   Image.frombytes("RGB",(width,height),im.data).save(rgb,compress_level=1)
+   z=np.frombuffer(d.data,dtype="<f4").reshape(height,width)
    np.save(depth,z)
    ranges=np.asarray(s.ranges,np.float32)
    angles=s.angle_min+np.arange(len(ranges))*s.angle_step
    np.savez(scan,ranges=ranges,angles=angles)
    frames.append(dict(stem=stem,sequence=f"s{j}",index=index,rgb_ns=stamp(im),depth_ns=stamp(d),lidar_ns=stamp(s),sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (rgb,depth,scan)}))
    f=frames[-1]
+   f["bounds"]=bounds[t]
+   f["views"]={}
+   for name in views:
+    m=v[name]
+    assert stamp(m)==t and (m.width,m.height,m.step)==(320,192,960)
+    f["views"][name]=dict(source_ns=stamp(m),sha256=hashlib.sha256(m.data).hexdigest())
    f["acquired"]=acquired
    f["bound"]=bound
    f["began"]=began
    f["saved"]=time.monotonic_ns()
-   obs=observe(root,f,dict(width=960,height=540,fx=600,fy=600,cx=480,cy=270),t)
+   obs=observe(root,f,dict(width=width,height=height,fx=width/1.6,fy=width/1.6,cx=width/2,cy=height/2),t)
    f["observed"]=time.monotonic_ns()
    if index<0:
     frames.pop()
@@ -183,6 +215,8 @@ try:
   time.sleep(.1)
   for f in frames:
    t=f["rgb_ns"]
+   for name in views:
+    (root/name/(f["stem"]+".rgb")).write_bytes(pack[j,t][name].data)
    sec=t//100000000
    rgb=root/"scenes"/(f["stem"]+".png")
    def near(name):

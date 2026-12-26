@@ -1,0 +1,197 @@
+[
+  {
+    "receipt_sha256": "951984b2cd9fe0d97f0d3f56e53adce5b3706236be3275bbc973213abcd308e8",
+    "run": "quadD4",
+    "travel_m": 1.0838399999999666,
+    "wall_hz": 8.590902704009366,
+    "max_age_ms": 105.458,
+    "replies": [
+      {
+        "first_visible_to_finish_ms": 1272.687,
+        "identity": "online-bay4-item0",
+        "status": "finished",
+        "chunks": 26,
+        "qwen_ms": 544.5777999993879,
+        "onset_ms": 635.7784,
+        "finish_ms": 1145.7346,
+        "text": "Box.",
+        "prediction": "box",
+        "generic_support": [],
+        "object_id": "HD47",
+        "first_to_start_ms": 762.7308,
+        "first_to_drain_ms": 1274.39427,
+        "trigger_to_drain_ms": 1147.44187,
+        "confirmed_after_ms": 87.41693
+      },
+      {
+        "first_visible_to_finish_ms": null,
+        "identity": "online-bay4-item0",
+        "status": "disagreement",
+        "chunks": 0,
+        "qwen_ms": 253.28659999649972,
+        "onset_ms": null,
+        "finish_ms": null,
+        "text": null,
+        "prediction": "box",
+        "generic_support": []
+      },
+      {
+        "first_visible_to_finish_ms": 1188.6137,
+        "identity": "online-bay4-item1",
+        "status": "finished",
+        "chunks": 26,
+        "qwen_ms": 265.1086999976542,
+        "onset_ms": 339.9998,
+        "finish_ms": 850.1329,
+        "text": "Box.",
+        "prediction": "box",
+        "generic_support": [],
+        "object_id": "MX82",
+        "first_to_start_ms": 678.4806,
+        "first_to_drain_ms": 1189.07987,
+        "trigger_to_drain_ms": 850.59907,
+        "confirmed_after_ms": 61.17543
+      }
+    ],
+    "front_width": 480,
+    "distinct_frames": {
+      "front": 35,
+      "left": 35,
+      "rear": 35,
+      "right": 35
+    }
+  },
+  {
+    "receipt_sha256": "5c9ee6729a8d5571559c85ccafa8a6b6be4ba659710a0638066dfa581f9eff2c",
+    "run": "quadD1",
+    "travel_m": 1.0886399999999665,
+    "wall_hz": 8.965804474474382,
+    "max_age_ms": 78.9073,
+    "replies": [
+      {
+        "first_visible_to_finish_ms": 1375.3027,
+        "identity": "online-bay1-item0",
+        "status": "finished",
+        "chunks": 35,
+        "qwen_ms": 511.1369000078412,
+        "onset_ms": 579.7592,
+        "finish_ms": 1264.4282,
+        "text": "Obstruction.",
+        "prediction": "crate",
+        "generic_support": [
+          "61c66e42ff2b",
+          "426f1117482c",
+          "314d04ab7e1b",
+          "853b6692d381"
+        ],
+        "object_id": "crossing",
+        "first_to_start_ms": 690.6337,
+        "first_to_drain_ms": 1375.444533,
+        "trigger_to_drain_ms": 1264.570033,
+        "confirmed_after_ms": 70.607367
+      }
+    ],
+    "front_width": 480,
+    "distinct_frames": {
+      "front": 35,
+      "left": 35,
+      "rear": 35,
+      "right": 35
+    }
+  },
+  {
+    "receipt_sha256": "1219c4f7ba22e2cd3bfda370d51137683d6140567e5745f0c404cd44db591814",
+    "run": "quadDhold4",
+    "travel_m": 1.0918399999999664,
+    "wall_hz": 9.00275765058317,
+    "max_age_ms": 108.8513,
+    "replies": [
+      {
+        "first_visible_to_finish_ms": null,
+        "identity": "online-bay4-item0",
+        "status": "lost",
+        "chunks": 0,
+        "qwen_ms": 436.2146999919787,
+        "onset_ms": null,
+        "finish_ms": null,
+        "text": "Box.",
+        "prediction": "box",
+        "generic_support": []
+      },
+      {
+        "first_visible_to_finish_ms": null,
+        "identity": "online-bay4-item0",
+        "status": "disagreement",
+        "chunks": 0,
+        "qwen_ms": 224.54380000999663,
+        "onset_ms": null,
+        "finish_ms": null,
+        "text": null,
+        "prediction": "box",
+        "generic_support": []
+      },
+      {
+        "first_visible_to_finish_ms": 1238.8401,
+        "identity": "online-bay4-item1",
+        "status": "finished",
+        "chunks": 26,
+        "qwen_ms": 222.1031000080984,
+        "onset_ms": 397.4333,
+        "finish_ms": 907.8701,
+        "text": "Box.",
+        "prediction": "box",
+        "generic_support": [],
+        "object_id": "MX82",
+        "first_to_start_ms": 728.4033,
+        "first_to_drain_ms": 1238.93727,
+        "trigger_to_drain_ms": 907.96727,
+        "confirmed_after_ms": 94.67553
+      }
+    ],
+    "front_width": 480,
+    "distinct_frames": {
+      "front": 35,
+      "left": 35,
+      "rear": 35,
+      "right": 35
+    }
+  },
+  {
+    "receipt_sha256": "b4a277ab1ccc767671312908afadb15e21663b38d31f0e4c32c383b51e2016fe",
+    "run": "quadC1",
+    "travel_m": 1.0841599999999667,
+    "wall_hz": 9.214854551516146,
+    "max_age_ms": 131.6909,
+    "replies": [
+      {
+        "first_visible_to_finish_ms": 1639.3239,
+        "identity": "online-bay1-item0",
+        "status": "finished",
+        "chunks": 35,
+        "qwen_ms": 757.7278999960981,
+        "onset_ms": 851.3584,
+        "finish_ms": 1535.9385,
+        "text": "Obstruction.",
+        "prediction": "crate",
+        "generic_support": [
+          "853b6692d381",
+          "338dcc883fd5",
+          "bc6835a9abb8",
+          "0fa1ab0976a9"
+        ],
+        "object_id": "crossing",
+        "first_to_start_ms": 954.7438,
+        "first_to_drain_ms": 1641.115333,
+        "trigger_to_drain_ms": 1537.729933,
+        "confirmed_after_ms": 80.835667
+      }
+    ],
+    "front_width": 640,
+    "distinct_frames": {
+      "front": 35,
+      "left": 35,
+      "rear": 35,
+      "right": 35
+    }
+  }
+]

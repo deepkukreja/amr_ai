@@ -10,6 +10,16 @@ from cutoff import allowed
 now=time.perf_counter_ns
 words={'box':'Box.','crate':'Crate.','unknown obstruction':'Obstruction.'}
 
+class QuadVoice(Warm):
+    """Use Zira at a faster rate in an isolated file-only worker."""
+    def __enter__(self):
+        code=Path(__file__).with_name("quad_voice.ps1").read_text(encoding="ascii")
+        self.process=subprocess.Popen(["powershell.exe","-NoProfile","-NonInteractive","-Command",code],
+                                      stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+        if self.process.stdout.readline().strip()!="ready":
+            raise RuntimeError("Zira startup")
+        return self
+
 def speak(root,f,o,due,v,worker,hold,image):
     import base64
     raw=base64.b64decode(image)
@@ -26,7 +36,15 @@ def speak(root,f,o,due,v,worker,hold,image):
         render_ms=task.result()
     r=dict(origin=o['stem'],prediction=pred,answer_ms=answer,chunks=[])
     if pred['label']!=o['label']:
-        return dict(r,status='disagreement')
+        with v.lock:
+            support=list(v.origins.values())
+            if (not root.name.startswith('quad') or o['label']!='unknown obstruction'
+                    or v.origins.get(o['source_ns'])!=o or len(support)<4
+                    or any(x['track_id']!=o['track_id'] or x['label']!=o['label']
+                           or x['evidence'].get('surfaces')!=1 or x['evidence'].get('support',0)<3
+                           for x in support[-4:])):
+                return dict(r,status='disagreement')
+            r['generic_support']=[x['stem'] for x in support[-4:]]
     if hold:
         deadline=now()+3_000_000_000
         while now()<deadline:
@@ -60,15 +78,22 @@ def speak(root,f,o,due,v,worker,hold,image):
                 if first is None:
                     first=t
                     r['onset_ms']=(t-due)/1e6
-                assert sink.write(chunk)==len(chunk)
+                if sink.write(chunk)!=len(chunk): raise IOError('short write')
                 r['chunks'].append([t,row['stem'],age,len(chunk)])
             time.sleep(max(0,(first-now())/1e9+min(i+rate//50,len(pcm))/rate))
-    return dict(r,status='finished',finish_ms=(now()-due)/1e6,end=now())
+    with v.lock:
+        end=now()
+        row=v.last
+        if not row or v.origins.get(o['source_ns'])!=o or not allowed(o,row,end-row['due']):
+            return dict(r,status='unconfirmed_end')
+        return dict(r,status='finished',finish_ms=(end-due)/1e6,end=end,final_stem=row['stem'])
 
 def run(root,bay,hold,worker):
     assert re.fullmatch('[A-Za-z0-9_-]+',root.name) and bay in range(1,5)
     (root/'sim').mkdir(parents=True)
     cmd=f'source /opt/ros/jazzy/setup.bash && export PYTHONPATH="$PWD/det/fast:$PYTHONPATH" && cd live/{root.name}/sim && exec python3 -B ../../producer.py {bay}'
+    if root.name.startswith("quad"):
+        cmd+=" --quad"
     v=Voice(root/'audio',clock=now)
     frames=[]
     jobs=[]
@@ -112,7 +137,9 @@ def run(root,bay,hold,worker):
 
 if __name__=='__main__':
     if not __debug__: raise RuntimeError('assertions required')
-    with Warm() as worker:
+    quad=[a.startswith('quad') for a in sys.argv[1:]]
+    assert quad and len(set(quad))==1
+    with (QuadVoice() if quad[0] else Warm()) as worker:
         try:
             query(cv2.imencode('.png',np.zeros((224,224,3),np.uint8))[1].tobytes(),dict(u=[30,194],v=112,candidate='unknown obstruction'),'hint')
             from latency import PIN

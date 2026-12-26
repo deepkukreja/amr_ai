@@ -1,0 +1,124 @@
+[
+  {
+    "name": "quadA4",
+    "receipt": "64ae07f9f8b16bfb9cf26cc4335dd877ea0b0831c99bf2284a4d209e41b0c188",
+    "max_age_ms": 250.0337,
+    "attempts": [
+      {
+        "prediction": "box",
+        "status_at_sink": "lost",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "disagreement",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "lost",
+        "blocks": 0
+      }
+    ]
+  },
+  {
+    "name": "quadB4",
+    "receipt": "ce4902e32adb670b9d5571d72950731d6e7659f1d0f42428db12731476cb912d",
+    "max_age_ms": 123.0668,
+    "attempts": [
+      {
+        "prediction": "box",
+        "status_at_sink": "finished",
+        "blocks": 35
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "disagreement",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "finished",
+        "blocks": 35
+      }
+    ]
+  },
+  {
+    "name": "quadB1",
+    "receipt": "2f1ab6cfb98025befa08e064abbd577e5c5a129e42437c29da58dfc265a019ca",
+    "max_age_ms": 100.3942,
+    "attempts": [
+      {
+        "prediction": "crate",
+        "status_at_sink": "disagreement",
+        "blocks": 0
+      }
+    ]
+  },
+  {
+    "name": "quadBhold4",
+    "receipt": "44d08801a2121c30b7ff10723b709e4165de5d784c37d92052abc07e79a17d00",
+    "max_age_ms": 105.6335,
+    "attempts": [
+      {
+        "prediction": "box",
+        "status_at_sink": "lost",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "disagreement",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "finished",
+        "blocks": 35
+      }
+    ]
+  },
+  {
+    "name": "quadC4",
+    "receipt": "f7cf6490c910ea54775f02b9070142eba1796449069947f487d397842fe3f926",
+    "max_age_ms": 310.7295,
+    "attempts": [
+      {
+        "prediction": "box",
+        "status_at_sink": "expired",
+        "blocks": 6
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "disagreement",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "lost",
+        "blocks": 0
+      }
+    ]
+  },
+  {
+    "name": "quadChold4",
+    "receipt": "cf2feedcceac05e128dadacf318f9bdd54b2ec34fb281f21c11c8b4612ec01f8",
+    "max_age_ms": 179.6016,
+    "attempts": [
+      {
+        "prediction": "box",
+        "status_at_sink": "lost",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "disagreement",
+        "blocks": 0
+      },
+      {
+        "prediction": "box",
+        "status_at_sink": "expired",
+        "blocks": 23
+      }
+    ]
+  }
+]

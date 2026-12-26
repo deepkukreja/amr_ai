@@ -30,7 +30,14 @@ def audit(name):
         identity=target(o['stem'])['identity']
         chunks=r['chunks']
         if chunks:
-            assert identity and o['label']==r['prediction']['label']==target(o['stem'])['object_class']
+            assert identity and o['label']==target(o['stem'])['object_class']
+            if o['label']!=r['prediction']['label']:
+                assert o['label']=='unknown obstruction' and r['text']=='Obstruction.'
+                support=[rows[k] for k in r['generic_support']]
+                assert len(support)==4 and support[-1]['due']<=chunks[0][0]
+                assert all(b['source_ns']-a['source_ns']==100000000 for a,b in zip(support,support[1:]))
+                assert all(x['track_id']==o['track_id'] and x['label']==o['label'] and x['state']=='occupied'
+                           and x['evidence']['surfaces']==1 and x['evidence']['support']>=3 for x in support)
             assert o['track_id'] not in seen
             seen.add(o['track_id'])
             p=root/(o['stem']+'.wav')
