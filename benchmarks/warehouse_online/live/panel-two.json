@@ -1,0 +1,45 @@
+[
+  {
+    "run": "quadD4",
+    "receipt": "951984b2cd9fe0d97f0d3f56e53adce5b3706236be3275bbc973213abcd308e8",
+    "eligible": 29,
+    "confirmed_frames": 27,
+    "median_ms": 75.97479999822099,
+    "dispatch": [
+      {
+        "expected": "HD47",
+        "at_start": "HD47"
+      },
+      {
+        "expected": "MX82",
+        "at_start": "MX82"
+      }
+    ]
+  },
+  {
+    "run": "quadDhold4",
+    "receipt": "1219c4f7ba22e2cd3bfda370d51137683d6140567e5745f0c404cd44db591814",
+    "eligible": 29,
+    "confirmed_frames": 27,
+    "median_ms": 83.5806999966735,
+    "dispatch": [
+      {
+        "expected": "MX82",
+        "at_start": "MX82"
+      }
+    ]
+  },
+  {
+    "run": "quadD1",
+    "receipt": "5c9ee6729a8d5571559c85ccafa8a6b6be4ba659710a0638066dfa581f9eff2c",
+    "eligible": 0,
+    "confirmed_frames": 0,
+    "median_ms": null,
+    "dispatch": [
+      {
+        "expected": null,
+        "at_start": null
+      }
+    ]
+  }
+]

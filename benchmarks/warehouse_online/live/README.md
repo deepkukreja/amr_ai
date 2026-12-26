@@ -37,3 +37,15 @@ The WSL audit replays the detector and crop hashes, checks distinct images acros
 D runs cover 105 exact sets, 35 per run, 10 Hz simulation time and 8.59–9.00 Hz wall time. Four of four starts finished in 113 blocks. Median first sampled presence to onset was 710 ms and to drain 1257 ms. From the later trigger those medians were 489 and 1028 ms. Post-drain confirmation followed by 61–95 ms. First presence is limited to the measured window. The extra C1 crossing was a separate higher resolution test.
 
 Earlier outcomes matter. A4 at 960 by 540 front failed freshness with silent output and a blank rear view. Rear landmarks were added. At 640 by 360 front and 480 by 288 side/rear, B4 lost the first track at post-drain confirmation despite a complete sink write. B1 suppressed a class conflict and missed the crossing. Bhold4 was a development control. C4 and Chold4 cut off after 6 and 23 blocks under load. C1 passed with generic speech. The final D profile reduces resolution. These trials do not establish a guaranteed deadline or physical intelligibility.
+## Offline panel timing on the saved quad runs
+
+Run from warehouse_online with the local RapidOCR 3.4.2 and ONNX Runtime 1.22.1 asset folder containing deps and the two pinned ONNX files named in panel_read.py. The classifier asset was already local. Use a new output name each time.
+
+```powershell
+python -B live/panel_read.py ../vision-ab/ocr live/new-panel.json 2 quadD4 quadDhold4 quadD1
+python -B live/panel_check.py live/new-panel.json
+```
+
+Repeat with 1 instead of 2 and a fresh filename. Recognition reads only the middle third of the tracked carton panel ROI. No ID list or truth enters recognition. The checker separately uses withheld truth and adds measured per-frame OCR cost to logged observation arrivals with a single FIFO worker. Require two adjacent matching reads above or equal to 0.95, a continuing track and 250 ms freshness. Test stale, duplicate, changed track and held replacement. Use the original class-only speech start times as deadlines.
+
+Both trials matched 58/58 eligible crops from two repeated synthetic carton passes. 54 frames passed the two-read check. No carton ID was returned on the crossing. The one-thread trial missed the held replacement deadline (2/3 ready). The two-thread trial reached 3/3 with median 79.4 ms per crop and maximum 144.0 ms. See panel-results.json (one) and panel-two.json (two). These correlated observations measure two labels. CPU contention during live simulation, acoustic output and the duration of a spoken ID remain untested here. This offline tool never changes the class-only speech path.
