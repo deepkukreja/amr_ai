@@ -17,11 +17,11 @@ NAMES=("quadU14","quadU24","quadU34","quadUhold4")
 def load(path):
     return json.loads(path.read_bytes())
 
-def tracker_pass(root):
+def tracker_pass(root,names=NAMES):
     sys.path.insert(0,str(Path(__file__).resolve().parent/"det"/"fast"))
     from track import Tracker,observe
     out={}
-    for name in NAMES:
+    for name in names:
         folder=root/name
         records=load(folder/"receipt.json")["frames"]
         assert len(records)==35
@@ -57,7 +57,7 @@ def phrase(code):
     a,b,c,d=code
     return f"{a} {b} {c}"+(" " if c=="0" else "")+d+"."
 
-def recreate(codes):
+def recreate(codes,formatter=phrase,rate=6):
     script=r'''
 $ErrorActionPreference="Stop"
 Add-Type -AssemblyName System.Speech
@@ -77,12 +77,14 @@ try {
         return {}
     with tempfile.TemporaryDirectory() as temp:
         base=Path(temp)
-        (base/"requests.json").write_text(json.dumps([dict(code=c,text=phrase(c)) for c in sorted(codes)]))
+        assert type(rate) is int and -10<=rate<=10
+        script=script.replace("$v.Rate=6",f"$v.Rate={rate}")
+        (base/"requests.json").write_text(json.dumps([dict(code=c,text=formatter(c)) for c in sorted(codes)]))
         subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",script],
                        check=True,cwd=temp,timeout=45)
         return {c:sha(base/(c+".wav")) for c in codes}
 
-def window(folder,rows,ids,arrivals,r,expected,decoded):
+def window(folder,rows,ids,arrivals,r,expected,decoded,formatter=phrase):
     pos={x["stem"]:j for j,x in enumerate(rows)}
     i=pos[r["origin"]]
     o=rows[i]
@@ -106,7 +108,7 @@ def window(folder,rows,ids,arrivals,r,expected,decoded):
                               and r["status"]=="id_changed_or_unreadable")
         return entry
     path=folder/(o["stem"]+".wav")
-    assert p["label"]=="box" and code==r["printed"] and r["text"]==phrase(code)
+    assert p["label"]=="box" and code==r["printed"] and r["text"]==formatter(code)
     assert sha(path)==r["sha"]==expected[code]
     with wave.open(str(path)) as w:
         assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getframerate()==r["rate"]
@@ -150,7 +152,7 @@ def window(folder,rows,ids,arrivals,r,expected,decoded):
         assert check(rows[:j],ids,i,end)!="verified"
     return entry
 
-def score(root,name,manifest,decoded,wavs,reader,tracked):
+def score(root,name,manifest,decoded,wavs,reader,tracked,formatter=phrase):
     folder=root/name
     receipt=load(folder/"receipt.json")
     truth=load(folder/"truth.json")
@@ -180,6 +182,10 @@ def score(root,name,manifest,decoded,wavs,reader,tracked):
             roi=row["evidence"]["roi"]
             text,confidence=reader(image,roi)
             read=text if re.fullmatch("[A-Z]{2}[0-9]{2}",text) and confidence>=.95 else None
+            if row.get("injected_unreadable"):
+                assert "drop" in name and read and not counts["injected"]
+                counts["injected"]+=1
+                read=None
             assert abs(confidence-row["confidence"])<.0001 and read==row.get("printed")
             counts["ocr_attempts"]+=1
             if not read:
@@ -196,7 +202,7 @@ def score(root,name,manifest,decoded,wavs,reader,tracked):
     assert all(len(v)==1 for v in tracks.values())
     arrivals=[x["due"]+round(x["age_ms"]*1e6) for x in rows]
     assert all(x<y for x,y in zip(arrivals,arrivals[1:]))
-    replies=[window(folder,rows,ids,arrivals,r,wavs,decoded) for r in receipt["replies"]]
+    replies=[window(folder,rows,ids,arrivals,r,wavs,decoded,formatter) for r in receipt["replies"]]
     targets=[]
     for code in pair:
         samples=[r for r,c in zip(rows,ids) if c==code]

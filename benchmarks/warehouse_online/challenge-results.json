@@ -1,0 +1,203 @@
+{
+  "summary": {
+    "present": 68,
+    "reads": 63,
+    "wrong": 0,
+    "started": 2,
+    "strict": 2,
+    "transcript_and_timing": 1
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "320ea501cf4aca2a8371c1aa828816de8e8338a08e34913ad0e260ea0a6f8d27",
+  "rate": 3,
+  "runs": [
+    {
+      "name": "quadA14",
+      "inputs": {
+        "receipt": "ee40086330dac4627990ecd12123e411e943011017e193f95d185d70fa1784c3",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "e6180908d257a6634969979ddd225d1b5584c2637bde3a0c3bac63a7f922f0c2",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 191.45,
+      "targets": [
+        {
+          "id": "HA94",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "DA07",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "HA94",
+          "read": "HA94",
+          "model": "box",
+          "qwen_ms": 318.74,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "4e7bf2bdf28d",
+          "expected": "HA94",
+          "read": "HA94",
+          "model": "box",
+          "qwen_ms": 294.1,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "DA07",
+          "read": "DA07",
+          "model": "box",
+          "qwen_ms": 322.23,
+          "status": "finished",
+          "blocks": 47,
+          "onset_ms": 409.38,
+          "audio_sha": "33897a48871df24f726b4268ba39deb17b9d71aa94b404bc9824caa3ecabd360",
+          "sent_ms": 922.95,
+          "strict": "verified",
+          "transcript": "DA07",
+          "exact": true,
+          "finish_ms": 1338.21,
+          "from_presence_ms": 1453.77,
+          "post_ms": 78.33
+        }
+      ],
+      "rejected": [],
+      "retries": [
+        {
+          "first": 0,
+          "next": 3,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 9
+    },
+    {
+      "name": "quadA24",
+      "inputs": {
+        "receipt": "75269e1b41e6b97429ce26de3b6ebe359c8a4053ee5f0bb4ff292515d19950b0",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "4f5b42deef7d1e212b30449d6d1c416f9f8b6ff0e6fe799b37806c85d6fd89ce",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 31
+      },
+      "peak_age_ms": 174.25,
+      "targets": [
+        {
+          "id": "SA09",
+          "visible": 15,
+          "correct": 13,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "KA85",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "SA09",
+          "read": "SA09",
+          "model": "box",
+          "qwen_ms": 336.36,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "4e7bf2bdf28d",
+          "expected": "SA09",
+          "read": "SA09",
+          "model": "box",
+          "qwen_ms": 363.64,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "KA85",
+          "read": "KA85",
+          "model": "box",
+          "qwen_ms": 301.7,
+          "status": "finished",
+          "blocks": 42,
+          "onset_ms": 385.54,
+          "audio_sha": "7ce0909b993f662478ee8cabe519e5dde7520fa316c3786ce5935c81fb5d9ea8",
+          "sent_ms": 829.25,
+          "strict": "verified",
+          "transcript": "K85",
+          "exact": false,
+          "finish_ms": 1215.73,
+          "from_presence_ms": 1325.19,
+          "post_ms": 24.28
+        }
+      ],
+      "rejected": [
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 3,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 7
+    }
+  ]
+}

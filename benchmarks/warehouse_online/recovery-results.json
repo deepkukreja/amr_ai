@@ -1,0 +1,465 @@
+{
+  "summary": {
+    "present": 102,
+    "reads": 96,
+    "wrong": 0,
+    "started": 6,
+    "strict": 6,
+    "transcript_and_timing": 4,
+    "held_silent": true,
+    "recovered": true
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "ad938e7042ab5de5b5bd32adfad732422cfad6e6002506343bc2355d0bb8adc3",
+  "rate": 6,
+  "runs": [
+    {
+      "name": "quadF14",
+      "inputs": {
+        "receipt": "a4b03bd7d643e5ae88c100458050409af0a352a3f9dd43a6cf20cecc55130a54",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "b2691e217e0fda702ba01915f17bad81a05ed44b4924da6ff69d4b527c827eaa",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 138.69,
+      "targets": [
+        {
+          "id": "MD61",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        },
+        {
+          "id": "YQ23",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "MD61",
+          "read": "MD61",
+          "model": "box",
+          "qwen_ms": 255.64,
+          "status": "finished",
+          "blocks": 33,
+          "onset_ms": 492.37,
+          "audio_sha": "7c4b64f9be2fe0ae7645c9105a1f4b92fb041cd9f4caa2714a273f44bf9be911",
+          "sent_ms": 659.5,
+          "strict": "verified",
+          "transcript": "MD61",
+          "exact": true,
+          "finish_ms": 1152.55,
+          "from_presence_ms": 1152.55,
+          "post_ms": 58.23
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "YQ23",
+          "read": "YQ23",
+          "model": "box",
+          "qwen_ms": 336.5,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "19e5b2d76f45",
+          "expected": "YQ23",
+          "read": "YQ23",
+          "model": "box",
+          "qwen_ms": 314.74,
+          "status": "finished",
+          "blocks": 35,
+          "onset_ms": 402.25,
+          "audio_sha": "8f87ce5e23a93cfab51546d855a1d0ca974bbe62632054b35432e8fb3e819be1",
+          "sent_ms": 689.3,
+          "strict": "verified",
+          "transcript": "YQ23",
+          "exact": true,
+          "finish_ms": 1092.85,
+          "from_presence_ms": 1571.45,
+          "post_ms": 32.68
+        }
+      ],
+      "rejected": [],
+      "retries": [
+        {
+          "first": 17,
+          "next": 20,
+          "unreadable": [],
+          "started": true,
+          "strict": true,
+          "exact": true
+        }
+      ],
+      "deadline_gaps": 1
+    },
+    {
+      "name": "quadF24",
+      "inputs": {
+        "receipt": "754a98b26cdd9c7885f411a3cd82be751c64a18522b4f35ef7d894f50acf9ec3",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "1b4f6fa14a6f1578d0795323c7ba9a0dc81f334791aefff0cd8791f621621389",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 112.78,
+      "targets": [
+        {
+          "id": "IA21",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        },
+        {
+          "id": "FA01",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "IA21",
+          "read": "IA21",
+          "model": "box",
+          "qwen_ms": 242.64,
+          "status": "finished",
+          "blocks": 28,
+          "onset_ms": 601.69,
+          "audio_sha": "2c13e8b53f026074b99a8094d35c2e533a30ef7d54ea3b3568662c7c04b6870c",
+          "sent_ms": 547.85,
+          "strict": "verified",
+          "transcript": "821",
+          "exact": false,
+          "finish_ms": 1150.14,
+          "from_presence_ms": 1150.14,
+          "post_ms": 36.86
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "FA01",
+          "read": "FA01",
+          "model": "box",
+          "qwen_ms": 236.56,
+          "status": "finished",
+          "blocks": 32,
+          "onset_ms": 321.98,
+          "audio_sha": "d6cbf94566a2a24791366cbb52b66d3257ff82ccb8ae75e151931d3d3a661c02",
+          "sent_ms": 624.76,
+          "strict": "verified",
+          "transcript": "F01",
+          "exact": false,
+          "finish_ms": 947.5,
+          "from_presence_ms": 1056.6,
+          "post_ms": 22.06
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadF34",
+      "inputs": {
+        "receipt": "3cca663dbc740c0ea150e44f74947c5620bb50154e5cf6bcb4b2a6266b2f5063",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "4417a96d443c92b0d52dbc6aeb9b2b4b2311a33e4b3deccfc69f2a46a7a7be91",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 124.96,
+      "targets": [
+        {
+          "id": "QT75",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        },
+        {
+          "id": "WM69",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "QT75",
+          "read": "QT75",
+          "model": "box",
+          "qwen_ms": 297.15,
+          "status": "finished",
+          "blocks": 40,
+          "onset_ms": 669.09,
+          "audio_sha": "eb605811c74190339c4cd50560d44d24dea310ef8850c8f8f6755b7b0eb77094",
+          "sent_ms": 784.04,
+          "strict": "verified",
+          "transcript": "QT-75.",
+          "exact": true,
+          "finish_ms": 1454.03,
+          "from_presence_ms": 1454.03,
+          "post_ms": 1.29
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "WM69",
+          "read": "WM69",
+          "model": "box",
+          "qwen_ms": 285.73,
+          "status": "finished",
+          "blocks": 42,
+          "onset_ms": 375.49,
+          "audio_sha": "651350da87106dafbff0f784111f09a21e0cc45dc58f869cadd3da631674b36b",
+          "sent_ms": 829.39,
+          "strict": "verified",
+          "transcript": "WM69",
+          "exact": true,
+          "finish_ms": 1205.74,
+          "from_presence_ms": 1315.53,
+          "post_ms": 12.02
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadFhold4",
+      "inputs": {
+        "receipt": "6a3daa37bcb21c2d8e9673af9e426a68b11f264a942f877d1fc833a8cf33b6ca",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "de244424f8ed8e645cd511a2e8df2e4527d9dea891611fe6319d99f3eca0ec7d",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 106.38,
+      "targets": [
+        {
+          "id": "MD61",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": true
+        },
+        {
+          "id": "YQ23",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "MD61",
+          "read": "MD61",
+          "model": "box",
+          "qwen_ms": 204.8,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "held_ok": true
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "YQ23",
+          "read": "YQ23",
+          "model": "box",
+          "qwen_ms": 217.76,
+          "status": "finished",
+          "blocks": 35,
+          "onset_ms": 309.3,
+          "audio_sha": "8f87ce5e23a93cfab51546d855a1d0ca974bbe62632054b35432e8fb3e819be1",
+          "sent_ms": 689.3,
+          "strict": "verified",
+          "transcript": "YQ23",
+          "exact": true,
+          "finish_ms": 1000.94,
+          "from_presence_ms": 1109.16,
+          "post_ms": 100.65
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadFdrop4",
+      "inputs": {
+        "receipt": "d1259b9c28369de65326e33cf4bbbcdef89d8f90c0c64ab5d121b6ccae1d3bb6",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "3e2c8d4ca2f9691fc9bb384c005554485b6ca169fdc20601daf52e6cb3cbe307",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 31,
+        "injected": 1
+      },
+      "peak_age_ms": 105.06,
+      "targets": [
+        {
+          "id": "MD61",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        },
+        {
+          "id": "YQ23",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "MD61",
+          "read": "MD61",
+          "model": "box",
+          "qwen_ms": 216.54,
+          "status": "finished",
+          "blocks": 33,
+          "onset_ms": 534.24,
+          "audio_sha": "7c4b64f9be2fe0ae7645c9105a1f4b92fb041cd9f4caa2714a273f44bf9be911",
+          "sent_ms": 659.5,
+          "strict": "verified",
+          "transcript": "MD61",
+          "exact": true,
+          "finish_ms": 1194.42,
+          "from_presence_ms": 1194.42,
+          "post_ms": 44.12
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "YQ23",
+          "read": "YQ23",
+          "model": "box",
+          "qwen_ms": 178.82,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "37a4146bd581",
+          "expected": "YQ23",
+          "read": "YQ23",
+          "model": "box",
+          "qwen_ms": 257.62,
+          "status": "finished",
+          "blocks": 35,
+          "onset_ms": 345.52,
+          "audio_sha": "8f87ce5e23a93cfab51546d855a1d0ca974bbe62632054b35432e8fb3e819be1",
+          "sent_ms": 689.3,
+          "strict": "verified",
+          "transcript": "YQ23",
+          "exact": true,
+          "finish_ms": 1035.55,
+          "from_presence_ms": 1369.94,
+          "post_ms": 64.94
+        }
+      ],
+      "rejected": [
+        {
+          "index": 18,
+          "raw": "YQ23",
+          "confidence": 0.9988
+        }
+      ],
+      "retries": [
+        {
+          "first": 17,
+          "next": 19,
+          "unreadable": [
+            18
+          ],
+          "started": true,
+          "strict": true,
+          "exact": true
+        }
+      ],
+      "drop_recovered": true,
+      "deadline_gaps": 0
+    }
+  ]
+}

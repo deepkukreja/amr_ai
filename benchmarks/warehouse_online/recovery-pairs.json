@@ -1,0 +1,188 @@
+{
+  "ocr": {
+    "correct to correct": 94,
+    "abstain to correct": 2
+  },
+  "replies": [
+    {
+      "mode": 0,
+      "id": "MD61",
+      "text": "M D 61.",
+      "origin": "0",
+      "status": "finished",
+      "trim": [
+        444,
+        14986
+      ],
+      "sha": "7c4b64f9be2fe0ae7645c9105a1f4b92fb041cd9f4caa2714a273f44bf9be911",
+      "ms": 659.5,
+      "transcript": "MD61",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "YQ23",
+      "text": "Y Q 23.",
+      "origin": "1",
+      "status": "finished",
+      "trim": [
+        441,
+        15640
+      ],
+      "sha": "8f87ce5e23a93cfab51546d855a1d0ca974bbe62632054b35432e8fb3e819be1",
+      "ms": 689.3,
+      "transcript": "YQ23",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "IA21",
+      "text": "I A 21.",
+      "origin": "2",
+      "status": "finished",
+      "trim": [
+        439,
+        12519
+      ],
+      "sha": "2c13e8b53f026074b99a8094d35c2e533a30ef7d54ea3b3568662c7c04b6870c",
+      "ms": 547.8,
+      "transcript": "821",
+      "matched": false
+    },
+    {
+      "mode": 0,
+      "id": "FA01",
+      "text": "F A 0 1.",
+      "origin": "3",
+      "status": "finished",
+      "trim": [
+        440,
+        14216
+      ],
+      "sha": "d6cbf94566a2a24791366cbb52b66d3257ff82ccb8ae75e151931d3d3a661c02",
+      "ms": 624.8,
+      "transcript": "F01",
+      "matched": false
+    },
+    {
+      "mode": 0,
+      "id": "QT75",
+      "text": "Q T 75.",
+      "origin": "4",
+      "status": "finished",
+      "trim": [
+        341,
+        17629
+      ],
+      "sha": "eb605811c74190339c4cd50560d44d24dea310ef8850c8f8f6755b7b0eb77094",
+      "ms": 784.0,
+      "transcript": "QT-75.",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "WM69",
+      "text": "W M 69.",
+      "origin": "5",
+      "status": "finished",
+      "trim": [
+        330,
+        18618
+      ],
+      "sha": "651350da87106dafbff0f784111f09a21e0cc45dc58f869cadd3da631674b36b",
+      "ms": 829.4,
+      "transcript": "WM69",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "MD61",
+      "text": "M D 61.",
+      "origin": "6",
+      "status": "finished",
+      "trim": [
+        444,
+        14986
+      ],
+      "sha": "7c4b64f9be2fe0ae7645c9105a1f4b92fb041cd9f4caa2714a273f44bf9be911",
+      "ms": 659.5,
+      "transcript": "MD61",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "YQ23",
+      "text": "Y Q 23.",
+      "origin": "7",
+      "status": "finished",
+      "trim": [
+        441,
+        15640
+      ],
+      "sha": "8f87ce5e23a93cfab51546d855a1d0ca974bbe62632054b35432e8fb3e819be1",
+      "ms": 689.3,
+      "transcript": "YQ23",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "IA21",
+      "text": "I A 21.",
+      "origin": "8",
+      "status": "finished",
+      "trim": [
+        439,
+        12519
+      ],
+      "sha": "2c13e8b53f026074b99a8094d35c2e533a30ef7d54ea3b3568662c7c04b6870c",
+      "ms": 547.8,
+      "transcript": "821",
+      "matched": false
+    },
+    {
+      "mode": 1,
+      "id": "FA01",
+      "text": "F A zero 1.",
+      "origin": "9",
+      "status": "finished",
+      "trim": [
+        440,
+        14216
+      ],
+      "sha": "d6cbf94566a2a24791366cbb52b66d3257ff82ccb8ae75e151931d3d3a661c02",
+      "ms": 624.8,
+      "transcript": "F01",
+      "matched": false
+    },
+    {
+      "mode": 1,
+      "id": "QT75",
+      "text": "Q T 75.",
+      "origin": "10",
+      "status": "finished",
+      "trim": [
+        341,
+        17629
+      ],
+      "sha": "eb605811c74190339c4cd50560d44d24dea310ef8850c8f8f6755b7b0eb77094",
+      "ms": 784.0,
+      "transcript": "QT-75.",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "WM69",
+      "text": "W M 69.",
+      "origin": "11",
+      "status": "finished",
+      "trim": [
+        330,
+        18618
+      ],
+      "sha": "651350da87106dafbff0f784111f09a21e0cc45dc58f869cadd3da631674b36b",
+      "ms": 829.4,
+      "transcript": "WM69",
+      "matched": true
+    }
+  ]
+}

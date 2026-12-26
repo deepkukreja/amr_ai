@@ -1,0 +1,129 @@
+{
+  "ocr": {
+    "correct to correct": 62,
+    "abstain to correct": 1,
+    "abstain to abstain": 1
+  },
+  "replies": [
+    {
+      "mode": 0,
+      "id": "HA94",
+      "text": "H A 94.",
+      "origin": "0",
+      "status": "finished",
+      "trim": [
+        439,
+        15429
+      ],
+      "sha": "dcedcb05654deb5c48300388e0e43bf957ed312ad764b8700ec3873abf5fc5b0",
+      "ms": 679.8,
+      "transcript": "H.A. 94",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "DA07",
+      "text": "D A 0 7.",
+      "origin": "1",
+      "status": "finished",
+      "trim": [
+        330,
+        15638
+      ],
+      "sha": "192aa0f818b8f9cb6bb02ae44bd366dcfda7d6b2ef965cd0965a2c11dcc0f275",
+      "ms": 694.2,
+      "transcript": "DA07",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "SA09",
+      "text": "S A 0 9.",
+      "origin": "2",
+      "status": "finished",
+      "trim": [
+        439,
+        14652
+      ],
+      "sha": "7c0312be44459482b13a01a37440dbc87bc98b4a136c087ce0e0da661061d086",
+      "ms": 644.6,
+      "transcript": "SA-09",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "KA85",
+      "text": "K A 85.",
+      "origin": "3",
+      "status": "finished",
+      "trim": [
+        341,
+        13992
+      ],
+      "sha": "4414f29d00d46b49850b63c725382c7f98f8a6069e8257569295e75792431381",
+      "ms": 619.1,
+      "transcript": "K85",
+      "matched": false
+    },
+    {
+      "mode": 1,
+      "id": "HA94",
+      "text": "H A 94.",
+      "origin": "4",
+      "status": "finished",
+      "trim": [
+        784,
+        21043
+      ],
+      "sha": "6d316f7d306eb1cd610c4a27f7c738db97f8c9b57d6b618b0963de1c65830002",
+      "ms": 918.8,
+      "transcript": "H.A. 94",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "DA07",
+      "text": "D A zero 7.",
+      "origin": "5",
+      "status": "finished",
+      "trim": [
+        664,
+        21015
+      ],
+      "sha": "33897a48871df24f726b4268ba39deb17b9d71aa94b404bc9824caa3ecabd360",
+      "ms": 922.9,
+      "transcript": "DA07",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "SA09",
+      "text": "S A zero 9.",
+      "origin": "6",
+      "status": "finished",
+      "trim": [
+        784,
+        20167
+      ],
+      "sha": "d4b8d2e21d71338f9894903aa4b2ec4089f485e45a8c31c010cee545e17d3113",
+      "ms": 879.0,
+      "transcript": "SA-09",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "KA85",
+      "text": "K A 85.",
+      "origin": "7",
+      "status": "finished",
+      "trim": [
+        562,
+        18847
+      ],
+      "sha": "7ce0909b993f662478ee8cabe519e5dde7520fa316c3786ce5935c81fb5d9ea8",
+      "ms": 829.3,
+      "transcript": "K85",
+      "matched": false
+    }
+  ]
+}
