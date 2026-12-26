@@ -16,3 +16,19 @@ python -B ocr_gate/verify.py quadbase54 quadtest54 quadtesthold54
 ~~~
 
 Inspect the status and block counts as well as the verifier exit code. The verifier checks submitted blocks against withheld identity and permits safely interrupted speech. Raw recordings, images, model weights and WAVs remain local.
+
+## Warm-start serial completion follow-up
+
+From warehouse_online with the same dependencies use new names in a disposable copy. For the retained Windows workspace replace ocr_gate below with id_drain.
+
+```powershell
+python -B ocr_gate/run.py quadWarm14 quadWarm24 quadWarmhold4
+python -B ocr_gate/drain.py quadWarm14 quadWarm24 quadWarmhold4
+python -B ocr_gate/listen.py ../offline-speech-replay/small.pt quadWarm14 quadWarm24 quadWarmhold4
+```
+
+Use the local multilingual Whisper Small file for offline transcription. No physical output. The fixture remains 1.0 through 4.4 s, 35 sets per pass, four cameras, front depth and LiDAR. The simulator signals at 0.5 s for an unrelated random image to warm Qwen. The first observed printed candidate starts classification and synthesis. Silent writes require an advancing confirmed track with a matching ID. Unreadable or changed IDs invalidate the origin. No corridor or 250 ms gate change. The original column in verified.json belongs to the previous implementation.
+
+Two early attempts without the extra warm query completed HD47 at the sink but failed confirmation at the next sample (2.3 s). In the warmed trials five started IDs passed through the first sample after serial completion with unchanged track and printed code, including two ordinary HD47 to MX82 swaps. The third trial delayed HD47 until MX82 and emitted no obsolete blocks. From first observed presence, starts took 405?591 ms and serial completion 979?1156 ms. The next sample confirmed the same track 17?112 ms later. See drained.json. Serial drain is a conservative calculation from actual paced null writes, not a measured physical speaker.
+
+Zira rate +7 received H D 4 7. and M X 8 2. The two distinct trimmed PCM inputs yielded HD 47. and MxA2. with Whisper Small (see transcript.json). MX82 intelligibility remains unverified. Slower rates +4 to +6 and digit words also produced the A-for-eight substitution in development. This proves timing for synthesized ID strings only. No robot motion or hardware claim.

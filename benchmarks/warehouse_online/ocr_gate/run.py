@@ -78,6 +78,8 @@ def speak(root,f,o,due,v,worker,hold,image):
                     return dict(r,status="id_changed_or_unreadable",last_id=row.get("printed") if row else None)
                 if not row or v.origins.get(o['source_ns'])!=o or row['source_ns']<=o['source_ns']:
                     return dict(r,status='lost')
+                if label and (row['continuity']!='continued' or len(v.origins)<2):
+                    return dict(r,status='unconfirmed')
                 age=t-row['due']
                 if not allowed(o,row,age):
                     return dict(r,status='expired')
@@ -97,7 +99,7 @@ def speak(root,f,o,due,v,worker,hold,image):
 def run(root,bay,hold,worker):
     assert re.fullmatch('[A-Za-z0-9_-]+',root.name) and bay in range(1,5)
     (root/'sim').mkdir(parents=True)
-    cmd=f'source /opt/ros/jazzy/setup.bash && export PYTHONPATH="$PWD/det/fast:$PYTHONPATH" && cd ocr_gate/{root.name}/sim && exec python3 -B ../../producer.py {bay}'
+    cmd=f'source /opt/ros/jazzy/setup.bash && export PYTHONPATH="$PWD/det/fast:$PYTHONPATH" && cd {root.as_posix()}/sim && exec python3 -B ../../producer.py {bay}'
     if root.name.startswith("quad"):
         cmd+=" --quad"
     v=Voice(root/'audio',clock=now)
@@ -125,10 +127,16 @@ def run(root,bay,hold,worker):
         thread=threading.Thread(target=beat,daemon=True)
         thread.start()
         for line in child.stdout:
+            if line.strip()=='warm':
+                # Warm the image encoder after simulator startup, without sensor pixels.
+                pixels=np.random.default_rng(7).integers(0,256,(224,224,3),dtype=np.uint8)
+                warm=pool.submit(query,cv2.imencode('.png',pixels)[1].tobytes(),
+                                 dict(u=[30,194],v=112,candidate='unknown obstruction'),'hint')
+                continue
             f,row,image=json.loads(line)
             due=f['bound']
             assert 0<due<=now()
-            guarded=not root.name.startswith("quadbase")
+            guarded="base" not in root.name
             if guarded and row["label"]=="box":
                 start=now()
                 raw=base64.b64decode(image)
@@ -139,15 +147,20 @@ def run(root,bay,hold,worker):
                            printed=code if re.fullmatch("[A-Z]{2}[0-9]{2}",code) and confidence>=.95 else None)
             row.update(due=due,age_ms=(now()-due)/1e6)
             frames.append(dict(frame=f,row=row))
+            if guarded and row['label']=='box' and not row.get('printed'):
+                v.observe(None)
+                continue
+            if guarded and v.last and v.last.get('printed')!=row.get('printed'):
+                v.observe(None)
             valid=v.observe(row)
             key=row['track_id']
             if guarded and (row['label']!='box' or not row.get('printed')):continue
-            if valid and row['continuity']=='continued' and key not in seen:
+            if valid and (guarded or row['continuity']=='continued') and key not in seen:
                 seen.add(key)
                 jobs.append(pool.submit(speak,root,f,row,due,v,worker,hold and len(jobs)==0,image))
         results=[j.result() for j in jobs]
         code=child.wait()
-        (root/'receipt.json').write_text(json.dumps(dict(frames=frames,replies=results,offset=offset,error_ns=err,exit=code,motion_requests=0),indent=2))
+        (root/'receipt.json').write_text(json.dumps(dict(warm=warm.result(),frames=frames,replies=results,offset=offset,error_ns=err,exit=code,motion_requests=0),indent=2))
         print(root,len(frames),[(r['status'],r.get('onset_ms'),r.get('finish_ms'),r.get('raw_ms')) for r in results],flush=True)
         assert code==0 and len(frames)==35
 
@@ -164,6 +177,6 @@ if __name__=='__main__':
             with tempfile.TemporaryDirectory() as tmp:
                 worker.render(Path(tmp)/'warm.wav','Ready.')
             for arg in sys.argv[1:]:
-                run(Path('ocr_gate')/arg,int(arg[-1]),'hold' in arg,worker)
+                run(Path(__file__).resolve().parent.relative_to(Path.cwd())/arg,int(arg[-1]),'hold' in arg,worker)
         finally:
             compare.call('generate',model=MODEL,keep_alive=0)

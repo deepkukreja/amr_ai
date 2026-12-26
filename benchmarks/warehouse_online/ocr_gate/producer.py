@@ -5,7 +5,7 @@ from gz.transport13 import Node
 from gz.msgs10.image_pb2 import Image as Msg
 from xml.etree import ElementTree as ET
 import itertools
-os.environ.update(GZ_PARTITION="rbw_ocr_guard_7318",LIBGL_ALWAYS_SOFTWARE="1",GALLIUM_DRIVER="llvmpipe",LP_NUM_THREADS="6")
+os.environ.update(GZ_PARTITION="rbw_id_drain_7528",LIBGL_ALWAYS_SOFTWARE="1",GALLIUM_DRIVER="llvmpipe",LP_NUM_THREADS="6")
 if Path("../truth.json").exists() or any(Path("../scenes").glob("*.png")):
  raise SystemExit("Frozen set exists. Repeat in a fresh sibling layout with empty scenes/ and sim/ directories.")
 Path("../scenes").mkdir(exist_ok=True)
@@ -207,6 +207,7 @@ try:
    f["saved"]=time.monotonic_ns()
    obs=observe(root,f,dict(width=width,height=height,fx=width/1.6,fy=width/1.6,cx=width/2,cy=height/2),t)
    f["observed"]=time.monotonic_ns()
+   if index==-5:print("warm",flush=True)
    if index<0:
     frames.pop()
     continue

@@ -1,0 +1,84 @@
+[
+  {
+    "run": "quadWarm14",
+    "receipt": "0b3c989b567f46589725bf18228ad7ea97bb7f1eb01b17a228895a84eed24ecb",
+    "travel": 1.0886399999999665,
+    "wall_hz": 9.00928878872444,
+    "median_ocr_ms": 13.1215,
+    "results": [
+      {
+        "text": "H D 4 7.",
+        "status": "verified",
+        "blocks": 33,
+        "sha": "e37071bad803d54dab75c211b006e4c99285d00885c8d5c67a72b6acf04e8fe0",
+        "start_ms": 404.5612,
+        "drain_ms": 1050.066305,
+        "confirm_ms": 111.815695,
+        "qwen_ms": 275.64379999239463
+      },
+      {
+        "text": "M X 8 2.",
+        "status": "verified",
+        "blocks": 25,
+        "sha": "1a88732c9d03829c1757cf16166b784a6ff65e3fed55292cbcbfe79b11754203",
+        "start_ms": 590.7071,
+        "drain_ms": 1082.02621,
+        "confirm_ms": 16.86589,
+        "qwen_ms": 294.8919000045862
+      }
+    ]
+  },
+  {
+    "run": "quadWarm24",
+    "receipt": "5fe1b9d87ade27b9ee40068714781c72226369cc9d2f72340843cc160fb9e280",
+    "travel": 1.0870399999999665,
+    "wall_hz": 8.979205849456113,
+    "median_ocr_ms": 12.7686,
+    "results": [
+      {
+        "text": "H D 4 7.",
+        "status": "verified",
+        "blocks": 33,
+        "sha": "e37071bad803d54dab75c211b006e4c99285d00885c8d5c67a72b6acf04e8fe0",
+        "start_ms": 510.1206,
+        "drain_ms": 1155.705905,
+        "confirm_ms": 69.700595,
+        "qwen_ms": 187.68309999722987
+      },
+      {
+        "text": "M X 8 2.",
+        "status": "verified",
+        "blocks": 25,
+        "sha": "1a88732c9d03829c1757cf16166b784a6ff65e3fed55292cbcbfe79b11754203",
+        "start_ms": 489.0411,
+        "drain_ms": 979.23811,
+        "confirm_ms": 25.81979,
+        "qwen_ms": 183.7295000004815
+      }
+    ]
+  },
+  {
+    "run": "quadWarmhold4",
+    "receipt": "2f00298c8197d41b7e796e761ce1924d076116e5a86a3f30d9392c69942a4e0f",
+    "travel": 1.0918399999999664,
+    "wall_hz": 9.070885233025706,
+    "median_ocr_ms": 12.7647,
+    "results": [
+      {
+        "text": "H D 4 7.",
+        "status": "id_changed_or_unreadable",
+        "blocks": 0
+      },
+      {
+        "text": "M X 8 2.",
+        "status": "verified",
+        "blocks": 25,
+        "sha": "1a88732c9d03829c1757cf16166b784a6ff65e3fed55292cbcbfe79b11754203",
+        "start_ms": 507.457,
+        "drain_ms": 997.74681,
+        "confirm_ms": 93.96319,
+        "qwen_ms": 207.59370000450872
+      }
+    ]
+  }
+]
