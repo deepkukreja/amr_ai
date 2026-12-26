@@ -58,7 +58,7 @@ class Tracker:
         self.prev=row,signature,f['index']
         return row
 
-def observe(root,f,k,now):
+def observe(root,f,k,now,*,connected_panel=False):
     s=f['stem']
     paths=[root/d/(s+e) for d,e in [('scenes','.png'),('depth','.npy'),('lidar','.npz')]]
     # Decode exactly the bytes checked, including when using a local mirror.
@@ -100,7 +100,7 @@ def observe(root,f,k,now):
         a,b,c,d=l,v-radius,h+1,v+radius
         label='unknown obstruction'
     if label!='crate':
-        faces=carton(image,z,g,hsv)
+        faces=carton(image,z,g,hsv,connected=connected_panel)
         if len(faces)>1:
             g['ambiguous']=True
             return (g,)

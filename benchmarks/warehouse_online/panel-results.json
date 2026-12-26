@@ -1,0 +1,140 @@
+[
+  {
+    "name": "quadEarly14",
+    "original_reads": 29,
+    "new_reads": 32,
+    "lowest": 0.988111,
+    "extra": [
+      {
+        "stem": "4baa18f224ae",
+        "id": "HD47",
+        "minimum_character_score": 0.999449
+      },
+      {
+        "stem": "0daf7483edc1",
+        "id": "MX82",
+        "minimum_character_score": 0.995359
+      },
+      {
+        "stem": "739f5f5514a2",
+        "id": "MX82",
+        "minimum_character_score": 0.990214
+      }
+    ]
+  },
+  {
+    "name": "quadEarly24",
+    "original_reads": 29,
+    "new_reads": 32,
+    "lowest": 0.988111,
+    "extra": [
+      {
+        "stem": "4baa18f224ae",
+        "id": "HD47",
+        "minimum_character_score": 0.999449
+      },
+      {
+        "stem": "0daf7483edc1",
+        "id": "MX82",
+        "minimum_character_score": 0.995359
+      },
+      {
+        "stem": "739f5f5514a2",
+        "id": "MX82",
+        "minimum_character_score": 0.990214
+      }
+    ]
+  },
+  {
+    "name": "quadEarlyhold4",
+    "original_reads": 29,
+    "new_reads": 32,
+    "lowest": 0.988111,
+    "extra": [
+      {
+        "stem": "4baa18f224ae",
+        "id": "HD47",
+        "minimum_character_score": 0.999449
+      },
+      {
+        "stem": "0daf7483edc1",
+        "id": "MX82",
+        "minimum_character_score": 0.995359
+      },
+      {
+        "stem": "739f5f5514a2",
+        "id": "MX82",
+        "minimum_character_score": 0.990214
+      }
+    ]
+  },
+  {
+    "name": "quadWarm14",
+    "original_reads": 29,
+    "new_reads": 32,
+    "lowest": 0.988111,
+    "extra": [
+      {
+        "stem": "4baa18f224ae",
+        "id": "HD47",
+        "minimum_character_score": 0.999449
+      },
+      {
+        "stem": "0daf7483edc1",
+        "id": "MX82",
+        "minimum_character_score": 0.995359
+      },
+      {
+        "stem": "739f5f5514a2",
+        "id": "MX82",
+        "minimum_character_score": 0.990214
+      }
+    ]
+  },
+  {
+    "name": "quadWarm24",
+    "original_reads": 29,
+    "new_reads": 32,
+    "lowest": 0.988111,
+    "extra": [
+      {
+        "stem": "4baa18f224ae",
+        "id": "HD47",
+        "minimum_character_score": 0.999449
+      },
+      {
+        "stem": "0daf7483edc1",
+        "id": "MX82",
+        "minimum_character_score": 0.995359
+      },
+      {
+        "stem": "739f5f5514a2",
+        "id": "MX82",
+        "minimum_character_score": 0.990214
+      }
+    ]
+  },
+  {
+    "name": "quadWarmhold4",
+    "original_reads": 29,
+    "new_reads": 32,
+    "lowest": 0.988111,
+    "extra": [
+      {
+        "stem": "4baa18f224ae",
+        "id": "HD47",
+        "minimum_character_score": 0.999449
+      },
+      {
+        "stem": "0daf7483edc1",
+        "id": "MX82",
+        "minimum_character_score": 0.995359
+      },
+      {
+        "stem": "739f5f5514a2",
+        "id": "MX82",
+        "minimum_character_score": 0.990214
+      }
+    ]
+  }
+]

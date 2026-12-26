@@ -1,0 +1,178 @@
+{
+  "model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "reader": "71dc982f6c318873eddf8d92f69a76ee2940c7c30e6a3d337effac70f2d9959e",
+  "audio": {
+    "HD47": "e37071bad803d54dab75c211b006e4c99285d00885c8d5c67a72b6acf04e8fe0",
+    "MX82": "1a88732c9d03829c1757cf16166b784a6ff65e3fed55292cbcbfe79b11754203"
+  },
+  "runs": [
+    {
+      "name": "quadEarly14",
+      "receipt": "ab4b70092bae3c949e43053786818d403a4d7735fbbd5242290d96136ac43d39",
+      "truth": "4c49f497b283296e31d05a70f3e1c152385c6a65df1c6c4722df2606994bfb1a",
+      "reads": 29,
+      "answers": [
+        {
+          "id": "HD47",
+          "status": "identity lost",
+          "blocks": 33,
+          "onset_ms": 737.83,
+          "finish_ms": 1383.83,
+          "post_ms": 75.67,
+          "post_id": null,
+          "post_stem": "4baa18f224ae",
+          "post_score": null
+        },
+        {
+          "id": "MX82",
+          "status": "verified",
+          "blocks": 25,
+          "onset_ms": 310.09,
+          "finish_ms": 800.28,
+          "post_ms": 87.97,
+          "post_id": "MX82",
+          "post_stem": "a2488c5dfb9d",
+          "post_score": 0.9963777661323547
+        }
+      ]
+    },
+    {
+      "name": "quadEarly24",
+      "receipt": "2029bc4694a34811b5a9559977adc37ca88bd67ad6cbb93aae937a90694998e8",
+      "truth": "95da5acaa961b88335575424916c5e1d90c8fcd960d0f90c41692fc07d0e3e42",
+      "reads": 29,
+      "answers": [
+        {
+          "id": "HD47",
+          "status": "identity lost",
+          "blocks": 33,
+          "onset_ms": 685.25,
+          "finish_ms": 1330.8,
+          "post_ms": 90.55,
+          "post_id": null,
+          "post_stem": "4baa18f224ae",
+          "post_score": null
+        },
+        {
+          "id": "MX82",
+          "status": "verified",
+          "blocks": 25,
+          "onset_ms": 320.22,
+          "finish_ms": 810.35,
+          "post_ms": 73.89,
+          "post_id": "MX82",
+          "post_stem": "a2488c5dfb9d",
+          "post_score": 0.9963777661323547
+        }
+      ]
+    },
+    {
+      "name": "quadEarlyhold4",
+      "receipt": "687c3c78c15de3bf3fa7479208602cdd870c0c31cc8bd2c528c43f3bf09c939c",
+      "truth": "487f47cba3b11a9620975578ce840cacc56437c5843115310a4a3d4190b58ede",
+      "reads": 29,
+      "answers": [
+        {
+          "id": "HD47",
+          "status": "held silent",
+          "blocks": 0
+        },
+        {
+          "id": "MX82",
+          "status": "verified",
+          "blocks": 25,
+          "onset_ms": 332.03,
+          "finish_ms": 822.55,
+          "post_ms": 86.75,
+          "post_id": "MX82",
+          "post_stem": "a2488c5dfb9d",
+          "post_score": 0.9963777661323547
+        }
+      ]
+    },
+    {
+      "name": "quadWarm14",
+      "receipt": "0b3c989b567f46589725bf18228ad7ea97bb7f1eb01b17a228895a84eed24ecb",
+      "truth": "3791facd0e9addb985328f18c6cd8fd39b0fc05a7bea290acc453801d7f595b6",
+      "reads": 29,
+      "answers": [
+        {
+          "id": "HD47",
+          "status": "verified",
+          "blocks": 33,
+          "onset_ms": 404.56,
+          "finish_ms": 1050.07,
+          "post_ms": 111.82,
+          "post_id": "HD47",
+          "post_stem": "4b254040f5b0",
+          "post_score": 0.9995817542076111
+        },
+        {
+          "id": "MX82",
+          "status": "verified",
+          "blocks": 25,
+          "onset_ms": 377.47,
+          "finish_ms": 868.79,
+          "post_ms": 16.87,
+          "post_id": "MX82",
+          "post_stem": "a2488c5dfb9d",
+          "post_score": 0.9963777661323547
+        }
+      ]
+    },
+    {
+      "name": "quadWarm24",
+      "receipt": "5fe1b9d87ade27b9ee40068714781c72226369cc9d2f72340843cc160fb9e280",
+      "truth": "087d0fb8a68a15734d7aa86d3430fe4c74c128ce2b7c1cdbf5d475265827e660",
+      "reads": 29,
+      "answers": [
+        {
+          "id": "HD47",
+          "status": "verified",
+          "blocks": 33,
+          "onset_ms": 510.12,
+          "finish_ms": 1155.71,
+          "post_ms": 69.7,
+          "post_id": "HD47",
+          "post_stem": "b1988fe38279",
+          "post_score": 0.9995357990264893
+        },
+        {
+          "id": "MX82",
+          "status": "verified",
+          "blocks": 25,
+          "onset_ms": 264.89,
+          "finish_ms": 755.09,
+          "post_ms": 25.82,
+          "post_id": "MX82",
+          "post_stem": "b4e2c9c1cb28",
+          "post_score": 0.9972168207168579
+        }
+      ]
+    },
+    {
+      "name": "quadWarmhold4",
+      "receipt": "2f00298c8197d41b7e796e761ce1924d076116e5a86a3f30d9392c69942a4e0f",
+      "truth": "318efcd6c4709d08593f70bdf944562a001ce321e519304cebcb34f2df0d6afe",
+      "reads": 29,
+      "answers": [
+        {
+          "id": "HD47",
+          "status": "held silent",
+          "blocks": 0
+        },
+        {
+          "id": "MX82",
+          "status": "verified",
+          "blocks": 25,
+          "onset_ms": 288.45,
+          "finish_ms": 778.74,
+          "post_ms": 93.96,
+          "post_id": "MX82",
+          "post_stem": "a2488c5dfb9d",
+          "post_score": 0.9963777661323547
+        }
+      ]
+    }
+  ]
+}
