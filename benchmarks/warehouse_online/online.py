@@ -13,8 +13,10 @@ from time import monotonic_ns as clock, sleep
 here=Path(__file__).resolve().parent
 for d in ("vision-refresh","warehouse_refresh"):
     sys.path.insert(0,str(here.parent/d))
-from joined import Voice, Warm, Advance, TEXT, compare, MODEL, check_model
+from joined import Voice, Warm, Advance, compare, MODEL, check_model
 from latency import query
+
+TEXT={"box":"Box.","crate":"Crate.","unknown obstruction":"Obstruction."}
 
 
 def ms(start):
@@ -66,7 +68,7 @@ def main():
                 check_model()
                 for seq,group in groupby(manifest["frames"],lambda f:f["sequence"]):
                     progress=Advance(worker)
-                    voice=Voice(args.out/seq,renderer=progress)
+                    voice=Voice(args.out/seq,renderer=progress,pace=True)
                     jobs=[]
                     attempted=set()
                     records=[]

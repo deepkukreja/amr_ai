@@ -1,0 +1,110 @@
+[
+  {
+    "run": "trialA",
+    "stem": "c7f667ee6dfa",
+    "text": "Obstruction.",
+    "original": "track_lost",
+    "short": "track_lost",
+    "previous": "track_lost",
+    "wav_sha256": "1f13700855e4b6f5256179efe9b649334ff6021114ba5be25267c3bd26d7bce6"
+  },
+  {
+    "run": "trialA",
+    "stem": "9f2ad5254ae9",
+    "text": "Crate.",
+    "original": "track_lost",
+    "short": "finished",
+    "previous": "finished",
+    "wav_sha256": "08ad1fb12c4503c4059d779c8e4eae2b62b536b2dcfb0cf802c86f19ed479a97"
+  },
+  {
+    "run": "trialA",
+    "stem": "d8b01fe600a1",
+    "text": "Box.",
+    "original": "track_lost",
+    "short": "track_lost",
+    "previous": "track_lost",
+    "wav_sha256": "b9276a5cf056dc0a6f2b609c44067476a1b8d49c2bde8db02030697344f7eb79"
+  },
+  {
+    "run": "trialFast",
+    "stem": "c7f667ee6dfa",
+    "text": "Obstruction.",
+    "original": "track_lost",
+    "short": "track_lost",
+    "previous": "track_lost",
+    "wav_sha256": "1f13700855e4b6f5256179efe9b649334ff6021114ba5be25267c3bd26d7bce6"
+  },
+  {
+    "run": "trialFast",
+    "stem": "862dd4c67861",
+    "text": "Box.",
+    "original": "track_lost",
+    "short": "finished",
+    "previous": "finished",
+    "wav_sha256": "b9276a5cf056dc0a6f2b609c44067476a1b8d49c2bde8db02030697344f7eb79"
+  },
+  {
+    "run": "trialFast",
+    "stem": "9f2ad5254ae9",
+    "text": "Crate.",
+    "original": "track_lost",
+    "short": "finished",
+    "previous": "finished",
+    "wav_sha256": "08ad1fb12c4503c4059d779c8e4eae2b62b536b2dcfb0cf802c86f19ed479a97"
+  },
+  {
+    "run": "trialFast",
+    "stem": "d8b01fe600a1",
+    "text": "Box.",
+    "original": "track_lost",
+    "short": "track_lost",
+    "previous": "track_lost",
+    "wav_sha256": "b9276a5cf056dc0a6f2b609c44067476a1b8d49c2bde8db02030697344f7eb79"
+  },
+  {
+    "run": "trialFast",
+    "stem": "37a4146bd581",
+    "text": "Box.",
+    "original": "expired",
+    "short": "expired",
+    "previous": "expired",
+    "wav_sha256": "b9276a5cf056dc0a6f2b609c44067476a1b8d49c2bde8db02030697344f7eb79"
+  },
+  {
+    "run": "trialSwap",
+    "stem": "c7f667ee6dfa",
+    "text": "Obstruction.",
+    "original": "track_lost",
+    "short": "track_lost",
+    "previous": "track_lost",
+    "wav_sha256": "1f13700855e4b6f5256179efe9b649334ff6021114ba5be25267c3bd26d7bce6"
+  },
+  {
+    "run": "trialSwap",
+    "stem": "862dd4c67861",
+    "text": "Box.",
+    "original": "finished",
+    "short": "finished",
+    "previous": "finished",
+    "wav_sha256": "b9276a5cf056dc0a6f2b609c44067476a1b8d49c2bde8db02030697344f7eb79"
+  },
+  {
+    "run": "trialSwap",
+    "stem": "9f2ad5254ae9",
+    "text": "Crate.",
+    "original": "track_lost",
+    "short": "finished",
+    "previous": "finished",
+    "wav_sha256": "08ad1fb12c4503c4059d779c8e4eae2b62b536b2dcfb0cf802c86f19ed479a97"
+  },
+  {
+    "run": "trialSwap",
+    "stem": "37a4146bd581",
+    "text": "Box.",
+    "original": "expired",
+    "short": "expired",
+    "previous": "expired",
+    "wav_sha256": "b9276a5cf056dc0a6f2b609c44067476a1b8d49c2bde8db02030697344f7eb79"
+  }
+]

@@ -1,0 +1,114 @@
+{
+  "summary": {
+    "manifest": "65a58c09c21dacbd9ee30b1165cc6d6bcf55c250a898736f72a4e56ad28e7522",
+    "tracks": 10,
+    "seen": 109,
+    "hits": 109,
+    "false_presence": 0,
+    "wrong_names": 0,
+    "median_age_ms": 65.0,
+    "max_age_ms": 140.0,
+    "expired": 0,
+    "box": [
+      57,
+      61
+    ],
+    "crate": [
+      27,
+      31
+    ],
+    "unknown obstruction": [
+      17,
+      17
+    ]
+  },
+  "replies": [
+    {
+      "sequence": "s1",
+      "stem": "c7f667ee6dfa",
+      "reason": "track_lost",
+      "guess": "unknown obstruction",
+      "candidate": "unknown obstruction",
+      "elapsed_ms": 482.0,
+      "cached": 0,
+      "loss_state": "no_support",
+      "stop_after_observed_ms": 0.0,
+      "last_write_before_loss_ms": 15.0,
+      "sent_ms": 860.0,
+      "complete": false,
+      "latest": "0fa1ab0976a9",
+      "age_ms": 78.0,
+      "output_ms": 778.0,
+      "wav_ms": 1739.3,
+      "duration_check": "changed"
+    },
+    {
+      "sequence": "s2",
+      "stem": "862dd4c67861",
+      "reason": "accepted",
+      "guess": "box",
+      "candidate": "box",
+      "elapsed_ms": 494.0,
+      "cached": 0,
+      "sent_ms": 1419.4,
+      "complete": true,
+      "latest": "83b69541254b",
+      "age_ms": 72.0,
+      "output_ms": 572.0,
+      "wav_ms": 1419.4,
+      "duration_check": "covered"
+    },
+    {
+      "sequence": "s3",
+      "stem": "9f2ad5254ae9",
+      "reason": "accepted",
+      "guess": "crate",
+      "candidate": "crate",
+      "elapsed_ms": 572.0,
+      "cached": 0,
+      "sent_ms": 1344.4,
+      "complete": true,
+      "latest": "c5f70bfe0e85",
+      "age_ms": 65.0,
+      "output_ms": 665.0,
+      "wav_ms": 1344.4,
+      "duration_check": "covered"
+    },
+    {
+      "sequence": "s3",
+      "stem": "add68825e272",
+      "reason": "disagreement",
+      "guess": "crate",
+      "candidate": "unknown obstruction",
+      "elapsed_ms": 628.0,
+      "cached": 0
+    },
+    {
+      "sequence": "s4",
+      "stem": "d8b01fe600a1",
+      "reason": "replacement_or_gap",
+      "guess": "box",
+      "candidate": "box",
+      "elapsed_ms": 322.0,
+      "cached": 0,
+      "held_from": "HD47",
+      "held_until": "MX82"
+    },
+    {
+      "sequence": "s4",
+      "stem": "37a4146bd581",
+      "reason": "expired",
+      "guess": "box",
+      "candidate": "box",
+      "elapsed_ms": 382.0,
+      "cached": 0,
+      "sent_ms": 940.0,
+      "complete": false,
+      "latest": "90a97f2d19f3",
+      "age_ms": 97.0,
+      "output_ms": 397.0,
+      "wav_ms": 1419.4,
+      "duration_check": "unobserved_end"
+    }
+  ]
+}

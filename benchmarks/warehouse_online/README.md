@@ -1,5 +1,9 @@
 # Warehouse perception and speech at recorded cadence
 
+## Interruptible silent playback
+
+The current online path uses short class phrases and paced output. [Playback checks](PLAYBACK.md) describe verification and limits. The following full-sentence baseline and commands refer to commit 76c5f0c. Preserve those folders for the paired test.
+
 Simulation replay only. Read [aggregate replies](online-results.json) and [virtual cutoff results](cutoff-results.json). No speaker, dashboard delivery, robot motion or concurrent simulator and model test. The separate Fleet reader at e94c934 needs a validated observation field before it can consume these tracks.
 
 ## Evidence

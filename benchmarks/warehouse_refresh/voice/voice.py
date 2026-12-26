@@ -20,7 +20,9 @@ def valid(f):
             and type(f.get("age_ms",0)) in (int,float) and 0<=f.get("age_ms",0)<=250)
 
 class Voice:
-    def __init__(self,output_dir,*,renderer=render,clock=time.monotonic_ns):
+    def __init__(self,output_dir,*,renderer=render,clock=time.monotonic_ns,pace=False,sleep=time.sleep):
+        self.pace,self.sleep=pace,sleep
+        self.playing=False
         self.root=Path(output_dir).resolve()
         self.root.mkdir(parents=True,exist_ok=True)
         self.clock,self.renderer=clock,renderer
@@ -70,10 +72,10 @@ class Voice:
         r=dict(origin=origin,text=text,submitted=False,motion_requests=0,sink="suppressed",
                start_ns=start,voice="Microsoft Zira Desktop",attempt=token)
         def check():
+            if valid(origin) and k in self.used:
+                return "duplicate"
             if not valid(origin) or self.origins.get(origin.get("source_ns"))!=origin:
                 return self.reason
-            if k in self.used:
-                return "duplicate"
             if not self.last or key(self.last)!=k or self.last["label"]!=origin["label"]:
                 return "changed"
             if self.last["source_ns"]<=origin["source_ns"]:
@@ -96,11 +98,16 @@ class Voice:
         try:
             self.renderer(path,text)
             with wave.open(str(path),"rb") as w:
+                rate=w.getframerate()
+                width=w.getsampwidth()*w.getnchannels()
                 pcm=w.readframes(w.getnframes())
                 assert pcm and w.getcomptype()=="NONE"
                 r.update(duration_ms=w.getnframes()*1000/w.getframerate())
             r.update(wav=path.name,wav_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                      pcm_sha256=hashlib.sha256(pcm).hexdigest(),render_ms=(self.clock()-start)/1e6)
+            if self.pace:
+                reason=self._stream(r,pcm,rate,width,check,before)
+                return finish(reason)
             with open(os.devnull,"wb",buffering=0) as sink,self.lock:
                 problem=check()
                 r["latest"]=self.last
@@ -126,6 +133,53 @@ class Voice:
         finally:
             with self.lock:
                 self.pending.discard(k)
+
+    def _stream(self,r,pcm,rate,width,check,before):
+        """Only commit the next 20 ms. Never queue the remainder or catch up in bursts."""
+        origin=r["origin"]
+        size=max(1,rate//50)*width
+        sent=0
+        r.update(chunks=[],full_bytes=len(pcm))
+        try:
+            with open(os.devnull,"wb",buffering=0) as sink:
+                while sent<len(pcm):
+                    with self.lock:
+                        now=self.clock()
+                        if not sent:
+                            problem=check()
+                            r["latest"]=self.last
+                            if problem:
+                                return problem
+                            if self.playing:
+                                return "busy"
+                            if self.last["source_ns"]<=before:
+                                return "no_advance_during_render"
+                        elif self.origins.get(origin["source_ns"])!=origin:
+                            r.update(stop_ns=now,stop_frame=self.last)
+                            return "track_lost"
+                        age=now-self.received+self.last.get("age_ms",0)*1e6
+                        if not 0<=age<=TTL:
+                            r.update(stop_ns=now,stop_frame=self.last)
+                            return "expired"
+                        block=pcm[sent:sent+size]
+                        if sink.write(block)!=len(block):
+                            raise IOError("incomplete PCM block")
+                        if not sent:
+                            self.playing=True
+                            self.used.add(key(origin))
+                            r.update(submitted=True,sink="os.devnull",dispatch_ns=now,
+                                     receipt_ns=self.received,age_ms=age/1e6)
+                        sent+=len(block)
+                        r["chunks"].append(dict(at_ns=now,stem=self.last["stem"],
+                                                age_ms=age/1e6,end_byte=sent))
+                    self.sleep(len(block)/(width*rate))
+            return "accepted"
+        finally:
+            if sent:
+                with self.lock:
+                    self.playing=False
+                r.update(bytes=sent,sent_sha256=hashlib.sha256(pcm[:sent]).hexdigest(),
+                         completed=sent==len(pcm))
 
 if __name__=="__main__":
     from concurrent.futures import ThreadPoolExecutor

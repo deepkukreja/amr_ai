@@ -89,7 +89,39 @@ def check(root, run):
             with wave.open(str(wav)) as src:
                 pcm=src.readframes(src.getnframes())
                 duration=src.getnframes()/src.getframerate()
-            assert any(pcm) and len(pcm)==receipt["bytes"] and hashlib.sha256(pcm).hexdigest()==receipt["pcm_sha256"]
+            assert any(pcm) and hashlib.sha256(pcm).hexdigest()==receipt["pcm_sha256"]
+            if "chunks" in receipt:
+                sent=receipt["bytes"]
+                assert receipt["full_bytes"]==len(pcm) and 0<sent<=len(pcm)
+                assert receipt["completed"]==(sent==len(pcm))==(r["reason"]=="accepted")
+                assert hashlib.sha256(pcm[:sent]).hexdigest()==receipt["sent_sha256"]
+                prev=0
+                for c in receipt["chunks"]:
+                    event=rows[c["stem"]]
+                    assert event["row"]["track_id"]==key and event["row"]["label"]==info["guess"]
+                    assert 0<=(c["at_ns"]-event["due"])/1e6<=250
+                    assert 0<=c["age_ms"]<=250
+                    assert 0<c["end_byte"]-prev<=len(pcm)*.020001/duration
+                    prev=c["end_byte"]
+                assert prev==sent
+                if sent<len(pcm):
+                    assert r["reason"] in ("track_lost","expired")
+                    assert receipt["stop_ns"]>receipt["chunks"][-1]["at_ns"]
+                    if r["reason"]=="track_lost":
+                        after=[e for e in data["frames"] if e["row"]["source_ns"]>latest["source_ns"]]
+                        loss=next(e for e in after if e["row"]["track_id"]!=key or
+                                  e["row"]["label"]!=info["guess"] or e["row"]["age_ms"]>250)
+                        lost_at=loss["due"]+round(loss["row"]["age_ms"]*1e6)
+                        assert receipt["chunks"][-1]["at_ns"]<=lost_at<=receipt["stop_ns"]
+                        info.update(loss_state=loss["row"]["state"],
+                                    stop_after_observed_ms=round((receipt["stop_ns"]-lost_at)/1e6,2),
+                                    last_write_before_loss_ms=round((lost_at-receipt["chunks"][-1]["at_ns"])/1e6,2))
+                    else:
+                        final=rows[receipt["stop_frame"]["stem"]]
+                        assert receipt["stop_ns"]-final["due"]>250_000_000
+                info.update(sent_ms=round(duration*1000*sent/len(pcm),1),complete=receipt["completed"])
+            else:
+                assert receipt["bytes"]==len(pcm)
             info.update(latest=latest["stem"],age_ms=round(age,2),output_ms=round(r["total_ms"],1))
             dispatch=receipt["dispatch_ns"]
             end=dispatch+duration*1e9
