@@ -39,7 +39,8 @@ def compare(root,old):
                 outcomes.append("abstain" if value is None else "correct" if value==expected else "wrong")
             diff[" to ".join(outcomes)]+=1
     rate=int(re.search(r"\.Rate\s*=\s*(\d+)",(root/"quad_voice.ps1").read_text()).group(1))
-    return diff,codes,[(phrase,6),(updated,rate)]
+    baseline=module(old/"speech.py").phrase if root.name=="clarity" else phrase
+    return diff,codes,[(baseline,6),(updated,rate)]
 
 def generate(root,old,out):
     from subprocess import Popen,PIPE
@@ -48,7 +49,7 @@ def generate(root,old,out):
     out.mkdir()
     replies=[]
     for mode,(formatter,rate) in enumerate(versions):
-        worker=root.parent/"recovery" if root.name=="challenge" and mode==0 else root
+        worker=root.parent/"recovery" if root.name in ("challenge","clarity") and mode==0 else root
         script=(worker/"quad_voice.ps1").read_text()
         script=re.sub(r"\.Rate\s*=\s*\d+",".Rate = "+str(rate),script)
         with Popen(["powershell.exe","-NoProfile","-NonInteractive","-Command",script],
@@ -82,5 +83,9 @@ if __name__=="__main__":
         tr=load(root/"comparison-transcript.json")
         for r in report["replies"]:
             r["transcript"]=tr[r["sha"]]
-            r["matched"]=re.sub("[^A-Z0-9]","",r["transcript"].upper())==r["id"]
+            if root.name=="clarity" and r["mode"]:
+                from phonetic_score import decode
+                r["matched"]=decode(r["transcript"])==r["id"]
+            else:
+                r["matched"]=re.sub("[^A-Z0-9]","",r["transcript"].upper())==r["id"]
         print(json.dumps(report,indent=2))

@@ -1,0 +1,188 @@
+{
+  "ocr": {
+    "correct to correct": 78,
+    "abstain to abstain": 18
+  },
+  "replies": [
+    {
+      "mode": 0,
+      "id": "WA76",
+      "text": "W A 76.",
+      "origin": "0",
+      "status": "finished",
+      "trim": [
+        330,
+        19608
+      ],
+      "sha": "3593c10f5bb984e2f50a91c5163a558b90668cc925d58d2401b88a06c7634a9d",
+      "ms": 874.3,
+      "transcript": "W-76.",
+      "matched": false
+    },
+    {
+      "mode": 0,
+      "id": "IQ89",
+      "text": "I Q 89.",
+      "origin": "1",
+      "status": "finished",
+      "trim": [
+        441,
+        12887
+      ],
+      "sha": "1ba6b7a7f989062ab731375c8cb1b046cf0ef542f005c5edfcd0df505d79a279",
+      "ms": 564.4,
+      "transcript": "AQ89",
+      "matched": false
+    },
+    {
+      "mode": 0,
+      "id": "BA67",
+      "text": "B A 67.",
+      "origin": "2",
+      "status": "finished",
+      "trim": [
+        341,
+        16314
+      ],
+      "sha": "38517bd519535c377bb668858e649cc8d0acd2a97c8d1c31e8683b09ae69eff1",
+      "ms": 724.4,
+      "transcript": "BA67",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "AA00",
+      "text": "A A zero 0.",
+      "origin": "3",
+      "status": "finished",
+      "trim": [
+        439,
+        14325
+      ],
+      "sha": "72b537f7f20db540bcbd7340f4d20fed818b283a4c5a9645e019cd84fbecfcee",
+      "ms": 629.8,
+      "transcript": "A00",
+      "matched": false
+    },
+    {
+      "mode": 0,
+      "id": "SM76",
+      "text": "S M 76.",
+      "origin": "4",
+      "status": "finished",
+      "trim": [
+        439,
+        17965
+      ],
+      "sha": "0c9be247963ac1ca11ec156e199ba679f7d63d6387272aaef2cd9c0021fb7a9f",
+      "ms": 794.8,
+      "transcript": "SM76",
+      "matched": true
+    },
+    {
+      "mode": 0,
+      "id": "AT99",
+      "text": "A T 99.",
+      "origin": "5",
+      "status": "finished",
+      "trim": [
+        439,
+        14988
+      ],
+      "sha": "4bfbc9f110a5169393dbd326eafdd496bb78c786296165545dde27695fc3eacf",
+      "ms": 659.8,
+      "transcript": "1899",
+      "matched": false
+    },
+    {
+      "mode": 1,
+      "id": "WA76",
+      "text": "Whiskey Alpha 76.",
+      "origin": "6",
+      "status": "finished",
+      "trim": [
+        441,
+        21382
+      ],
+      "sha": "133d50d61beb72abbe99044f4b982fece84c7267eed8157852baf0e7928ca606",
+      "ms": 949.7,
+      "transcript": "Whiskey Office 76.",
+      "matched": false
+    },
+    {
+      "mode": 1,
+      "id": "IQ89",
+      "text": "India Quebec 89.",
+      "origin": "7",
+      "status": "finished",
+      "trim": [
+        441,
+        17520
+      ],
+      "sha": "4f6733d7e90dfd6f53811cffece5c55baf62b9e1366b068d12f68c6da0c6d545",
+      "ms": 774.6,
+      "transcript": "and the Equipment 89.",
+      "matched": false
+    },
+    {
+      "mode": 1,
+      "id": "BA67",
+      "text": "Bravo Alpha 67.",
+      "origin": "8",
+      "status": "finished",
+      "trim": [
+        341,
+        19835
+      ],
+      "sha": "f09ad726a7f5868c52b76750d1d1e58e30ce535d47e08a8eb6668fbea114e539",
+      "ms": 884.1,
+      "transcript": "Bravo Alpha 67.",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "AA00",
+      "text": "Alpha Alpha zero 0.",
+      "origin": "9",
+      "status": "finished",
+      "trim": [
+        439,
+        18183
+      ],
+      "sha": "be16d2e8561f465a65fb6a57be836d8282b04417789c63a87f3cc56dc03899e7",
+      "ms": 804.7,
+      "transcript": "Alpha Alpha Zero Zero.",
+      "matched": true
+    },
+    {
+      "mode": 1,
+      "id": "SM76",
+      "text": "Sierra Mike 76.",
+      "origin": "10",
+      "status": "finished",
+      "trim": [
+        441,
+        20830
+      ],
+      "sha": "b98f6f367afc17373147c814c9ee118a449ef20b9a5e0f8b2b77be0c56c9cd93",
+      "ms": 924.7,
+      "transcript": "CR-MIC76",
+      "matched": false
+    },
+    {
+      "mode": 1,
+      "id": "AT99",
+      "text": "Alpha Tango 99.",
+      "origin": "11",
+      "status": "finished",
+      "trim": [
+        439,
+        19283
+      ],
+      "sha": "f46381416bd07713b7b0290f701b88a1ac5954391941b9e62237b3a133b10d44",
+      "ms": 854.6,
+      "transcript": "Alpha Tango 99",
+      "matched": true
+    }
+  ]
+}

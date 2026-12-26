@@ -1,0 +1,372 @@
+{
+  "summary": {
+    "present": 102,
+    "reads": 78,
+    "wrong": 0,
+    "started": 5,
+    "strict": 5,
+    "transcript_and_timing": 2
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "8dd2470d53b4e14fa9bde69abec70cc361ef7c02fda279c78e3b332eca273fff",
+  "rate": 6,
+  "runs": [
+    {
+      "name": "quadP14",
+      "inputs": {
+        "receipt": "bb6868e5a681e959483c6bbf535a7d07d6a32d164e98cc01df871793af0658c1",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "c94fd39c320a8e8b59b168426074c3e09b743246b29f0a8f8b13c8531938fd68",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 153.27,
+      "targets": [
+        {
+          "id": "WA76",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        },
+        {
+          "id": "IQ89",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WA76",
+          "read": "WA76",
+          "model": "box",
+          "qwen_ms": 276.6,
+          "status": "finished",
+          "blocks": 44,
+          "onset_ms": 499.73,
+          "audio_sha": "3593c10f5bb984e2f50a91c5163a558b90668cc925d58d2401b88a06c7634a9d",
+          "sent_ms": 874.29,
+          "strict": "verified",
+          "transcript": "W-76.",
+          "exact": false,
+          "finish_ms": 1375.37,
+          "from_presence_ms": 1375.37,
+          "post_ms": 96.6
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "IQ89",
+          "read": "IQ89",
+          "model": "box",
+          "qwen_ms": 346.76,
+          "status": "finished",
+          "blocks": 29,
+          "onset_ms": 423.92,
+          "audio_sha": "1ba6b7a7f989062ab731375c8cb1b046cf0ef542f005c5edfcd0df505d79a279",
+          "sent_ms": 564.44,
+          "strict": "verified",
+          "transcript": "AQ89",
+          "exact": false,
+          "finish_ms": 989.3,
+          "from_presence_ms": 1097.03,
+          "post_ms": 45.85
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadP24",
+      "inputs": {
+        "receipt": "2ff80e4e284f3cd138b1c352bb62c7b36a0b4d1c063f18c2e3400d7a5da4107a",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "60932c18bd3e93f22357cff3ceebfcf07e2fdf82ebfa4b8bff9e364cbe7bc0bb",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 14
+      },
+      "peak_age_ms": 105.62,
+      "targets": [
+        {
+          "id": "BA67",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        },
+        {
+          "id": "AA00",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "BA67",
+          "read": "BA67",
+          "model": "box",
+          "qwen_ms": 249.08,
+          "status": "finished",
+          "blocks": 37,
+          "onset_ms": 332.55,
+          "audio_sha": "38517bd519535c377bb668858e649cc8d0acd2a97c8d1c31e8683b09ae69eff1",
+          "sent_ms": 724.4,
+          "strict": "verified",
+          "transcript": "BA67",
+          "exact": true,
+          "finish_ms": 1057.67,
+          "from_presence_ms": 1057.67,
+          "post_ms": 35.81
+        }
+      ],
+      "rejected": [
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0
+    },
+    {
+      "name": "quadP34",
+      "inputs": {
+        "receipt": "a2df658b3263e2ba38c79c4e147b8328e9558d8e72b0934e5241e6e5033e6c0a",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "0c388aa6e4e325a9c09b371edf0f9d3054945bd64e8651417fb794612255f47d",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 128.24,
+      "targets": [
+        {
+          "id": "SM76",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        },
+        {
+          "id": "AT99",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "SM76",
+          "read": "SM76",
+          "model": "box",
+          "qwen_ms": 272.34,
+          "status": "finished",
+          "blocks": 40,
+          "onset_ms": 365.43,
+          "audio_sha": "0c9be247963ac1ca11ec156e199ba679f7d63d6387272aaef2cd9c0021fb7a9f",
+          "sent_ms": 794.83,
+          "strict": "verified",
+          "transcript": "SM76",
+          "exact": true,
+          "finish_ms": 1161.11,
+          "from_presence_ms": 1161.11,
+          "post_ms": 81.93
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "AT99",
+          "read": "AT99",
+          "model": "box",
+          "qwen_ms": 288.69,
+          "status": "finished",
+          "blocks": 33,
+          "onset_ms": 367.0,
+          "audio_sha": "4bfbc9f110a5169393dbd326eafdd496bb78c786296165545dde27695fc3eacf",
+          "sent_ms": 659.82,
+          "strict": "verified",
+          "transcript": "1899",
+          "exact": false,
+          "finish_ms": 1030.27,
+          "from_presence_ms": 1137.31,
+          "post_ms": 77.6
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0
+    }
+  ],
+  "ordinary_ms": {
+    "age": {
+      "n": 105,
+      "median": 83.5,
+      "p95": 100.75
+    },
+    "sensor_bound_span": {
+      "n": 105,
+      "median": 44.23,
+      "p95": 56.58
+    },
+    "acquired_to_observed": {
+      "n": 105,
+      "median": 16.39,
+      "p95": 20.83
+    },
+    "host_image_and_ocr": {
+      "n": 96,
+      "median": 14.17,
+      "p95": 27.16
+    },
+    "qwen": {
+      "n": 5,
+      "median": 276.6,
+      "p95": 346.76
+    },
+    "onset_ms": {
+      "n": 5,
+      "median": 367.0,
+      "p95": 499.73
+    },
+    "from_presence_ms": {
+      "n": 5,
+      "median": 1137.31,
+      "p95": 1375.37
+    }
+  },
+  "ordinary_expiry_intervals": 0
+}

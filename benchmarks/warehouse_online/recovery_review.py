@@ -24,7 +24,7 @@ def validate_sources(root):
         assert hashlib.sha256(data).hexdigest()==digest,k
     assert files["variants.json"]==PIN
 
-def review(root,track_log):
+def review(root,track_log,transcripts=None,selected=None):
     sys.path.insert(0,str(root))
     from read_id import read,rec
     from speech import phrase
@@ -38,8 +38,8 @@ def review(root,track_log):
         assert len(set(ordinary))==6
         assert config[NAMES[-1]]==config[NAMES[-2]]==config[NAMES[0]]
     assert not set(ordinary)&prior and any(s[2]=="0" for s in ordinary)
-    decoded=load(root/"final-decode.json")
-    receipts={n:load(root/n/"receipt.json") for n in NAMES}
+    decoded=load(root/"final-decode.json") if transcripts is None else transcripts
+    receipts={n:load(root/n/"receipt.json") for n in (selected or NAMES)}
     codes={f["row"]["printed"] for d in receipts.values() for f in d["frames"] if f["row"].get("printed")}
     rate=int(re.search(r"\.Rate\s*=\s*(\d+)",(root/"quad_voice.ps1").read_text()).group(1))
     if PIN==CHALLENGE:
@@ -83,7 +83,7 @@ def review(root,track_log):
                  wrong=sum(r["counts"].get("wrong",0) for r in regular),
                  started=sum(t["starts"] for t in targets),strict=sum(t["strict"] for t in targets),
                  transcript_and_timing=sum(t["passed"] for t in targets))
-    if PIN!=CHALLENGE:
+    if len(reports)==5:
         summary.update(held_silent=reports[3]["targets"][0]["passed"],recovered=reports[4]["drop_recovered"])
     return dict(summary=summary,ocr_model=sha(rec),fixture=PIN,rate=rate,runs=reports)
 

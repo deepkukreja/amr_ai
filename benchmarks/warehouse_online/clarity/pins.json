@@ -1,0 +1,15 @@
+{
+  "run.py": "3c42b88a6b584e79dba5a09d000ace46b290a5490b3aa1af77ea8cc5134e8cc9",
+  "producer.py": "c7aa2e5981ed70459bdc20a7d5dcfd46e1ea91d54f00c83c334a242cc9bfc104",
+  "retry.py": "9331342318c125c8a0e09bc0482b7beb895fb22e55e103a7df8d85a2bf9be56e",
+  "read_id.py": "8022b139235e960c5bff6150d9a933bc7e97fc8a30be80f5ddbcf72527fb7455",
+  "speech.py": "3bbb748d8c172691d5fdf5c7d511ba3befcc8019a80f925adc80f58df5a39a28",
+  "quad_voice.ps1": "b3aef635a63262ad253b44e6e01ffe529bdcc591291e9120be62fd4767e2c9e9",
+  "listen.py": "4c2604a443654cfc90238bdc29ba665cdf0837e600a86c56e0068760de95b3c2",
+  "track.py": "eb87983d61d0ece31226b1e08d84ba9d5495397b17bbe8d2ed53c4abb530cefd",
+  "panel.py": "848d564cdb98e70fcf730aa25a5dc4643ecc5658b727d000e727fa9ba4be9e37",
+  "specialist.py": "3e2a5d2f2773528addfef0fb1d4136481cf314e4daaa22f96859ccf76e4fe9ee",
+  "geometry.py": "0f45f976f01d77ee60fa44bdc09f91b4e9bec874fbc948795d456e6a28c08d66",
+  "variants.json": "8dd2470d53b4e14fa9bde69abec70cc361ef7c02fda279c78e3b332eca273fff",
+  "phonetic_score.py": "9d567074ae417d0f5aa9c1bad5db12c4f459a937c4ce2d5aa54deed7d079f21e"
+}

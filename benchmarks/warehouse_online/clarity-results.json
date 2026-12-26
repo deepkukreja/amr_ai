@@ -1,0 +1,648 @@
+{
+  "summary": {
+    "present": 102,
+    "reads": 78,
+    "wrong": 0,
+    "started": 2,
+    "strict": 1,
+    "transcript_and_timing": 0,
+    "held_silent": true,
+    "recovered": true
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "8dd2470d53b4e14fa9bde69abec70cc361ef7c02fda279c78e3b332eca273fff",
+  "rate": 6,
+  "runs": [
+    {
+      "name": "quadP14",
+      "inputs": {
+        "receipt": "b780719378ca5071f7ba601810b73822b0f875d2161c01ea4c4185b830b4557f",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "4e88790c800f72ac386bf8dedeb3fb1b7866ffcee08d3d9b8b7b16116c2b3457",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 127.67,
+      "targets": [
+        {
+          "id": "WA76",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "IQ89",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WA76",
+          "read": "WA76",
+          "model": "box",
+          "qwen_ms": 351.22,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "bc8d0845de6f",
+          "expected": "WA76",
+          "read": "WA76",
+          "model": "box",
+          "qwen_ms": 278.65,
+          "status": "id_changed_or_unreadable",
+          "blocks": 43,
+          "onset_ms": 365.49,
+          "audio_sha": "133d50d61beb72abbe99044f4b982fece84c7267eed8157852baf0e7928ca606",
+          "sent_ms": 860.0
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "IQ89",
+          "read": "IQ89",
+          "model": "box",
+          "qwen_ms": 324.74,
+          "status": "finished",
+          "blocks": 39,
+          "onset_ms": 418.35,
+          "audio_sha": "4f6733d7e90dfd6f53811cffece5c55baf62b9e1366b068d12f68c6da0c6d545",
+          "sent_ms": 774.56,
+          "strict": "verified",
+          "transcript": "and the Equipment 89.",
+          "exact": false,
+          "finish_ms": 1193.85,
+          "from_presence_ms": 1323.95,
+          "post_ms": 1.38,
+          "decoded": ""
+        }
+      ],
+      "rejected": [],
+      "retries": [
+        {
+          "first": 0,
+          "next": 4,
+          "unreadable": [],
+          "started": true,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 1
+    },
+    {
+      "name": "quadP24",
+      "inputs": {
+        "receipt": "6ad9676d78ff0883a3883284e293e0d084965fb98c0a04297c0f7761ee2961df",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "beedf6f9c2bf271571e6731cf6556c6fad2fcd82d74fa5a0a5622faecf24b084",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 14
+      },
+      "peak_age_ms": 155.87,
+      "targets": [
+        {
+          "id": "BA67",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "AA00",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "BA67",
+          "read": "BA67",
+          "model": "box",
+          "qwen_ms": 382.71,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "1a6881c91116",
+          "expected": "BA67",
+          "read": "BA67",
+          "model": "box",
+          "qwen_ms": 322.71,
+          "status": "lost",
+          "blocks": 0
+        }
+      ],
+      "rejected": [
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 5,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 9
+    },
+    {
+      "name": "quadP34",
+      "inputs": {
+        "receipt": "9752549871be3396cc308bd6e1cd882468933eec49cf21fc85db82b9d3a24988",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "44c25e0e07a6c22e120ecec4db42547dfaf9e023d8b37558e27ed5cab180f498",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 165.53,
+      "targets": [
+        {
+          "id": "SM76",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "AT99",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "SM76",
+          "read": "SM76",
+          "model": "box",
+          "qwen_ms": 314.59,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "4e7bf2bdf28d",
+          "expected": "SM76",
+          "read": "SM76",
+          "model": "box",
+          "qwen_ms": 344.04,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "AT99",
+          "read": "AT99",
+          "model": "box",
+          "qwen_ms": 320.84,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "19e5b2d76f45",
+          "expected": "AT99",
+          "read": "AT99",
+          "model": "box",
+          "qwen_ms": 349.78,
+          "status": "lost",
+          "blocks": 0
+        }
+      ],
+      "rejected": [],
+      "retries": [
+        {
+          "first": 0,
+          "next": 3,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        },
+        {
+          "first": 17,
+          "next": 20,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 14
+    },
+    {
+      "name": "quadPhold4",
+      "inputs": {
+        "receipt": "a0a051084178598c6b2b36a113abe2ed79f61e7e492b2761bbee2de6b7d169fa",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "35281feea84f344504d27ce760e75dae0ab89a7e991fa535b4e6b09e62949f6c",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 157.53,
+      "targets": [
+        {
+          "id": "WA76",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": true
+        },
+        {
+          "id": "IQ89",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WA76",
+          "read": "WA76",
+          "model": "box",
+          "qwen_ms": 220.82,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "held_ok": true
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "IQ89",
+          "read": "IQ89",
+          "model": "box",
+          "qwen_ms": 254.11,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "37a4146bd581",
+          "expected": "IQ89",
+          "read": "IQ89",
+          "model": "box",
+          "qwen_ms": 397.83,
+          "status": "lost",
+          "blocks": 0
+        }
+      ],
+      "rejected": [],
+      "retries": [
+        {
+          "first": 17,
+          "next": 19,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 14
+    },
+    {
+      "name": "quadPdrop4",
+      "inputs": {
+        "receipt": "19f4c1ff08ccdec5ac9826643f31e491190589f84ad6122ae60876f8bd8d3026",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "abc8ce92785c402859758511b404cace22fa1a7100397b746c860ff837e29ecf",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 31,
+        "injected": 1
+      },
+      "peak_age_ms": 103.83,
+      "targets": [
+        {
+          "id": "WA76",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        },
+        {
+          "id": "IQ89",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WA76",
+          "read": "WA76",
+          "model": "box",
+          "qwen_ms": 206.69,
+          "status": "finished",
+          "blocks": 48,
+          "onset_ms": 304.79,
+          "audio_sha": "133d50d61beb72abbe99044f4b982fece84c7267eed8157852baf0e7928ca606",
+          "sent_ms": 949.71,
+          "strict": "verified",
+          "transcript": "Whiskey Office 76.",
+          "exact": false,
+          "finish_ms": 1255.42,
+          "from_presence_ms": 1255.42,
+          "post_ms": 87.91,
+          "decoded": ""
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "IQ89",
+          "read": "IQ89",
+          "model": "box",
+          "qwen_ms": 228.06,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "37a4146bd581",
+          "expected": "IQ89",
+          "read": "IQ89",
+          "model": "box",
+          "qwen_ms": 256.28,
+          "status": "finished",
+          "blocks": 39,
+          "onset_ms": 342.77,
+          "audio_sha": "4f6733d7e90dfd6f53811cffece5c55baf62b9e1366b068d12f68c6da0c6d545",
+          "sent_ms": 774.56,
+          "strict": "verified",
+          "transcript": "and the Equipment 89.",
+          "exact": false,
+          "finish_ms": 1118.19,
+          "from_presence_ms": 1463.76,
+          "post_ms": 0.65,
+          "decoded": ""
+        }
+      ],
+      "rejected": [
+        {
+          "index": 18,
+          "raw": "IQ89",
+          "confidence": 0.9751
+        }
+      ],
+      "retries": [
+        {
+          "first": 17,
+          "next": 19,
+          "unreadable": [
+            18
+          ],
+          "started": true,
+          "strict": true,
+          "exact": false
+        }
+      ],
+      "drop_recovered": true,
+      "deadline_gaps": 0
+    }
+  ],
+  "ordinary_ms": {
+    "age": {
+      "n": 105,
+      "median": 103.46,
+      "p95": 142.41
+    },
+    "sensor_bound_span": {
+      "n": 105,
+      "median": 55.66,
+      "p95": 77.68
+    },
+    "acquired_to_observed": {
+      "n": 105,
+      "median": 21.05,
+      "p95": 33.82
+    },
+    "host_image_and_ocr": {
+      "n": 96,
+      "median": 16.42,
+      "p95": 32.62
+    },
+    "bound_to_host": {
+      "n": 105,
+      "median": 82.28,
+      "p95": 117.04
+    },
+    "ocr_only": {
+      "n": 96,
+      "median": 14.79,
+      "p95": 30.79
+    },
+    "spread": {
+      "n": 105,
+      "median": 50.21,
+      "p95": 69.05
+    },
+    "queue": {
+      "n": 105,
+      "median": 0.14,
+      "p95": 0.22
+    },
+    "encode_hash": {
+      "n": 105,
+      "median": 9.32,
+      "p95": 16.56
+    },
+    "observe": {
+      "n": 105,
+      "median": 11.54,
+      "p95": 20.56
+    },
+    "tracker": {
+      "n": 105,
+      "median": 0.08,
+      "p95": 0.23
+    },
+    "row_and_payload": {
+      "n": 105,
+      "median": 0.3,
+      "p95": 0.54
+    },
+    "qwen": {
+      "n": 9,
+      "median": 324.74,
+      "p95": 382.71
+    },
+    "onset_ms": {
+      "n": 2,
+      "median": 391.92,
+      "p95": 418.35
+    },
+    "from_presence_ms": {
+      "n": 1,
+      "median": 1323.95,
+      "p95": 1323.95
+    }
+  },
+  "ordinary_expiry_intervals": 24
+}
