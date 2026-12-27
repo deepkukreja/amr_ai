@@ -201,7 +201,10 @@ def score(root,name,manifest,decoded,wavs,reader,tracked,formatter=phrase,record
                     u,v=(roi[0]+roi[2])//2,(roi[1]+roi[3])//2
                     z=np.load(folder/"depth"/(s+".npy"))[v,u]
                     y=(240-u)*float(z)/300+t["rig"]["xyz"][1]
-                    assert abs(y-t["crossing"][inside[0]]["xyz"][1])<.13
+                    center=t["crossing"][inside[0]]["xyz"][1]
+                    yaw=manifest[name].get("yaw",0)
+                    # The printed panel is 435 mm forward of the carton origin.
+                    assert abs(y-(center-.435*np.sin(yaw)))<.13
         if row["track_id"] and current:
             tracks.setdefault(row["track_id"],set()).add(current)
     assert all(len(v)==1 for v in tracks.values())

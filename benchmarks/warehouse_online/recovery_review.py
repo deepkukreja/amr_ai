@@ -31,7 +31,12 @@ def review(root,track_log,transcripts=None,selected=None,count=3,voice="Microsof
     config=load(root/"variants.json")
     ordinary=[k for n in NAMES[:count] for k in config[n]["ids"]]
     prior={"HD47","MX82","VV52","HZ80","IV29","AP04","IY47","YZ73","CP25","BK39","PN47","KD63"}
-    if PIN==CHALLENGE:
+    if root.name=="digits":
+        assert len(set(ordinary))==4 and count==12
+        for i in range(0,12,4):
+            assert ordinary[2*i:2*i+4]==ordinary[:4]
+            assert ordinary[2*i+4:2*i+8]==[ordinary[j] for j in (1,0,3,2)]
+    elif PIN==CHALLENGE:
         prior.update("MD61 YQ23 IA21 FA01 QT75 WM69".split())
         assert len(set(ordinary))==4 and all(s[1]=="A" for s in ordinary)
     else:

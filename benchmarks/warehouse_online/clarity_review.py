@@ -27,7 +27,7 @@ def times(result,root,count=3):
             if "ocr_ms" in r:
                 timing["host_image_and_ocr"].append(r["ocr_ms"])
             if not root.name.endswith("literal"):
-                if root.name in ("overlap","fast_clarity","repeats","adaptive"):
+                if root.name in ("overlap","fast_clarity","repeats","adaptive","digits"):
                     timing["png_wait"].append(max(0,f["png_ready_ns"]-f["began"])/1e6)
                     timing["png_lead"].append((f["acquired"]-f["png_ready_ns"])/1e6)
                     timing["png_ready_fraction"].append(int(f["png_ready_ns"]<=f["acquired"]))
