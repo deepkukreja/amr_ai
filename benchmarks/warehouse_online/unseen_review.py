@@ -46,7 +46,7 @@ def tracker_pass(root,names=NAMES,local_tracker=False):
                 assert sha(path)==f["sha256"][path.name]
             obs=observe(folder,f,dict(width=480,height=270,fx=300,fy=300,cx=240,cy=135),t,connected_panel=True)
             if local_tracker:
-                reset=name=="quadLsplit4" and i in (7,24)
+                reset=name in ("quadLsplit4","quadMsplit4") and i in (7,24)
                 assert f.get("injected_track_reset",False)==reset
                 if reset:
                     tracker.prev=None

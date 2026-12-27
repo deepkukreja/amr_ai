@@ -1,0 +1,1810 @@
+{
+  "summary": {
+    "present": 204,
+    "reads": 0,
+    "wrong": 0,
+    "started": 0,
+    "strict": 0,
+    "transcript_and_timing": 0
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "09204693bd844c26a01a765dffab42cefe02b5c07229320c04494136d5e6536e",
+  "rate": 4,
+  "runs": [
+    {
+      "name": "quadM04",
+      "inputs": {
+        "receipt": "927b11de9d1c824d2edc9f234dfd79a89698ff410565b5a8bf6387fa1c5354ac",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "55b0de45ab51fec128b63635f0353bbbfa3fba7bed986348121b1926bf758b76",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 29
+      },
+      "peak_age_ms": 149.13,
+      "targets": [
+        {
+          "id": "GV00",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "QO16",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 1,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.602,
+            3.051
+          ],
+          [
+            1.962,
+            2.538
+          ]
+        ]
+      },
+      "receipt": "927b11de9d1c824d2edc9f234dfd79a89698ff410565b5a8bf6387fa1c5354ac"
+    },
+    {
+      "name": "quadM14",
+      "inputs": {
+        "receipt": "abd053f86bc91195f42a3c72faa1335d30d33e18d239ba2b16e2938cee951530",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "789b2af58b238d19484135dea568c33226627ee91bda1bef7b2639743e2ee529",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30
+      },
+      "peak_age_ms": 108.73,
+      "targets": [
+        {
+          "id": "GV00",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "QO16",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.336,
+            2.781
+          ],
+          [
+            1.693,
+            2.27
+          ]
+        ]
+      },
+      "receipt": "abd053f86bc91195f42a3c72faa1335d30d33e18d239ba2b16e2938cee951530"
+    },
+    {
+      "name": "quadM24",
+      "inputs": {
+        "receipt": "455c3045bf076883750f1dafb2e30275d4d1c9ef56c7ee4123299c500dc2ee5e",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "cd36e28a1c9dbb8d2290ee87929b00538a9a6fc4ef6b93164dc0b267ccc1b4a4",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 29
+      },
+      "peak_age_ms": 125.84,
+      "targets": [
+        {
+          "id": "QO16",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "GV00",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.605,
+            3.05
+          ],
+          [
+            1.961,
+            2.539
+          ]
+        ]
+      },
+      "receipt": "455c3045bf076883750f1dafb2e30275d4d1c9ef56c7ee4123299c500dc2ee5e"
+    },
+    {
+      "name": "quadM34",
+      "inputs": {
+        "receipt": "4c3f3ba68b4103a4447752888101dd5c9ada3606bae8143cf76eb203551df641",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "5100a23958570ae9ac548c80a50900122a2729242725bcbd47db2ad33a907e41",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30
+      },
+      "peak_age_ms": 142.62,
+      "targets": [
+        {
+          "id": "QO16",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "GV00",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.336,
+            2.779
+          ],
+          [
+            1.696,
+            2.271
+          ]
+        ]
+      },
+      "receipt": "4c3f3ba68b4103a4447752888101dd5c9ada3606bae8143cf76eb203551df641"
+    },
+    {
+      "name": "quadM44",
+      "inputs": {
+        "receipt": "2ac3b6fe4b4e919fad2f1198cd191c110c7856552aee9c38387a0e1765e45574",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "45d45b60937f4e7f24f77b29c786b399f6801ff25b250a0c989ed571a4d02c7f",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32
+      },
+      "peak_age_ms": 115.92,
+      "targets": [
+        {
+          "id": "GV00",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "QO16",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.447,
+            2.894
+          ],
+          [
+            1.809,
+            2.383
+          ]
+        ]
+      },
+      "receipt": "2ac3b6fe4b4e919fad2f1198cd191c110c7856552aee9c38387a0e1765e45574"
+    },
+    {
+      "name": "quadM54",
+      "inputs": {
+        "receipt": "5db57e81bb4ec88438e83e98f814116cbb04571e427db054fdd7165421bd7792",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "accf1fc841614c5a60482719a5bed2a41cb0cf651cf30d2570bbb32ef8f262b0",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32
+      },
+      "peak_age_ms": 111.86,
+      "targets": [
+        {
+          "id": "QO16",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "GV00",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.445,
+            2.893
+          ],
+          [
+            1.806,
+            2.38
+          ]
+        ]
+      },
+      "receipt": "5db57e81bb4ec88438e83e98f814116cbb04571e427db054fdd7165421bd7792"
+    },
+    {
+      "name": "quadMsplit4",
+      "inputs": {
+        "receipt": "fad67b2401c08590b48c80eb2c767a4e33a8afb4665198bcd618762800c22d19",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "048bd57a8f8d0330dd69c67b3beb54b94f6a9c5c7505476953ba8420a2c590c4",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32
+      },
+      "peak_age_ms": 139.59,
+      "targets": [
+        {
+          "id": "GV00",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "QO16",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.444,
+            2.895
+          ],
+          [
+            1.804,
+            2.385
+          ]
+        ]
+      },
+      "receipt": "fad67b2401c08590b48c80eb2c767a4e33a8afb4665198bcd618762800c22d19"
+    },
+    {
+      "name": "quadMhold4",
+      "inputs": {
+        "receipt": "4c3d1e5abcf96b71547b22caffb67c2e6bc5179094e2e4ad54ee1ba03ce62079",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "2f3284e82433f79d1ba3c2d3b170fdaacf6a500f6adb3d238572bcd99bdc317d",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32
+      },
+      "peak_age_ms": 142.83,
+      "targets": [
+        {
+          "id": "GV00",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "QO16",
+          "visible": 19,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 26,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 34,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.448,
+            2.895
+          ],
+          [
+            1.808,
+            2.382
+          ]
+        ]
+      },
+      "receipt": "4c3d1e5abcf96b71547b22caffb67c2e6bc5179094e2e4ad54ee1ba03ce62079"
+    }
+  ],
+  "ordinary_ms": {
+    "age": {
+      "n": 210,
+      "median": 86.25,
+      "p95": 114.95
+    },
+    "sensor_bound_span": {
+      "n": 210,
+      "median": 43.35,
+      "p95": 56.45
+    },
+    "acquired_to_observed": {
+      "n": 210,
+      "median": 10.91,
+      "p95": 16.12
+    },
+    "host_image_and_ocr": {
+      "n": 182,
+      "median": 28.68,
+      "p95": 41.41
+    },
+    "bound_to_host": {
+      "n": 210,
+      "median": 57.56,
+      "p95": 77.68
+    },
+    "ocr_only": {
+      "n": 182,
+      "median": 27.27,
+      "p95": 39.63
+    },
+    "spread": {
+      "n": 210,
+      "median": 41.92,
+      "p95": 55.44
+    },
+    "queue": {
+      "n": 210,
+      "median": 0.13,
+      "p95": 0.18
+    },
+    "encode_hash": {
+      "n": 210,
+      "median": 2.16,
+      "p95": 3.31
+    },
+    "observe": {
+      "n": 210,
+      "median": 8.48,
+      "p95": 13.05
+    },
+    "tracker": {
+      "n": 210,
+      "median": 0.13,
+      "p95": 0.23
+    },
+    "row_and_payload": {
+      "n": 210,
+      "median": 0.2,
+      "p95": 0.34
+    }
+  },
+  "ordinary_expiry_intervals": 1,
+  "ordinary_crop_diagnostics": {
+    "GV00": {
+      "box": 91,
+      "suffix_empty": 91,
+      "both_prefixes_confident_correct": 90,
+      "confident_nonmatching_text": 20
+    },
+    "QO16": {
+      "box": 91,
+      "suffix_exact": 91,
+      "both_prefixes_confident_correct": 0,
+      "confident_nonmatching_text": 16
+    }
+  }
+}

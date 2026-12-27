@@ -47,7 +47,7 @@ def times(result,root,count=3):
                     timing[k].append(reply[k])
     if "png_ready_fraction" in timing:
         result["png_ready_by_acquisition"]=sum(timing.pop("png_ready_fraction"))
-    result["ordinary_ms"]={k:stats(v) for k,v in timing.items()}
+    result["ordinary_ms"]={k:stats(v) for k,v in timing.items() if v}
     result["ordinary_expiry_intervals"]=sum(r["deadline_gaps"] for r in result["runs"][:count])
 
 if __name__=="__main__":
