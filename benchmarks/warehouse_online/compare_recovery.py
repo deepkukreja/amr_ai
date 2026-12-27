@@ -22,7 +22,9 @@ def compare(root,old):
     diff=Counter()
     codes=[]
     limit={"digits":2,"repeats":4}.get(root.name,3)
-    for name in list(load(root/"variants.json"))[:limit]:
+    names=["quadL004","quadL014"] if root.name=="angles" else list(load(root/"variants.json"))[:limit]
+    if root.name=="zeros": names=["quadZ14"]
+    for name in names:
         folder=root/name
         truth=load(folder/"truth.json")
         codes.extend(load(root/"variants.json")[name]["ids"])
@@ -42,18 +44,18 @@ def compare(root,old):
             if root.name in ("repeats","adaptive"):
                 diff[str(expected)+" "+ " to ".join(outcomes)]+=1
     rate=int(re.search(r"\.Rate\s*=\s*(\d+)",(root/"quad_voice.ps1").read_text()).group(1))
-    baseline=module(old/"speech.py").phrase if root.name in ("clarity","repeats","adaptive","digits") else phrase
+    baseline=module(old/"speech.py").phrase if root.name in ("clarity","repeats","adaptive","digits","angles","zeros") else phrase
     return diff,codes,[(baseline,6),(updated,rate)]
 
 def generate(root,old,out):
     from subprocess import Popen,PIPE
     diff,codes,versions=compare(root,old)
-    assert len(set(codes))==len(codes) and len(codes) in (4,6,8)
+    assert len(set(codes))==len(codes) and len(codes) in (2,4,6,8)
     out.mkdir()
     replies=[]
     for mode,(formatter,rate) in enumerate(versions):
         worker=root.parent/"recovery" if root.name in ("challenge","clarity") and mode==0 else root
-        if root.name in ("repeats","adaptive","digits") and mode==0:
+        if root.name in ("repeats","adaptive","digits","angles","zeros") and mode==0:
             worker=old
         script=(worker/"quad_voice.ps1").read_text()
         script=re.sub(r"\.Rate\s*=\s*\d+",".Rate = "+str(rate),script)

@@ -1,0 +1,662 @@
+{
+  "summary": {
+    "present": 68,
+    "reads": 23,
+    "wrong": 0,
+    "started": 0,
+    "strict": 0,
+    "transcript_and_timing": 0
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "8ebf5267152096b3f0a4080d2b13aff0012011ba15ffa93a68180b4f0d478059",
+  "rate": 4,
+  "runs": [
+    {
+      "name": "quadZ14",
+      "inputs": {
+        "receipt": "4f7a6a9014c8150bfecc5538231f163534160a98b7792e5caa599ac6ba772845",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "24298e65589786c95c964047c043964b1147f61c6df911d2819d68f4d1acdc2c",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 29,
+        "correct": 12
+      },
+      "peak_age_ms": 167.26,
+      "targets": [
+        {
+          "id": "UI00",
+          "visible": 15,
+          "correct": 10,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false,
+          "crops": 12,
+          "prior_crops": 2,
+          "prior_correct": 1,
+          "prior_wrong": 0,
+          "gained": 9,
+          "lost": 0
+        },
+        {
+          "id": "SI00",
+          "visible": 19,
+          "correct": 2,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false,
+          "crops": 17,
+          "prior_crops": 7,
+          "prior_correct": 1,
+          "prior_wrong": 0,
+          "gained": 1,
+          "lost": 0
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "UI00",
+          "read": "UI00",
+          "model": "box",
+          "qwen_ms": 274.64,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "bc8d0845de6f",
+          "expected": "UI00",
+          "read": "UI00",
+          "model": "box",
+          "qwen_ms": 289.07,
+          "status": "lost",
+          "blocks": 0
+        },
+        {
+          "origin": "a2488c5dfb9d",
+          "expected": "SI00",
+          "read": "SI00",
+          "model": "box",
+          "qwen_ms": 332.81,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "a21a81fd6a67",
+          "expected": "SI00",
+          "read": "SI00",
+          "model": "box",
+          "qwen_ms": 292.16,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        }
+      ],
+      "rejected": [
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 18,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 21,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 4,
+          "unreadable": [
+            3
+          ],
+          "started": false,
+          "strict": false,
+          "exact": false
+        },
+        {
+          "first": 26,
+          "next": 33,
+          "unreadable": [
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 2,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.603,
+            3.054
+          ],
+          [
+            1.965,
+            2.537
+          ]
+        ]
+      },
+      "simulator_exit": 0
+    },
+    {
+      "name": "quadZ24",
+      "inputs": {
+        "receipt": "f00c1a5fe5ffd8b057f836fd2db37350989f318caaac809fe47a3ef58c59e097",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "8490e9e28c29678aeeeaa6860d30236f5541f74f0a5a24f2677ade9c02b9f78f",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30,
+        "correct": 11
+      },
+      "peak_age_ms": 187.38,
+      "targets": [
+        {
+          "id": "SI00",
+          "visible": 15,
+          "correct": 0,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false,
+          "crops": 14,
+          "prior_crops": 7,
+          "prior_correct": 0,
+          "prior_wrong": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "id": "UI00",
+          "visible": 19,
+          "correct": 11,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false,
+          "crops": 16,
+          "prior_crops": 7,
+          "prior_correct": 4,
+          "prior_wrong": 1,
+          "gained": 7,
+          "lost": 0
+        }
+      ],
+      "replies": [
+        {
+          "origin": "19e5b2d76f45",
+          "expected": "UI00",
+          "read": "UI00",
+          "model": "box",
+          "qwen_ms": 508.1,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0
+        },
+        {
+          "origin": "b4e2c9c1cb28",
+          "expected": "UI00",
+          "read": "UI00",
+          "model": "box",
+          "qwen_ms": 311.65,
+          "status": "lost",
+          "blocks": 0
+        }
+      ],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 5,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 13,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 20,
+          "next": 25,
+          "unreadable": [
+            22,
+            23,
+            24
+          ],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 10,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.333,
+            2.783
+          ],
+          [
+            1.694,
+            2.269
+          ]
+        ]
+      },
+      "simulator_exit": 0
+    }
+  ],
+  "ordinary_ms": {
+    "age": {
+      "n": 70,
+      "median": 106.58,
+      "p95": 164.33
+    },
+    "sensor_bound_span": {
+      "n": 70,
+      "median": 53.72,
+      "p95": 71.85
+    },
+    "acquired_to_observed": {
+      "n": 70,
+      "median": 14.78,
+      "p95": 28.36
+    },
+    "host_image_and_ocr": {
+      "n": 59,
+      "median": 35.71,
+      "p95": 58.54
+    },
+    "bound_to_host": {
+      "n": 70,
+      "median": 72.33,
+      "p95": 105.63
+    },
+    "ocr_only": {
+      "n": 59,
+      "median": 34.02,
+      "p95": 56.72
+    },
+    "spread": {
+      "n": 70,
+      "median": 51.56,
+      "p95": 70.81
+    },
+    "queue": {
+      "n": 70,
+      "median": 0.15,
+      "p95": 0.27
+    },
+    "encode_hash": {
+      "n": 70,
+      "median": 2.57,
+      "p95": 4.14
+    },
+    "observe": {
+      "n": 70,
+      "median": 11.78,
+      "p95": 23.21
+    },
+    "tracker": {
+      "n": 70,
+      "median": 0.17,
+      "p95": 0.39
+    },
+    "row_and_payload": {
+      "n": 70,
+      "median": 0.27,
+      "p95": 0.73
+    },
+    "qwen": {
+      "n": 6,
+      "median": 301.9,
+      "p95": 508.1
+    }
+  },
+  "ordinary_expiry_intervals": 12,
+  "paired_speech": [
+    {
+      "mode": 0,
+      "id": "UI00",
+      "text": "Uniform India double zero.",
+      "origin": "0",
+      "status": "finished",
+      "trim": [
+        107,
+        21258
+      ],
+      "sha": "62c8be23b215e2ec1065752031bdb0b052e863b1892c6923fea05c060ff4103e",
+      "ms": 959.2,
+      "transcript": "Uniform India 00.",
+      "exact": true
+    },
+    {
+      "mode": 0,
+      "id": "SI00",
+      "text": "Sierra India double zero.",
+      "origin": "1",
+      "status": "finished",
+      "trim": [
+        110,
+        19999
+      ],
+      "sha": "27a5ab8698bee8d6f1ca42ed01b6e8f38b3c462cbb02b3cb1499a5220a142cb1",
+      "ms": 902.0,
+      "transcript": "See you in D00.",
+      "exact": false
+    },
+    {
+      "mode": 1,
+      "id": "UI00",
+      "text": "Uniform India double zero.",
+      "origin": "2",
+      "status": "finished",
+      "trim": [
+        221,
+        25945
+      ],
+      "sha": "517b0472943847c0935b6bf40e292f2a9efb7d8b92be4e3e021b9594767b5b5f",
+      "ms": 1166.6,
+      "transcript": "Uniform India 00",
+      "exact": true
+    },
+    {
+      "mode": 1,
+      "id": "SI00",
+      "text": "Sierra India double zero.",
+      "origin": "3",
+      "status": "finished",
+      "trim": [
+        220,
+        24460
+      ],
+      "sha": "1c05333575d16c66a3a00c24fdacb582a4546b2e7bcdb9f0ede54dc11fd554bd",
+      "ms": 1099.3,
+      "transcript": "Sierra India 00.",
+      "exact": true
+    }
+  ],
+  "voice": "Microsoft David Desktop",
+  "groups": {
+    "all": {
+      "visible": 68,
+      "correct": 23,
+      "wrong": 0,
+      "starts": 0,
+      "strict": 0,
+      "passed": 0,
+      "crops": 59,
+      "prior_crops": 23,
+      "prior_correct": 6,
+      "prior_wrong": 1,
+      "gained": 17,
+      "lost": 0,
+      "encounters": 4
+    },
+    "-10deg": {
+      "visible": 34,
+      "correct": 12,
+      "wrong": 0,
+      "starts": 0,
+      "strict": 0,
+      "passed": 0,
+      "crops": 29,
+      "prior_crops": 9,
+      "prior_correct": 2,
+      "prior_wrong": 0,
+      "gained": 10,
+      "lost": 0,
+      "encounters": 2
+    },
+    "UI00": {
+      "visible": 34,
+      "correct": 21,
+      "wrong": 0,
+      "starts": 0,
+      "strict": 0,
+      "passed": 0,
+      "crops": 28,
+      "prior_crops": 9,
+      "prior_correct": 5,
+      "prior_wrong": 1,
+      "gained": 16,
+      "lost": 0,
+      "encounters": 2
+    },
+    "00": {
+      "visible": 68,
+      "correct": 23,
+      "wrong": 0,
+      "starts": 0,
+      "strict": 0,
+      "passed": 0,
+      "crops": 59,
+      "prior_crops": 23,
+      "prior_correct": 6,
+      "prior_wrong": 1,
+      "gained": 17,
+      "lost": 0,
+      "encounters": 4
+    },
+    "SI00": {
+      "visible": 34,
+      "correct": 2,
+      "wrong": 0,
+      "starts": 0,
+      "strict": 0,
+      "passed": 0,
+      "crops": 31,
+      "prior_crops": 14,
+      "prior_correct": 1,
+      "prior_wrong": 0,
+      "gained": 1,
+      "lost": 0,
+      "encounters": 2
+    },
+    "10deg": {
+      "visible": 34,
+      "correct": 11,
+      "wrong": 0,
+      "starts": 0,
+      "strict": 0,
+      "passed": 0,
+      "crops": 30,
+      "prior_crops": 14,
+      "prior_correct": 4,
+      "prior_wrong": 1,
+      "gained": 7,
+      "lost": 0,
+      "encounters": 2
+    }
+  },
+  "scope": "Gazebo and file-only speech"
+}

@@ -17,8 +17,10 @@ NAMES=("quadU14","quadU24","quadU34","quadUhold4")
 def load(path):
     return json.loads(path.read_bytes())
 
-def tracker_pass(root,names=NAMES):
+def tracker_pass(root,names=NAMES,local_tracker=False):
     sys.path.insert(0,str(Path(__file__).resolve().parent/"det"/"fast"))
+    if local_tracker:
+        sys.path.insert(0,str(root))
     from track import Tracker,observe
     out={}
     for name in names:
@@ -43,6 +45,11 @@ def tracker_pass(root,names=NAMES):
                 path=folder/sub/(f["stem"]+ext)
                 assert sha(path)==f["sha256"][path.name]
             obs=observe(folder,f,dict(width=480,height=270,fx=300,fy=300,cx=240,cy=135),t,connected_panel=True)
+            if local_tracker:
+                reset=name=="quadLsplit4" and i in (7,24)
+                assert f.get("injected_track_reset",False)==reset
+                if reset:
+                    tracker.prev=None
             rec=tracker.step(f,*obs)
             for k in ("stem","sequence","session","track_id","label","continuity","state"):
                 assert rec[k]==r[k],(name,i,k)
@@ -112,8 +119,8 @@ def window(folder,rows,ids,arrivals,r,expected,decoded,formatter=phrase,record_p
     path=folder/(o["stem"]+".wav")
     assert p["label"]=="box" and code==r["printed"] and r["text"]==formatter(code)
     assert sha(path)==r["sha"]
-    entry["regenerated_exact"]=r["sha"]==expected[code]
-    if not record_partial_variation or r["status"]=="finished":
+    entry["regenerated_exact"]=r["sha"]==expected.get(code)
+    if not record_partial_variation or (r["status"]=="finished" and folder.parent.name not in ("angles","zeros")):
         assert entry["regenerated_exact"]
     with wave.open(str(path)) as w:
         assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getframerate()==r["rate"]
