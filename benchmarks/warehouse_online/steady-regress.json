@@ -1,0 +1,82 @@
+{
+  "onset": {
+    "counts": {
+      "GV00": {
+        "present": 102,
+        "old": 0,
+        "new": 74,
+        "lost": 0,
+        "wrong": 0,
+        "old_longest_sum": 0,
+        "old_segments": 0,
+        "old_interruptions": 0,
+        "new_longest_sum": 55,
+        "new_segments": 18,
+        "new_interruptions": 12,
+        "encounters": 6
+      },
+      "QO16": {
+        "present": 102,
+        "old": 0,
+        "new": 70,
+        "lost": 0,
+        "wrong": 0,
+        "old_longest_sum": 0,
+        "old_segments": 0,
+        "old_interruptions": 0,
+        "new_longest_sum": 51,
+        "new_segments": 17,
+        "new_interruptions": 11,
+        "encounters": 6
+      }
+    },
+    "receipts": {
+      "quadM04": "10ca92af7bdf91f9b04d1a34ca2ecdbb764617a4e24cad891e7cf9a3cdd33ceb",
+      "quadM14": "3f2a538a2b00343ed71ecd68b683e012e5193a27788032a9e39c68175978ed9f",
+      "quadM24": "3a6e16ac3a652e2441987f38f4a65900dec733245d301ba38d94e1dae8d375cc",
+      "quadM34": "f0c5afcd50b3ac2aeab3b195171e1c4a7b615c411bea2557119dc840d2a1dfa3",
+      "quadM44": "c1a13cdb2f958d8ed3bf318c85267c03bb146bcfee4c03ee3c131450f762ac33",
+      "quadM54": "ad77a1e1ea68c45e10e10b2d57549f951dffdc78d0ce70ab6394cbbf1e860275"
+    }
+  },
+  "glyph_blind": {
+    "counts": {
+      "IY00": {
+        "present": 102,
+        "old": 75,
+        "new": 93,
+        "lost": 0,
+        "wrong": 0,
+        "old_longest_sum": 50,
+        "old_segments": 16,
+        "old_interruptions": 10,
+        "new_longest_sum": 87,
+        "new_segments": 7,
+        "new_interruptions": 1,
+        "encounters": 6
+      },
+      "OD22": {
+        "present": 102,
+        "old": 85,
+        "new": 87,
+        "lost": 0,
+        "wrong": 0,
+        "old_longest_sum": 79,
+        "old_segments": 8,
+        "old_interruptions": 2,
+        "new_longest_sum": 81,
+        "new_segments": 8,
+        "new_interruptions": 2,
+        "encounters": 6
+      }
+    },
+    "receipts": {
+      "quadN04": "cd2e758ef46fcb841bf7dc5eb7c9d72796d63eb7bd74c7865361056b1dd95b7c",
+      "quadN14": "824dc9bd17a3ad8cc086d345eb688adbf641a6c43a4807b599d31d139c54fb35",
+      "quadN24": "3f156718f96d995e88161599eb1f952ddbb341421641ea458a9f27e23a1dbac5",
+      "quadN34": "b6738841d2a2df582dc5e6694bb92483f821571d37cd427f7af78953d2a0fd46",
+      "quadN44": "809dfd45f777c9a241b1decb9f15264dd3509a9c61244c6ede3dfb7436b4a35d",
+      "quadN54": "ce6bbc5c7632bfc958ec64ed0fb3c0d0a0414e7357420cca3cea76960e55d8a3"
+    }
+  }
+}

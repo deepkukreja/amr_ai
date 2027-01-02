@@ -1,0 +1,54 @@
+{
+  "angles": {
+    "counts": {
+      "boxes": 300,
+      "previous": 297,
+      "correct": 299,
+      "wrong": 0
+    },
+    "lost": {
+      "QP00": 1
+    }
+  },
+  "zeros": {
+    "counts": {
+      "boxes": 59,
+      "previous": 23,
+      "correct": 40,
+      "wrong": 0
+    },
+    "lost": {
+      "UI00": 8
+    }
+  },
+  "digits": {
+    "counts": {
+      "boxes": 238,
+      "previous": 183,
+      "correct": 183,
+      "wrong": 0
+    },
+    "lost": {
+      "NS00": 6,
+      "SS00": 9
+    }
+  },
+  "glyph_blind": {
+    "counts": {
+      "boxes": 182,
+      "previous": 160,
+      "correct": 175,
+      "wrong": 0
+    },
+    "lost": {}
+  },
+  "onset": {
+    "counts": {
+      "boxes": 182,
+      "previous": 0,
+      "correct": 139,
+      "wrong": 0
+    },
+    "lost": {}
+  }
+}

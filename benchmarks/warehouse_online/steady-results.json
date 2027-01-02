@@ -1,0 +1,1010 @@
+{
+  "summary": {
+    "present": 204,
+    "reads": 186,
+    "wrong": 0,
+    "started": 11,
+    "strict": 6,
+    "transcript_and_timing": 2
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "89dadf07cb17a18a48c46e81233faa33c2e22037db7840a86e348720b832f557",
+  "rate": 4,
+  "runs": [
+    {
+      "name": "quadN04",
+      "inputs": {
+        "receipt": "85f5e2f2206239496a58ce39b4e43aef597eeb5dcbfbc07a09f32bda7e67f3e6",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "3da1163afb27e7fcb2c01a8e57cbfc60be3ae1b4c21a7c996e1ef263594f291c",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30,
+        "correct": 30
+      },
+      "peak_age_ms": 121.17,
+      "targets": [
+        {
+          "id": "WQ00",
+          "visible": 15,
+          "correct": 13,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "TP00",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 515.95,
+          "status": "id_changed_or_unreadable",
+          "blocks": 36,
+          "regenerated_exact": true,
+          "onset_ms": 640.51,
+          "audio_sha": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3",
+          "sent_ms": 720.0,
+          "queue_ms": 0.29,
+          "presence_to_start_ms": 640.51
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 255.97,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": false,
+          "onset_ms": 338.9,
+          "audio_sha": "f65cc2575a2b1c74f88ce5090316ee02afdd971550f1ffda28492ed1e17a8e31",
+          "sent_ms": 1084.22,
+          "strict": "verified",
+          "transcript": "",
+          "exact": false,
+          "finish_ms": 1423.76,
+          "from_presence_ms": 1526.08,
+          "post_ms": 72.48,
+          "queue_ms": 0.11,
+          "presence_to_start_ms": 441.21,
+          "blind_text": "TangoPapa 00"
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.606,
+            3.053
+          ],
+          [
+            1.962,
+            2.541
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 351.98,
+      "receipt": "85f5e2f2206239496a58ce39b4e43aef597eeb5dcbfbc07a09f32bda7e67f3e6",
+      "zero_motion": true
+    },
+    {
+      "name": "quadN14",
+      "inputs": {
+        "receipt": "cc94cfa189b18e6986d1e3030747ad738befa2bfbb375268c8325f6e2585d372",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "e67d9e363f0aca4af1a6fb3e48e323e114a60582a9375d6c39dbb9c7dd780ba8",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 107.7,
+      "targets": [
+        {
+          "id": "WQ00",
+          "visible": 15,
+          "correct": 15,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "TP00",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 491.03,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": true,
+          "onset_ms": 580.67,
+          "audio_sha": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3",
+          "sent_ms": 1090.88,
+          "strict": "identity lost",
+          "transcript": "WQ00",
+          "exact": true,
+          "finish_ms": 1672.21,
+          "from_presence_ms": 1672.21,
+          "post_ms": 48.95,
+          "queue_ms": 0.1,
+          "presence_to_start_ms": 580.67,
+          "blind_text": "Whiskey Quebec 00."
+        },
+        {
+          "origin": "05e6961c04f7",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 253.48,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": false,
+          "onset_ms": 336.72,
+          "audio_sha": "f65cc2575a2b1c74f88ce5090316ee02afdd971550f1ffda28492ed1e17a8e31",
+          "sent_ms": 1084.22,
+          "strict": "verified",
+          "transcript": "",
+          "exact": false,
+          "finish_ms": 1421.71,
+          "from_presence_ms": 1623.34,
+          "post_ms": 34.13,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 538.35,
+          "blind_text": "TangoPapa 00"
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.335,
+            2.784
+          ],
+          [
+            1.694,
+            2.27
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 461.04,
+      "receipt": "cc94cfa189b18e6986d1e3030747ad738befa2bfbb375268c8325f6e2585d372",
+      "zero_motion": true
+    },
+    {
+      "name": "quadN24",
+      "inputs": {
+        "receipt": "15552b351891171c6c7c9cc153842c1722367d264d10930bb6197808b8bd1869",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "af501d0bd7f6e6bb996cf938fafbc04448082c537f2c05cccb81016555042035",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30,
+        "correct": 29
+      },
+      "peak_age_ms": 121.01,
+      "targets": [
+        {
+          "id": "TP00",
+          "visible": 15,
+          "correct": 13,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "WQ00",
+          "visible": 19,
+          "correct": 16,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 495.11,
+          "status": "id_changed_or_unreadable",
+          "blocks": 43,
+          "regenerated_exact": false,
+          "onset_ms": 600.92,
+          "audio_sha": "f65cc2575a2b1c74f88ce5090316ee02afdd971550f1ffda28492ed1e17a8e31",
+          "sent_ms": 860.0,
+          "queue_ms": 0.2,
+          "presence_to_start_ms": 600.92
+        },
+        {
+          "origin": "05e6961c04f7",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 249.7,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": true,
+          "onset_ms": 333.37,
+          "audio_sha": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3",
+          "sent_ms": 1090.88,
+          "strict": "verified",
+          "transcript": "WQ00",
+          "exact": true,
+          "finish_ms": 1425.18,
+          "from_presence_ms": 1630.83,
+          "post_ms": 29.68,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 539.02,
+          "blind_text": "Whiskey Quebec 00."
+        }
+      ],
+      "rejected": [
+        {
+          "index": 17,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.606,
+            3.054
+          ],
+          [
+            1.964,
+            2.541
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 482.21,
+      "receipt": "15552b351891171c6c7c9cc153842c1722367d264d10930bb6197808b8bd1869",
+      "zero_motion": true
+    },
+    {
+      "name": "quadN34",
+      "inputs": {
+        "receipt": "0dea0ed08821255b24255b1e5aa7ed59442e904b9176c21e57bc6729abfcc9a0",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "ed455eb4ab0da36078c15f49498aef1835fac8ac973f555fa11a183823a229c9",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 31
+      },
+      "peak_age_ms": 154.85,
+      "targets": [
+        {
+          "id": "TP00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "WQ00",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 557.46,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "bc8d0845de6f",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 296.16,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.09
+        },
+        {
+          "origin": "05e6961c04f7",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 310.92,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": true,
+          "onset_ms": 394.24,
+          "audio_sha": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3",
+          "sent_ms": 1090.88,
+          "strict": "verified",
+          "transcript": "WQ00",
+          "exact": true,
+          "finish_ms": 1486.07,
+          "from_presence_ms": 1686.75,
+          "post_ms": 54.43,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 594.92,
+          "blind_text": "Whiskey Quebec 00."
+        }
+      ],
+      "rejected": [
+        {
+          "index": 14,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 4,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 6,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.336,
+            2.783
+          ],
+          [
+            1.693,
+            2.271
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 771.44,
+      "receipt": "0dea0ed08821255b24255b1e5aa7ed59442e904b9176c21e57bc6729abfcc9a0",
+      "zero_motion": true
+    },
+    {
+      "name": "quadN44",
+      "inputs": {
+        "receipt": "5ddac3369902aa653888ac416c5176a7bf34276a7f4bc6c3d61f284507b68daf",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "4aade1aae45cc4dc17b5c7acc1506d48758c98a1eca1e474978179cf62d1b645",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 94.69,
+      "targets": [
+        {
+          "id": "WQ00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "TP00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 513.38,
+          "status": "id_changed_or_unreadable",
+          "blocks": 45,
+          "regenerated_exact": true,
+          "onset_ms": 591.7,
+          "audio_sha": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3",
+          "sent_ms": 900.0,
+          "queue_ms": 0.08,
+          "presence_to_start_ms": 591.7
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 241.13,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": false,
+          "onset_ms": 325.55,
+          "audio_sha": "f65cc2575a2b1c74f88ce5090316ee02afdd971550f1ffda28492ed1e17a8e31",
+          "sent_ms": 1084.22,
+          "strict": "verified",
+          "transcript": "",
+          "exact": false,
+          "finish_ms": 1410.92,
+          "from_presence_ms": 1512.86,
+          "post_ms": 37.02,
+          "queue_ms": 0.13,
+          "presence_to_start_ms": 427.49,
+          "blind_text": "TangoPapa 00"
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.45,
+            2.896
+          ],
+          [
+            1.805,
+            2.384
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 460.33,
+      "receipt": "5ddac3369902aa653888ac416c5176a7bf34276a7f4bc6c3d61f284507b68daf",
+      "zero_motion": true
+    },
+    {
+      "name": "quadN54",
+      "inputs": {
+        "receipt": "6b1addbacc75fa7c2c97561e0be3e638731a73e14586392e9572903c4cb0defd",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "a8ad78779a3e920ee980b47f2c410060299eef561ceafbc45dbb9100be6554e4",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 119.31,
+      "targets": [
+        {
+          "id": "TP00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "WQ00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 651.82,
+          "status": "id_changed_or_unreadable",
+          "blocks": 41,
+          "regenerated_exact": false,
+          "onset_ms": 737.92,
+          "audio_sha": "f65cc2575a2b1c74f88ce5090316ee02afdd971550f1ffda28492ed1e17a8e31",
+          "sent_ms": 820.0,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 737.92
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 243.35,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": true,
+          "onset_ms": 326.51,
+          "audio_sha": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3",
+          "sent_ms": 1090.88,
+          "strict": "verified",
+          "transcript": "WQ00",
+          "exact": true,
+          "finish_ms": 1418.1,
+          "from_presence_ms": 1520.62,
+          "post_ms": 0.93,
+          "queue_ms": 0.08,
+          "presence_to_start_ms": 429.03,
+          "blind_text": "Whiskey Quebec 00."
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.446,
+            2.897
+          ],
+          [
+            1.806,
+            2.38
+          ]
+        ]
+      },
+      "simulator_exit": -9,
+      "unclean_shutdown": true,
+      "prestart_ms": 792.88,
+      "receipt": "6b1addbacc75fa7c2c97561e0be3e638731a73e14586392e9572903c4cb0defd",
+      "zero_motion": true
+    },
+    {
+      "name": "quadNsplit4",
+      "inputs": {
+        "receipt": "18c66a1a7449886820a4ee6c1b548767d26a8c01a5201767561bb6ed6befa2c1",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "83781dcc370c79ec88d9a4764edc45003ca5287f2265c003bff1a5ed7df6ea13",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 118.92,
+      "targets": [
+        {
+          "id": "WQ00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "TP00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 371.47,
+          "status": "lost",
+          "blocks": 18,
+          "regenerated_exact": true,
+          "onset_ms": 491.97,
+          "audio_sha": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3",
+          "sent_ms": 360.0,
+          "queue_ms": 0.11,
+          "presence_to_start_ms": 491.97
+        },
+        {
+          "origin": "2e4d098b1fec",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 221.14,
+          "status": "guard_duplicate",
+          "blocks": 0,
+          "queue_ms": 4.82
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 210.11,
+          "status": "lost",
+          "blocks": 26,
+          "regenerated_exact": false,
+          "onset_ms": 296.94,
+          "audio_sha": "f65cc2575a2b1c74f88ce5090316ee02afdd971550f1ffda28492ed1e17a8e31",
+          "sent_ms": 520.0,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 397.77
+        },
+        {
+          "origin": "b195e8bdc84a",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 335.67,
+          "status": "guard_duplicate",
+          "blocks": 0,
+          "queue_ms": 13.36
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 1,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.447,
+            2.894
+          ],
+          [
+            1.808,
+            2.382
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 1231.67,
+      "receipt": "18c66a1a7449886820a4ee6c1b548767d26a8c01a5201767561bb6ed6befa2c1",
+      "zero_motion": true
+    },
+    {
+      "name": "quadNhold4",
+      "inputs": {
+        "receipt": "59bb9b3c7fe43241d3d6c833f32a933bf5a0b8df885e89f2ce27fa7201e3e2b0",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "dabb05476f5338037c44a51693aed5acf6e2955824ed8a3ab3d22ede58825ac5",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 104.94,
+      "targets": [
+        {
+          "id": "WQ00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": true
+        },
+        {
+          "id": "TP00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "WQ00",
+          "read": "WQ00",
+          "model": "box",
+          "qwen_ms": 408.37,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "held_ok": true,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "TP00",
+          "read": "TP00",
+          "model": "box",
+          "qwen_ms": 187.74,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": false,
+          "onset_ms": 273.56,
+          "audio_sha": "f65cc2575a2b1c74f88ce5090316ee02afdd971550f1ffda28492ed1e17a8e31",
+          "sent_ms": 1084.22,
+          "strict": "verified",
+          "transcript": "",
+          "exact": false,
+          "finish_ms": 1358.4,
+          "from_presence_ms": 1459.67,
+          "post_ms": 48.18,
+          "queue_ms": 5.55,
+          "presence_to_start_ms": 374.82,
+          "blind_text": "TangoPapa 00"
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.446,
+            2.893
+          ],
+          [
+            1.806,
+            2.38
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 456.76,
+      "receipt": "59bb9b3c7fe43241d3d6c833f32a933bf5a0b8df885e89f2ce27fa7201e3e2b0",
+      "zero_motion": true
+    }
+  ],
+  "reference_wavs": {
+    "TP00": "ef4ec06e296522296d06dbb73a91872f6af099fbceb8f0520243ffed8661e2d1",
+    "WQ00": "ecafb44adc59c2ec323caefe455e9bc8ae973a08ba468686d05fc577fc0e5fc3"
+  },
+  "ordinary_ms": {
+    "age": {
+      "n": 210,
+      "median": 83.16,
+      "p95": 111.58
+    },
+    "sensor_bound_span": {
+      "n": 210,
+      "median": 43.71,
+      "p95": 60.73
+    },
+    "acquired_to_observed": {
+      "n": 210,
+      "median": 11.62,
+      "p95": 17.78
+    },
+    "host_image_and_ocr": {
+      "n": 188,
+      "median": 23.92,
+      "p95": 29.42
+    },
+    "bound_to_host": {
+      "n": 210,
+      "median": 60.08,
+      "p95": 85.88
+    },
+    "ocr_only": {
+      "n": 188,
+      "median": 22.25,
+      "p95": 27.73
+    },
+    "spread": {
+      "n": 210,
+      "median": 44.41,
+      "p95": 61.32
+    },
+    "queue": {
+      "n": 210,
+      "median": 0.13,
+      "p95": 0.24
+    },
+    "encode_hash": {
+      "n": 210,
+      "median": 2.36,
+      "p95": 5.0
+    },
+    "observe": {
+      "n": 210,
+      "median": 9.05,
+      "p95": 14.46
+    },
+    "tracker": {
+      "n": 210,
+      "median": 0.13,
+      "p95": 0.26
+    },
+    "row_and_payload": {
+      "n": 210,
+      "median": 0.21,
+      "p95": 0.38
+    },
+    "qwen": {
+      "n": 13,
+      "median": 310.92,
+      "p95": 651.82
+    },
+    "onset_ms": {
+      "n": 11,
+      "median": 394.24,
+      "p95": 737.92
+    },
+    "from_presence_ms": {
+      "n": 7,
+      "median": 1623.34,
+      "p95": 1686.75
+    }
+  },
+  "ordinary_expiry_intervals": 6,
+  "ordinary_crop_diagnostics": {
+    "WQ00": {
+      "box": 94,
+      "suffix_exact": 94,
+      "both_prefixes_confident_correct": 93,
+      "confident_nonmatching_text": 7
+    },
+    "TP00": {
+      "box": 94,
+      "suffix_exact": 94,
+      "both_prefixes_confident_correct": 94,
+      "confident_nonmatching_text": 0
+    }
+  },
+  "paired": {
+    "counts": {
+      "WQ00": {
+        "present": 102,
+        "old": 83,
+        "new": 93,
+        "lost": 1,
+        "wrong": 0,
+        "old_longest_sum": 70,
+        "old_segments": 10,
+        "old_interruptions": 4,
+        "new_longest_sum": 93,
+        "new_segments": 6,
+        "new_interruptions": 0,
+        "encounters": 6
+      },
+      "TP00": {
+        "present": 102,
+        "old": 91,
+        "new": 93,
+        "lost": 0,
+        "wrong": 0,
+        "old_longest_sum": 91,
+        "old_segments": 6,
+        "old_interruptions": 0,
+        "new_longest_sum": 93,
+        "new_segments": 6,
+        "new_interruptions": 0,
+        "encounters": 6
+      }
+    },
+    "receipts": {
+      "quadN04": "85f5e2f2206239496a58ce39b4e43aef597eeb5dcbfbc07a09f32bda7e67f3e6",
+      "quadN14": "cc94cfa189b18e6986d1e3030747ad738befa2bfbb375268c8325f6e2585d372",
+      "quadN24": "15552b351891171c6c7c9cc153842c1722367d264d10930bb6197808b8bd1869",
+      "quadN34": "0dea0ed08821255b24255b1e5aa7ed59442e904b9176c21e57bc6729abfcc9a0",
+      "quadN44": "5ddac3369902aa653888ac416c5176a7bf34276a7f4bc6c3d61f284507b68daf",
+      "quadN54": "6b1addbacc75fa7c2c97561e0be3e638731a73e14586392e9572903c4cb0defd"
+    }
+  }
+}
