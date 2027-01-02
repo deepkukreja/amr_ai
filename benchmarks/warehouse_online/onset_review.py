@@ -58,7 +58,7 @@ def score(root, tracked, transcripts):
     assert list(config) == NAMES
     audit.PIN, audit.NAMES = PIN, NAMES
     decoded = {h: decode(t) or "" for h,t in transcripts.items()}
-    refs = render_references(root, config) if root.name.endswith(("_more","_blind","_repeat")) else None
+    refs = render_references(root, config) if root.name.endswith(("_more","_blind","_repeat","clear_base")) else None
     subset = ["quadN54"] if root.name=="steady_repeat" else None
     report = audit.review(root, tracked, decoded, selected=subset, count=6, voice="Microsoft David Desktop", references=refs)
     if refs:
@@ -70,14 +70,14 @@ def score(root, tracked, transcripts):
         run["view"] = check(folder, config[name])
         run["simulator_exit"] = load(folder/"shutdown.json")["returncode"]
         if run["simulator_exit"] != 0:
-            assert root.name in ("onset_more","steady_blind","steady_repeat") and name == "quadN54" and run["simulator_exit"] == -9
+            assert run["simulator_exit"] == -9 and (root.name in ("clear_blind","clear_base") or (root.name in ("onset_more","steady_blind","steady_repeat") and name=="quadN54"))
             run["unclean_shutdown"] = True
             for target in run["targets"]:
                 target["passed"] = False
         d = load(folder/"receipt.json")
         frames = d["frames"]
         start = frames[0]["frame"].get("startup_ns")
-        if root.name in ("onset","onset_more","glyph_blind","steady_blind","steady_repeat"):
+        if root.name in ("onset","onset_more","glyph_blind","steady_blind","steady_repeat","clear_blind","clear_base"):
             assert start["warm_start"] < start["warm_end"] <= start["go"] <= start["marker"]
             run["prestart_ms"] = round((start["warm_end"]-start["warm_start"])/1e6,2)
         truth = load(folder/"truth.json")

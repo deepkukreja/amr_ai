@@ -1,0 +1,276 @@
+{
+  "angles": {
+    "counts": {
+      "steady": 299,
+      "regressed": 0,
+      "boxes": 300,
+      "previous": 297,
+      "correct": 300,
+      "wrong": 0
+    },
+    "lost": {}
+  },
+  "zeros": {
+    "counts": {
+      "steady": 40,
+      "regressed": 0,
+      "boxes": 59,
+      "previous": 23,
+      "correct": 59,
+      "wrong": 0
+    },
+    "lost": {}
+  },
+  "digits": {
+    "counts": {
+      "steady": 183,
+      "regressed": 0,
+      "boxes": 238,
+      "previous": 183,
+      "correct": 203,
+      "wrong": 0
+    },
+    "lost": {}
+  },
+  "glyph_blind": {
+    "counts": {
+      "steady": 175,
+      "regressed": 0,
+      "boxes": 182,
+      "previous": 160,
+      "correct": 175,
+      "wrong": 0
+    },
+    "lost": {}
+  },
+  "onset": {
+    "counts": {
+      "steady": 139,
+      "regressed": 0,
+      "boxes": 182,
+      "previous": 0,
+      "correct": 139,
+      "wrong": 0
+    },
+    "lost": {}
+  },
+  "previous_losses": [
+    {
+      "series": "angles",
+      "case": "quadL124",
+      "frame": "37a4146bd581.png",
+      "sha": "f057485a06c202e426577e01676c5962f28d7a06dd1d77f6d380dc323643ee4d",
+      "expected": "QP00",
+      "observed": "QP00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ14",
+      "frame": "3d5e3d266123.png",
+      "sha": "f4fb186531efbacae8e8833762cd054dc506ed8c3c5286dcf063be10d77a0379",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ14",
+      "frame": "d8b01fe600a1.png",
+      "sha": "008fe39d2ed109962df46dcd03fdae885ca168896ea661f053d2810a95389691",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ14",
+      "frame": "cae5ad4b7353.png",
+      "sha": "9976d44cbafcbab65bfa41405ed928158fc375046c44601604e9fef2f57133b0",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ14",
+      "frame": "752110f1fa1d.png",
+      "sha": "3d09dc92f1bc1ab59933a577ede43dd8ec838be20ba62608f9963c2311b998ed",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ14",
+      "frame": "4b254040f5b0.png",
+      "sha": "d804ab3bdc3a073c32fa0a1843998754525ac22c803384645c915e59393bb9d0",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ24",
+      "frame": "19e5b2d76f45.png",
+      "sha": "8e73082516d2f715ff96b163e1723c53adfbbc471c7dd12a4be85b5efce32fc8",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ24",
+      "frame": "a0398c1fc205.png",
+      "sha": "85cee8497f21d928252f818a64a5cb7465a90f431d4999e42fb51d60d449dab0",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "zeros",
+      "case": "quadZ24",
+      "frame": "bc232601a161.png",
+      "sha": "37c7227c5ed0ddca38ce7845d8b2f58c0aefc3d7754410a3e0ae7ee551a5c35f",
+      "expected": "UI00",
+      "observed": "UI00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD004",
+      "frame": "9686be91737a.png",
+      "sha": "ac1f3f0eff56d8ed26db0066003d4e099015b433d7000578a21626cee4cc7029",
+      "expected": "NS00",
+      "observed": "NS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD004",
+      "frame": "21a53cf5966f.png",
+      "sha": "103cecf7225653c91e2fb1db71183a71f715fbd581d029269508dabce6f866fd",
+      "expected": "NS00",
+      "observed": "NS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD014",
+      "frame": "cae5ad4b7353.png",
+      "sha": "707b9481b128c9a2b55dfe844cbd8228ee297534801492c51a9d96653ec613ba",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD014",
+      "frame": "9686be91737a.png",
+      "sha": "d2565e701a6dd694009d9d16bde747be08ea0c6ba8478eace13d9c8f594a98a5",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD014",
+      "frame": "4baa18f224ae.png",
+      "sha": "3241c6b981a96f0dbd08db286a629f82d036f9b42b6360fd52027d2ce62b14cf",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD024",
+      "frame": "90a97f2d19f3.png",
+      "sha": "228022468bcdf6ff9b53bd66c0b38ced281b9e9c83c39684ee238bddefab0c2f",
+      "expected": "NS00",
+      "observed": "NS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD024",
+      "frame": "e85572fc29ac.png",
+      "sha": "661d4317b4043fb1bca7a297ebb36f4d5781f742f1dd42ffd4006b45221ed1ad",
+      "expected": "NS00",
+      "observed": "NS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD034",
+      "frame": "0daf7483edc1.png",
+      "sha": "fc196206ff122442bb4d533c0b950aab4a33cac481af90e94275cc2b3a851a89",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD034",
+      "frame": "90a97f2d19f3.png",
+      "sha": "a410947d6d8fbb16b4e771216f2473378b05a9862ca9d2406d455edc5447f07d",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD104",
+      "frame": "cae5ad4b7353.png",
+      "sha": "3a59c47def30e5dd877d963273d218ab4e46eea90e278d45649e2cfdc70e7e55",
+      "expected": "NS00",
+      "observed": "NS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD114",
+      "frame": "3d5e3d266123.png",
+      "sha": "d85cce6e10ef8c22c9baf0d03d4c5e57a8772e03db5566fcd5db14e4f48046c4",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD114",
+      "frame": "4e7bf2bdf28d.png",
+      "sha": "915d4edc92b08b52865aa54d5077483f10f3a31152b9d13ab5d5b53fa5eec3a7",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD204",
+      "frame": "1a6881c91116.png",
+      "sha": "b6a4ebdcdda08c7e5a656d6d0ca1f54d4c6d0246cdadf8b0d2723678dc199063",
+      "expected": "NS00",
+      "observed": "NS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD214",
+      "frame": "9686be91737a.png",
+      "sha": "3cd7bc09c54c590032224e1e4fecc130555ca9f8be275e3056e5c7026b7e3cc0",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    },
+    {
+      "series": "digits",
+      "case": "quadD234",
+      "frame": "a0398c1fc205.png",
+      "sha": "22b28805b552deae1e2f6852daf4c7935121020f55a508d736bb0cc0c2efbf05",
+      "expected": "SS00",
+      "observed": "SS00",
+      "recovered": true
+    }
+  ],
+  "recovered": 24
+}

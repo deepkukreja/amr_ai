@@ -120,7 +120,7 @@ def window(folder,rows,ids,arrivals,r,expected,decoded,formatter=phrase,record_p
     assert p["label"]=="box" and code==r["printed"] and r["text"]==formatter(code)
     assert sha(path)==r["sha"]
     entry["regenerated_exact"]=r["sha"]==expected.get(code)
-    if not record_partial_variation or (r["status"]=="finished" and folder.parent.name not in ("angles","zeros","onset_more","onset_base_more","glyph_blind","steady_blind")):
+    if not record_partial_variation or (r["status"]=="finished" and folder.parent.name not in ("angles","zeros","onset_more","onset_base_more","glyph_blind","steady_blind","clear_blind","clear_base")):
         assert entry["regenerated_exact"]
     with wave.open(str(path)) as w:
         assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getframerate()==r["rate"]

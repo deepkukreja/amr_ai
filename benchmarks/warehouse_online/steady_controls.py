@@ -11,6 +11,8 @@ from unseen_review import load, sha
 def historical(root):
     """Use only the recorded box crops, isolating the OCR change from tracking."""
     reader=module(root)
+    previous=module(root.parent/"steady_blind") if root.name=="clear_blind" else None
+    failures=[]
     result={}
     for series in ("angles","zeros","digits","glyph_blind","onset"):
         counts=Counter()
@@ -31,12 +33,22 @@ def historical(root):
                 code=truth[key]["target"]["id"]
                 assert code
                 old=row.get("printed")==code
+                if previous:
+                    value,confidence=previous.read(reader.cv2.imread(str(path)),row["evidence"]["roi"])
+                    before=value==code and confidence>=.95
+                    counts.update(steady=int(before),regressed=int(before and answer!=code))
+                    if old and not before:
+                        failures.append(dict(series=series,case=file.parent.name,frame=key,sha=sha(path),
+                                             expected=code,observed=answer,recovered=answer==code))
                 counts.update(boxes=1,previous=int(old),correct=int(answer==code),
                               wrong=int(bool(answer) and answer!=code))
                 if old and answer!=code:
                     lost[code]+=1
         assert counts["boxes"]>0
         result[series]=dict(counts=counts,lost=lost)
+    if previous:
+        assert Counter(x["expected"] for x in failures)=={"QP00":1,"UI00":8,"NS00":6,"SS00":9}
+        result.update(previous_losses=failures,recovered=sum(x["recovered"] for x in failures))
     return result
 
 

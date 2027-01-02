@@ -14,11 +14,16 @@ import onset_review as audit
 
 
 def verify(root):
-    pins = load(Path(__file__).with_name("steady-pins.json"))
+    clear = root.name in ("clear_blind","clear_base")
+    pins = load(Path(__file__).with_name("clear-pins.json" if clear else "steady-pins.json"))
+    if root.name=="clear_base":
+        old=load(Path(__file__).with_name("steady-pins.json"))
+        pins={k:(v if k in ("producer.py","variants.json") else old[k]) for k,v in pins.items()}
     for filename, digest in pins.items():
         data = (root/filename).read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(data).hexdigest() == digest, filename
-    assert pins["variants.json"] == "89dadf07cb17a18a48c46e81233faa33c2e22037db7840a86e348720b832f557"
+    assert pins["variants.json"] == ("5d8d208424acfc967da8f555a8f3600c1a2c78d072e81aa3b272f9e56ba4c070" if clear else
+                                     "89dadf07cb17a18a48c46e81233faa33c2e22037db7840a86e348720b832f557")
     config = load(root/"variants.json")
     assert list(config) == NAMES
     assert all(re.fullmatch("[A-Z]{2}00",x) for x in config[NAMES[0]]["ids"])
@@ -106,7 +111,7 @@ if __name__=="__main__":
     op = sys.argv[1]
     root = Path(sys.argv[2]).resolve()
     verify(root)
-    old = root.parent/"glyph_blind"
+    old = root.parent/("steady_blind" if root.name=="clear_blind" else "glyph_blind")
     if op=="repeat-track":
         result=tracker_pass(root,["quadN54"],local_tracker=True)
     elif op=="repeat-score":
@@ -123,11 +128,22 @@ if __name__=="__main__":
                 for n,records in load(Path(sys.argv[3])).items()}
     elif op=="score":
         result=audit.score(root,load(Path(sys.argv[3])),load(Path(sys.argv[4])))
-        result["paired"]=compare(root,old,load(Path(sys.argv[5])),False)
-        assert sum(x["new"] for x in result["paired"]["counts"].values())==result["summary"]["reads"]
+        if root.name!="clear_base":
+            result["paired"]=compare(root,old,load(Path(sys.argv[5])),False)
+            assert sum(x["new"] for x in result["paired"]["counts"].values())==result["summary"]["reads"]
         for run in result["runs"]:
             d=load(root/run["name"]/"receipt.json")
             rows={e["row"]["stem"]:e["row"] for e in d["frames"]}
+            if root.name=="clear_blind":
+                startup=d["frames"][0]["frame"]["startup_ns"]
+                prime=startup["prime"]
+                assert startup["marker"]<=prime["finished_ns"]
+                assert prime["query"]["input_sha"]!=d["warm"]["input_sha"]
+                assert all(prime["query"]["input_sha"]!=j["prediction"]["input_sha"] for j in d["replies"])
+                run["prime_ms"]=round(prime["query"]["ms"],2)
+                submits=[e["frame"]["speech_submit_ns"] for e in d["frames"] if "speech_submit_ns" in e["frame"]]
+                if submits:
+                    run["prime_lead_ms"]=round((min(submits)-prime["finished_ns"])/1e6,2)
             started={}
             for reply in d["replies"]:
                 origin=rows[reply["origin"]]

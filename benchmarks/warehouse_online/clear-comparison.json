@@ -1,0 +1,42 @@
+{
+  "previous": {
+    "ordinary": 12,
+    "silent": 5,
+    "partial": 6,
+    "finished": 1,
+    "fresh": 1,
+    "passed": 1,
+    "median_first_block_ms": 550.7,
+    "first_query_ms": [
+      527.0,
+      615.75,
+      546.52,
+      464.02,
+      531.39,
+      469.52
+    ],
+    "expiry_intervals": 15,
+    "blocked_restarts": 2,
+    "held_print_silent": true
+  },
+  "candidate": {
+    "ordinary": 12,
+    "silent": 4,
+    "partial": 4,
+    "finished": 4,
+    "fresh": 4,
+    "passed": 4,
+    "median_first_block_ms": 476.11,
+    "first_query_ms": [
+      279.33,
+      333.58,
+      291.08,
+      285.36,
+      286.2,
+      239.61
+    ],
+    "expiry_intervals": 21,
+    "blocked_restarts": 0,
+    "held_print_silent": true
+  }
+}

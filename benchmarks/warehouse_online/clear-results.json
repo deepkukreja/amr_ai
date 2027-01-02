@@ -1,0 +1,1211 @@
+{
+  "summary": {
+    "present": 204,
+    "reads": 166,
+    "wrong": 0,
+    "started": 8,
+    "strict": 4,
+    "transcript_and_timing": 4
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "5d8d208424acfc967da8f555a8f3600c1a2c78d072e81aa3b272f9e56ba4c070",
+  "rate": 6,
+  "runs": [
+    {
+      "name": "quadN04",
+      "inputs": {
+        "receipt": "acfd7ee0b2bfdd8611fbdce7334830345aeef2aed84ff096151e6f1b8b142b7f",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "de5c461e3ba301d24174d941b95e3414d7fff5d4aa7e2cc2988e5fd8f06742f7",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30,
+        "correct": 22
+      },
+      "peak_age_ms": 135.27,
+      "targets": [
+        {
+          "id": "HY00",
+          "visible": 15,
+          "correct": 13,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "VJ00",
+          "visible": 19,
+          "correct": 9,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 279.33,
+          "status": "id_changed_or_unreadable",
+          "blocks": 48,
+          "regenerated_exact": true,
+          "onset_ms": 446.64,
+          "audio_sha": "deb65a0b274463af34c692418099527f2d1334ba4ee6ccaa4817a0a341463a4e",
+          "sent_ms": 960.0,
+          "queue_ms": 37.77,
+          "presence_to_start_ms": 446.64
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 305.87,
+          "status": "id_changed_or_unreadable",
+          "blocks": 16,
+          "regenerated_exact": true,
+          "onset_ms": 406.03,
+          "audio_sha": "f22229cbbb6132207ff015ac67e3643874025588a89ea7a1f2d40b1d779fa04d",
+          "sent_ms": 320.0,
+          "queue_ms": 0.11,
+          "presence_to_start_ms": 505.58
+        }
+      ],
+      "rejected": [
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 27,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 30,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 31,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.606,
+            3.053
+          ],
+          [
+            1.962,
+            2.542
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 333.19,
+      "receipt": "acfd7ee0b2bfdd8611fbdce7334830345aeef2aed84ff096151e6f1b8b142b7f",
+      "prime_ms": 583.78,
+      "prime_lead_ms": -37.74,
+      "zero_motion": true
+    },
+    {
+      "name": "quadN14",
+      "inputs": {
+        "receipt": "1707381357ea7bdd85194884625ab0ec2bb095b1ce5c5111fb669563bca9300b",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "1cd426c04a712ac4c116fd4723ffbe9dc10e80f3832f83c8078de03e44462ffe",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 30
+      },
+      "peak_age_ms": 160.73,
+      "targets": [
+        {
+          "id": "HY00",
+          "visible": 15,
+          "correct": 15,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "VJ00",
+          "visible": 19,
+          "correct": 15,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 333.58,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 110.71
+        },
+        {
+          "origin": "bc8d0845de6f",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 277.91,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.07
+        },
+        {
+          "origin": "05e6961c04f7",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 237.41,
+          "status": "id_changed_or_unreadable",
+          "blocks": 21,
+          "regenerated_exact": true,
+          "onset_ms": 331.67,
+          "audio_sha": "f22229cbbb6132207ff015ac67e3643874025588a89ea7a1f2d40b1d779fa04d",
+          "sent_ms": 420.0,
+          "queue_ms": 0.15,
+          "presence_to_start_ms": 531.55
+        }
+      ],
+      "rejected": [
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 25,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 4,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 5,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.334,
+            2.782
+          ],
+          [
+            1.695,
+            2.269
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 476.16,
+      "receipt": "1707381357ea7bdd85194884625ab0ec2bb095b1ce5c5111fb669563bca9300b",
+      "prime_ms": 673.48,
+      "prime_lead_ms": -110.65,
+      "zero_motion": true
+    },
+    {
+      "name": "quadN24",
+      "inputs": {
+        "receipt": "adf569c225db71c6861b1f9a30ab4a2f688d0d67032bcce552dfb5289e0b8ed8",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "3b7b14f38a75d6235cee5ff81abe6921109013dc56d7f91b6377fef7904a3434",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 31,
+        "correct": 25
+      },
+      "peak_age_ms": 191.09,
+      "targets": [
+        {
+          "id": "VJ00",
+          "visible": 15,
+          "correct": 7,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "HY00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 291.08,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "queue_ms": 0.1
+        },
+        {
+          "origin": "bc8d0845de6f",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 300.42,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "queue_ms": 0.09
+        },
+        {
+          "origin": "0f96da77dd07",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 296.54,
+          "status": "finished",
+          "blocks": 52,
+          "regenerated_exact": true,
+          "onset_ms": 391.68,
+          "audio_sha": "deb65a0b274463af34c692418099527f2d1334ba4ee6ccaa4817a0a341463a4e",
+          "sent_ms": 1023.13,
+          "strict": "verified",
+          "transcript": "HY00",
+          "exact": true,
+          "finish_ms": 1415.61,
+          "from_presence_ms": 1415.61,
+          "post_ms": 3.63,
+          "queue_ms": 0.18,
+          "presence_to_start_ms": 391.68,
+          "blind_text": "Hotel, Yankee 00."
+        }
+      ],
+      "rejected": [
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 3,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 6,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 4,
+          "unreadable": [
+            1,
+            2,
+            3
+          ],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 5,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.603,
+            3.051
+          ],
+          [
+            1.966,
+            2.538
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 769.9,
+      "receipt": "adf569c225db71c6861b1f9a30ab4a2f688d0d67032bcce552dfb5289e0b8ed8",
+      "prime_ms": 461.74,
+      "prime_lead_ms": 81.66,
+      "zero_motion": true
+    },
+    {
+      "name": "quadN34",
+      "inputs": {
+        "receipt": "44b65095e0d3a12abb2c3e4b8e4109534ca093f0d7009f7c5071518db43e549f",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "0b3924841d5a4d1f3dc657afed4ed002637abba833eaf5ee7e21d739a167cba9",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 29
+      },
+      "peak_age_ms": 174.15,
+      "targets": [
+        {
+          "id": "VJ00",
+          "visible": 15,
+          "correct": 12,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "HY00",
+          "visible": 19,
+          "correct": 17,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 285.36,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "4e7bf2bdf28d",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 264.41,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "05e6961c04f7",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 314.25,
+          "status": "finished",
+          "blocks": 52,
+          "regenerated_exact": true,
+          "onset_ms": 404.25,
+          "audio_sha": "deb65a0b274463af34c692418099527f2d1334ba4ee6ccaa4817a0a341463a4e",
+          "sent_ms": 1023.13,
+          "strict": "verified",
+          "transcript": "HY00",
+          "exact": true,
+          "finish_ms": 1428.04,
+          "from_presence_ms": 1629.4,
+          "post_ms": 27.76,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 605.6,
+          "blind_text": "Hotel, Yankee 00."
+        }
+      ],
+      "rejected": [
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 3,
+          "unreadable": [
+            1,
+            2
+          ],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 4,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.335,
+            2.784
+          ],
+          [
+            1.694,
+            2.27
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 778.8,
+      "receipt": "44b65095e0d3a12abb2c3e4b8e4109534ca093f0d7009f7c5071518db43e549f",
+      "prime_ms": 394.33,
+      "prime_lead_ms": 193.91,
+      "zero_motion": true
+    },
+    {
+      "name": "quadN44",
+      "inputs": {
+        "receipt": "e2cd0a954251d35101c8a92956c48d6460a0705f259981702127a9a4cd1f6ff2",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "2032e68e39b7655d9b38450c0a68da44ac6452db92f43c18d9b5a5396b950d7e",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 207.72,
+      "targets": [
+        {
+          "id": "HY00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        },
+        {
+          "id": "VJ00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 286.2,
+          "status": "finished",
+          "blocks": 52,
+          "regenerated_exact": true,
+          "onset_ms": 428.0,
+          "audio_sha": "deb65a0b274463af34c692418099527f2d1334ba4ee6ccaa4817a0a341463a4e",
+          "sent_ms": 1023.13,
+          "strict": "verified",
+          "transcript": "HY00",
+          "exact": true,
+          "finish_ms": 1453.9,
+          "from_presence_ms": 1453.9,
+          "post_ms": 5.71,
+          "queue_ms": 0.1,
+          "presence_to_start_ms": 428.0,
+          "blind_text": "Hotel, Yankee 00."
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 407.93,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.51
+        },
+        {
+          "origin": "19e5b2d76f45",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 361.14,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        }
+      ],
+      "rejected": [],
+      "retries": [
+        {
+          "first": 17,
+          "next": 20,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 7,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.445,
+            2.896
+          ],
+          [
+            1.81,
+            2.382
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 757.36,
+      "receipt": "e2cd0a954251d35101c8a92956c48d6460a0705f259981702127a9a4cd1f6ff2",
+      "prime_ms": 459.1,
+      "prime_lead_ms": 147.5,
+      "zero_motion": true
+    },
+    {
+      "name": "quadN54",
+      "inputs": {
+        "receipt": "6e9423c6e6ae1fb9cd11828269b4d18fecb263be8e8fecebb93da065f1bb9df0",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "a34f7801a50f97bdb320e5c7a9d45562baf64e11b3ef64dc78621808c513dc68",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 28
+      },
+      "peak_age_ms": 131.68,
+      "targets": [
+        {
+          "id": "VJ00",
+          "visible": 15,
+          "correct": 10,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "HY00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "4e7bf2bdf28d",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 239.61,
+          "status": "id_changed_or_unreadable",
+          "blocks": 11,
+          "regenerated_exact": true,
+          "onset_ms": 331.64,
+          "audio_sha": "f22229cbbb6132207ff015ac67e3643874025588a89ea7a1f2d40b1d779fa04d",
+          "sent_ms": 220.0,
+          "queue_ms": 0.08,
+          "presence_to_start_ms": 633.86
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 261.35,
+          "status": "finished",
+          "blocks": 52,
+          "regenerated_exact": true,
+          "onset_ms": 338.31,
+          "audio_sha": "deb65a0b274463af34c692418099527f2d1334ba4ee6ccaa4817a0a341463a4e",
+          "sent_ms": 1023.13,
+          "strict": "verified",
+          "transcript": "HY00",
+          "exact": true,
+          "finish_ms": 1362.66,
+          "from_presence_ms": 1465.13,
+          "post_ms": 62.53,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 440.77,
+          "blind_text": "Hotel, Yankee 00."
+        }
+      ],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 1,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 7,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.447,
+            2.895
+          ],
+          [
+            1.806,
+            2.382
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 757.91,
+      "receipt": "6e9423c6e6ae1fb9cd11828269b4d18fecb263be8e8fecebb93da065f1bb9df0",
+      "prime_ms": 405.7,
+      "prime_lead_ms": 424.54,
+      "zero_motion": true
+    },
+    {
+      "name": "quadNsplit4",
+      "inputs": {
+        "receipt": "3091b2615e7322c4af587b374d463b302431dc721bf4fff82c6674064ed4a9b5",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "0b1093f61e6fb80866ff45419d1f7d9afb518d49eb13854bc6cb5fe2331be241",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 169.85,
+      "targets": [
+        {
+          "id": "HY00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "VJ00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 230.3,
+          "status": "expired",
+          "blocks": 2,
+          "regenerated_exact": true,
+          "onset_ms": 317.54,
+          "audio_sha": "deb65a0b274463af34c692418099527f2d1334ba4ee6ccaa4817a0a341463a4e",
+          "sent_ms": 40.0,
+          "queue_ms": 0.07,
+          "presence_to_start_ms": 317.54
+        },
+        {
+          "origin": "2e4d098b1fec",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 281.15,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.14
+        },
+        {
+          "origin": "4b254040f5b0",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 258.29,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.09
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 223.65,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "37a4146bd581",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 300.09,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "b195e8bdc84a",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 294.56,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.09
+        },
+        {
+          "origin": "a0398c1fc205",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 315.38,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        }
+      ],
+      "rejected": [],
+      "retries": [
+        {
+          "first": 7,
+          "next": 10,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        },
+        {
+          "first": 17,
+          "next": 19,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        },
+        {
+          "first": 24,
+          "next": 27,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 11,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.446,
+            2.894
+          ],
+          [
+            1.806,
+            2.385
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 778.21,
+      "receipt": "3091b2615e7322c4af587b374d463b302431dc721bf4fff82c6674064ed4a9b5",
+      "prime_ms": 447.68,
+      "prime_lead_ms": 126.5,
+      "zero_motion": true
+    },
+    {
+      "name": "quadNhold4",
+      "inputs": {
+        "receipt": "586a2a2748e9d21cc24cbfbff5d76b99c8d86492711be05840ca0dcda0bb7391",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "6f9962698ad373a1f2caeaf5deccb8b679aedb5c20877e452698d38d795aa399",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 32
+      },
+      "peak_age_ms": 151.53,
+      "targets": [
+        {
+          "id": "HY00",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": true
+        },
+        {
+          "id": "VJ00",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "HY00",
+          "read": "HY00",
+          "model": "box",
+          "qwen_ms": 201.04,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "held_ok": true,
+          "queue_ms": 108.08
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "VJ00",
+          "read": "VJ00",
+          "model": "box",
+          "qwen_ms": 255.86,
+          "status": "finished",
+          "blocks": 50,
+          "regenerated_exact": true,
+          "onset_ms": 366.64,
+          "audio_sha": "f22229cbbb6132207ff015ac67e3643874025588a89ea7a1f2d40b1d779fa04d",
+          "sent_ms": 986.17,
+          "strict": "verified",
+          "transcript": "VJ00",
+          "exact": true,
+          "finish_ms": 1355.48,
+          "from_presence_ms": 1458.47,
+          "post_ms": 78.8,
+          "queue_ms": 6.18,
+          "presence_to_start_ms": 469.64,
+          "blind_text": "Victor, Juliet 00."
+        }
+      ],
+      "rejected": [],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.447,
+            2.897
+          ],
+          [
+            1.806,
+            2.382
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 459.65,
+      "receipt": "586a2a2748e9d21cc24cbfbff5d76b99c8d86492711be05840ca0dcda0bb7391",
+      "prime_ms": 653.6,
+      "prime_lead_ms": -108.05,
+      "zero_motion": true
+    }
+  ],
+  "reference_wavs": {
+    "HY00": "deb65a0b274463af34c692418099527f2d1334ba4ee6ccaa4817a0a341463a4e",
+    "VJ00": "f22229cbbb6132207ff015ac67e3643874025588a89ea7a1f2d40b1d779fa04d"
+  },
+  "ordinary_ms": {
+    "age": {
+      "n": 210,
+      "median": 95.56,
+      "p95": 156.08
+    },
+    "sensor_bound_span": {
+      "n": 210,
+      "median": 48.06,
+      "p95": 80.58
+    },
+    "acquired_to_observed": {
+      "n": 210,
+      "median": 12.55,
+      "p95": 23.06
+    },
+    "host_image_and_ocr": {
+      "n": 189,
+      "median": 30.55,
+      "p95": 56.18
+    },
+    "bound_to_host": {
+      "n": 210,
+      "median": 63.9,
+      "p95": 104.75
+    },
+    "ocr_only": {
+      "n": 189,
+      "median": 28.69,
+      "p95": 54.25
+    },
+    "spread": {
+      "n": 210,
+      "median": 47.36,
+      "p95": 77.22
+    },
+    "queue": {
+      "n": 210,
+      "median": 0.14,
+      "p95": 0.3
+    },
+    "encode_hash": {
+      "n": 210,
+      "median": 2.4,
+      "p95": 7.91
+    },
+    "observe": {
+      "n": 210,
+      "median": 9.97,
+      "p95": 17.07
+    },
+    "tracker": {
+      "n": 210,
+      "median": 0.15,
+      "p95": 0.27
+    },
+    "row_and_payload": {
+      "n": 210,
+      "median": 0.24,
+      "p95": 0.4
+    },
+    "qwen": {
+      "n": 16,
+      "median": 288.64,
+      "p95": 407.93
+    },
+    "onset_ms": {
+      "n": 8,
+      "median": 397.97,
+      "p95": 446.64
+    },
+    "from_presence_ms": {
+      "n": 4,
+      "median": 1459.52,
+      "p95": 1629.4
+    }
+  },
+  "ordinary_expiry_intervals": 21,
+  "ordinary_crop_diagnostics": {
+    "HY00": {
+      "box": 95,
+      "suffix_exact": 95,
+      "both_prefixes_confident_correct": 95,
+      "confident_nonmatching_text": 24
+    },
+    "VJ00": {
+      "box": 94,
+      "suffix_empty": 94,
+      "both_prefixes_confident_correct": 65,
+      "confident_nonmatching_text": 0
+    }
+  },
+  "paired": {
+    "counts": {
+      "HY00": {
+        "present": 102,
+        "old": 94,
+        "new": 95,
+        "lost": 0,
+        "wrong": 0,
+        "old_longest_sum": 88,
+        "old_segments": 7,
+        "old_interruptions": 1,
+        "new_longest_sum": 95,
+        "new_segments": 6,
+        "new_interruptions": 0,
+        "encounters": 6
+      },
+      "VJ00": {
+        "present": 102,
+        "old": 71,
+        "new": 71,
+        "lost": 0,
+        "wrong": 0,
+        "old_longest_sum": 49,
+        "old_segments": 14,
+        "old_interruptions": 8,
+        "new_longest_sum": 49,
+        "new_segments": 14,
+        "new_interruptions": 8,
+        "encounters": 6
+      }
+    },
+    "receipts": {
+      "quadN04": "acfd7ee0b2bfdd8611fbdce7334830345aeef2aed84ff096151e6f1b8b142b7f",
+      "quadN14": "1707381357ea7bdd85194884625ab0ec2bb095b1ce5c5111fb669563bca9300b",
+      "quadN24": "adf569c225db71c6861b1f9a30ab4a2f688d0d67032bcce552dfb5289e0b8ed8",
+      "quadN34": "44b65095e0d3a12abb2c3e4b8e4109534ca093f0d7009f7c5071518db43e549f",
+      "quadN44": "e2cd0a954251d35101c8a92956c48d6460a0705f259981702127a9a4cd1f6ff2",
+      "quadN54": "6e9423c6e6ae1fb9cd11828269b4d18fecb263be8e8fecebb93da065f1bb9df0"
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "rows": [
+    {
+      "print": "GV00",
+      "size": 17,
+      "accepted": "GV00"
+    },
+    {
+      "print": "GV0O",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "GVO0",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "GVOO",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "IYOO",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "QO16",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "Q016",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "0O16",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "GV0",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "",
+      "size": 17,
+      "accepted": ""
+    },
+    {
+      "print": "GV00",
+      "size": 19,
+      "accepted": "GV00"
+    },
+    {
+      "print": "GV0O",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "GVO0",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "GVOO",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "IYOO",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "QO16",
+      "size": 19,
+      "accepted": "QO16"
+    },
+    {
+      "print": "Q016",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "0O16",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "GV0",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "",
+      "size": 19,
+      "accepted": ""
+    },
+    {
+      "print": "GV00",
+      "size": 21,
+      "accepted": "GV00"
+    },
+    {
+      "print": "GV0O",
+      "size": 21,
+      "accepted": ""
+    },
+    {
+      "print": "GVO0",
+      "size": 21,
+      "accepted": ""
+    },
+    {
+      "print": "GVOO",
+      "size": 21,
+      "accepted": ""
+    },
+    {
+      "print": "IYOO",
+      "size": 21,
+      "accepted": ""
+    },
+    {
+      "print": "QO16",
+      "size": 21,
+      "accepted": "QO16"
+    },
+    {
+      "print": "Q016",
+      "size": 21,
+      "accepted": ""
+    },
+    {
+      "print": "0O16",
+      "size": 21,
+      "accepted": ""
+    },
+    {
+      "print": "GV0",
+      "size": 21,
+      "accepted": ""
+    },
+    {
+      "print": "",
+      "size": 21,
+      "accepted": ""
+    }
+  ],
+  "wrong": []
+}

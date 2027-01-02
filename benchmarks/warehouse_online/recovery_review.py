@@ -35,7 +35,7 @@ def review(root,track_log,transcripts=None,selected=None,count=3,voice="Microsof
         assert count==6 and len(set(ordinary))==4
         assert ordinary==[ordinary[i] for i in (0,1,2,3,1,0,3,2,0,1,2,3)]
         assert all(config[n]["ids"]==["AX14","FQ44"] for n in NAMES[6:])
-    elif root.name in ("onset","onset_base","glyph_blind","steady_blind","steady_repeat"):
+    elif root.name in ("onset","onset_base","glyph_blind","steady_blind","steady_repeat","clear_blind","clear_base"):
         assert count==6 and len(set(ordinary))==2
         assert ordinary==[ordinary[i] for i in (0,1,0,1,1,0,1,0,0,1,1,0)]
         assert config[NAMES[-1]]==config[NAMES[-2]]==config[NAMES[4]]

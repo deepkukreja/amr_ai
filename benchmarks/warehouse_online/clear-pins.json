@@ -1,0 +1,16 @@
+{
+  "duplicate_guard.py": "b297f093ca1d47387673cabb2cb9a820397ffd09ade105828d95fdeb0f654a7e",
+  "geometry.py": "0f45f976f01d77ee60fa44bdc09f91b4e9bec874fbc948795d456e6a28c08d66",
+  "listen.py": "4c2604a443654cfc90238bdc29ba665cdf0837e600a86c56e0068760de95b3c2",
+  "panel.py": "2ba1c627caf819d8274d4790a4255fd787ed118a4d878e9dd08128b1e1d8e8e4",
+  "phonetic_score.py": "ea6b8d445cb15838f0b92e5528cd24af66c4eb7bdc1e2d148725df2497fd851e",
+  "producer.py": "124413d21582348ca251dd84f60cfc8e823988dd5141bec2ee60f47630dcca35",
+  "quad_voice.ps1": "94f58cced0c570aac458ba44862a96ea33ad714108390e05a9142b77d8196f57",
+  "read_id.py": "df17a5e7e7857bb59e260c65f6fdc7f0f81b37e1c7c805fee9c1a4bd8a8e7edc",
+  "retry.py": "9331342318c125c8a0e09bc0482b7beb895fb22e55e103a7df8d85a2bf9be56e",
+  "run.py": "61205c16e2b63059a3b92613addd9d1b49cc960defc373a7b4b4babaf4481b0e",
+  "specialist.py": "3e2a5d2f2773528addfef0fb1d4136481cf314e4daaa22f96859ccf76e4fe9ee",
+  "speech.py": "9aef5ccef7aa07ca4fbc7eca53e6cea254f2eaa0eb51b7db90e6f97b696811c2",
+  "track.py": "eb87983d61d0ece31226b1e08d84ba9d5495397b17bbe8d2ed53c4abb530cefd",
+  "variants.json": "5d8d208424acfc967da8f555a8f3600c1a2c78d072e81aa3b272f9e56ba4c070"
+}
