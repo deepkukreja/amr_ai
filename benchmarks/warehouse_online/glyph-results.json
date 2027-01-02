@@ -1,0 +1,1163 @@
+{
+  "summary": {
+    "present": 204,
+    "reads": 160,
+    "wrong": 0,
+    "started": 5,
+    "strict": 2,
+    "transcript_and_timing": 2
+  },
+  "ocr_model": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+  "fixture": "29755e4381b287166d81663fb6c5d19b635186ebacce5287e4a190cd0ef17724",
+  "rate": 4,
+  "runs": [
+    {
+      "name": "quadN04",
+      "inputs": {
+        "receipt": "cd2e758ef46fcb841bf7dc5eb7c9d72796d63eb7bd74c7865361056b1dd95b7c",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "3834b539c0d86a53f04206144e0a533606bbdbdda1f2f0d4a4f4cc64b9ad8f95",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 29,
+        "correct": 25
+      },
+      "peak_age_ms": 155.4,
+      "targets": [
+        {
+          "id": "IY00",
+          "visible": 15,
+          "correct": 10,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "OD22",
+          "visible": 19,
+          "correct": 15,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 583.37,
+          "status": "expired",
+          "blocks": 0,
+          "queue_ms": 0.14
+        },
+        {
+          "origin": "752110f1fa1d",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 262.94,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 252.15,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": true,
+          "onset_ms": 339.35,
+          "audio_sha": "6f4f2af0c91088ee890a09ab2f35f368bbe94ca676842525c54808ca92fedef1",
+          "sent_ms": 1088.71,
+          "strict": "verified",
+          "transcript": "OD22",
+          "exact": true,
+          "finish_ms": 1432.72,
+          "from_presence_ms": 1538.22,
+          "post_ms": 32.21,
+          "queue_ms": 0.11,
+          "presence_to_start_ms": 444.85,
+          "blind_text": "Oscar Delta 22"
+        }
+      ],
+      "rejected": [
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 11,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 33,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 6,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 2,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.605,
+            3.049
+          ],
+          [
+            1.964,
+            2.539
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 352.31,
+      "receipt": "cd2e758ef46fcb841bf7dc5eb7c9d72796d63eb7bd74c7865361056b1dd95b7c"
+    },
+    {
+      "name": "quadN14",
+      "inputs": {
+        "receipt": "824dc9bd17a3ad8cc086d345eb688adbf641a6c43a4807b599d31d139c54fb35",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "eeff4a2225adf410ed6ea7585b19db1d6b84aa665e46ce59cf98bcc50bdaa5d1",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30,
+        "correct": 27
+      },
+      "peak_age_ms": 136.44,
+      "targets": [
+        {
+          "id": "IY00",
+          "visible": 15,
+          "correct": 11,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "OD22",
+          "visible": 19,
+          "correct": 16,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "d8b01fe600a1",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 459.66,
+          "status": "lost",
+          "blocks": 1,
+          "regenerated_exact": false,
+          "onset_ms": 570.44,
+          "audio_sha": "d1848626f7af656404d15e4be3fe68ac72d66ecfdcea7c74d16a78cb40eabcc0",
+          "sent_ms": 20.0,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 674.38
+        },
+        {
+          "origin": "37a4146bd581",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 264.34,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": true,
+          "onset_ms": 337.53,
+          "audio_sha": "6f4f2af0c91088ee890a09ab2f35f368bbe94ca676842525c54808ca92fedef1",
+          "sent_ms": 1088.71,
+          "strict": "verified",
+          "transcript": "OD22",
+          "exact": true,
+          "finish_ms": 1430.69,
+          "from_presence_ms": 1737.97,
+          "post_ms": 60.38,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 644.82,
+          "blind_text": "Oscar Delta 22"
+        }
+      ],
+      "rejected": [
+        {
+          "index": 0,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 12,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 1,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.334,
+            2.781
+          ],
+          [
+            1.693,
+            2.269
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 479.57,
+      "receipt": "824dc9bd17a3ad8cc086d345eb688adbf641a6c43a4807b599d31d139c54fb35"
+    },
+    {
+      "name": "quadN24",
+      "inputs": {
+        "receipt": "3f156718f96d995e88161599eb1f952ddbb341421641ea458a9f27e23a1dbac5",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "72e043c0092ae800b30563e12d19a235769b2089b2b244e9e65e7d1f093f12d1",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 29,
+        "correct": 23
+      },
+      "peak_age_ms": 193.93,
+      "targets": [
+        {
+          "id": "OD22",
+          "visible": 15,
+          "correct": 9,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "IY00",
+          "visible": 19,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 680.05,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.09
+        },
+        {
+          "origin": "1a6881c91116",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 376.85,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.16
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 380.06,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.1
+        },
+        {
+          "origin": "19e5b2d76f45",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 367.12,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "queue_ms": 0.11
+        }
+      ],
+      "rejected": [
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 9,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 10,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 23,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 32,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 5,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        },
+        {
+          "first": 17,
+          "next": 20,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 21,
+      "view": {
+        "yaw_deg": -10,
+        "start_x": -1.4,
+        "light": ".51 .57 .67",
+        "panel_axial_m": [
+          [
+            2.606,
+            3.054
+          ],
+          [
+            1.965,
+            2.541
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 763.68,
+      "receipt": "3f156718f96d995e88161599eb1f952ddbb341421641ea458a9f27e23a1dbac5"
+    },
+    {
+      "name": "quadN34",
+      "inputs": {
+        "receipt": "b6738841d2a2df582dc5e6694bb92483f821571d37cd427f7af78953d2a0fd46",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "9b7d8cb0e2f0af67a9aba2e77c20363dc1bde7cd8ef6cac474a31887023c31cc",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 30,
+        "correct": 26
+      },
+      "peak_age_ms": 201.81,
+      "targets": [
+        {
+          "id": "OD22",
+          "visible": 15,
+          "correct": 14,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "IY00",
+          "visible": 19,
+          "correct": 12,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 501.09,
+          "status": "id_changed_or_unreadable",
+          "blocks": 51,
+          "regenerated_exact": true,
+          "onset_ms": 592.94,
+          "audio_sha": "6f4f2af0c91088ee890a09ab2f35f368bbe94ca676842525c54808ca92fedef1",
+          "sent_ms": 1020.0,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 592.94
+        },
+        {
+          "origin": "987045de4ae7",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 472.08,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 1.48
+        },
+        {
+          "origin": "b4e2c9c1cb28",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 465.52,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "queue_ms": 0.14
+        }
+      ],
+      "rejected": [
+        {
+          "index": 19,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 20,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 28,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 29,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 21,
+          "next": 25,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 14,
+      "view": {
+        "yaw_deg": 10,
+        "start_x": -1.13,
+        "light": ".76 .66 .53",
+        "panel_axial_m": [
+          [
+            2.331,
+            2.784
+          ],
+          [
+            1.694,
+            2.272
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 514.87,
+      "receipt": "b6738841d2a2df582dc5e6694bb92483f821571d37cd427f7af78953d2a0fd46"
+    },
+    {
+      "name": "quadN44",
+      "inputs": {
+        "receipt": "809dfd45f777c9a241b1decb9f15264dd3509a9c61244c6ede3dfb7436b4a35d",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "66d33c6836ce788b7a4991ebda8a51098edfe512cc68fbe11eb164605c98a7ae",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 30
+      },
+      "peak_age_ms": 207.22,
+      "targets": [
+        {
+          "id": "IY00",
+          "visible": 15,
+          "correct": 12,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "OD22",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 512.82,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.11
+        },
+        {
+          "origin": "1a6881c91116",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 347.79,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.08
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 372.44,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.12
+        },
+        {
+          "origin": "19e5b2d76f45",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 370.51,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.23
+        }
+      ],
+      "rejected": [
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 0,
+          "next": 5,
+          "unreadable": [
+            2,
+            4
+          ],
+          "started": false,
+          "strict": false,
+          "exact": false
+        },
+        {
+          "first": 17,
+          "next": 20,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 31,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.447,
+            2.897
+          ],
+          [
+            1.81,
+            2.383
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 784.29,
+      "receipt": "809dfd45f777c9a241b1decb9f15264dd3509a9c61244c6ede3dfb7436b4a35d"
+    },
+    {
+      "name": "quadN54",
+      "inputs": {
+        "receipt": "ce6bbc5c7632bfc958ec64ed0fb3c0d0a0414e7357420cca3cea76960e55d8a3",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "ec31121163d485b7be7d3cc2f9a38dcf60cac3970f48313894560df2caf624f8",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 29
+      },
+      "peak_age_ms": 176.96,
+      "targets": [
+        {
+          "id": "OD22",
+          "visible": 15,
+          "correct": 13,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "IY00",
+          "visible": 19,
+          "correct": 16,
+          "wrong": 0,
+          "starts": 0,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 608.15,
+          "status": "id_changed_or_unreadable",
+          "blocks": 15,
+          "regenerated_exact": true,
+          "onset_ms": 704.46,
+          "audio_sha": "6f4f2af0c91088ee890a09ab2f35f368bbe94ca676842525c54808ca92fedef1",
+          "sent_ms": 300.0,
+          "queue_ms": 0.08,
+          "presence_to_start_ms": 704.46
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 312.5,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.12
+        },
+        {
+          "origin": "19e5b2d76f45",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 335.43,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "queue_ms": 0.56
+        }
+      ],
+      "rejected": [
+        {
+          "index": 8,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 22,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 24,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [
+        {
+          "first": 17,
+          "next": 20,
+          "unreadable": [],
+          "started": false,
+          "strict": false,
+          "exact": false
+        }
+      ],
+      "deadline_gaps": 9,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.445,
+            2.894
+          ],
+          [
+            1.809,
+            2.382
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 567.92,
+      "receipt": "ce6bbc5c7632bfc958ec64ed0fb3c0d0a0414e7357420cca3cea76960e55d8a3"
+    },
+    {
+      "name": "quadNsplit4",
+      "inputs": {
+        "receipt": "f0024880606fcd11bbd0601123712fb2b4bce6e9a4edaca887b697dbcca8b71f",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "5ccc850a09bdc4bc10136ee121fea1ae2fbaaa92c0e71b1e00ed4f28a15c08df",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 30
+      },
+      "peak_age_ms": 123.89,
+      "targets": [
+        {
+          "id": "IY00",
+          "visible": 15,
+          "correct": 12,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        },
+        {
+          "id": "OD22",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": false,
+          "passed": false
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 637.12,
+          "status": "lost",
+          "blocks": 0,
+          "queue_ms": 0.07
+        },
+        {
+          "origin": "2e4d098b1fec",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 249.78,
+          "status": "id_changed_or_unreadable",
+          "blocks": 22,
+          "regenerated_exact": false,
+          "onset_ms": 355.79,
+          "audio_sha": "d1848626f7af656404d15e4be3fe68ac72d66ecfdcea7c74d16a78cb40eabcc0",
+          "sent_ms": 440.0,
+          "queue_ms": 0.09,
+          "presence_to_start_ms": 1086.27
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 206.73,
+          "status": "lost",
+          "blocks": 27,
+          "regenerated_exact": true,
+          "onset_ms": 291.97,
+          "audio_sha": "6f4f2af0c91088ee890a09ab2f35f368bbe94ca676842525c54808ca92fedef1",
+          "sent_ms": 540.0,
+          "queue_ms": 0.08,
+          "presence_to_start_ms": 402.67
+        },
+        {
+          "origin": "b195e8bdc84a",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 305.17,
+          "status": "guard_duplicate",
+          "blocks": 0,
+          "queue_ms": 10.95
+        }
+      ],
+      "rejected": [
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 0,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.446,
+            2.894
+          ],
+          [
+            1.805,
+            2.38
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 481.66,
+      "receipt": "f0024880606fcd11bbd0601123712fb2b4bce6e9a4edaca887b697dbcca8b71f"
+    },
+    {
+      "name": "quadNhold4",
+      "inputs": {
+        "receipt": "341ab5f1edac57c8a704eedbe1e99527ff10b224a1756e6471710c76b37ba286",
+        "sets": 35,
+        "distinct": {
+          "left": 35,
+          "right": 35,
+          "rear": 35
+        }
+      },
+      "truth": "068dfd6db08510129096b592955bfcac9ed72162d272567c52dbb74ea2e3ffcb",
+      "counts": {
+        "present": 34,
+        "ocr_attempts": 32,
+        "correct": 30
+      },
+      "peak_age_ms": 154.32,
+      "targets": [
+        {
+          "id": "IY00",
+          "visible": 15,
+          "correct": 12,
+          "wrong": 0,
+          "starts": 0,
+          "held": true,
+          "strict": false,
+          "passed": true
+        },
+        {
+          "id": "OD22",
+          "visible": 19,
+          "correct": 18,
+          "wrong": 0,
+          "starts": 1,
+          "held": false,
+          "strict": true,
+          "passed": true
+        }
+      ],
+      "replies": [
+        {
+          "origin": "3d5e3d266123",
+          "expected": "IY00",
+          "read": "IY00",
+          "model": "box",
+          "qwen_ms": 665.69,
+          "status": "id_changed_or_unreadable",
+          "blocks": 0,
+          "held_ok": true,
+          "queue_ms": 0.13
+        },
+        {
+          "origin": "0daf7483edc1",
+          "expected": "OD22",
+          "read": "OD22",
+          "model": "box",
+          "qwen_ms": 226.34,
+          "status": "finished",
+          "blocks": 55,
+          "regenerated_exact": true,
+          "onset_ms": 316.88,
+          "audio_sha": "6f4f2af0c91088ee890a09ab2f35f368bbe94ca676842525c54808ca92fedef1",
+          "sent_ms": 1088.71,
+          "strict": "verified",
+          "transcript": "OD22",
+          "exact": true,
+          "finish_ms": 1406.35,
+          "from_presence_ms": 1508.02,
+          "post_ms": 64.32,
+          "queue_ms": 3.8,
+          "presence_to_start_ms": 418.55,
+          "blind_text": "Oscar Delta 22"
+        }
+      ],
+      "rejected": [
+        {
+          "index": 2,
+          "raw": "",
+          "confidence": 0.0
+        },
+        {
+          "index": 4,
+          "raw": "",
+          "confidence": 0.0
+        }
+      ],
+      "retries": [],
+      "deadline_gaps": 1,
+      "view": {
+        "yaw_deg": 0,
+        "start_x": -1.25,
+        "light": ".68 .68 .68",
+        "panel_axial_m": [
+          [
+            2.444,
+            2.898
+          ],
+          [
+            1.81,
+            2.385
+          ]
+        ]
+      },
+      "simulator_exit": 0,
+      "prestart_ms": 437.23,
+      "receipt": "341ab5f1edac57c8a704eedbe1e99527ff10b224a1756e6471710c76b37ba286"
+    }
+  ],
+  "reference_wavs": {
+    "IY00": "fce6ce883f7c6d3ad713c2c8adc87e282066e8bd1d872a18ea5fddc8cbd0ecd2",
+    "OD22": "6f4f2af0c91088ee890a09ab2f35f368bbe94ca676842525c54808ca92fedef1"
+  },
+  "ordinary_ms": {
+    "age": {
+      "n": 210,
+      "median": 114.61,
+      "p95": 184.58
+    },
+    "sensor_bound_span": {
+      "n": 210,
+      "median": 58.35,
+      "p95": 86.63
+    },
+    "acquired_to_observed": {
+      "n": 210,
+      "median": 14.95,
+      "p95": 30.03
+    },
+    "host_image_and_ocr": {
+      "n": 182,
+      "median": 41.57,
+      "p95": 81.01
+    },
+    "bound_to_host": {
+      "n": 210,
+      "median": 77.28,
+      "p95": 116.13
+    },
+    "ocr_only": {
+      "n": 182,
+      "median": 39.54,
+      "p95": 79.01
+    },
+    "spread": {
+      "n": 210,
+      "median": 56.29,
+      "p95": 82.25
+    },
+    "queue": {
+      "n": 210,
+      "median": 0.17,
+      "p95": 0.28
+    },
+    "encode_hash": {
+      "n": 210,
+      "median": 2.77,
+      "p95": 4.52
+    },
+    "observe": {
+      "n": 210,
+      "median": 11.85,
+      "p95": 24.66
+    },
+    "tracker": {
+      "n": 210,
+      "median": 0.17,
+      "p95": 0.45
+    },
+    "row_and_payload": {
+      "n": 210,
+      "median": 0.28,
+      "p95": 0.51
+    },
+    "qwen": {
+      "n": 19,
+      "median": 376.85,
+      "p95": 680.05
+    },
+    "onset_ms": {
+      "n": 5,
+      "median": 570.44,
+      "p95": 704.46
+    },
+    "from_presence_ms": {
+      "n": 2,
+      "median": 1638.1,
+      "p95": 1737.97
+    }
+  },
+  "ordinary_expiry_intervals": 78,
+  "ordinary_crop_diagnostics": {
+    "IY00": {
+      "box": 91,
+      "suffix_exact": 91,
+      "both_prefixes_confident_correct": 43,
+      "confident_nonmatching_text": 0
+    },
+    "OD22": {
+      "box": 91,
+      "suffix_exact": 91,
+      "both_prefixes_confident_correct": 16,
+      "confident_nonmatching_text": 0
+    }
+  },
+  "matched_frames": {
+    "counts": {
+      "IY00": {
+        "boxes": 91,
+        "old_correct": 75,
+        "new_correct": 75,
+        "wrong": 0,
+        "lost": 0
+      },
+      "OD22": {
+        "boxes": 91,
+        "old_correct": 45,
+        "new_correct": 85,
+        "wrong": 0,
+        "lost": 0
+      }
+    },
+    "receipts": {
+      "quadN04": "cd2e758ef46fcb841bf7dc5eb7c9d72796d63eb7bd74c7865361056b1dd95b7c",
+      "quadN14": "824dc9bd17a3ad8cc086d345eb688adbf641a6c43a4807b599d31d139c54fb35",
+      "quadN24": "3f156718f96d995e88161599eb1f952ddbb341421641ea458a9f27e23a1dbac5",
+      "quadN34": "b6738841d2a2df582dc5e6694bb92483f821571d37cd427f7af78953d2a0fd46",
+      "quadN44": "809dfd45f777c9a241b1decb9f15264dd3509a9c61244c6ede3dfb7436b4a35d",
+      "quadN54": "ce6bbc5c7632bfc958ec64ed0fb3c0d0a0414e7357420cca3cea76960e55d8a3"
+    }
+  }
+}

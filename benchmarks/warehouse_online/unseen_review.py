@@ -46,7 +46,7 @@ def tracker_pass(root,names=NAMES,local_tracker=False):
                 assert sha(path)==f["sha256"][path.name]
             obs=observe(folder,f,dict(width=480,height=270,fx=300,fy=300,cx=240,cy=135),t,connected_panel=True)
             if local_tracker:
-                reset=name in ("quadLsplit4","quadMsplit4") and i in (7,24)
+                reset=name in ("quadLsplit4","quadMsplit4","quadNsplit4") and i in (7,24)
                 assert f.get("injected_track_reset",False)==reset
                 if reset:
                     tracker.prev=None
@@ -120,7 +120,7 @@ def window(folder,rows,ids,arrivals,r,expected,decoded,formatter=phrase,record_p
     assert p["label"]=="box" and code==r["printed"] and r["text"]==formatter(code)
     assert sha(path)==r["sha"]
     entry["regenerated_exact"]=r["sha"]==expected.get(code)
-    if not record_partial_variation or (r["status"]=="finished" and folder.parent.name not in ("angles","zeros")):
+    if not record_partial_variation or (r["status"]=="finished" and folder.parent.name not in ("angles","zeros","onset_more","onset_base_more","glyph_blind")):
         assert entry["regenerated_exact"]
     with wave.open(str(path)) as w:
         assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getframerate()==r["rate"]

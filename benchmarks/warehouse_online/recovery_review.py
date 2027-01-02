@@ -31,7 +31,11 @@ def review(root,track_log,transcripts=None,selected=None,count=3,voice="Microsof
     config=load(root/"variants.json")
     ordinary=[k for n in NAMES[:count] for k in config[n]["ids"]]
     prior={"HD47","MX82","VV52","HZ80","IV29","AP04","IY47","YZ73","CP25","BK39","PN47","KD63"}
-    if root.name in ("onset","onset_base"):
+    if root.name in ("onset_more","onset_base_more"):
+        assert count==6 and len(set(ordinary))==4
+        assert ordinary==[ordinary[i] for i in (0,1,2,3,1,0,3,2,0,1,2,3)]
+        assert all(config[n]["ids"]==["AX14","FQ44"] for n in NAMES[6:])
+    elif root.name in ("onset","onset_base","glyph_blind"):
         assert count==6 and len(set(ordinary))==2
         assert ordinary==[ordinary[i] for i in (0,1,0,1,1,0,1,0,0,1,1,0)]
         assert config[NAMES[-1]]==config[NAMES[-2]]==config[NAMES[4]]
